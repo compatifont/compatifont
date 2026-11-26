@@ -112,7 +112,7 @@ mod tests {
             font.description(&sha256) + &entry("Other Sans", "check", reference, items);
         std::fs::write(root.join("fonts/test-sans.toml"), description).unwrap();
         let check = format!(
-            "format = 1\nchecker = \"compatifont 0.1.0\"\nppem = {{ first = 8, last = 9 }}\ntolerance = 0\n\n\
+            "format = 1\nchecker = \"compatifont 0.1.0\"\ntolerance = 0\n\n\
              [described]\nfamily_name = \"Test Sans\"\nversion = \"1.000\"\n\
              fonts = [{{ subfamily_name = \"Regular\", filename = \"TestSans-Regular.ttf\", sha256 = \"{sha256}\" }}]\n\n\
              [matched]\nfamily_name = \"Other Sans\"\nversion = \"1.000\"\n\

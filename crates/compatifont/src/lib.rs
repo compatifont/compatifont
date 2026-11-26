@@ -45,7 +45,7 @@ mod item;
 mod item_result;
 mod script;
 
-pub use check::{Check, CheckedFamily, CheckedFont, CheckedItem, PpemRange};
+pub use check::{Check, CheckedFamily, CheckedFont, CheckedItem};
 pub use choose::{Candidate, choose};
 pub use description::{Basis, CompatibleWith, Description, FontFile, Sha256, Style};
 pub use error::Error;

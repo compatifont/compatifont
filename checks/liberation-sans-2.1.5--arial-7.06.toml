@@ -2,10 +2,6 @@ format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
 
-[ppem]
-first = 6
-last = 72
-
 [described]
 family_name = "Liberation Sans"
 version = "2.1.5"
@@ -142,18 +138,17 @@ Zyyy = "differs"
 
 [items.hdmx]
 result = "differs"
-compared = 615596
-differing = 21740
-largest_difference = 24
+compared = 220512
+differing = 220512
 
 [items.hdmx.scripts]
-Bopo = "equal"
-Copt = "equal"
+Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
-Grek = "equal"
+Grek = "differs"
 Hebr = "differs"
 Latn = "differs"
-Zinh = "equal"
+Zinh = "differs"
 Zyyy = "differs"
 
 [items.LTSH]
@@ -410,8 +405,8 @@ missing = 4
 [items.GSUB]
 result = "differs"
 compared = 882040
-differing = 9108
-largest_difference = 549
+differing = 9072
+largest_difference = 112
 
 [items.GSUB.scripts]
 Bopo = "equal"

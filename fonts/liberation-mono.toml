@@ -63,7 +63,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "glyf.yMin" = "differs"
 "glyf.xMax" = "differs"
 "glyf.yMax" = "differs"
-"hdmx" = "differs"
+"hdmx" = "absent"
 "LTSH" = "absent"
 "gasp" = "differs"
 "kern" = "absent"

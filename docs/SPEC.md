@@ -131,9 +131,10 @@ What each item compares:
   Widths, Glyph bounds, Kerning, Characters and Shaping, and `hdmx`, `LTSH`, `vmtx` and `VORG`.
   Their results can differ by script.
 - `glyf.*`: the bounds of all points of the glyph's outline, off-curve points too.
-- `hdmx`: each character's advance in whole pixels at each size of the check's range: from the
-  font's `hdmx` record for that size, else from its outline hinted by the TrueType instructions
-  for a bi-level target.
+- `hdmx`: each character's advance in whole pixels at each size that either font's `hdmx`
+  table records; a size that one font records and the other lacks differs. No size is hinted:
+  the widths that a hinter gives at other sizes are that hinter's, and a program checks them with
+  its own.
 - `LTSH`: each glyph's `yPels`, in pixels. `gasp` and `VDMX` compare their records.
 - `kern`: the sum of the values of the horizontal format 0 subtables, for each pair of characters
   that either font's table lists.
@@ -185,7 +186,6 @@ one of 48 items:
 ```toml
 format = 1
 checker = "compatifont 0.1.0"
-ppem = { first = 6, last = 72 }
 tolerance = 0
 
 [described]
@@ -215,7 +215,6 @@ Grek = "equal"
 | Key | Value |
 |---|---|
 | `checker` | the program and version that measured |
-| `ppem` | the sizes, in pixels per em, at which `hdmx` was compared |
 | `tolerance` | the largest difference, in units of the matched font's em, that counts as `within` |
 | `described`, `matched` | each family's name and version, and each compared file's subfamily, name and SHA-256 |
 | `subfamilies` | the pairs of subfamilies that were compared |
@@ -255,7 +254,7 @@ The `compatifont` command, in `crates/compatifont-cli`:
 |---|---|
 | `compatifont validate [ROOT]` | reads every description and check, and checks each entry with basis `check` against its check |
 | `compatifont verify DESCRIPTION FOLDER` | checks the names, version, weight, style and SHA-256 of the description's files in FOLDER |
-| `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--ppem 6-72] [--tolerance 0] [--out PATH]` | measures every item, writes the check, and prints the entry to paste into the description |
+| `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--tolerance 0] [--out PATH]` | measures every item, writes the check, and prints the entry to paste into the description |
 | `compatifont export fontconfig [--level widths] [ROOT]` | writes a fontconfig file with an `<alias binding="same">` for each matched font that an entry reaches the level for |
 
 A file of a collection is named with `#N` after it, such as `cambria.ttc#0`. Exit code 1 means

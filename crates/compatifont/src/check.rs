@@ -15,8 +15,6 @@ pub struct Check {
     pub format: u32,
     /// The program and version that measured, such as `compatifont 0.1.0`.
     pub checker: String,
-    /// The sizes at which the check compared advance widths in whole pixels.
-    pub ppem: PpemRange,
     /// The largest difference that counts as `within`, in units of the matched font's em; 0
     /// when every difference counts as `differs`.
     pub tolerance: u32,
@@ -28,16 +26,6 @@ pub struct Check {
     pub subfamilies: BTreeMap<String, String>,
     /// The result of each item that the check measured.
     pub items: BTreeMap<Item, CheckedItem>,
-}
-
-/// A range of sizes in pixels per em, both ends included.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct PpemRange {
-    /// The smallest size, at least 1.
-    pub first: u16,
-    /// The largest size, at least `first`.
-    pub last: u16,
 }
 
 /// The files of one family in a check.
@@ -165,9 +153,6 @@ impl Check {
         if self.format != FORMAT {
             return Err(Error::Format(self.format));
         }
-        if self.ppem.first == 0 || self.ppem.first > self.ppem.last {
-            return Err(Error::rule("ppem must run from at least 1 up to last"));
-        }
         if self.items.is_empty() {
             return Err(Error::rule("a check needs at least one item"));
         }
@@ -276,10 +261,6 @@ mod tests {
 format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
-
-[ppem]
-first = 6
-last = 72
 
 [described]
 family_name = "Carlito"
@@ -403,8 +384,10 @@ largest_difference = 2
     fn refuses_checks_that_break_the_rules() {
         let changes = [
             ("format = 1", "format = 3"),
-            ("first = 6", "first = 80"),
-            ("first = 6", "first = 0"),
+            (
+                "tolerance = 0",
+                "tolerance = 0\nppem = { first = 6, last = 72 }",
+            ),
             ("compared = 2\n", "compared = 1\n"),
             (
                 "largest_difference = 2",
