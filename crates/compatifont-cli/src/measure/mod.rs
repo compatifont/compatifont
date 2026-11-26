@@ -10,7 +10,7 @@ mod values;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use compatifont::{CheckedItem, Item, PpemRange, Script};
+use compatifont::{CheckedItem, Item, Script};
 use read_fonts::types::GlyphId;
 
 use crate::face::Face;
@@ -76,11 +76,11 @@ impl<'a> Pair<'a> {
     }
 
     /// Measures every item of the pair.
-    pub fn measure(&self, ppem: PpemRange) -> Tallies {
+    pub fn measure(&self) -> Tallies {
         let mut tallies = Tallies::default();
         values::measure(self, &mut tallies);
         glyphs::measure(self, &mut tallies);
-        device::measure(self, ppem, &mut tallies);
+        device::measure(self, &mut tallies);
         kerning::measure(self, &mut tallies);
         math::measure(self, &mut tallies);
         shaping::measure(self, &mut tallies);
@@ -106,16 +106,12 @@ pub fn script_of_text(text: &str) -> Option<Script> {
 }
 
 /// Measures every pair, one thread for each, and gives the checked items.
-pub fn measure_all(
-    pairs: &[Pair<'_>],
-    ppem: PpemRange,
-    tolerance: u32,
-) -> BTreeMap<Item, CheckedItem> {
+pub fn measure_all(pairs: &[Pair<'_>], tolerance: u32) -> BTreeMap<Item, CheckedItem> {
     let mut all = Tallies::default();
     std::thread::scope(|scope| {
         let running: Vec<_> = pairs
             .iter()
-            .map(|pair| scope.spawn(move || pair.measure(ppem)))
+            .map(|pair| scope.spawn(move || pair.measure()))
             .collect();
         for thread in running {
             // A measuring thread panics only on a fault of this program; pass it on.
@@ -138,18 +134,14 @@ mod tests {
         Face::from_bytes("test.ttf".to_owned(), font.build(), 0).unwrap()
     }
 
-    /// The results of comparing `described` with `matched` at sizes 8 to 10.
+    /// The results of comparing `described` with `matched`.
     fn results(
         described: &TestFont,
         matched: &TestFont,
         tolerance: u32,
     ) -> BTreeMap<Item, CheckedItem> {
         let (described, matched) = (face(described), face(matched));
-        measure_all(
-            &[Pair::new(&described, &matched)],
-            PpemRange { first: 8, last: 10 },
-            tolerance,
-        )
+        measure_all(&[Pair::new(&described, &matched)], tolerance)
     }
 
     fn result(items: &BTreeMap<Item, CheckedItem>, item: Item) -> ItemResult {
@@ -167,6 +159,7 @@ mod tests {
         for item in [
             Item::Kern,
             Item::GposKern,
+            Item::Hdmx,
             Item::Gasp,
             Item::Vdmx,
             Item::Ltsh,
@@ -177,7 +170,6 @@ mod tests {
         ] {
             assert_eq!(result(&plain, item), ItemResult::Absent, "{item:?}");
         }
-        assert_eq!(result(&plain, Item::Hdmx), ItemResult::Equal);
     }
 
     #[test]

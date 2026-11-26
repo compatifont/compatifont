@@ -2,10 +2,6 @@ format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
 
-[ppem]
-first = 6
-last = 72
-
 [described]
 family_name = "Caladea"
 version = "1.001"
@@ -88,16 +84,9 @@ Zinh = "differs"
 Zyyy = "differs"
 
 [items.hdmx]
-result = "differs"
-compared = 29078
-differing = 14305
-largest_difference = 62
-
-[items.hdmx.scripts]
-Grek = "equal"
-Latn = "differs"
-Zinh = "equal"
-Zyyy = "differs"
+result = "absent"
+compared = 0
+differing = 0
 
 [items.LTSH]
 result = "absent"
@@ -346,8 +335,7 @@ extra = 1
 [items.GSUB]
 result = "differs"
 compared = 72031
-differing = 61285
-largest_difference = 175
+differing = 61282
 
 [items.GSUB.scripts]
 Grek = "differs"

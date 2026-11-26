@@ -2,10 +2,6 @@ format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
 
-[ppem]
-first = 6
-last = 72
-
 [described]
 family_name = "Liberation Serif"
 version = "2.1.5"
@@ -142,18 +138,17 @@ Zyyy = "differs"
 
 [items.hdmx]
 result = "differs"
-compared = 618544
-differing = 25699
-largest_difference = 72
+compared = 221568
+differing = 221568
 
 [items.hdmx.scripts]
-Bopo = "equal"
-Copt = "equal"
+Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Hebr = "differs"
 Latn = "differs"
-Zinh = "equal"
+Zinh = "differs"
 Zyyy = "differs"
 
 [items.LTSH]
@@ -409,8 +404,8 @@ missing = 4
 [items.GSUB]
 result = "differs"
 compared = 882116
-differing = 9112
-largest_difference = 501
+differing = 9076
+largest_difference = 110
 
 [items.GSUB.scripts]
 Bopo = "equal"

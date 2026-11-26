@@ -2,10 +2,6 @@ format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
 
-[ppem]
-first = 6
-last = 72
-
 [described]
 family_name = "P052"
 version = "1.00"
@@ -122,9 +118,8 @@ Zyyy = "differs"
 
 [items.hdmx]
 result = "differs"
-compared = 171252
-differing = 70575
-largest_difference = 52
+compared = 49203
+differing = 49203
 
 [items.hdmx.scripts]
 Cyrl = "differs"

@@ -2,19 +2,17 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use compatifont::{Item, PpemRange};
+use compatifont::Item;
 use read_fonts::TableProvider;
-use read_fonts::model::glyph::outline::PathSink;
 use read_fonts::types::GlyphId;
-use skrifa::{DrawMemory, HintOptions, RasterTarget, ScalerFont};
 
 use super::{Difference, Pair, Tallies, script_of};
 use crate::face::Face;
 use crate::raw;
 
 /// Measures the small-size and device items of `pair`.
-pub fn measure(pair: &Pair<'_>, ppem: PpemRange, tallies: &mut Tallies) {
-    device_widths(pair, ppem, tallies);
+pub fn measure(pair: &Pair<'_>, tallies: &mut Tallies) {
+    device_widths(pair, tallies);
     let gasp = |face: &Face| {
         let gasp = face.font.tables().gasp().ok()?;
         Some(
@@ -38,9 +36,14 @@ pub fn measure(pair: &Pair<'_>, ppem: PpemRange, tallies: &mut Tallies) {
     );
 }
 
-/// `hdmx`: each shared character's advance in whole pixels at each size, from the face's
-/// `hdmx` record for the size, else from its hinted outline.
-fn device_widths(pair: &Pair<'_>, ppem: PpemRange, tallies: &mut Tallies) {
+/// `hdmx`: each shared character's advance in whole pixels at each size that either face's
+/// `hdmx` table records; a size that one face records and the other does not differs. No size is
+/// hinted here, because the widths that a hinter gives are the hinter's, not the font's.
+fn device_widths(pair: &Pair<'_>, tallies: &mut Tallies) {
+    let (described, matched) = (hdmx_records(pair.described), hdmx_records(pair.matched));
+    if described.is_empty() && matched.is_empty() {
+        return tallies.absent(Item::Hdmx);
+    }
     let glyphs: Vec<(char, GlyphId, GlyphId)> = pair
         .shared
         .iter()
@@ -49,23 +52,18 @@ fn device_widths(pair: &Pair<'_>, ppem: PpemRange, tallies: &mut Tallies) {
             (c, d, m)
         })
         .collect();
-    let (described_records, matched_records) =
-        (hdmx_records(pair.described), hdmx_records(pair.matched));
-    for size in ppem.first..=ppem.last {
-        let described = widths_at(
-            pair.described,
-            &described_records,
-            size,
-            glyphs.iter().map(|g| g.1),
-        );
-        let matched = widths_at(
-            pair.matched,
-            &matched_records,
-            size,
-            glyphs.iter().map(|g| g.2),
-        );
-        for ((c, _, _), (d, m)) in glyphs.iter().zip(described.into_iter().zip(matched)) {
-            tallies.record(Item::Hdmx, script_of(*c), Pair::exact(d, m));
+    let sizes: BTreeSet<u16> = described.keys().chain(matched.keys()).copied().collect();
+    for size in sizes {
+        let width = |records: &BTreeMap<u16, Vec<u8>>, glyph: GlyphId| {
+            let widths = records.get(&size)?;
+            widths.get(glyph.to_u32() as usize).map(|&w| f64::from(w))
+        };
+        for &(c, d, m) in &glyphs {
+            let difference = match (width(&described, d), width(&matched, m)) {
+                (Some(d), Some(m)) => Pair::exact(d, m),
+                _ => Difference::Unsized,
+            };
+            tallies.record(Item::Hdmx, script_of(c), difference);
         }
     }
 }
@@ -79,38 +77,6 @@ fn hdmx_records(face: &Face) -> BTreeMap<u16, Vec<u8>> {
         .iter()
         .filter_map(Result::ok)
         .map(|record| (u16::from(record.pixel_size()), record.widths().to_vec()))
-        .collect()
-}
-
-/// The advances of `glyphs` in whole pixels at `size` pixels per em.
-fn widths_at(
-    face: &Face,
-    records: &BTreeMap<u16, Vec<u8>>,
-    size: u16,
-    glyphs: impl Iterator<Item = GlyphId>,
-) -> Vec<f64> {
-    if let Some(widths) = records.get(&size) {
-        return glyphs
-            .map(|glyph| {
-                widths
-                    .get(glyph.to_u32() as usize)
-                    .map_or(0.0, |&w| f64::from(w))
-            })
-            .collect();
-    }
-    let options = HintOptions::interpreter().with_target(RasterTarget::Mono);
-    let scaler = ScalerFont::hinted(face.font.clone(), f32::from(size), options);
-    let linear = scaler.linear_glyph_metrics();
-    glyphs
-        .map(|glyph| {
-            let hinted = scaler.outline(glyph).and_then(|outline| {
-                outline
-                    .draw(DrawMemory::Scratch, &mut NoSink)
-                    .ok()?
-                    .h_advance
-            });
-            f64::from(hinted.unwrap_or_else(|| linear.h_advance(glyph))).round()
-        })
         .collect()
 }
 
@@ -142,15 +108,4 @@ fn compare_records<K, A, B>(
         };
         tallies.record(item, None, difference);
     }
-}
-
-/// A path sink that throws its points away, for hinting an outline only for its advance.
-struct NoSink;
-
-impl PathSink for NoSink {
-    fn move_to(&mut self, _: f32, _: f32) {}
-    fn line_to(&mut self, _: f32, _: f32) {}
-    fn quad_to(&mut self, _: f32, _: f32, _: f32, _: f32) {}
-    fn curve_to(&mut self, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) {}
-    fn close(&mut self) {}
 }

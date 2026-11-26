@@ -4,9 +4,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use compatifont::{
-    Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, PpemRange, items_block,
-};
+use compatifont::{Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, items_block};
 
 use crate::face::Face;
 use crate::measure::{Pair, measure_all};
@@ -30,32 +28,12 @@ pub struct Request {
     /// Faces of other families are left out.
     #[arg(long, required = true, num_args = 1..)]
     matched: Vec<String>,
-    /// The sizes in pixels per em at which to compare advances in whole pixels.
-    #[arg(long, default_value = "6-72", value_parser = parse_ppem)]
-    ppem: PpemRange,
     /// The largest difference, in units of the matched font's em, that counts as within.
     #[arg(long, default_value_t = 0)]
     tolerance: u32,
     /// The file to write the check to; without it, the check goes to the standard output.
     #[arg(long)]
     out: Option<PathBuf>,
-}
-
-/// Reads `first-last` as a range of sizes.
-fn parse_ppem(text: &str) -> Result<PpemRange, String> {
-    let (first, last) = text.split_once('-').unwrap_or((text, text));
-    let number = |part: &str| {
-        part.parse::<u16>()
-            .map_err(|_| format!("{text:?} is no range of sizes such as 6-72"))
-    };
-    let range = PpemRange {
-        first: number(first)?,
-        last: number(last)?,
-    };
-    if range.first == 0 || range.first > range.last {
-        return Err(format!("{text:?} must run from at least 1 up"));
-    }
-    Ok(range)
 }
 
 /// Which subfamily of the described font replaces which of the matched font.
@@ -156,12 +134,11 @@ pub fn run(request: &Request) -> Result<String, Failure> {
         .iter()
         .map(|(described, matched)| Pair::new(described, matched))
         .collect();
-    let items = measure_all(&pairs, request.ppem, request.tolerance);
+    let items = measure_all(&pairs, request.tolerance);
     let first_matched = faces[0].1;
     let check = Check {
         format: FORMAT,
         checker: format!("compatifont {}", env!("CARGO_PKG_VERSION")),
-        ppem: request.ppem,
         tolerance: request.tolerance,
         described: CheckedFamily {
             family_name: description.family_name.clone(),
@@ -240,7 +217,6 @@ mod tests {
                     .to_string_lossy()
                     .into_owned(),
             ],
-            ppem: PpemRange { first: 8, last: 9 },
             tolerance: 0,
             out: Some(root.join(reference)),
         };
@@ -346,20 +322,5 @@ mod tests {
             "{}",
             failure.message
         );
-    }
-
-    #[test]
-    fn reads_ranges_of_sizes() {
-        assert_eq!(parse_ppem("6-72"), Ok(PpemRange { first: 6, last: 72 }));
-        assert_eq!(
-            parse_ppem("12"),
-            Ok(PpemRange {
-                first: 12,
-                last: 12
-            })
-        );
-        assert!(parse_ppem("0-5").is_err());
-        assert!(parse_ppem("9-8").is_err());
-        assert!(parse_ppem("a-b").is_err());
     }
 }

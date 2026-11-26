@@ -2,10 +2,6 @@ format = 1
 checker = "compatifont 0.1.0"
 tolerance = 0
 
-[ppem]
-first = 6
-last = 72
-
 [described]
 family_name = "Carlito"
 version = "1.104"
@@ -136,19 +132,9 @@ Zinh = "differs"
 Zyyy = "differs"
 
 [items.hdmx]
-result = "differs"
-compared = 566016
-differing = 1280
-largest_difference = 14
-
-[items.hdmx.scripts]
-Bopo = "equal"
-Copt = "equal"
-Cyrl = "differs"
-Grek = "differs"
-Latn = "differs"
-Zinh = "equal"
-Zyyy = "differs"
+result = "absent"
+compared = 0
+differing = 0
 
 [items.LTSH]
 result = "absent"
@@ -408,8 +394,7 @@ extra = 4
 [items.GSUB]
 result = "differs"
 compared = 831794
-differing = 2090
-largest_difference = 1772
+differing = 682
 
 [items.GSUB.scripts]
 Bopo = "equal"
