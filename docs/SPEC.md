@@ -2,18 +2,19 @@
 
 Status: draft. The format changes in place until its first release.
 
+Compatifont is a way for a font to declare that it can replace another font, and how closely.
+
 ## Terms
 
-- **Proprietary font:** a font whose files may not be shared freely, such as Arial or Calibri.
-- **Compatible font:** an open font that can replace a proprietary font in a document, with the
-  layout of the text kept to a stated match level.
-- **Description:** one TOML file that describes one compatible font family: its files and the
-  proprietary fonts that it can replace.
-- **Match level:** how closely a compatible font keeps the layout of a proprietary font.
+- **Description:** one TOML file that describes one font family, the described font, and the
+  fonts that it can replace.
+- **Described font:** the family that a description is about.
+- **Matched font:** a family that the described font can replace, named in `[[compatible_with]]`.
+- **Match level:** how closely the described font keeps the layout of the matched font.
 - **Basis:** why a description claims a match level: the maker says so, a known list says so, or
   a check measured it.
-- **Check:** a file that records what the checker measured for one compatible font and one
-  version of one proprietary font.
+- **Check:** a file that records what was measured for one described font and one version of one
+  matched font.
 
 ## Match levels
 
@@ -28,9 +29,9 @@ description names.
 
 ## Description
 
-A description is a TOML file. In this repository, descriptions live in `fonts/`, one file per
-family, named after the family in lowercase with hyphens. A description shipped beside its font
-files is named `compatifont.toml`.
+A description is a TOML file. A description shipped beside its font files is named
+`compatifont.toml`. In this repository, descriptions live in `fonts/`, one file per family, named
+after the family in lowercase with hyphens.
 
 ```toml
 format = 1
@@ -58,10 +59,10 @@ reference = "https://github.com/liberationfonts/liberation-fonts"
 | `format` | yes | `1` |
 | `family` | yes | the family name in the font files (name ID 16, else 1) |
 | `version` | yes | the version in the font files (name ID 5, without the word "Version") |
-| `license` | yes | an SPDX license expression |
-| `source` | yes | where the files of this version can be downloaded |
-| `files` | yes | one entry for each file |
-| `compatible_with` | yes | one entry for each proprietary family that the font can replace |
+| `files` | yes | one entry for each file of the family |
+| `compatible_with` | yes | one entry for each matched font |
+| `license` | no | an SPDX license expression |
+| `source` | no | where the files of this version can be had |
 
 ### `[[files]]`
 
@@ -75,36 +76,34 @@ reference = "https://github.com/liberationfonts/liberation-fonts"
 
 | Key | Required | Value |
 |---|---|---|
-| `family` | yes | the proprietary family |
+| `family` | yes | the matched font's family |
 | `match` | yes | `layout`, `widths` or `look` |
-| `version` | for `layout` | the version of the proprietary family for which the level holds; without it, the level holds for every version that the basis covers |
+| `version` | for `layout` | the version of the matched font for which the level holds; without it, the level holds for every version that the basis covers |
 | `scripts` | no | ISO 15924 codes, such as `["Latn", "Cyrl"]`; without it, every character that both fonts map |
 | `basis` | yes | `maker`, `list` or `check` |
-| `reference` | yes | for `maker` and `list`, the address of the statement or the list; for `check`, the path of the check file in this repository |
+| `reference` | yes | for `maker` and `list`, the address of the statement or the list; for `check`, the path of the check file |
 
 ## Rules
 
 - A reader refuses an unknown key, an unknown value of `match` or `basis`, and a `format` that it
   does not know.
-- `family`, `version`, each `style` and each `sha256` must equal the files. The checker verifies
-  them; they are in the description so that a program can choose a font before it has the files.
-- A description and a check never contain the outlines or the numbers of a proprietary font. A
-  check stores its results as counts, the level that it found, and the SHA-256 and version of both
-  fonts.
+- `family`, `version`, each `style` and each `sha256` must equal the files. A check verifies them;
+  they are in the description so that a program can choose a font before it has the files.
+- A check stores what it found as counts and a level, with the version and SHA-256 of both fonts.
+  It never stores a copy of either font's tables or outlines.
 
-## How a program chooses a compatible font
+## How a program chooses a font
 
-This part is a recommendation. When a document asks for a family that the computer lacks:
+This part is a recommendation. When a document asks for a family that the program cannot use:
 
-1. Collect every compatible font with a `compatible_with` entry for that family.
+1. Collect every described font with a `[[compatible_with]]` entry for that family.
 2. Rank them by match level: `layout`, then `widths`, then `look`.
-3. Among equal levels, take one whose `version` equals the version of the proprietary family that
-   the document was made with, when the program knows it.
+3. Among equal levels, take one whose `version` equals the version of the matched font that the
+   document was made with, when the program knows it.
 4. A user's own choice comes before this ranking.
 
 ## Planned
 
 - **Checks:** files in `checks/`, written by the checker.
-- **The checker:** a command that compares a compatible font with a proprietary font on the user's
-  own computer and writes a check.
+- **The checker:** a command that compares two fonts and writes a check.
 - **Exports:** fontconfig aliases and CSS font lists made from the descriptions.

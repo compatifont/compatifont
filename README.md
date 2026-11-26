@@ -1,15 +1,16 @@
 # Compatifont
 
-Compatifont is a format and a list that say which open fonts can replace which proprietary fonts,
-and how closely. A program that lacks Calibri can read here that Carlito has the same widths, and
-draw the document with Carlito so that its lines break in the same places.
+Compatifont is a format for a font to declare that it can replace another font, and how closely,
+with a list of such declarations. Its main use is replacing proprietary fonts with open ones: a
+program that lacks Calibri can read here that Carlito has the same widths, and draw the document
+with Carlito so that its lines break in the same places.
 
 Status: draft. The format may still change, and there is no reader or checker yet.
 
-## What it says
+## What a description says
 
-Each file in [`fonts/`](fonts) describes one open font family: its version, license, download
-address and files, and each proprietary family that it can replace, at one of three levels:
+Each file in [`fonts/`](fonts) describes one font family: its version and files, and each family
+that it can replace, at one of three levels:
 
 | Level | Meaning |
 |---|---|
@@ -28,11 +29,12 @@ basis = "maker"
 reference = "https://github.com/googlefonts/carlito"
 ```
 
-The full format is in [docs/SPEC.md](docs/SPEC.md).
+A font can ship the same declaration beside its own files as `compatifont.toml`. The full format
+is in [docs/SPEC.md](docs/SPEC.md).
 
-## The fonts so far
+## The list so far
 
-| Open font | Replaces | Level |
+| Font | Replaces | Level |
 |---|---|---|
 | Liberation Sans | Arial | widths |
 | Liberation Serif | Times New Roman | widths |

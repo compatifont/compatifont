@@ -2,13 +2,15 @@
 
 ## Terms
 
-- Use the terms of [docs/SPEC.md](docs/SPEC.md) and no others: proprietary font, compatible font,
-  description, match level, basis, check. One name for one concept, in files, code and messages.
+- Use the terms of [docs/SPEC.md](docs/SPEC.md) and no others: description, described font,
+  matched font, match level, basis, check. One name for one concept, in files, code and messages.
+- The format knows nothing about licenses or owners: any font can declare compatibility with any
+  other font. Keep "proprietary" and "open" out of the spec; they belong to the README's use case.
 
 ## Content rules
 
-- Never commit a font file, an outline, or any number taken from a proprietary font. A check
-  stores counts, the level found, and the SHA-256 and version of both fonts.
+- Never commit a font file, or a copy of any font's tables or outlines. A check stores counts, the
+  level found, and the SHA-256 and version of both fonts.
 - Every claim in a description has a `basis` and a `reference` that a reader can follow. Do not
   raise a match level without a maker's statement, a known list or a check.
 - `family`, `version`, `style` and `sha256` in a description must equal the files of `source`.
