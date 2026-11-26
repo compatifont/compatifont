@@ -1,17 +1,18 @@
 # Compatifont
 
-Compatifont is a format for a font to declare that it can replace another font, and in which
-ways, with a list of such declarations and a command that measures them. Its main use is replacing
-proprietary fonts with open ones: a program that lacks Calibri can read here which values Carlito
-shares with Calibri, and draw the document with Carlito so that its lines break in the same places.
+Compatifont is a file format and a list of metric-compatible fonts, such as Carlito for Calibri.
+For each font it records which values the font shares with the font it replaces, so that a
+program without Calibri can draw a document with Carlito and still break the lines in the same
+places. The `compatifont` command measures these claims against the real font files, and a Rust
+crate reads them for programs that choose fonts.
 
-Status: draft. The format may still change until its first release.
+The format can still change before its first release.
 
-## What a description says
+## Descriptions
 
-Each file in [`fonts/`](fonts) describes one font family: its version and files, and each family
-that it can replace. For each replaced family it lists which items give the same result, named as
-OpenType names them:
+A description is a TOML file for one font family. It gives the family's version and the SHA-256
+of each of its files. It also has one entry for each family that the font can replace, and that
+entry lists the items that give the same result, by their OpenType names:
 
 ```toml
 [[compatible_with]]
@@ -24,51 +25,88 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 "hmtx.advanceWidth" = "equal"
 ```
 
-An item can be `equal`, within a tolerance, `differs` or `absent`; an item that is not listed is
-unchecked. Each declaration also says why it is made: the font's maker says so, a known list says
-so, or a check measured it. Programs compute levels from the items: `widths` when the advance
-widths are equal, `layout` when every value that text layout reads is equal.
+Each listed item is `equal`, `differs` or `absent`, or equal within a tolerance. An item that the
+entry leaves out is unchecked. The `basis` says who makes the claim. It is `maker` when the font's
+maker says so and `list` when a known list of substitutes says so, and `reference` points to that
+statement. It is `check` when this repository measured the items itself.
 
-A font can ship the same declaration beside its own files as `compatifont.toml`. The full format
-is in [docs/SPEC.md](docs/SPEC.md).
+A program computes the entry's level from its items. The level is `widths` when the advance
+widths are equal, and `layout` when every value that text layout reads is equal.
 
-## The command
+This repository keeps its descriptions in [`fonts/`](fonts) and the checks that measured them in
+[`checks/`](checks). The checks show that a maker's claim often holds only in part. Liberation
+Sans, for example, has the advance widths of Arial for Latin letters, but its Hebrew and some of
+its Cyrillic widths differ. A font can also ship its own description beside its files, as
+`compatifont.toml`. The full format is in [docs/SPEC.md](docs/SPEC.md).
+
+## Install
+
+The command needs a Rust toolchain. From a clone of this repository:
 
 ```sh
 cargo install --path crates/compatifont-cli
 ```
 
-| Command | What it does |
-|---|---|
-| `compatifont check fonts/carlito.toml --family Calibri --described <folder> --matched calibri.ttf calibrib.ttf --out checks/<name>.toml` | measures all 48 items, writes the check to `checks/`, and prints the entry for the description |
-| `compatifont verify fonts/carlito.toml <folder>` | checks that the files have the names, version, weight, style and SHA-256 of the description |
-| `compatifont validate` | checks every description and check, and that each measured entry lists its check's results |
-| `compatifont export fontconfig` | writes fontconfig aliases from the descriptions |
+## Measuring a font
 
-A check stores only results, counts, versions and SHA-256 values, never a font's tables or
-outlines. The Rust crate `compatifont` in [`crates/compatifont`](crates/compatifont) reads
-descriptions and checks for programs that choose fonts.
+`compatifont check` compares a described font with the font that it claims to replace, item by
+item, and writes the result as a check file. Run it in the folder that holds `fonts/` and
+`checks/`:
 
-## The list so far
+```sh
+compatifont check fonts/carlito.toml --family Calibri \
+  --described carlito/ --matched calibri.ttf calibrib.ttf calibrii.ttf calibriz.ttf \
+  --out checks/carlito-1.104--calibri-6.27.toml
+```
 
-What the makers or known lists claim, and what the checks measured against the fonts installed
-with Microsoft Windows and Office:
+`--described` is the folder with the files of the described font, and `--matched` takes the files
+of the font that it replaces. The command also prints the `[compatible_with.items]` table that the
+measured results support, so that you can paste it into the description with `basis = "check"`.
+A check holds only results, counts, versions and SHA-256 values. It never holds a font's tables or
+outlines, so you can publish it even when the license of the matched font forbids sharing that
+font. `--tolerance` sets the largest difference, in units of the matched font's em, that still
+counts as equal within a tolerance.
 
-| Font | Replaces | Claimed | Measured advance widths |
-|---|---|---|---|
-| Liberation Sans 2.1.5 | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Hebrew, some Cyrillic, superscripts 4 to 9 |
-| Liberation Serif 2.1.5 | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places |
-| Liberation Mono 2.1.5 | Courier New 6.95 | equal widths | differ in 808 of 9,024 places |
-| Carlito 1.104 | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: ƒ, ɪ, ʙ, ᵆ |
-| Caladea 1.001 | Cambria 6.98 and 6.99 | equal widths | differ in 1,277 of 1,726 places |
-| Selawik 1.01 | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places |
-| Nimbus Sans Narrow 1.00 | Arial Narrow 2.40 | nothing | differ in 937 of 2,620 places |
-| P052 1.00 | Book Antiqua 2.35 (Regular only) | nothing | differ in 306 of 651 places |
-| P052 1.00 | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places |
-| URW Bookman 1.00 | Bookman Old Style 2.35 and 2.36 | equal widths | differ in 946 of 2,604 places |
+Two more commands check the descriptions themselves. `compatifont verify fonts/carlito.toml
+carlito/` checks that the files in a folder have the names, version, weight, style and SHA-256
+that the description gives. `compatifont validate` reads every description and check in the
+repository, and it fails when an entry with basis `check` does not list exactly the results of its
+check.
 
-Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
-each item the result in each script.
+## fontconfig aliases
+
+On Linux, fontconfig can offer the fonts of this list as substitutes in every program. This
+command writes an alias for every description that reaches the level `layout`:
+
+```sh
+compatifont export fontconfig --level layout > ~/.config/fontconfig/conf.d/60-compatifont.conf
+```
+
+With the default level, `widths`, it also offers the fonts that share only the advance widths.
+
+## Rust crate
+
+The crate `compatifont` reads descriptions and checks and chooses a font for a requested family.
+It reads no files and parses no fonts, so it also runs in a browser.
+
+```toml
+[dependencies]
+compatifont = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>" }
+```
+
+```rust
+let text = std::fs::read_to_string("fonts/carlito.toml")?;
+let descriptions = [compatifont::Description::from_toml(&text)?];
+if let Some(best) = compatifont::choose(&descriptions, "Calibri", None).first() {
+    println!("{} replaces Calibri at level {:?}", best.description.family_name, best.level);
+}
+```
+
+`choose` returns the fonts that can replace the family, with the best one first. A font at level
+`layout` comes before a font at level `widths`, and between two fonts of one level the entry with
+more equal items comes first. The third argument is the version of the requested font that the
+document was made with, when it is known. An entry for that version then comes before the entries
+for other versions.
 
 ## License
 
