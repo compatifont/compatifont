@@ -81,10 +81,43 @@ fn measure_samples(pair: &Pair<'_>, samples: &[Sample]) -> Tallies {
             (None, None) => (Difference::Size(0.0), Difference::Size(0.0)),
             _ => (Difference::Unsized, Difference::Unsized),
         };
+        if pair.list.is_some() && pair.list == script {
+            list(pair, sample, gsub, gpos);
+        }
         tallies.record(Item::Gsub, script, gsub);
         tallies.record(Item::Gpos, script, gpos);
     }
     tallies
+}
+
+/// Writes a line to the standard error for a sample whose `GSUB` or `GPOS` differs: the pair
+/// of subfamilies, the sample's characters and feature, and each item's difference.
+fn list(pair: &Pair<'_>, sample: &Sample, gsub: Difference, gpos: Difference) {
+    let shown = |difference: Difference| match difference {
+        Difference::Size(size) if size.abs() > 0.0 => Some(format!("{size}")),
+        Difference::Size(_) => None,
+        other => Some(format!("{other:?}")),
+    };
+    let (gsub, gpos) = (shown(gsub), shown(gpos));
+    if gsub.is_none() && gpos.is_none() {
+        return;
+    }
+    let characters: Vec<String> = sample
+        .text
+        .chars()
+        .map(|c| format!("U+{:04X}", u32::from(c)))
+        .collect();
+    let feature = sample
+        .feature
+        .map_or(String::new(), |(tag, value)| format!(" {tag}={value}"));
+    eprintln!(
+        "{} > {}\t{}{feature}\tGSUB {}\tGPOS {}",
+        pair.described.subfamily_name,
+        pair.matched.subfamily_name,
+        characters.join(" "),
+        gsub.as_deref().unwrap_or("equal"),
+        gpos.as_deref().unwrap_or("equal"),
+    );
 }
 
 /// The samples, each once: each shared character alone and three times in a row, which
