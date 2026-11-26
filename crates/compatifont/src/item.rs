@@ -61,6 +61,7 @@ pub enum Item {
     Os2UsWinAscent,
     Os2UsWinDescent,
     Vdmx,
+    Os2XAvgCharWidth,
     Os2SxHeight,
     Os2SCapHeight,
     PostUnderlinePosition,
@@ -92,7 +93,7 @@ pub enum Item {
 }
 
 /// Every item with its name and group, in the order of [`Item`].
-const ITEMS: [(Item, &str, Group); 47] = [
+const ITEMS: [(Item, &str, Group); 48] = [
     (Item::HmtxAdvanceWidth, "hmtx.advanceWidth", Group::Widths),
     (Item::GlyfXMin, "glyf.xMin", Group::GlyphBounds),
     (Item::GlyfYMin, "glyf.yMin", Group::GlyphBounds),
@@ -112,6 +113,11 @@ const ITEMS: [(Item, &str, Group); 47] = [
     (Item::Os2UsWinAscent, "OS/2.usWinAscent", Group::Line),
     (Item::Os2UsWinDescent, "OS/2.usWinDescent", Group::Line),
     (Item::Vdmx, "VDMX", Group::Line),
+    (
+        Item::Os2XAvgCharWidth,
+        "OS/2.xAvgCharWidth",
+        Group::Placement,
+    ),
     (Item::Os2SxHeight, "OS/2.sxHeight", Group::Placement),
     (Item::Os2SCapHeight, "OS/2.sCapHeight", Group::Placement),
     (

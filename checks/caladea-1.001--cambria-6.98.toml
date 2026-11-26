@@ -203,6 +203,12 @@ result = "absent"
 compared = 0
 differing = 0
 
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 110
+
 [items."OS/2.sxHeight"]
 result = "equal"
 compared = 3
@@ -363,8 +369,9 @@ extra = 3
 
 [items.GSUB]
 result = "differs"
-compared = 210750
-differing = 306
+compared = 210783
+differing = 315
+largest_difference = 205
 
 [items.GSUB.scripts]
 Grek = "differs"
@@ -374,8 +381,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 210750
-differing = 20295
+compared = 210783
+differing = 20301
 largest_difference = 224
 
 [items.GPOS.scripts]

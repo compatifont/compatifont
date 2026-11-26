@@ -119,7 +119,7 @@ rounded to the described font's units, the nearest value that the described font
 | Small sizes | `hdmx`, `LTSH`, `gasp` |
 | Kerning | `kern`, `GPOS.kern` |
 | Line | `hhea.ascender`, `hhea.descender`, `hhea.lineGap`, `OS/2.sTypoAscender`, `OS/2.sTypoDescender`, `OS/2.sTypoLineGap`, `OS/2.usWinAscent`, `OS/2.usWinDescent`, `VDMX` |
-| Placement | `OS/2.sxHeight`, `OS/2.sCapHeight`, `post.underlinePosition`, `post.underlineThickness`, `OS/2.yStrikeoutPosition`, `OS/2.yStrikeoutSize`, `OS/2.ySubscriptXSize`, `OS/2.ySubscriptYSize`, `OS/2.ySubscriptXOffset`, `OS/2.ySubscriptYOffset`, `OS/2.ySuperscriptXSize`, `OS/2.ySuperscriptYSize`, `OS/2.ySuperscriptXOffset`, `OS/2.ySuperscriptYOffset` |
+| Placement | `OS/2.xAvgCharWidth`, `OS/2.sxHeight`, `OS/2.sCapHeight`, `post.underlinePosition`, `post.underlineThickness`, `OS/2.yStrikeoutPosition`, `OS/2.yStrikeoutSize`, `OS/2.ySubscriptXSize`, `OS/2.ySubscriptYSize`, `OS/2.ySubscriptXOffset`, `OS/2.ySubscriptYOffset`, `OS/2.ySuperscriptXSize`, `OS/2.ySuperscriptYSize`, `OS/2.ySuperscriptXOffset`, `OS/2.ySuperscriptYOffset` |
 | Style | `OS/2.usWeightClass`, `OS/2.usWidthClass`, `OS/2.fsSelection`, `OS/2.panose`, `OS/2.ulCodePageRange`, `post.italicAngle`, `post.isFixedPitch` |
 | Characters | `cmap` |
 | Shaping | `GSUB`, `GPOS` |
@@ -141,10 +141,17 @@ What each item compares:
   give each pair of characters that either font's lookups cover.
 - `GSUB` and `GPOS` shape short samples with each font's default features: each character alone
   and three times in a row, each ordered pair of the letters of a script with at most 400 letters,
-  and each script's first letter with each mark. `GSUB` compares which glyph each cluster gets: a
-  character's own glyph, or another glyph and its advance. Glyph IDs and glyph names never have
-  to agree. `GPOS` compares the positions of the glyphs when `GSUB` gave the same glyphs.
-- `MATH`: the 56 constants, and each character's italics correction and top accent attachment.
+  each script's first letter with each mark, and each sequence of characters that a ligature
+  substitution of either font joins. They also shape each character alone in the math script with
+  each of the features `ssty` (values 1 and 2), `flac` and `dtls` that either font has. `GSUB`
+  compares which glyph each cluster gets: a character's own glyph, or another glyph with its
+  advance and the bounds of its outline. Glyph IDs and glyph names never have to agree. `GPOS`
+  compares the positions of the glyphs when `GSUB` gave the same glyphs.
+- `MATH`: the 56 constants and `minConnectorOverlap`, and for each character its italics
+  correction, its top accent attachment, whether it is an extended shape, its kerning at each
+  corner (the correction heights and kern values), and its vertical and horizontal constructions
+  (each variant's advance, and the assembly's italics correction and each part's connector
+  lengths, full advance and flags).
 - `vhea`: its ascender, descender and line gap.
 - Fields compare their value: lengths after scaling, numbers and bits exactly.
 
@@ -173,7 +180,7 @@ Readers compute levels from `items`; a description never stores one.
 A check is a TOML file in `checks/`, named
 `<described family>-<version>--<matched family>-<version>.toml` in lowercase with hyphens. The
 checker writes it; nobody edits it by hand. A shortened example, with one of four subfamilies and
-one of 47 items:
+one of 48 items:
 
 ```toml
 format = 1

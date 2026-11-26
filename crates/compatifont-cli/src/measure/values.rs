@@ -25,7 +25,7 @@ fn length(value: impl Into<f64>) -> Reading {
 }
 
 /// Every field item with the way to read it.
-const FIELDS: [(Item, Read); 32] = [
+const FIELDS: [(Item, Read); 33] = [
     (Item::HheaAscender, |f| {
         Some(length(f.font.tables().hhea().ok()?.ascender().to_i16()))
     }),
@@ -49,6 +49,9 @@ const FIELDS: [(Item, Read); 32] = [
     }),
     (Item::Os2UsWinDescent, |f| {
         Some(length(f.font.tables().os2().ok()?.us_win_descent()))
+    }),
+    (Item::Os2XAvgCharWidth, |f| {
+        Some(length(f.font.tables().os2().ok()?.x_avg_char_width()))
     }),
     (Item::Os2SxHeight, |f| {
         Some(length(f.font.tables().os2().ok()?.sx_height()?))

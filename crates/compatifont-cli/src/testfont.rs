@@ -10,12 +10,21 @@ use write_fonts::tables::gpos::{
     Class1Record, Class2Record, Gpos, PairPos, PairSet, PairValueRecord, PositionLookup,
     PositionLookupList, ValueRecord,
 };
+use write_fonts::tables::gsub::{
+    Gsub, Ligature, LigatureSet, LigatureSubst, SingleSubst, SubstitutionLookup,
+    SubstitutionLookupList,
+};
 use write_fonts::tables::head::Head;
 use write_fonts::tables::hhea::Hhea;
 use write_fonts::tables::hmtx::{Hmtx, LongMetric};
 use write_fonts::tables::layout::{
     ClassDef, CoverageTable, Feature, FeatureList, FeatureRecord, LangSys, Lookup, LookupFlag,
     Script, ScriptList, ScriptRecord,
+};
+use write_fonts::tables::math::{
+    GlyphAssembly, GlyphPartRecord, Math, MathConstants, MathGlyphConstruction, MathGlyphInfo,
+    MathGlyphVariantRecord, MathItalicsCorrectionInfo, MathKern, MathKernInfo, MathKernInfoRecord,
+    MathTopAccentAttachment, MathValueRecord, MathVariants, PartFlags,
 };
 use write_fonts::tables::maxp::Maxp;
 use write_fonts::tables::name::{Name, NameRecord};
@@ -45,6 +54,7 @@ pub struct TestFont {
     pub units_per_em: u16,
     pub glyphs: Vec<TestGlyph>,
     pub ascender: i16,
+    /// `OS/2.sxHeight`, and also `OS/2.xAvgCharWidth`.
     pub x_height: i16,
     /// Pairs of glyph IDs in a `kern` table, with their values.
     pub kern: Vec<(u16, u16, i16)>,
@@ -65,9 +75,37 @@ pub struct TestFont {
     /// The advance height of every glyph in `vhea` and `vmtx`, with the default vertical
     /// origin of a `VORG` table.
     pub vertical: Option<(u16, i16)>,
-    /// The value of every `MATH` constant and of each glyph's italics correction and top
-    /// accent attachment.
-    pub math: Option<i16>,
+    /// A `MATH` table.
+    pub math: Option<TestMath>,
+    /// A ligature substitution under `liga`: the first and second glyph and the ligature's
+    /// glyph.
+    pub ligature: Option<[u16; 3]>,
+    /// Single substitutions, each under its own feature: the feature, the glyph and its
+    /// replacement.
+    pub forms: Vec<(&'static [u8; 4], u16, u16)>,
+}
+
+/// The values of a test `MATH` table, all for glyph 1 unless said otherwise.
+#[derive(Clone, Copy, Debug)]
+pub struct TestMath {
+    /// The value of some constants, of the least connector overlap, of the italics
+    /// correction and top accent attachment, and of the assembly's italics correction.
+    pub value: i16,
+    /// The advance of the first vertical variant; the second variant is twice as long, and
+    /// the assembly's parts take it as their full advance.
+    pub variant: u16,
+    /// The kern value at the top right corner, below the one correction height.
+    pub kern: i16,
+}
+
+impl Default for TestMath {
+    fn default() -> Self {
+        Self {
+            value: 50,
+            variant: 600,
+            kern: 20,
+        }
+    }
 }
 
 impl Default for TestFont {
@@ -102,6 +140,8 @@ impl Default for TestFont {
             ltsh: None,
             vertical: None,
             math: None,
+            ligature: None,
+            forms: Vec::new(),
         }
     }
 }
@@ -118,7 +158,7 @@ impl TestFont {
             vdmx: Some(7),
             ltsh: Some(1),
             vertical: Some((1000, 880)),
-            math: Some(50),
+            math: Some(TestMath::default()),
             ..Self::default()
         }
     }
@@ -195,8 +235,11 @@ impl TestFont {
         if let Some((advance, origin)) = self.vertical {
             self.add_vertical(&mut builder, advance, origin);
         }
-        if let Some(value) = self.math {
-            builder.add_raw(Tag::new(b"MATH"), math_table(value));
+        if let Some(math) = self.math {
+            builder.add_table(&math_table(math)).expect("MATH builds");
+        }
+        if self.ligature.is_some() || !self.forms.is_empty() {
+            builder.add_table(&self.gsub()).expect("GSUB builds");
         }
         builder.build()
     }
@@ -252,6 +295,7 @@ impl TestFont {
             s_typo_descender: -200,
             us_win_ascent: 900,
             us_win_descent: 250,
+            x_avg_char_width: self.x_height,
             sx_height: Some(self.x_height),
             s_cap_height: Some(700),
             ul_code_page_range_1: Some(1),
@@ -412,15 +456,53 @@ impl TestFont {
             Tag::new(b"kern"),
             Feature::new(None, vec![0]),
         )]);
-        let lang_sys = LangSys::new(vec![0]);
-        let scripts = ScriptList::new(vec![
-            ScriptRecord::new(
-                Tag::new(b"DFLT"),
-                Script::new(Some(lang_sys.clone()), Vec::new()),
-            ),
-            ScriptRecord::new(Tag::new(b"latn"), Script::new(Some(lang_sys), Vec::new())),
-        ]);
-        Gpos::new(scripts, features, lookups)
+        Gpos::new(script_list(1), features, lookups)
+    }
+
+    /// A `GSUB` table with the ligature of `self.ligature` under `liga`, then each single
+    /// substitution of `self.forms` under its own feature.
+    fn gsub(&self) -> Gsub {
+        let glyphs = |ids: &[u16]| ids.iter().map(|&id| GlyphId16::new(id)).collect::<Vec<_>>();
+        let mut lookups = Vec::new();
+        let mut tags = Vec::new();
+        if let Some([first, second, ligature]) = self.ligature {
+            let set = LigatureSet::new(vec![Ligature::new(
+                GlyphId16::new(ligature),
+                glyphs(&[second]),
+            )]);
+            let subtable =
+                LigatureSubst::format_1(CoverageTable::format_1(glyphs(&[first])), vec![set]);
+            lookups.push(SubstitutionLookup::Ligature(Lookup::new(
+                LookupFlag::empty(),
+                vec![subtable],
+            )));
+            tags.push(*b"liga");
+        }
+        for &(tag, glyph, replacement) in &self.forms {
+            let subtable = SingleSubst::format_2(
+                CoverageTable::format_1(glyphs(&[glyph])),
+                glyphs(&[replacement]),
+            );
+            lookups.push(SubstitutionLookup::Single(Lookup::new(
+                LookupFlag::empty(),
+                vec![subtable],
+            )));
+            tags.push(*tag);
+        }
+        let features = FeatureList::new(
+            tags.iter()
+                .zip(0u16..)
+                .map(|(tag, index)| {
+                    FeatureRecord::new(Tag::new(tag), Feature::new(None, vec![index]))
+                })
+                .collect(),
+        );
+        let count = u16::try_from(tags.len()).unwrap_or(0);
+        Gsub::new(
+            script_list(count),
+            features,
+            SubstitutionLookupList::new(lookups),
+        )
     }
 
     /// An `hdmx` table version 0 with the records of `self.hdmx`.
@@ -469,27 +551,80 @@ impl TestFont {
     }
 }
 
-/// A `MATH` table with constants and glyph values all equal to `value`, which gives the
-/// italics correction and top accent attachment of glyph 1.
-fn math_table(value: i16) -> Vec<u8> {
-    let mut constants = signed(&[value, value, value, value]);
-    for _ in 0..51 {
-        constants.extend(signed(&[value, 0]));
-    }
-    constants.extend(signed(&[value]));
-    let constants_at = 10u16;
-    let info_at = constants_at + u16::try_from(constants.len()).unwrap_or(0);
-    let mut table = words(&[1, 0, constants_at, info_at, 0]);
-    table.extend(constants);
-    // MathGlyphInfo: the italics correction at 8 and the top accent attachment at 22, each
-    // 14 bytes long: a coverage offset, a count, one value record, then the coverage.
-    table.extend(words(&[8, 22, 0, 0]));
-    for _ in 0..2 {
-        table.extend(words(&[8, 1]));
-        table.extend(signed(&[value, 0]));
-        table.extend(words(&[1, 1, 1]));
-    }
-    table
+/// A script list for `DFLT`, `latn` and `math`, each with the features `0..features`.
+fn script_list(features: u16) -> ScriptList {
+    let lang_sys = LangSys::new((0..features).collect());
+    let script = |tag: &[u8; 4]| {
+        ScriptRecord::new(
+            Tag::new(tag),
+            Script::new(Some(lang_sys.clone()), Vec::new()),
+        )
+    };
+    ScriptList::new(vec![script(b"DFLT"), script(b"latn"), script(b"math")])
+}
+
+/// A `MATH` table with the values of `math`, for glyph 1: a vertical construction of two
+/// variants and an assembly of two parts, the second an extender; and a horizontal
+/// construction of one variant for glyph 2.
+fn math_table(math: TestMath) -> Math {
+    let record = |value: i16| MathValueRecord::new(FWord::new(value), None);
+    let one = || CoverageTable::format_1(vec![GlyphId16::new(1)]);
+    let constants = MathConstants {
+        script_percent_scale_down: math.value,
+        math_leading: record(math.value),
+        axis_height: record(math.value),
+        radical_degree_bottom_raise_percent: math.value,
+        ..MathConstants::default()
+    };
+    let kern = MathKern::new(vec![record(math.value)], vec![record(math.kern), record(0)]);
+    let info = MathGlyphInfo::new(
+        Some(MathItalicsCorrectionInfo::new(
+            one(),
+            vec![record(math.value)],
+        )),
+        Some(MathTopAccentAttachment::new(
+            one(),
+            vec![record(math.value)],
+        )),
+        Some(one()),
+        Some(MathKernInfo::new(
+            one(),
+            vec![MathKernInfoRecord::new(Some(kern), None, None, None)],
+        )),
+    );
+    let variant = |glyph: u16, advance: u16| {
+        MathGlyphVariantRecord::new(GlyphId16::new(glyph), UfWord::new(advance))
+    };
+    let part = |glyph: u16, flags: PartFlags| {
+        let half = UfWord::new(math.variant / 2);
+        GlyphPartRecord::new(
+            GlyphId16::new(glyph),
+            half,
+            half,
+            UfWord::new(math.variant),
+            flags,
+        )
+    };
+    let assembly = GlyphAssembly::new(
+        record(math.value),
+        vec![
+            part(1, PartFlags::empty()),
+            part(2, PartFlags::EXTENDER_FLAG),
+        ],
+    );
+    let vertical = MathGlyphConstruction::new(
+        Some(assembly),
+        vec![variant(1, math.variant), variant(2, math.variant * 2)],
+    );
+    let horizontal = MathGlyphConstruction::new(None, vec![variant(2, math.variant)]);
+    let variants = MathVariants::new(
+        UfWord::new(u16::try_from(math.value).unwrap_or(0)),
+        Some(one()),
+        Some(CoverageTable::format_1(vec![GlyphId16::new(2)])),
+        vec![vertical],
+        vec![horizontal],
+    );
+    Math::new(constants, info, variants)
 }
 
 /// An entry of a description in TOML, with its items as `"name" = result` lines.

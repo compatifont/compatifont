@@ -247,6 +247,12 @@ result = "differs"
 compared = 4
 differing = 4
 
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 283
+
 [items."OS/2.sxHeight"]
 result = "differs"
 compared = 4
@@ -403,9 +409,9 @@ missing = 4
 
 [items.GSUB]
 result = "differs"
-compared = 879628
-differing = 6880
-largest_difference = 112
+compared = 882040
+differing = 9108
+largest_difference = 549
 
 [items.GSUB.scripts]
 Bopo = "equal"
@@ -419,8 +425,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 879628
-differing = 16775
+compared = 882040
+differing = 19103
 largest_difference = 1700
 
 [items.GPOS.scripts]
@@ -430,7 +436,7 @@ Cyrl = "differs"
 Grek = "differs"
 Hebr = "differs"
 Latn = "differs"
-Zinh = "equal"
+Zinh = "differs"
 Zyyy = "differs"
 
 [items.MATH]

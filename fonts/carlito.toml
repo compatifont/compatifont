@@ -77,6 +77,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.usWinAscent" = "equal"
 "OS/2.usWinDescent" = "equal"
 "VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "differs"
 "OS/2.sxHeight" = "differs"
 "OS/2.sCapHeight" = "differs"
 "post.underlinePosition" = "differs"

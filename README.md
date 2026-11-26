@@ -40,7 +40,7 @@ cargo install --path crates/compatifont-cli
 
 | Command | What it does |
 |---|---|
-| `compatifont check fonts/carlito.toml --family Calibri --described <folder> --matched calibri.ttf calibrib.ttf --out checks/<name>.toml` | measures all 47 items, writes the check to `checks/`, and prints the entry for the description |
+| `compatifont check fonts/carlito.toml --family Calibri --described <folder> --matched calibri.ttf calibrib.ttf --out checks/<name>.toml` | measures all 48 items, writes the check to `checks/`, and prints the entry for the description |
 | `compatifont verify fonts/carlito.toml <folder>` | checks that the files have the names, version, weight, style and SHA-256 of the description |
 | `compatifont validate` | checks every description and check, and that each measured entry lists its check's results |
 | `compatifont export fontconfig` | writes fontconfig aliases from the descriptions |
