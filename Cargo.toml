@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/compatifont", "crates/compatifont-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/osolmaz/compatifont"
+
+[workspace.dependencies]
+compatifont = { path = "crates/compatifont", version = "0.1.0" }
+clap = { version = "4.6.10", features = ["derive"] }
+harfrust = "0.16.1"
+read-fonts = "0.47.0"
+serde = { version = "1.0.229", features = ["derive"] }
+sha2 = "0.11.2"
+skrifa = "0.50.0"
+toml = "1.2.3"
+unicode-script = "0.5.9"
+write-fonts = "0.56.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cognitive_complexity = "warn"
+unwrap_used = "warn"
+expect_used = "warn"

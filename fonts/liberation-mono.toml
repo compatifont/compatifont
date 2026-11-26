@@ -10,6 +10,8 @@ filename = "LiberationMono-Regular.ttf"
 subfamily_name = "Regular"
 full_name = "Liberation Mono"
 post_script_name = "LiberationMono"
+weight = 400
+style = "normal"
 sha256 = "f2b83c763e8afd21709333370bed4774337fae82267937e2b5aea7e2fbd922c1"
 
 [[fonts]]
@@ -17,6 +19,8 @@ filename = "LiberationMono-Bold.ttf"
 subfamily_name = "Bold"
 full_name = "Liberation Mono Bold"
 post_script_name = "LiberationMono-Bold"
+weight = 700
+style = "normal"
 sha256 = "bd62a0672d0b9b6710b01df434c80ad54fa5f0835207eb7b17b7a761463067bb"
 
 [[fonts]]
@@ -24,6 +28,8 @@ filename = "LiberationMono-Italic.ttf"
 subfamily_name = "Italic"
 full_name = "Liberation Mono Italic"
 post_script_name = "LiberationMono-Italic"
+weight = 400
+style = "italic"
 sha256 = "605c01c711b44480a7508d349dfbf3264e81fa43d69e61cfa7d10b86e764c4d1"
 
 [[fonts]]
@@ -31,6 +37,8 @@ filename = "LiberationMono-BoldItalic.ttf"
 subfamily_name = "Bold Italic"
 full_name = "Liberation Mono Bold Italic"
 post_script_name = "LiberationMono-BoldItalic"
+weight = 700
+style = "italic"
 sha256 = "79451f3c09fe25116098853b7a2ca6e2436220ccc11af022979adbcf195be130"
 
 [[compatible_with]]
@@ -41,3 +49,59 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 
 [compatible_with.items]
 "hmtx.advanceWidth" = "equal"
+
+[[compatible_with]]
+family_name = "Courier New"
+version = "6.95"
+basis = "check"
+reference = "checks/liberation-mono-2.1.5--courier-new-6.95.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "differs"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "differs"
+"LTSH" = "absent"
+"gasp" = "differs"
+"kern" = "absent"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "differs"
+"OS/2.sxHeight" = "differs"
+"OS/2.sCapHeight" = "differs"
+"post.underlinePosition" = "differs"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "differs"
+"OS/2.ulCodePageRange" = "differs"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 2180 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"

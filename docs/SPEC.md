@@ -14,6 +14,8 @@ which of its values and tables give the same result as the other font's.
 - **Item:** one value or table of a font that two fonts can share, named as OpenType names it,
   such as `hhea.ascender` or `GPOS.kern`.
 - **Result:** what holds for one item between the described font and the matched font.
+- **Level:** a name for a set of items that are all equal. Readers compute it; files never store
+  it.
 - **Basis:** why a description claims its results: the maker says so, a known list says so, or a
   check measured them.
 - **Check:** a file that records what was measured for one described font and one version of one
@@ -24,11 +26,10 @@ which of its values and tables give the same result as the other font's.
 | What | Named as in |
 |---|---|
 | tables and their fields | the OpenType specification (ISO/IEC 14496-22): `hhea.lineGap`, `OS/2.sTypoAscender` |
-| OpenType features | OpenType feature tags: `kern`, `mark`, `liga`, `init` |
 | names in a font | OpenType name IDs: family name, subfamily name, full name, PostScript name, version |
 | scripts | ISO 15924 codes, as Unicode and CSS use them: `Latn`, `Arab` |
 | licenses | SPDX license expressions |
-| file and family keys | Fontist formulas and Google Fonts metadata, where they agree: `family_name`, `full_name`, `post_script_name`, `filename`, `spdx_license`, `homepage` |
+| file and family keys | Fontist formulas and Google Fonts metadata, where they agree: `family_name`, `full_name`, `post_script_name`, `filename`, `weight`, `style`, `spdx_license`, `homepage` |
 
 ## Description
 
@@ -49,6 +50,8 @@ filename = "LiberationSans-Regular.ttf"
 subfamily_name = "Regular"
 full_name = "Liberation Sans"
 post_script_name = "LiberationSans"
+weight = 400
+style = "normal"
 sha256 = "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8"
 
 [[compatible_with]]
@@ -67,9 +70,9 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 |---|---|---|
 | `format` | yes | `1` |
 | `family_name` | yes | the typographic family name in the font files (name ID 16, else 1) |
-| `version` | yes | the version in the font files (name ID 5, without the word "Version") |
+| `version` | yes | the version in the font files (name ID 5, without the word "Version" and anything after the number) |
 | `fonts` | yes | one entry for each font file of the family |
-| `compatible_with` | yes | one entry for each matched font |
+| `compatible_with` | yes | one entry for each claim or check about a matched font |
 | `spdx_license` | no | an SPDX license expression |
 | `homepage` | no | where the family is published |
 | `fontist_formula` | no | the name of the family's Fontist formula, for programs that install fonts with Fontist |
@@ -82,6 +85,8 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 | `subfamily_name` | yes | the typographic subfamily name (name ID 17, else 2) |
 | `full_name` | yes | name ID 4 |
 | `post_script_name` | yes | name ID 6 |
+| `weight` | yes | `OS/2.usWeightClass` |
+| `style` | yes | `"italic"` when bit 0 of `OS/2.fsSelection` is set, else `"normal"` |
 | `sha256` | yes | the SHA-256 of the file, in lowercase hexadecimal |
 
 ### `[[compatible_with]]`
@@ -89,64 +94,138 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 | Key | Required | Value |
 |---|---|---|
 | `family_name` | yes | the matched font's family |
-| `version` | no | the matched font's version for which the results hold; without it, they hold for every version that the basis covers |
+| `version` | for `check` | the matched font's version for which the results hold; without it, they hold for every version that the basis covers |
 | `subfamilies` | yes | which subfamily of the described font replaces which of the matched font |
 | `scripts` | no | ISO 15924 codes that limit every result to those scripts' characters |
 | `basis` | yes | `maker`, `list` or `check` |
 | `reference` | yes | for `maker` and `list`, the address of the statement or the list; for `check`, the path of the check file |
 | `items` | yes | the results, one per item; an item that is not listed is unchecked |
 
+A description can have several entries for one matched font: a maker's claim, and a check for each
+version that was measured. An entry with basis `check` lists exactly the results of its check
+(for the scripts of `scripts`, when given).
+
 ## Items
 
-Each item is compared for the subfamilies that `subfamilies` pairs, and for the characters that
-both fonts map (or the characters of `scripts`). Lengths are compared in units of the em, so two
-fonts with different `head.unitsPerEm` can still be equal.
+The set of items is closed. Each item is compared for the subfamilies that `subfamilies` pairs.
+Lengths are compared in units of the matched font's em, so two fonts with different
+`head.unitsPerEm` can still be equal: a described length is equal when it is the matched length
+rounded to the described font's units, the nearest value that the described font can hold.
 
 | Group | Items |
 |---|---|
 | Widths | `hmtx.advanceWidth` |
-| Widths at small sizes | `hdmx`, `LTSH`, `gasp`, and the hinting that changes advances (`fpgm`, `prep`, `glyf` instructions) |
+| Glyph bounds | `glyf.xMin`, `glyf.yMin`, `glyf.xMax`, `glyf.yMax` |
+| Small sizes | `hdmx`, `LTSH`, `gasp` |
 | Kerning | `kern`, `GPOS.kern` |
 | Line | `hhea.ascender`, `hhea.descender`, `hhea.lineGap`, `OS/2.sTypoAscender`, `OS/2.sTypoDescender`, `OS/2.sTypoLineGap`, `OS/2.usWinAscent`, `OS/2.usWinDescent`, `VDMX` |
 | Placement | `OS/2.sxHeight`, `OS/2.sCapHeight`, `post.underlinePosition`, `post.underlineThickness`, `OS/2.yStrikeoutPosition`, `OS/2.yStrikeoutSize`, `OS/2.ySubscriptXSize`, `OS/2.ySubscriptYSize`, `OS/2.ySubscriptXOffset`, `OS/2.ySubscriptYOffset`, `OS/2.ySuperscriptXSize`, `OS/2.ySuperscriptYSize`, `OS/2.ySuperscriptXOffset`, `OS/2.ySuperscriptYOffset` |
-| Style | `OS/2.usWeightClass`, `OS/2.usWidthClass`, `post.italicAngle`, `post.isFixedPitch` |
+| Style | `OS/2.usWeightClass`, `OS/2.usWidthClass`, `OS/2.fsSelection`, `OS/2.panose`, `OS/2.ulCodePageRange`, `post.italicAngle`, `post.isFixedPitch` |
 | Characters | `cmap` |
-| Shaping | `GSUB`, and one item per feature, such as `GSUB.liga` or `GSUB.init`; `GPOS.mark`, `GPOS.mkmk` |
+| Shaping | `GSUB`, `GPOS` |
 | Special tables | `MATH`, `vhea`, `vmtx`, `VORG` |
 
-`GSUB` and its features compare the glyph sequence that shaping gives, as character results;
-glyph IDs and glyph names never have to agree. `GPOS` features compare the positions that
-shaping gives.
+What each item compares:
+
+- **Character items** compare one value for each character that both fonts map: the groups
+  Widths, Glyph bounds, Kerning, Characters and Shaping, and `hdmx`, `LTSH`, `vmtx` and `VORG`.
+  Their results can differ by script.
+- `glyf.*`: the bounds of all points of the glyph's outline, off-curve points too.
+- `hdmx`: each character's advance in whole pixels at each size of the check's range: from the
+  font's `hdmx` record for that size, else from its outline hinted by the TrueType instructions
+  for a bi-level target.
+- `LTSH`: each glyph's `yPels`, in pixels. `gasp` and `VDMX` compare their records.
+- `kern`: the sum of the values of the horizontal format 0 subtables, for each pair of characters
+  that either font's table lists.
+- `GPOS.kern`: the placements and advances that the pair positioning lookups of the feature `kern`
+  give each pair of characters that either font's lookups cover.
+- `GSUB` and `GPOS` shape short samples with each font's default features: each character alone
+  and three times in a row, each ordered pair of the letters of a script with at most 400 letters,
+  and each script's first letter with each mark. `GSUB` compares which glyph each cluster gets: a
+  character's own glyph, or another glyph and its advance. Glyph IDs and glyph names never have
+  to agree. `GPOS` compares the positions of the glyphs when `GSUB` gave the same glyphs.
+- `MATH`: the 56 constants, and each character's italics correction and top accent attachment.
+- `vhea`: its ascender, descender and line gap.
+- Fields compare their value: lengths after scaling, numbers and bits exactly.
 
 ## Results
 
 | Result | Meaning |
 |---|---|
-| `"equal"` | the same value or the same shaping result |
+| `"equal"` | the same value or the same shaping result in every place |
 | `{ result = "within", tolerance = N }` | differs by at most N units of the matched font's em |
-| `"differs"` | differs by more |
+| `"differs"` | differs by more, or one font lacks the item |
 | `"absent"` | neither font has the item |
 | `{ result = "subset", missing = N }` | for `cmap`: the described font lacks N characters that the matched font maps |
 | `{ result = "superset", extra = N }` | for `cmap`: the described font maps N characters more |
 
-Any result can also carry `scripts = [...]`, which limits that one result to those scripts.
-
 ## Levels
 
-A level is a name for a set of equal items. Readers compute levels from `items`; a description
-never stores one.
+Readers compute levels from `items`; a description never stores one.
 
 | Level | Every one of these items is `equal` or `absent` |
 |---|---|
 | `widths` | `hmtx.advanceWidth` |
-| `layout` | the groups Widths, Widths at small sizes, Kerning, Line, Placement and Shaping, and `cmap` is `equal` or `superset` |
+| `layout` | the groups Widths, Small sizes, Kerning, Line, Placement and Shaping, and `cmap` is `equal` or `superset` |
+
+## Check
+
+A check is a TOML file in `checks/`, named
+`<described family>-<version>--<matched family>-<version>.toml` in lowercase with hyphens. The
+checker writes it; nobody edits it by hand. A shortened example, with one of four subfamilies and
+one of 47 items:
+
+```toml
+format = 1
+checker = "compatifont 0.1.0"
+ppem = { first = 6, last = 72 }
+tolerance = 0
+
+[described]
+family_name = "Carlito"
+version = "1.104"
+fonts = [{ subfamily_name = "Regular", filename = "Carlito-Regular.ttf", sha256 = "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595" }]
+
+[matched]
+family_name = "Calibri"
+version = "6.27"
+fonts = [{ subfamily_name = "Regular", filename = "calibri.ttf", sha256 = "57e93ff143572bcc092c1f56202d43ddc07bb119aa104c6d7af163470fb551f6" }]
+
+[subfamilies]
+Regular = "Regular"
+
+[items."hmtx.advanceWidth"]
+result = "differs"
+compared = 8448
+differing = 11
+largest_difference = 395
+
+[items."hmtx.advanceWidth".scripts]
+Latn = "differs"
+Grek = "equal"
+```
+
+| Key | Value |
+|---|---|
+| `checker` | the program and version that measured |
+| `ppem` | the sizes, in pixels per em, at which `hdmx` was compared |
+| `tolerance` | the largest difference, in units of the matched font's em, that counts as `within` |
+| `described`, `matched` | each family's name and version, and each compared file's subfamily, name and SHA-256 |
+| `subfamilies` | the pairs of subfamilies that were compared |
+| `items` | for each item: its result, the number of places compared and differing, the largest difference in units of the matched font's em, and for character items the result for each script |
+
+All faces of one matched family in a check have one version. A family whose faces have two
+versions takes two checks.
 
 ## Rules
 
 - A reader refuses an unknown key, an unknown item, an unknown result, and a `format` that it does
   not know.
-- `family_name`, `version` and each entry of `fonts` must equal the files. A check verifies them;
-  they are in the description so that a program can choose a font before it has the files.
+- `family_name`, `version` and each entry of `fonts` must equal the files; `compatifont verify`
+  checks them. They are in the description so that a program can choose a font before it has the
+  files.
+- An entry with basis `check` must list exactly the results of its check; `compatifont validate`
+  checks this.
 - A check stores results and counts, with the version and SHA-256 of both fonts. It never stores a
   copy of either font's values, tables or outlines.
 
@@ -154,14 +233,27 @@ never stores one.
 
 This part is a recommendation. When a document asks for a family that the program cannot use:
 
-1. Collect every described font with a `[[compatible_with]]` entry for that family.
-2. Rank them by level, `layout` before `widths`, then by the number of `equal` items.
-3. Among equal ranks, take one whose `version` equals the version of the matched font that the
-   document was made with, when the program knows it.
-4. A user's own choice comes before this ranking.
+1. Collect every `[[compatible_with]]` entry for that family. When a description has an entry with
+   basis `check` for the version of the matched font that the document was made with, that entry
+   replaces the description's other entries for the family: a measurement comes before a claim.
+2. Rank the entries by level, `layout` before `widths` before none, then by the number of `equal`
+   items, then an entry for the document's version before one for another version.
+3. A user's own choice comes before this ranking.
 
-## Planned
+## Commands
 
-- **Checks:** files in `checks/`, in their own format, written by the checker.
-- **The checker:** a command that compares two fonts item by item and writes a check.
-- **Exports:** fontconfig aliases and CSS font lists made from the descriptions.
+The `compatifont` command, in `crates/compatifont-cli`:
+
+| Command | What it does |
+|---|---|
+| `compatifont validate [ROOT]` | reads every description and check, and checks each entry with basis `check` against its check |
+| `compatifont verify DESCRIPTION FOLDER` | checks the names, version, weight, style and SHA-256 of the description's files in FOLDER |
+| `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--ppem 6-72] [--tolerance 0] [--out PATH]` | measures every item, writes the check, and prints the entry to paste into the description |
+| `compatifont export fontconfig [--level widths] [ROOT]` | writes a fontconfig file with an `<alias binding="same">` for each matched font that an entry reaches the level for |
+
+A file of a collection is named with `#N` after it, such as `cambria.ttc#0`. Exit code 1 means
+that files disagree with a description or a check; exit code 2 means unreadable input or wrong
+arguments.
+
+CSS has no export: CSS can name a fallback family, but it cannot make one family stand for
+another without hiding a family that is installed.

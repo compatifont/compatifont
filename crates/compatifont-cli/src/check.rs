@@ -1,0 +1,346 @@
+//! `compatifont check`: compares a described font with a matched font and writes the check.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::path::PathBuf;
+
+use compatifont::{
+    Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, PpemRange, items_block,
+};
+
+use crate::face::Face;
+use crate::measure::{Pair, measure_all};
+use crate::{Failure, repository};
+
+/// The arguments of `compatifont check`.
+#[derive(clap::Args)]
+pub struct Request {
+    /// The description of the described font.
+    description: PathBuf,
+    /// The matched font's family; the description's entry for it gives the pairs of
+    /// subfamilies, else equal subfamily names pair. Only the pairs whose matched face is in
+    /// `--matched` are compared, so one family with faces of two versions takes two checks.
+    #[arg(long)]
+    family: String,
+    /// The folder of the described font's files.
+    #[arg(long)]
+    described: PathBuf,
+    /// The matched font's files, each with `#N` after it for the N-th face of a collection.
+    /// Faces of other families are left out.
+    #[arg(long, required = true, num_args = 1..)]
+    matched: Vec<String>,
+    /// The sizes in pixels per em at which to compare advances in whole pixels.
+    #[arg(long, default_value = "6-72", value_parser = parse_ppem)]
+    ppem: PpemRange,
+    /// The largest difference, in units of the matched font's em, that counts as within.
+    #[arg(long, default_value_t = 0)]
+    tolerance: u32,
+    /// The file to write the check to; without it, the check goes to the standard output.
+    #[arg(long)]
+    out: Option<PathBuf>,
+}
+
+/// Reads `first-last` as a range of sizes.
+fn parse_ppem(text: &str) -> Result<PpemRange, String> {
+    let (first, last) = text.split_once('-').unwrap_or((text, text));
+    let number = |part: &str| {
+        part.parse::<u16>()
+            .map_err(|_| format!("{text:?} is no range of sizes such as 6-72"))
+    };
+    let range = PpemRange {
+        first: number(first)?,
+        last: number(last)?,
+    };
+    if range.first == 0 || range.first > range.last {
+        return Err(format!("{text:?} must run from at least 1 up"));
+    }
+    Ok(range)
+}
+
+/// Which subfamily of the described font replaces which of the matched font.
+fn subfamilies(
+    description: &Description,
+    family: &str,
+    matched: &BTreeMap<String, Face>,
+) -> BTreeMap<String, String> {
+    let entry = description
+        .compatible_with
+        .iter()
+        .find(|entry| entry.family_name.eq_ignore_ascii_case(family));
+    let pairs = match entry {
+        Some(entry) => entry.subfamilies.clone(),
+        None => description
+            .fonts
+            .iter()
+            .map(|font| (font.subfamily_name.clone(), font.subfamily_name.clone()))
+            .collect(),
+    };
+    pairs
+        .into_iter()
+        .filter(|(_, matched_subfamily)| matched.contains_key(matched_subfamily))
+        .collect()
+}
+
+/// The matched faces of `family` in `specs`, by subfamily.
+fn matched_faces(specs: &[String], family: &str) -> Result<BTreeMap<String, Face>, Failure> {
+    let mut faces = BTreeMap::new();
+    for spec in specs {
+        let face = Face::read(spec)?;
+        if face.family_name.eq_ignore_ascii_case(family) {
+            faces.insert(face.subfamily_name.clone(), face);
+        }
+    }
+    let versions: std::collections::BTreeSet<&str> =
+        faces.values().map(|face| face.version.as_str()).collect();
+    match versions.len() {
+        0 => Err(Failure::usage(format!(
+            "no file of --matched is a face of {family}"
+        ))),
+        1 => Ok(faces),
+        _ => Err(Failure::usage(format!(
+            "the faces of {family} have several versions: {versions:?}"
+        ))),
+    }
+}
+
+/// Reads the described face of `subfamily` and checks its SHA-256 against the description.
+fn described_face(
+    request: &Request,
+    description: &Description,
+    subfamily: &str,
+) -> Result<Face, Failure> {
+    let font = description.font(subfamily).ok_or_else(|| {
+        Failure::usage(format!(
+            "{} has no subfamily {subfamily}",
+            description.family_name
+        ))
+    })?;
+    let face = Face::read(&request.described.join(&font.filename).to_string_lossy())?;
+    if face.sha256 != font.sha256.as_str() {
+        return Err(Failure::disagree(&[format!(
+            "{}: the file's SHA-256 is not the description's",
+            font.filename
+        )]));
+    }
+    Ok(face)
+}
+
+fn checked(face: &Face) -> Result<CheckedFont, Failure> {
+    Ok(CheckedFont {
+        subfamily_name: face.subfamily_name.clone(),
+        filename: face.label.clone(),
+        sha256: compatifont::Sha256::new(&face.sha256)
+            .map_err(|error| Failure::input(error.to_string()))?,
+    })
+}
+
+/// Runs the check of `request`.
+pub fn run(request: &Request) -> Result<String, Failure> {
+    let description = repository::description(&request.description)?;
+    let matched = matched_faces(&request.matched, &request.family)?;
+    let pairs_of_subfamilies = subfamilies(&description, &request.family, &matched);
+    let mut faces = Vec::new();
+    for (described, matched_subfamily) in &pairs_of_subfamilies {
+        faces.push((
+            described_face(request, &description, described)?,
+            &matched[matched_subfamily],
+        ));
+    }
+    if faces.is_empty() {
+        return Err(Failure::usage(format!(
+            "no subfamily of {} pairs with one of {}",
+            description.family_name, request.family
+        )));
+    }
+    let pairs: Vec<Pair<'_>> = faces
+        .iter()
+        .map(|(described, matched)| Pair::new(described, matched))
+        .collect();
+    let items = measure_all(&pairs, request.ppem, request.tolerance);
+    let first_matched = faces[0].1;
+    let check = Check {
+        format: FORMAT,
+        checker: format!("compatifont {}", env!("CARGO_PKG_VERSION")),
+        ppem: request.ppem,
+        tolerance: request.tolerance,
+        described: CheckedFamily {
+            family_name: description.family_name.clone(),
+            version: description.version.clone(),
+            fonts: faces
+                .iter()
+                .map(|(described, _)| checked(described))
+                .collect::<Result<_, _>>()?,
+        },
+        matched: CheckedFamily {
+            family_name: first_matched.family_name.clone(),
+            version: first_matched.version.clone(),
+            fonts: faces
+                .iter()
+                .map(|(_, matched)| checked(matched))
+                .collect::<Result<_, _>>()?,
+        },
+        subfamilies: pairs_of_subfamilies,
+        items,
+    };
+    let text = check
+        .to_toml()
+        .map_err(|error| Failure::input(error.to_string()))?;
+    let Some(out) = &request.out else {
+        return Ok(text);
+    };
+    std::fs::write(out, &text)
+        .map_err(|error| Failure::input(format!("{}: {error}", out.display())))?;
+    let results = check.results(None);
+    let level = Level::of(&results).map_or("no level", Level::name);
+    let subfamilies: Vec<String> = check
+        .subfamilies
+        .iter()
+        .map(|(described, matched)| format!("{described:?} = {matched:?}"))
+        .collect();
+    let mut report = format!(
+        "wrote {out}; level: {level}\n\n[[compatible_with]]\nfamily_name = {family:?}\n\
+         version = {version:?}\nbasis = \"check\"\nreference = {reference:?}\n\
+         subfamilies = {{ {subfamilies} }}\n\n[compatible_with.items]\n",
+        out = out.display(),
+        family = check.matched.family_name,
+        version = check.matched.version,
+        reference = out.to_string_lossy(),
+        subfamilies = subfamilies.join(", "),
+    );
+    let _ = write!(report, "{}", items_block(&results));
+    Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testfont::{TestFont, entry, folder};
+
+    /// A folder with the described font, its description, and a matched font of the family
+    /// "Other Sans" in `matched/`.
+    fn setup(test: &str, matched: &TestFont) -> (PathBuf, Request) {
+        let root = folder(test);
+        for sub in ["fonts", "checks", "files", "matched"] {
+            std::fs::create_dir_all(root.join(sub)).unwrap();
+        }
+        let described = TestFont::full();
+        let sha256 = described.write(&root.join("files"));
+        let reference = "checks/test-sans-other-sans.toml";
+        let description = described.description(&sha256)
+            + &entry("Other Sans", "list", reference, "\"cmap\" = \"equal\"\n");
+        std::fs::write(root.join("fonts/test-sans.toml"), description).unwrap();
+        matched.write(&root.join("matched"));
+        let request = Request {
+            description: root.join("fonts/test-sans.toml"),
+            family: "Other Sans".to_owned(),
+            described: root.join("files"),
+            matched: vec![
+                root.join("matched")
+                    .join(matched.file_name())
+                    .to_string_lossy()
+                    .into_owned(),
+            ],
+            ppem: PpemRange { first: 8, last: 9 },
+            tolerance: 0,
+            out: Some(root.join(reference)),
+        };
+        (root, request)
+    }
+
+    fn other() -> TestFont {
+        TestFont {
+            family: "Other Sans",
+            ..TestFont::full()
+        }
+    }
+
+    #[test]
+    fn a_check_of_equal_fonts_reaches_the_layout_level() {
+        let (_, request) = setup("check-equal", &other());
+        let report = run(&request).unwrap();
+        assert!(report.starts_with("wrote "), "{report}");
+        assert!(report.contains("level: layout"), "{report}");
+        let check =
+            Check::from_toml(&std::fs::read_to_string(request.out.as_ref().unwrap()).unwrap())
+                .unwrap();
+        assert_eq!(check.matched.family_name, "Other Sans");
+        assert_eq!(check.described.fonts[0].filename, "TestSans-Regular.ttf");
+        assert!(
+            check
+                .results(None)
+                .values()
+                .all(|result| *result == compatifont::ItemResult::Equal)
+        );
+        let printed = run(&Request {
+            out: None,
+            ..request
+        })
+        .unwrap();
+        assert!(printed.starts_with("format = 1"), "{printed}");
+    }
+
+    #[test]
+    fn a_check_needs_a_matched_face_of_the_family() {
+        let (_, request) = setup("check-family", &TestFont::full());
+        let failure = run(&request).err().unwrap();
+        assert_eq!(failure.code, 2);
+        assert!(
+            failure
+                .message
+                .contains("no file of --matched is a face of Other Sans"),
+            "{}",
+            failure.message
+        );
+    }
+
+    #[test]
+    fn a_check_refuses_a_described_file_with_another_sha256() {
+        let (root, request) = setup("check-sha", &other());
+        TestFont {
+            weight: 500,
+            ..TestFont::full()
+        }
+        .write(&root.join("files"));
+        let failure = run(&request).err().unwrap();
+        assert_eq!(failure.code, 1);
+        assert!(failure.message.contains("SHA-256"), "{}", failure.message);
+    }
+
+    #[test]
+    fn a_check_refuses_matched_faces_of_several_versions() {
+        let (root, mut request) = setup("check-versions", &other());
+        let bold = TestFont {
+            subfamily: "Bold",
+            version: "2.000",
+            ..other()
+        };
+        bold.write(&root.join("matched"));
+        request.matched.push(
+            root.join("matched")
+                .join(bold.file_name())
+                .to_string_lossy()
+                .into_owned(),
+        );
+        let failure = run(&request).err().unwrap();
+        assert!(
+            failure.message.contains("several versions"),
+            "{}",
+            failure.message
+        );
+    }
+
+    #[test]
+    fn reads_ranges_of_sizes() {
+        assert_eq!(parse_ppem("6-72"), Ok(PpemRange { first: 6, last: 72 }));
+        assert_eq!(
+            parse_ppem("12"),
+            Ok(PpemRange {
+                first: 12,
+                last: 12
+            })
+        );
+        assert!(parse_ppem("0-5").is_err());
+        assert!(parse_ppem("9-8").is_err());
+        assert!(parse_ppem("a-b").is_err());
+    }
+}

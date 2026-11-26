@@ -1,0 +1,405 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[ppem]
+first = 6
+last = 72
+
+[described]
+family_name = "Caladea"
+version = "1.001"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "Caladea-Bold.ttf"
+sha256 = "ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "Caladea-BoldItalic.ttf"
+sha256 = "ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "Caladea-Italic.ttf"
+sha256 = "4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb"
+
+[matched]
+family_name = "Cambria"
+version = "6.98"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "cambriab.ttf"
+sha256 = "6685c657a7e292083e28f19bbf1a1e90509ce3e1130dbc4ed1c62ba3f9140543"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "cambriaz.ttf"
+sha256 = "fa90f376ad37f308a819b341c8185f788d30a1012829278592eab45a41818d1a"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "cambriai.ttf"
+sha256 = "6905f0ac846d1ec4326cd14a46cb7379204940aa293b098ee4c1a69723bbd165"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+
+[items."hmtx.advanceWidth"]
+result = "differs"
+compared = 1292
+differing = 981
+largest_difference = 778
+
+[items."hmtx.advanceWidth".scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 1292
+differing = 1242
+largest_difference = 496
+
+[items."glyf.xMin".scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 1292
+differing = 910
+largest_difference = 442
+
+[items."glyf.yMin".scripts]
+Grek = "equal"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 1292
+differing = 1246
+largest_difference = 596
+
+[items."glyf.xMax".scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 1292
+differing = 1109
+largest_difference = 563
+
+[items."glyf.yMax".scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "differs"
+compared = 86564
+differing = 38707
+largest_difference = 27
+
+[items.hdmx.scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "differs"
+compared = 9
+differing = 6
+
+[items.kern]
+result = "differs"
+compared = 48615
+differing = 48153
+largest_difference = 300
+
+[items.kern.scripts]
+Latn = "differs"
+Zyyy = "differs"
+
+[items."GPOS.kern"]
+result = "differs"
+compared = 223787
+differing = 21878
+largest_difference = 240
+
+[items."GPOS.kern".scripts]
+Latn = "differs"
+Zyyy = "differs"
+
+[items."hhea.ascender"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 103
+
+[items."hhea.descender"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 57
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 251
+
+[items."OS/2.sTypoDescender"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 57
+
+[items."OS/2.sTypoLineGap"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 353
+
+[items."OS/2.usWinAscent"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 205
+
+[items."OS/2.usWinDescent"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 57
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."post.underlinePosition"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 49
+
+[items."post.underlineThickness"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 54
+
+[items."OS/2.yStrikeoutPosition"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 84
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 103
+
+[items."OS/2.ySubscriptYSize"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 103
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 49
+
+[items."OS/2.ySuperscriptXSize"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 103
+
+[items."OS/2.ySuperscriptYSize"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 103
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "differs"
+compared = 3
+differing = 2
+largest_difference = 113
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "differs"
+compared = 3
+differing = 3
+largest_difference = 214
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "differs"
+compared = 3
+differing = 3
+
+[items."OS/2.panose"]
+result = "differs"
+compared = 3
+differing = 2
+
+[items."OS/2.ulCodePageRange"]
+result = "differs"
+compared = 3
+differing = 3
+
+[items."post.italicAngle"]
+result = "differs"
+compared = 3
+differing = 2
+largest_difference = 4
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 5671
+compared = 6966
+differing = 5671
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 282
+
+[items.cmap.scripts.Bopo]
+result = "subset"
+missing = 6
+
+[items.cmap.scripts.Copt]
+result = "subset"
+missing = 42
+
+[items.cmap.scripts.Cyrl]
+result = "subset"
+missing = 918
+
+[items.cmap.scripts.Grek]
+result = "subset"
+missing = 1098
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 2347
+
+[items.cmap.scripts.Zinh]
+result = "subset"
+missing = 348
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 630
+
+[items.cmap.scripts.Zzzz]
+result = "superset"
+extra = 3
+
+[items.GSUB]
+result = "differs"
+compared = 210750
+differing = 306
+
+[items.GSUB.scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 210750
+differing = 20295
+largest_difference = 224
+
+[items.GPOS.scripts]
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0
