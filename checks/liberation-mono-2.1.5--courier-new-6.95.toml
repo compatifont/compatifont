@@ -362,8 +362,8 @@ missing = 4
 
 [items.GSUB]
 result = "differs"
-compared = 880624
-differing = 47084
+compared = 8302716
+differing = 7462748
 largest_difference = 1229
 
 [items.GSUB.scripts]
@@ -377,8 +377,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 880624
-differing = 30423
+compared = 8302716
+differing = 7061417
 largest_difference = 1700
 
 [items.GPOS.scripts]

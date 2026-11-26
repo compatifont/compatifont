@@ -8,6 +8,8 @@ use harfrust::{Buffer, Feature, Script, ShapeOptions, ShaperFont};
 use read_fonts::TableProvider;
 use read_fonts::tables::gsub::{LigatureSubst, SubstitutionSubtables};
 use read_fonts::types::{GlyphId, Tag};
+use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
+use unicode_script::UnicodeScript;
 
 use super::{Difference, Pair, Tallies, script_of, script_of_text};
 use crate::face::Face;
@@ -38,12 +40,42 @@ impl Sample {
     }
 }
 
-/// Measures the shaping items of `pair`.
+/// The most characters of a ligature that takes two marks in its samples; a longer one takes one
+/// mark at a time, as its pairs of places would multiply the samples many times.
+const MOST_PARTS_FOR_TWO_MARKS: usize = 4;
+
+/// The most threads that shape the samples of one pair.
+const MOST_THREADS: usize = 8;
+
+/// Measures the shaping items of `pair`, the samples split among threads.
 pub fn measure(pair: &Pair<'_>, tallies: &mut Tallies) {
+    let samples = samples(pair);
+    let threads = std::thread::available_parallelism()
+        .map_or(1, std::num::NonZero::get)
+        .min(MOST_THREADS);
+    let chunk = samples.len().div_ceil(threads).max(1);
+    std::thread::scope(|scope| {
+        let running: Vec<_> = samples
+            .chunks(chunk)
+            .map(|part| scope.spawn(move || measure_samples(pair, part)))
+            .collect();
+        for thread in running {
+            // A shaping thread panics only on a fault of this program; pass it on.
+            match thread.join() {
+                Ok(part) => tallies.merge(&part),
+                Err(panic) => std::panic::resume_unwind(panic),
+            }
+        }
+    });
+}
+
+/// The shaping tallies of `samples`.
+fn measure_samples(pair: &Pair<'_>, samples: &[Sample]) -> Tallies {
+    let mut tallies = Tallies::default();
     let (mut described, mut matched) = (Shaper::new(pair.described), Shaper::new(pair.matched));
-    for sample in samples(pair) {
+    for sample in samples {
         let script = script_of_text(&sample.text);
-        let (d, m) = (described.shape(&sample), matched.shape(&sample));
+        let (d, m) = (described.shape(sample), matched.shape(sample));
         let (gsub, gpos) = match (d, m) {
             (Some(d), Some(m)) => compare(pair, &d, &m),
             (None, None) => (Difference::Size(0.0), Difference::Size(0.0)),
@@ -52,6 +84,7 @@ pub fn measure(pair: &Pair<'_>, tallies: &mut Tallies) {
         tallies.record(Item::Gsub, script, gsub);
         tallies.record(Item::Gpos, script, gpos);
     }
+    tallies
 }
 
 /// The samples, each once: each shared character alone and three times in a row, which
@@ -60,7 +93,11 @@ pub fn measure(pair: &Pair<'_>, tallies: &mut Tallies) {
 /// script with each mark (script `Zinh`); each sequence of shared characters that a ligature
 /// substitution of either face joins; and each shared character alone with each feature of
 /// [`MATH_FORMS`] that either face has. Letters are the characters of one script outside the
-/// presentation forms.
+/// presentation forms. In a script with at most [`MOST_LETTERS_FOR_PAIRS`] letters, each
+/// letter that is no mark also takes each mark of the script ([`script_marks`]) alone and in
+/// its first, middle and last form, and each ordered pair of them alone; and each ligature's
+/// sequence takes each mark of its script after each of its characters, and each ordered pair
+/// of them after two of its characters when it has at most [`MOST_PARTS_FOR_TWO_MARKS`].
 fn samples(pair: &Pair<'_>) -> Vec<Sample> {
     let mut letters: BTreeMap<String, Vec<char>> = BTreeMap::new();
     let mut marks = Vec::new();
@@ -86,8 +123,21 @@ fn samples(pair: &Pair<'_>) -> Vec<Sample> {
         }
         texts.extend(marks.iter().map(|&m| String::from_iter([script[0], m])));
     }
+    for (code, script) in &letters {
+        if script.len() <= MOST_LETTERS_FOR_PAIRS {
+            texts.extend(letters_with_marks(script, &script_marks(code, pair)));
+        }
+    }
     for face in [pair.described, pair.matched] {
-        texts.extend(ligature_texts(face, pair));
+        for text in ligature_texts(face, pair) {
+            if let Some(script) = script_of_text(&text) {
+                texts.extend(ligatures_with_marks(
+                    &text,
+                    &script_marks(script.code(), pair),
+                ));
+            }
+            texts.push(text);
+        }
     }
     let mut seen = BTreeSet::new();
     let mut samples: Vec<Sample> = texts
@@ -109,6 +159,88 @@ fn samples(pair: &Pair<'_>) -> Vec<Sample> {
         }
     }
     samples
+}
+
+/// The shared marks (general category Mn or Me) of the script `code`: those of that script,
+/// and those of the inherited or common script whose script extensions name it.
+fn script_marks(code: &str, pair: &Pair<'_>) -> Vec<char> {
+    pair.shared
+        .iter()
+        .copied()
+        .filter(|&c| is_mark(c))
+        .filter(|&c| {
+            let extension = c.script_extension();
+            c.script().short_name() == code
+                || !extension.is_common()
+                    && !extension.is_inherited()
+                    && extension.iter().any(|script| script.short_name() == code)
+        })
+        .collect()
+}
+
+/// Whether `c` is a nonspacing or enclosing mark.
+fn is_mark(c: char) -> bool {
+    matches!(
+        c.general_category(),
+        GeneralCategory::NonspacingMark | GeneralCategory::EnclosingMark
+    )
+}
+
+/// Each letter of `script` that is no mark with each of `marks` alone, in its first, middle
+/// and last form (in a run of three), and with each ordered pair of `marks`.
+fn letters_with_marks(script: &[char], marks: &[char]) -> Vec<String> {
+    let mut texts = Vec::new();
+    for &letter in script.iter().filter(|&&c| !is_mark(c)) {
+        for &mark in marks {
+            texts.push(String::from_iter([letter, mark]));
+            texts.push(String::from_iter([letter, mark, letter, letter]));
+            texts.push(String::from_iter([letter, letter, mark, letter]));
+            texts.push(String::from_iter([letter, letter, letter, mark]));
+            texts.extend(
+                marks
+                    .iter()
+                    .map(|&second| String::from_iter([letter, mark, second])),
+            );
+        }
+    }
+    texts
+}
+
+/// The ligature sequence `text` with each of `marks` after each of its characters, and, when it
+/// has at most [`MOST_PARTS_FOR_TWO_MARKS`] characters, with each ordered pair of `marks` after
+/// two of its characters.
+fn ligatures_with_marks(text: &str, marks: &[char]) -> Vec<String> {
+    let characters: Vec<char> = text.chars().collect();
+    let with = |places: &[(usize, char)]| -> String {
+        let mut out = String::new();
+        for (index, &c) in characters.iter().enumerate() {
+            out.push(c);
+            out.extend(
+                places
+                    .iter()
+                    .filter(|(at, _)| *at == index)
+                    .map(|&(_, mark)| mark),
+            );
+        }
+        out
+    };
+    let mut texts = Vec::new();
+    for first in 0..characters.len() {
+        for &mark in marks {
+            texts.push(with(&[(first, mark)]));
+            if characters.len() > MOST_PARTS_FOR_TWO_MARKS {
+                continue;
+            }
+            for second in first + 1..characters.len() {
+                texts.extend(
+                    marks
+                        .iter()
+                        .map(|&other| with(&[(first, mark), (second, other)])),
+                );
+            }
+        }
+    }
+    texts
 }
 
 /// Whether `c` is in a block of presentation forms, which text holds only as already shaped
@@ -134,23 +266,41 @@ fn gsub_features(face: &Face) -> Vec<Tag> {
 }
 
 /// The texts of the glyph sequences that the ligature substitutions of `face` join, where
-/// every glyph is the glyph of a shared character in `face`.
+/// every glyph is a glyph that a shared character shapes to in `face` ([`shaped_characters`]).
 fn ligature_texts(face: &Face, pair: &Pair<'_>) -> Vec<String> {
-    let mut nominal: HashMap<GlyphId, char> = HashMap::new();
-    for (&c, &glyph) in &face.characters {
-        if pair.shared.contains(&c) {
-            nominal.entry(glyph).or_insert(c);
-        }
-    }
+    let characters = shaped_characters(face, pair);
     ligature_sequences(face)
         .into_iter()
         .filter_map(|glyphs| {
             glyphs
                 .iter()
-                .map(|glyph| nominal.get(glyph))
+                .map(|glyph| characters.get(&glyph.to_u32()))
                 .collect::<Option<String>>()
         })
         .collect()
+}
+
+/// The shared character of each glyph of `face`: the first that shapes to it alone or in a run
+/// of three, which gives the glyph of a joining form its letter, else the first that the
+/// `cmap` maps to it. Presentation forms shape to no glyph here, as text holds them only as
+/// already shaped glyphs.
+fn shaped_characters(face: &Face, pair: &Pair<'_>) -> HashMap<u32, char> {
+    let mut shaper = Shaper::new(face);
+    let mut characters = HashMap::new();
+    for &c in pair.shared.iter().filter(|&&c| !is_presentation_form(c)) {
+        for text in [c.to_string(), String::from_iter([c, c, c])] {
+            let sample = Sample::plain(text);
+            for glyph in shaper.shape(&sample).unwrap_or_default() {
+                characters.entry(glyph.id).or_insert(c);
+            }
+        }
+    }
+    for (&c, glyph) in &face.characters {
+        if pair.shared.contains(&c) {
+            characters.entry(glyph.to_u32()).or_insert(c);
+        }
+    }
+    characters
 }
 
 /// Pushes onto `$sequences` every glyph sequence of the ligature substitution subtable
@@ -200,6 +350,7 @@ fn ligature_sequences(face: &Face) -> Vec<Vec<GlyphId>> {
 
 /// One glyph of a shaped sample, in font units.
 struct Glyph {
+    id: u32,
     cluster: u32,
     /// The glyph's advance before positioning.
     advance: f64,
@@ -252,6 +403,7 @@ impl<'a> Shaper<'a> {
                 .map(|(id, cluster, position)| {
                     let advance = f64::from(metrics.h_advance(id.into()));
                     Glyph {
+                        id,
                         cluster,
                         advance,
                         position: [

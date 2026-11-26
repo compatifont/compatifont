@@ -143,7 +143,14 @@ What each item compares:
 - `GSUB` and `GPOS` shape short samples with each font's default features: each character alone
   and three times in a row, each ordered pair of the letters of a script with at most 400 letters,
   each script's first letter with each mark, and each sequence of characters that a ligature
-  substitution of either font joins. They also shape each character alone in the math script with
+  substitution of either font joins, each glyph of the sequence named by the character that
+  shapes to it alone or in a run of three (so that a ligature of joining forms gets its letters).
+  In a script with at most 400 letters, each letter that is no mark also takes each mark of the
+  script (general category Mn or Me, of the script or naming it in its script extensions) alone,
+  in its first, middle and last form, and each ordered pair of them; and each ligature's sequence
+  takes each mark of its script after each of its characters and, when it has at most four
+  characters, each ordered pair of them after two of its characters. Marks on the parts of a
+  ligature and stacks of marks are where fonts that agree on bare letters most often differ. They also shape each character alone in the math script with
   each of the features `ssty` (values 1 and 2), `flac` and `dtls` that either font has. `GSUB`
   compares what a program's layout reads after the substitutions: how many glyphs a sample
   gives, the characters that each glyph covers (its cluster) and each glyph's advance. Which
