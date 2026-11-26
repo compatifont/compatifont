@@ -405,8 +405,8 @@ missing = 4
 [items.GSUB]
 result = "differs"
 compared = 882040
-differing = 9072
-largest_difference = 112
+differing = 24366
+largest_difference = 590
 
 [items.GSUB.scripts]
 Bopo = "equal"
@@ -421,7 +421,7 @@ Zyyy = "differs"
 [items.GPOS]
 result = "differs"
 compared = 882040
-differing = 19103
+differing = 13219
 largest_difference = 1700
 
 [items.GPOS.scripts]

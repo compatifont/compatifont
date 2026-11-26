@@ -377,7 +377,8 @@ extra = 208
 [items.GSUB]
 result = "differs"
 compared = 383816
-differing = 2960
+differing = 142603
+largest_difference = 1487
 
 [items.GSUB.scripts]
 Cyrl = "differs"
@@ -388,7 +389,7 @@ Zyyy = "differs"
 [items.GPOS]
 result = "differs"
 compared = 383816
-differing = 14038
+differing = 11154
 largest_difference = 293
 
 [items.GPOS.scripts]

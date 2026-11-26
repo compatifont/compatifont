@@ -404,8 +404,8 @@ missing = 4
 [items.GSUB]
 result = "differs"
 compared = 882116
-differing = 9076
-largest_difference = 110
+differing = 23240
+largest_difference = 557
 
 [items.GSUB.scripts]
 Bopo = "equal"
@@ -413,14 +413,14 @@ Copt = "equal"
 Cyrl = "differs"
 Grek = "equal"
 Hebr = "differs"
-Latn = "differs"
+Latn = "equal"
 Zinh = "equal"
 Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
 compared = 882116
-differing = 21099
+differing = 15227
 largest_difference = 1700
 
 [items.GPOS.scripts]
