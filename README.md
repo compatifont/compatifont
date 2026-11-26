@@ -1,5 +1,9 @@
 # Compatifont
 
+<p align="center">
+  <img src="assets/cover.svg" alt="compatifont: A list of fonts that can replace other fonts, and a command that checks each claim. The card shows Carlito 1.104 for Calibri 6.27 in 4 styles: its maker claims equal advance widths, and the check finds 11 advance widths and 54,548 kerning pairs that differ, equal superscripts, and 5,168 characters missing." width="880">
+</p>
+
 Compatifont is a file format and a list of metric-compatible fonts, such as Carlito for Calibri.
 For each font it records which values the font shares with the font it replaces, so that a
 program without Calibri can draw a document with Carlito and still break the lines in the same
