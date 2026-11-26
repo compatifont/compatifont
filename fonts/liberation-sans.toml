@@ -1,0 +1,31 @@
+format = 1
+family = "Liberation Sans"
+version = "2.1.5"
+license = "OFL-1.1"
+source = "https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5"
+
+[[files]]
+name = "LiberationSans-Regular.ttf"
+style = "Regular"
+sha256 = "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8"
+
+[[files]]
+name = "LiberationSans-Bold.ttf"
+style = "Bold"
+sha256 = "788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173"
+
+[[files]]
+name = "LiberationSans-Italic.ttf"
+style = "Italic"
+sha256 = "e5bae5c4cde31f22142753855f4f8fb86da6ff39955ed3c0a11248b0d16948b0"
+
+[[files]]
+name = "LiberationSans-BoldItalic.ttf"
+style = "Bold Italic"
+sha256 = "698da70fc191cc5f33ad4d6d3fe830fe4624b898ea2e3169955928b7c491f1ee"
+
+[[compatible_with]]
+family = "Arial"
+match = "widths"
+basis = "maker"
+reference = "https://github.com/liberationfonts/liberation-fonts"

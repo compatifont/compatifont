@@ -1,0 +1,31 @@
+format = 1
+family = "Liberation Serif"
+version = "2.1.5"
+license = "OFL-1.1"
+source = "https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5"
+
+[[files]]
+name = "LiberationSerif-Regular.ttf"
+style = "Regular"
+sha256 = "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74"
+
+[[files]]
+name = "LiberationSerif-Bold.ttf"
+style = "Bold"
+sha256 = "d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce"
+
+[[files]]
+name = "LiberationSerif-Italic.ttf"
+style = "Italic"
+sha256 = "0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e"
+
+[[files]]
+name = "LiberationSerif-BoldItalic.ttf"
+style = "Bold Italic"
+sha256 = "f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7"
+
+[[compatible_with]]
+family = "Times New Roman"
+match = "widths"
+basis = "maker"
+reference = "https://github.com/liberationfonts/liberation-fonts"
