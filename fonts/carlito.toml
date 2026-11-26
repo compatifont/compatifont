@@ -1,31 +1,43 @@
 format = 1
-family = "Carlito"
+family_name = "Carlito"
 version = "1.104"
-license = "OFL-1.1"
-source = "https://github.com/google/fonts/tree/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/googlefonts/carlito"
+fontist_formula = "carlito"
 
-[[files]]
-name = "Carlito-Regular.ttf"
-style = "Regular"
+[[fonts]]
+filename = "Carlito-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Carlito Regular"
+post_script_name = "Carlito-Regular"
 sha256 = "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595"
 
-[[files]]
-name = "Carlito-Bold.ttf"
-style = "Bold"
+[[fonts]]
+filename = "Carlito-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Carlito Bold"
+post_script_name = "Carlito-Bold"
 sha256 = "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db"
 
-[[files]]
-name = "Carlito-Italic.ttf"
-style = "Italic"
+[[fonts]]
+filename = "Carlito-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Carlito Italic"
+post_script_name = "Carlito-Italic"
 sha256 = "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c"
 
-[[files]]
-name = "Carlito-BoldItalic.ttf"
-style = "Bold Italic"
+[[fonts]]
+filename = "Carlito-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Carlito Bold Italic"
+post_script_name = "Carlito-BoldItalic"
 sha256 = "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517"
 
 [[compatible_with]]
-family = "Calibri"
-match = "widths"
+family_name = "Calibri"
 basis = "maker"
 reference = "https://github.com/googlefonts/carlito"
+subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Italic" = "Bold Italic" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"

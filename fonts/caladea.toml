@@ -1,31 +1,42 @@
 format = 1
-family = "Caladea"
+family_name = "Caladea"
 version = "1.001"
-license = "OFL-1.1"
-source = "https://github.com/huertatipografica/Caladea/tree/336a529cfad3d103d6527752686f8331d13e820a"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/huertatipografica/Caladea"
 
-[[files]]
-name = "Caladea-Regular.ttf"
-style = "Regular"
+[[fonts]]
+filename = "Caladea-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Caladea Regular"
+post_script_name = "Caladea-Regular"
 sha256 = "f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd"
 
-[[files]]
-name = "Caladea-Bold.ttf"
-style = "Bold"
+[[fonts]]
+filename = "Caladea-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Caladea Bold"
+post_script_name = "Caladea-Bold"
 sha256 = "ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742"
 
-[[files]]
-name = "Caladea-Italic.ttf"
-style = "Italic"
+[[fonts]]
+filename = "Caladea-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Caladea Italic"
+post_script_name = "Caladea-Italic"
 sha256 = "4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb"
 
-[[files]]
-name = "Caladea-BoldItalic.ttf"
-style = "Bold Italic"
+[[fonts]]
+filename = "Caladea-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Caladea Bold Italic"
+post_script_name = "Caladea-BoldItalic"
 sha256 = "ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0"
 
 [[compatible_with]]
-family = "Cambria"
-match = "widths"
+family_name = "Cambria"
 basis = "list"
 reference = "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/blob/main/conf.d/30-metric-aliases.conf"
+subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Italic" = "Bold Italic" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"

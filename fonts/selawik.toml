@@ -1,38 +1,52 @@
 format = 1
-family = "Selawik"
+family_name = "Selawik"
 version = "1.01"
-license = "OFL-1.1"
-source = "https://github.com/microsoft/Selawik/releases/tag/1.01"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/microsoft/Selawik"
+fontist_formula = "selawik"
 
-[[files]]
-name = "selawk.ttf"
-style = "Regular"
+[[fonts]]
+filename = "selawk.ttf"
+subfamily_name = "Regular"
+full_name = "Selawik"
+post_script_name = "Selawik-Regular"
 sha256 = "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727d9a830ee1c"
 
-[[files]]
-name = "selawkb.ttf"
-style = "Bold"
+[[fonts]]
+filename = "selawkb.ttf"
+subfamily_name = "Bold"
+full_name = "Selawik Bold"
+post_script_name = "Selawik-Bold"
 sha256 = "f0db5e174a90e0956ad7d2844bdca1d5e6da92ec65b2c04e57ba9b180668c904"
 
-[[files]]
-name = "selawkl.ttf"
-style = "Light"
+[[fonts]]
+filename = "selawkl.ttf"
+subfamily_name = "Light"
+full_name = "Selawik Light"
+post_script_name = "Selawik-Light"
 sha256 = "8e19d073091a1e869b5b0d48b925e605c0a4c6ece7df7b22a364fb065314c4c5"
 
-[[files]]
-name = "selawksb.ttf"
-style = "Semibold"
+[[fonts]]
+filename = "selawksb.ttf"
+subfamily_name = "Semibold"
+full_name = "Selawik Semibold"
+post_script_name = "Selawik-Semibold"
 sha256 = "0a9e9d0549a10f24bef9b3a29e06fe6e0b5c21e7a784c503b048a307841a7783"
 
-[[files]]
-name = "selawksl.ttf"
-style = "Semilight"
+[[fonts]]
+filename = "selawksl.ttf"
+subfamily_name = "Semilight"
+full_name = "Selawik Semilight"
+post_script_name = "Selawik-Semilight"
 sha256 = "8620960344f12093482cded984a1aafa5a57d24cbf7e9299da125ccf0e9d4102"
 
-# The maker calls it a replacement for Segoe UI and says its kerning does not match; whether
-# its widths match is for a check to measure.
+# The maker calls Selawik a replacement for Segoe UI and says that its kerning does not match.
+# It claims nothing else, so every other item stays unchecked.
 [[compatible_with]]
-family = "Segoe UI"
-match = "look"
+family_name = "Segoe UI"
 basis = "maker"
 reference = "https://github.com/microsoft/Selawik"
+subfamilies = { Regular = "Regular", Bold = "Bold", Light = "Light", Semibold = "Semibold", Semilight = "Semilight" }
+
+[compatible_with.items]
+"GPOS.kern" = "differs"

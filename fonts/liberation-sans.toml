@@ -1,31 +1,43 @@
 format = 1
-family = "Liberation Sans"
+family_name = "Liberation Sans"
 version = "2.1.5"
-license = "OFL-1.1"
-source = "https://github.com/liberationfonts/liberation-fonts/releases/tag/2.1.5"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/liberationfonts/liberation-fonts"
+fontist_formula = "liberation"
 
-[[files]]
-name = "LiberationSans-Regular.ttf"
-style = "Regular"
+[[fonts]]
+filename = "LiberationSans-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Liberation Sans"
+post_script_name = "LiberationSans"
 sha256 = "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8"
 
-[[files]]
-name = "LiberationSans-Bold.ttf"
-style = "Bold"
+[[fonts]]
+filename = "LiberationSans-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Liberation Sans Bold"
+post_script_name = "LiberationSans-Bold"
 sha256 = "788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173"
 
-[[files]]
-name = "LiberationSans-Italic.ttf"
-style = "Italic"
+[[fonts]]
+filename = "LiberationSans-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Liberation Sans Italic"
+post_script_name = "LiberationSans-Italic"
 sha256 = "e5bae5c4cde31f22142753855f4f8fb86da6ff39955ed3c0a11248b0d16948b0"
 
-[[files]]
-name = "LiberationSans-BoldItalic.ttf"
-style = "Bold Italic"
+[[fonts]]
+filename = "LiberationSans-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Liberation Sans Bold Italic"
+post_script_name = "LiberationSans-BoldItalic"
 sha256 = "698da70fc191cc5f33ad4d6d3fe830fe4624b898ea2e3169955928b7c491f1ee"
 
 [[compatible_with]]
-family = "Arial"
-match = "widths"
+family_name = "Arial"
 basis = "maker"
 reference = "https://github.com/liberationfonts/liberation-fonts"
+subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Italic" = "Bold Italic" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
