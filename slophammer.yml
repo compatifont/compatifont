@@ -1,0 +1,29 @@
+rust:
+  coverage:
+    threshold: 85
+  complexity:
+    cognitive_max: 8
+  targets:
+    - crates
+  exclude:
+    - "target/**"
+  dry:
+    max_findings: 0
+    paths:
+      - crates
+    exclude:
+      - "target/**"
+    copied_blocks:
+      enabled: true
+      min_tokens: 60
+  unsafe:
+    policy: forbid
+  mutation:
+    enabled: false
+  # The format crate stands alone; the command builds on it.
+  dependency_boundaries:
+    - from: crates/compatifont
+      allow: []
+    - from: crates/compatifont-cli
+      allow:
+        - crates/compatifont

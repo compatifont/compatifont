@@ -30,6 +30,22 @@
 
 ## Checks
 
-- Until there is code: every file in `fonts/` must parse as TOML and follow docs/SPEC.md.
-- When the Rust reader or the Python checker arrives, add `slophammer-rs` or `slophammer-py` with
-  its configuration, pin the checker's exact version in CI, and run it before every commit.
+Run these before every commit that changes code, and fix every finding:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --all-targets
+cargo llvm-cov --workspace --fail-under-lines 85
+cargo audit
+cargo run --quiet --bin compatifont -- validate .
+slophammer-rs check .
+```
+
+- CI runs the same commands, with `slophammer-rs` pinned to the version in
+  `.github/workflows/ci.yml`. Change that pin and the local tool together.
+- Mutation tests are off: `slophammer.yml` keeps `mutation.enabled: false`. Do not add
+  cargo-mutants to CI or run it.
+- After a change to a description, run `compatifont verify fonts/<file>.toml <folder of its
+  files>` against the published files.
+- Tests build their fonts in memory (`src/testfont.rs`); no test reads a font file.
