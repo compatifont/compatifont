@@ -1,0 +1,98 @@
+format = 1
+family_name = "Nimbus Sans Narrow"
+version = "1.00"
+spdx_license = "AGPL-3.0-only WITH PS-or-PDF-font-exception-20170817"
+homepage = "https://github.com/ArtifexSoftware/urw-base35-fonts"
+
+[[fonts]]
+filename = "NimbusSansNarrow-Regular.otf"
+subfamily_name = "Regular"
+full_name = "NimbusSansNarrow-Regular"
+post_script_name = "NimbusSansNarrow-Regular"
+weight = 400
+style = "normal"
+sha256 = "0111cf7c05377c4f1685d37bfa8b3edd2033278122f69e0a9803a8514e352b99"
+
+[[fonts]]
+filename = "NimbusSansNarrow-Bold.otf"
+subfamily_name = "Bold"
+full_name = "NimbusSansNarrow-Bold"
+post_script_name = "NimbusSansNarrow-Bold"
+weight = 700
+style = "normal"
+sha256 = "6d7cec07f5a9035e208532dab35a51312aef4a7f26eb524dd614c9fcd97c3264"
+
+[[fonts]]
+filename = "NimbusSansNarrow-Oblique.otf"
+subfamily_name = "Oblique"
+full_name = "NimbusSansNarrow-Oblique"
+post_script_name = "NimbusSansNarrow-Oblique"
+weight = 400
+style = "italic"
+sha256 = "6fd8dd67ab951f36f66563ef8443bafdf10836e73ebe856f85f4a9c282293585"
+
+[[fonts]]
+filename = "NimbusSansNarrow-BoldOblique.otf"
+subfamily_name = "Bold Oblique"
+full_name = "NimbusSansNarrow-BoldOblique"
+post_script_name = "NimbusSansNarrow-BoldOblique"
+weight = 700
+style = "italic"
+sha256 = "3cefbe4a602a08a0400798fc4aba2d48f7b7e05fa6ed54c2009d68adc6eccef9"
+
+[[compatible_with]]
+family_name = "Arial Narrow"
+version = "2.40"
+basis = "check"
+reference = "checks/nimbus-sans-narrow-1.00--arial-narrow-2.40.toml"
+subfamilies = { "Bold" = "Bold", "Bold Oblique" = "Bold Italic", "Oblique" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "differs"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "differs"
+"LTSH" = "differs"
+"gasp" = "differs"
+"kern" = "differs"
+"GPOS.kern" = "differs"
+"hhea.ascender" = "differs"
+"hhea.descender" = "differs"
+"hhea.lineGap" = "differs"
+"OS/2.sTypoAscender" = "differs"
+"OS/2.sTypoDescender" = "differs"
+"OS/2.sTypoLineGap" = "differs"
+"OS/2.usWinAscent" = "differs"
+"OS/2.usWinDescent" = "differs"
+"VDMX" = "differs"
+"OS/2.xAvgCharWidth" = "differs"
+"OS/2.sxHeight" = "differs"
+"OS/2.sCapHeight" = "differs"
+"post.underlinePosition" = "differs"
+"post.underlineThickness" = "differs"
+"OS/2.yStrikeoutPosition" = "differs"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "differs"
+"OS/2.ySubscriptYSize" = "differs"
+"OS/2.ySubscriptXOffset" = "differs"
+"OS/2.ySubscriptYOffset" = "differs"
+"OS/2.ySuperscriptXSize" = "differs"
+"OS/2.ySuperscriptYSize" = "differs"
+"OS/2.ySuperscriptXOffset" = "differs"
+"OS/2.ySuperscriptYOffset" = "differs"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "differs"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "differs"
+"OS/2.ulCodePageRange" = "differs"
+"post.italicAngle" = "differs"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 4 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"

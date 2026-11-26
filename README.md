@@ -62,6 +62,10 @@ with Microsoft Windows and Office:
 | Carlito 1.104 | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: ƒ, ɪ, ʙ, ᵆ |
 | Caladea 1.001 | Cambria 6.98 and 6.99 | equal widths | differ in 1,277 of 1,726 places |
 | Selawik 1.01 | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places |
+| Nimbus Sans Narrow 1.00 | Arial Narrow 2.40 | nothing | differ in 937 of 2,620 places |
+| P052 1.00 | Book Antiqua 2.35 (Regular only) | nothing | differ in 306 of 651 places |
+| P052 1.00 | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places |
+| URW Bookman 1.00 | Bookman Old Style 2.35 and 2.36 | equal widths | differ in 946 of 2,604 places |
 
 Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
 each item the result in each script.
