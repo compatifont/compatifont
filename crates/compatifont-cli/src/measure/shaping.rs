@@ -201,8 +201,6 @@ fn ligature_sequences(face: &Face) -> Vec<Vec<GlyphId>> {
 /// One glyph of a shaped sample, in font units.
 struct Glyph {
     cluster: u32,
-    /// The character whose glyph this is in the face's `cmap`, `None` for another glyph.
-    nominal: Option<char>,
     /// The glyph's advance before positioning.
     advance: f64,
     /// The change of the advance by positioning, then the x and y offsets.
@@ -213,20 +211,14 @@ struct Glyph {
 struct Shaper<'a> {
     face: &'a Face,
     font: ShaperFont<'a, 'a>,
-    nominal: HashMap<u32, char>,
     buffer: Option<Buffer>,
 }
 
 impl<'a> Shaper<'a> {
     fn new(face: &'a Face) -> Self {
-        let mut nominal = HashMap::new();
-        for (&c, glyph) in &face.characters {
-            nominal.entry(glyph.to_u32()).or_insert(c);
-        }
         Self {
             face,
             font: ShaperFont::new(&face.font),
-            nominal,
             buffer: Some(Buffer::new()),
         }
     }
@@ -261,7 +253,6 @@ impl<'a> Shaper<'a> {
                     let advance = f64::from(metrics.h_advance(id.into()));
                     Glyph {
                         cluster,
-                        nominal: self.nominal.get(&id).copied(),
                         advance,
                         position: [
                             f64::from(position.x_advance) - advance,
@@ -277,16 +268,17 @@ impl<'a> Shaper<'a> {
     }
 }
 
-/// The `GSUB` and `GPOS` differences of one sample. `GSUB` compares which glyph each cluster
-/// gets, a character's own glyph or another glyph, and the advance of each other glyph, not
-/// its outline, whose bounds belong to the `glyf` items; `GPOS` compares the positioning of every glyph. When the glyphs differ, both differ
-/// without a size.
+/// The `GSUB` and `GPOS` differences of one sample. `GSUB` compares what layout reads of the
+/// substituted glyphs: how many there are, the cluster of each and its advance. Which glyph it
+/// is, the character's own or another, is no part of it, and its outline belongs to the `glyf`
+/// items. `GPOS` compares the positioning of every glyph. When the counts or clusters differ,
+/// both differ without a size.
 fn compare(pair: &Pair<'_>, described: &[Glyph], matched: &[Glyph]) -> (Difference, Difference) {
     let same_glyphs = described.len() == matched.len()
         && described
             .iter()
             .zip(matched)
-            .all(|(d, m)| d.cluster == m.cluster && d.nominal == m.nominal);
+            .all(|(d, m)| d.cluster == m.cluster);
     if !same_glyphs {
         return (Difference::Unsized, Difference::Unsized);
     }
@@ -297,9 +289,7 @@ fn compare(pair: &Pair<'_>, described: &[Glyph], matched: &[Glyph]) -> (Differen
     let mut gsub: f64 = 0.0;
     let mut gpos: f64 = 0.0;
     for (d, m) in described.iter().zip(matched) {
-        if d.nominal.is_none() {
-            gsub = gsub.max(size(pair.length(d.advance, m.advance)));
-        }
+        gsub = gsub.max(size(pair.length(d.advance, m.advance)));
         for (dp, mp) in d.position.iter().zip(m.position) {
             gpos = gpos.max(size(pair.length(*dp, mp)));
         }

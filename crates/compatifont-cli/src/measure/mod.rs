@@ -363,6 +363,24 @@ mod tests {
     }
 
     #[test]
+    fn a_substitution_compares_the_advance_and_not_which_glyph_comes_out() {
+        let substituted = |advance: u16| {
+            let mut font = TestFont::default();
+            font.glyphs.push(TestGlyph {
+                character: None,
+                advance,
+                bounds: [40, 0, 460, 500],
+            });
+            font.forms = vec![(b"ccmp", 3, 6)];
+            font
+        };
+        let other_glyph = results(&substituted(500), &TestFont::default(), 0);
+        assert_eq!(result(&other_glyph, Item::Gsub), ItemResult::Equal);
+        let wider = results(&substituted(550), &TestFont::default(), 0);
+        assert_eq!(result(&wider, Item::Gsub), ItemResult::Differs);
+    }
+
+    #[test]
     fn math_forms_compare_the_advances_of_their_glyphs_not_their_outlines() {
         let with_form = |advance: u16, y_max: i16| {
             let mut font = TestFont::default();

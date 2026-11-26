@@ -145,9 +145,12 @@ What each item compares:
   each script's first letter with each mark, and each sequence of characters that a ligature
   substitution of either font joins. They also shape each character alone in the math script with
   each of the features `ssty` (values 1 and 2), `flac` and `dtls` that either font has. `GSUB`
-  compares which glyph each cluster gets: a character's own glyph, or another glyph with its
-  advance; outlines are no part of it, as the bounds of glyphs are the `glyf` items. Glyph IDs and glyph names never have to agree. `GPOS`
-  compares the positions of the glyphs when `GSUB` gave the same glyphs.
+  compares what a program's layout reads after the substitutions: how many glyphs a sample
+  gives, the characters that each glyph covers (its cluster) and each glyph's advance. Which
+  glyph it is, the character's own glyph or another one, is no part of it: two fonts can draw
+  two forms with one glyph or with two and lay out text the same way. Outlines are no part of
+  it either, as the bounds of glyphs are the `glyf` items. Glyph IDs and glyph names never have
+  to agree. `GPOS` compares the positions of the glyphs when their counts and clusters agree.
 - `MATH`: the 56 constants and `minConnectorOverlap`, and for each character its italics
   correction, its top accent attachment, whether it is an extended shape, its kerning at each
   corner (the correction heights and kern values), and its vertical and horizontal constructions

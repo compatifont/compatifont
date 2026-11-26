@@ -470,12 +470,13 @@ missing = 10
 [items.GSUB]
 result = "differs"
 compared = 269871
-differing = 15
+differing = 93872
+largest_difference = 549
 
 [items.GSUB.scripts]
 Latn = "differs"
 Zinh = "differs"
-Zyyy = "equal"
+Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"

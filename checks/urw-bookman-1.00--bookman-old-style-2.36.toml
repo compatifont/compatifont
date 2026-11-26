@@ -336,18 +336,19 @@ missing = 19
 [items.GSUB]
 result = "differs"
 compared = 82575
-differing = 18
+differing = 17923
+largest_difference = 1487
 
 [items.GSUB.scripts]
-Cyrl = "equal"
-Grek = "equal"
+Cyrl = "differs"
+Grek = "differs"
 Latn = "differs"
 Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
 compared = 82575
-differing = 2797
+differing = 2794
 largest_difference = 256
 
 [items.GPOS.scripts]

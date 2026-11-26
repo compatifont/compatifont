@@ -359,7 +359,8 @@ extra = 3
 [items.GSUB]
 result = "differs"
 compared = 210783
-differing = 312
+differing = 207317
+largest_difference = 778
 
 [items.GSUB.scripts]
 Grek = "differs"
@@ -370,14 +371,14 @@ Zyyy = "differs"
 [items.GPOS]
 result = "differs"
 compared = 210783
-differing = 20301
-largest_difference = 224
+differing = 20053
+largest_difference = 480
 
 [items.GPOS.scripts]
 Grek = "differs"
 Latn = "differs"
 Zinh = "equal"
-Zyyy = "differs"
+Zyyy = "equal"
 
 [items.MATH]
 result = "absent"
