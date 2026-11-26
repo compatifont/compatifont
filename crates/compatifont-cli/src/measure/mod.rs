@@ -26,6 +26,8 @@ pub struct Pair<'a> {
     scale: f64,
     /// The characters that both faces map.
     shared: BTreeSet<char>,
+    /// The script whose differing shaping samples the check lists (`--list`).
+    list: Option<Script>,
 }
 
 impl<'a> Pair<'a> {
@@ -42,6 +44,16 @@ impl<'a> Pair<'a> {
             matched,
             scale: f64::from(matched.units_per_em()) / f64::from(described.units_per_em()),
             shared,
+            list: None,
+        }
+    }
+
+    /// The pair, listing the shaping samples of `script` whose `GSUB` or `GPOS` differs.
+    #[must_use]
+    pub fn listing(self, script: Option<Script>) -> Self {
+        Self {
+            list: script,
+            ..self
         }
     }
 

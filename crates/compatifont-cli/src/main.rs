@@ -84,6 +84,16 @@ enum Command {
     /// Compares the described font with a matched font item by item, writes the check, and
     /// prints the results as a `[compatible_with.items]` table.
     Check(check::Request),
+    /// Prints the level and the `[[compatible_with]]` entry of a check, for the characters of
+    /// some scripts when `--scripts` names them.
+    Entry {
+        /// The check.
+        check: PathBuf,
+        /// ISO 15924 script codes, such as `Latn,Cyrl`, that limit the results of the
+        /// character items to those scripts' characters.
+        #[arg(long, value_delimiter = ',')]
+        scripts: Option<Vec<compatifont::Script>>,
+    },
     /// Writes the aliases of every description in ROOT/fonts for another program.
     Export {
         /// The form to write.
@@ -118,6 +128,17 @@ fn run(arguments: Arguments) -> Result<String, Failure> {
             folder,
         } => verify::run(&description, &folder),
         Command::Check(request) => check::run(&request),
+        Command::Entry { check, scripts } => {
+            let text = std::fs::read_to_string(&check)
+                .map_err(|error| Failure::input(format!("{}: {error}", check.display())))?;
+            let read = compatifont::Check::from_toml(&text)
+                .map_err(|error| Failure::input(format!("{}: {error}", check.display())))?;
+            Ok(check::entry(
+                &read,
+                &check.to_string_lossy(),
+                scripts.as_deref(),
+            ))
+        }
         Command::Export {
             form: ExportForm::Fontconfig,
             level,

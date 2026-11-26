@@ -264,7 +264,8 @@ The `compatifont` command, in `crates/compatifont-cli`:
 |---|---|
 | `compatifont validate [ROOT]` | reads every description and check, and checks each entry with basis `check` against its check |
 | `compatifont verify DESCRIPTION FOLDER` | checks the names, version, weight, style and SHA-256 of the description's files in FOLDER |
-| `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--tolerance 0] [--out PATH]` | measures every item, writes the check, and prints the entry to paste into the description |
+| `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--tolerance 0] [--out PATH] [--list SCRIPT]` | measures every item, writes the check, and prints the entry to paste into the description; with `--list`, it also lists on the standard error each shaping sample of that script whose `GSUB` or `GPOS` differs |
+| `compatifont entry CHECK [--scripts CODE,…]` | prints the level and the entry of a check, for the characters of the scripts of `--scripts` when given, as an entry with `scripts` |
 | `compatifont export fontconfig [--level widths] [ROOT]` | writes a fontconfig file with an `<alias binding="same">` for each matched font that an entry reaches the level for |
 
 A file of a collection is named with `#N` after it, such as `cambria.ttc#0`. Exit code 1 means

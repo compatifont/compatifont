@@ -4,14 +4,16 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use compatifont::{Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, items_block};
+use compatifont::{
+    Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, Script, items_block,
+};
 
 use crate::face::Face;
 use crate::measure::{Pair, measure_all};
 use crate::{Failure, repository};
 
 /// The arguments of `compatifont check`.
-#[derive(clap::Args)]
+#[derive(Clone, clap::Args)]
 pub struct Request {
     /// The description of the described font.
     description: PathBuf,
@@ -34,6 +36,10 @@ pub struct Request {
     /// The file to write the check to; without it, the check goes to the standard output.
     #[arg(long)]
     out: Option<PathBuf>,
+    /// An ISO 15924 script code, such as Zyyy: lists on the standard error each shaping sample
+    /// of that script whose `GSUB` or `GPOS` differs, with the pair of subfamilies.
+    #[arg(long)]
+    list: Option<Script>,
 }
 
 /// Which subfamily of the described font replaces which of the matched font.
@@ -132,7 +138,7 @@ pub fn run(request: &Request) -> Result<String, Failure> {
     }
     let pairs: Vec<Pair<'_>> = faces
         .iter()
-        .map(|(described, matched)| Pair::new(described, matched))
+        .map(|(described, matched)| Pair::new(described, matched).listing(request.list))
         .collect();
     let items = measure_all(&pairs, request.tolerance);
     let first_matched = faces[0].1;
@@ -167,25 +173,38 @@ pub fn run(request: &Request) -> Result<String, Failure> {
     };
     std::fs::write(out, &text)
         .map_err(|error| Failure::input(format!("{}: {error}", out.display())))?;
-    let results = check.results(None);
+    Ok(format!(
+        "wrote {}; {}",
+        out.display(),
+        entry(&check, &out.to_string_lossy(), None)
+    ))
+}
+
+/// The level that the results of `check` reach, for `scripts` when given, and the
+/// `[[compatible_with]]` entry with basis `check` that lists them, with `reference` as the
+/// check's path.
+pub fn entry(check: &Check, reference: &str, scripts: Option<&[Script]>) -> String {
+    let results = check.results(scripts);
     let level = Level::of(&results).map_or("no level", Level::name);
     let subfamilies: Vec<String> = check
         .subfamilies
         .iter()
         .map(|(described, matched)| format!("{described:?} = {matched:?}"))
         .collect();
-    let mut report = format!(
-        "wrote {out}; level: {level}\n\n[[compatible_with]]\nfamily_name = {family:?}\n\
-         version = {version:?}\nbasis = \"check\"\nreference = {reference:?}\n\
+    let scripts = scripts.map_or(String::new(), |scripts| {
+        let codes: Vec<String> = scripts.iter().map(|s| format!("{:?}", s.code())).collect();
+        format!("scripts = [{}]\n", codes.join(", "))
+    });
+    let mut text = format!(
+        "level: {level}\n\n[[compatible_with]]\nfamily_name = {family:?}\n\
+         version = {version:?}\n{scripts}basis = \"check\"\nreference = {reference:?}\n\
          subfamilies = {{ {subfamilies} }}\n\n[compatible_with.items]\n",
-        out = out.display(),
         family = check.matched.family_name,
         version = check.matched.version,
-        reference = out.to_string_lossy(),
         subfamilies = subfamilies.join(", "),
     );
-    let _ = write!(report, "{}", items_block(&results));
-    Ok(report)
+    let _ = write!(text, "{}", items_block(&results));
+    text
 }
 
 #[cfg(test)]
@@ -219,6 +238,7 @@ mod tests {
             ],
             tolerance: 0,
             out: Some(root.join(reference)),
+            list: None,
         };
         (root, request)
     }
@@ -322,5 +342,36 @@ mod tests {
             "{}",
             failure.message
         );
+    }
+
+    #[test]
+    fn an_entry_of_a_check_names_the_scripts_that_limit_it() {
+        let (_, request) = setup("check-entry", &other());
+        run(&request).unwrap();
+        let check =
+            Check::from_toml(&std::fs::read_to_string(request.out.as_ref().unwrap()).unwrap())
+                .unwrap();
+        let latin: Script = "Latn".parse().unwrap();
+        let limited = super::entry(&check, "checks/x.toml", Some(&[latin]));
+        assert!(limited.starts_with("level: layout\n"), "{limited}");
+        assert!(
+            limited.contains("version = \"1.000\"\nscripts = [\"Latn\"]\nbasis = \"check\""),
+            "{limited}"
+        );
+        assert!(!super::entry(&check, "checks/x.toml", None).contains("scripts ="));
+    }
+
+    #[test]
+    fn listing_the_samples_of_a_script_leaves_the_check_as_it_is() {
+        let (_, request) = setup("check-list", &other());
+        let printed = |list| {
+            run(&Request {
+                out: None,
+                list,
+                ..request.clone()
+            })
+            .unwrap()
+        };
+        assert_eq!(printed(None), printed(Some("Latn".parse().unwrap())));
     }
 }
