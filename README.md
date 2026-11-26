@@ -1,14 +1,15 @@
 # Compatifont
 
 <p align="center">
-  <img src="assets/cover.svg" alt="compatifont: A list of fonts that can replace other fonts, and a command that checks each claim. The card shows Carlito 1.104 for Calibri 6.27 in 4 styles: its maker claims equal advance widths, and the check finds 11 advance widths and 54,548 kerning pairs that differ, equal superscripts, and 5,168 characters missing." width="880">
+  <img src="assets/cover.png" alt="compatifont: A toolkit and declarative format for figuring out how well a font can replace another font. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
 </p>
 
-Compatifont is a file format and a list of metric-compatible fonts, such as Carlito for Calibri.
-For each font it records which values the font shares with the font it replaces, so that a
-program without Calibri can draw a document with Carlito and still break the lines in the same
-places. The `compatifont` command measures these claims against the real font files, and a Rust
-crate reads them for programs that choose fonts.
+Compatifont is a toolkit and declarative format for figuring out how well a font can replace
+another font. A description lists the values that a font shares with the font it replaces, such as
+the advance widths that Carlito shares with Calibri, so that a program without Calibri can draw a
+document with Carlito and still break the lines in the same places. The `compatifont` command
+measures these claims against the real font files, and a Rust crate reads them for programs that
+choose fonts.
 
 The format can still change before its first release.
 
