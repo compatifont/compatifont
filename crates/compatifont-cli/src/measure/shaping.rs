@@ -8,9 +8,7 @@ use harfrust::{Buffer, Feature, Script, ShapeOptions, ShaperFont};
 use read_fonts::TableProvider;
 use read_fonts::tables::gsub::{LigatureSubst, SubstitutionSubtables};
 use read_fonts::types::{GlyphId, Tag};
-use skrifa::ScalerFont;
 
-use super::glyphs::outline_bounds;
 use super::{Difference, Pair, Tallies, script_of, script_of_text};
 use crate::face::Face;
 
@@ -207,10 +205,6 @@ struct Glyph {
     nominal: Option<char>,
     /// The glyph's advance before positioning.
     advance: f64,
-    /// The bounds of another glyph's outline as `[xMin, yMin, xMax, yMax]`; `None` for a
-    /// character's own glyph, whose bounds the `glyf` items compare, and for a glyph without
-    /// points.
-    bounds: Option<[f64; 4]>,
     /// The change of the advance by positioning, then the x and y offsets.
     position: [f64; 3],
 }
@@ -219,9 +213,7 @@ struct Glyph {
 struct Shaper<'a> {
     face: &'a Face,
     font: ShaperFont<'a, 'a>,
-    scaler: ScalerFont,
     nominal: HashMap<u32, char>,
-    bounds: HashMap<u32, Option<[f64; 4]>>,
     buffer: Option<Buffer>,
 }
 
@@ -234,9 +226,7 @@ impl<'a> Shaper<'a> {
         Self {
             face,
             font: ShaperFont::new(&face.font),
-            scaler: ScalerFont::unhinted(face.font.clone(), None),
             nominal,
-            bounds: HashMap::new(),
             buffer: Some(Buffer::new()),
         }
     }
@@ -269,12 +259,10 @@ impl<'a> Shaper<'a> {
                 .into_iter()
                 .map(|(id, cluster, position)| {
                     let advance = f64::from(metrics.h_advance(id.into()));
-                    let nominal = self.nominal.get(&id).copied();
                     Glyph {
                         cluster,
-                        nominal,
+                        nominal: self.nominal.get(&id).copied(),
                         advance,
-                        bounds: nominal.is_none().then(|| self.bounds(id)).flatten(),
                         position: [
                             f64::from(position.x_advance) - advance,
                             f64::from(position.x_offset),
@@ -287,26 +275,18 @@ impl<'a> Shaper<'a> {
         self.buffer = Some(buffer);
         glyphs
     }
-
-    /// The bounds of glyph `id`'s outline, read once.
-    fn bounds(&mut self, id: u32) -> Option<[f64; 4]> {
-        *self.bounds.entry(id).or_insert_with(|| {
-            outline_bounds(&self.scaler, GlyphId::new(id)).map(|b| b.map(f64::from))
-        })
-    }
 }
 
 /// The `GSUB` and `GPOS` differences of one sample. `GSUB` compares which glyph each cluster
-/// gets, a character's own glyph or another glyph, and the advance and bounds of each other
-/// glyph; `GPOS` compares the positioning of every glyph. When the glyphs differ, both differ
+/// gets, a character's own glyph or another glyph, and the advance of each other glyph, not
+/// its outline, whose bounds belong to the `glyf` items; `GPOS` compares the positioning of every glyph. When the glyphs differ, both differ
 /// without a size.
 fn compare(pair: &Pair<'_>, described: &[Glyph], matched: &[Glyph]) -> (Difference, Difference) {
     let same_glyphs = described.len() == matched.len()
-        && described.iter().zip(matched).all(|(d, m)| {
-            d.cluster == m.cluster
-                && d.nominal == m.nominal
-                && d.bounds.is_some() == m.bounds.is_some()
-        });
+        && described
+            .iter()
+            .zip(matched)
+            .all(|(d, m)| d.cluster == m.cluster && d.nominal == m.nominal);
     if !same_glyphs {
         return (Difference::Unsized, Difference::Unsized);
     }
@@ -319,11 +299,6 @@ fn compare(pair: &Pair<'_>, described: &[Glyph], matched: &[Glyph]) -> (Differen
     for (d, m) in described.iter().zip(matched) {
         if d.nominal.is_none() {
             gsub = gsub.max(size(pair.length(d.advance, m.advance)));
-            if let (Some(db), Some(mb)) = (d.bounds, m.bounds) {
-                for (dv, mv) in db.into_iter().zip(mb) {
-                    gsub = gsub.max(size(pair.length(dv, mv)));
-                }
-            }
         }
         for (dp, mp) in d.position.iter().zip(m.position) {
             gpos = gpos.max(size(pair.length(*dp, mp)));

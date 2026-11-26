@@ -145,7 +145,7 @@ What each item compares:
   substitution of either font joins. They also shape each character alone in the math script with
   each of the features `ssty` (values 1 and 2), `flac` and `dtls` that either font has. `GSUB`
   compares which glyph each cluster gets: a character's own glyph, or another glyph with its
-  advance and the bounds of its outline. Glyph IDs and glyph names never have to agree. `GPOS`
+  advance; outlines are no part of it, as the bounds of glyphs are the `glyf` items. Glyph IDs and glyph names never have to agree. `GPOS`
   compares the positions of the glyphs when `GSUB` gave the same glyphs.
 - `MATH`: the 56 constants and `minConnectorOverlap`, and for each character its italics
   correction, its top accent attachment, whether it is an extended shape, its kerning at each
