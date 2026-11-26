@@ -358,8 +358,8 @@ extra = 3
 
 [items.GSUB]
 result = "differs"
-compared = 210783
-differing = 207317
+compared = 343673
+differing = 328926
 largest_difference = 778
 
 [items.GSUB.scripts]
@@ -370,9 +370,9 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 210783
-differing = 20053
-largest_difference = 480
+compared = 343673
+differing = 150477
+largest_difference = 1537
 
 [items.GPOS.scripts]
 Grek = "differs"
