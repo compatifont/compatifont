@@ -134,10 +134,21 @@ impl Check {
     /// reversed range of sizes, no items, more differing places than compared ones, results
     /// by script for an item that is not one of characters, or a subset or a superset of an
     /// item other than `cmap`.
+    #[cfg(feature = "toml")]
     pub fn from_toml(text: &str) -> Result<Self, Error> {
         let check: Self = toml::from_str(text)?;
-        check.check_rules()?;
-        Ok(check)
+        check.checked()
+    }
+
+    /// The check, when it keeps the format's rules, such as one that a program read with serde
+    /// from another form than TOML.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when it breaks a rule, as [`Check::from_toml`] gives them.
+    pub fn checked(self) -> Result<Self, Error> {
+        self.check_rules()?;
+        Ok(self)
     }
 
     /// Writes the check as TOML.
@@ -145,8 +156,9 @@ impl Check {
     /// # Errors
     ///
     /// Returns an error when the TOML writer refuses a value.
+    #[cfg(feature = "toml")]
     pub fn to_toml(&self) -> Result<String, Error> {
-        toml::to_string(self).map_err(|error| Error::Toml(error.to_string()))
+        toml::to_string(self).map_err(|error| Error::Syntax(error.to_string()))
     }
 
     fn check_rules(&self) -> Result<(), Error> {
@@ -252,7 +264,7 @@ fn check_item(item: Item, checked: &CheckedItem) -> Result<(), Error> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "toml"))]
 mod tests {
     use super::*;
     use crate::description::tests::carlito;

@@ -3,9 +3,14 @@
 //! computes levels, chooses a font for a requested family, and writes fontconfig aliases.
 //!
 //! The crate reads no files and parses no fonts, so it also runs in a browser. The
-//! `compatifont` command (crate `compatifont-cli`) reads the files and measures fonts.
+//! `compatifont` command (crate `compatifont-cli`) reads the files and measures fonts. Its
+//! features: `toml` (on by default), the TOML reader and writer; `known`, the descriptions of
+//! the repository's folder `fonts` compiled in ([`known`]). Without `toml`, a program reads a
+//! description with serde in another form and checks it with [`Description::checked`].
 //!
 //! ```
+//! # #[cfg(feature = "toml")]
+//! # {
 //! let text = r#"
 //! format = 1
 //! family_name = "Carlito"
@@ -33,6 +38,7 @@
 //! let chosen = compatifont::choose(std::slice::from_ref(&description), "Calibri", None);
 //! assert_eq!(chosen[0].description.family_name, "Carlito");
 //! assert_eq!(chosen[0].level, Some(compatifont::Level::Widths));
+//! # }
 //! # Ok::<(), compatifont::Error>(())
 //! ```
 
@@ -43,6 +49,8 @@ mod error;
 mod fontconfig;
 mod item;
 mod item_result;
+#[cfg(feature = "known")]
+mod known;
 mod script;
 
 pub use check::{Check, CheckedFamily, CheckedFont, CheckedItem};
@@ -52,6 +60,8 @@ pub use error::Error;
 pub use fontconfig::fontconfig;
 pub use item::{Group, Item};
 pub use item_result::{ItemResult, Level, items_block};
+#[cfg(feature = "known")]
+pub use known::known;
 pub use script::Script;
 
 /// The version of the format that this crate reads and writes, the value of every file's

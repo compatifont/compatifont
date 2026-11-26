@@ -7,8 +7,22 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+default = ["toml"]
+# The TOML reader and writer of descriptions and checks (`from_toml`, `to_toml`). A program that
+# reads them in another form, such as JSON in a browser, can leave it out.
+toml = ["dep:toml"]
+# The descriptions of the folder `fonts` of this repository, compiled in (`known`), which the
+# build turns into JSON, so that they need no TOML reader.
+known = ["dep:serde_json"]
+
 [dependencies]
 serde.workspace = true
+serde_json = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+
+[build-dependencies]
+serde_json.workspace = true
 toml.workspace = true
 
 [lints]
