@@ -371,21 +371,21 @@ mod tests {
     }
 
     #[test]
-    fn math_forms_compare_the_bounds_of_their_glyphs() {
-        let with_form = |y_max: i16| {
+    fn math_forms_compare_the_advances_of_their_glyphs_not_their_outlines() {
+        let with_form = |advance: u16, y_max: i16| {
             let mut font = TestFont::default();
             font.glyphs.push(TestGlyph {
                 character: None,
-                advance: 500,
+                advance,
                 bounds: [40, 0, 460, y_max],
             });
             font.forms = vec![(b"dtls", 3, 6)];
             font
         };
-        let equal = results(&with_form(400), &with_form(400), 0);
-        assert_eq!(result(&equal, Item::Gsub), ItemResult::Equal);
-        let taller = results(&with_form(400), &with_form(450), 0);
-        assert_eq!(result(&taller, Item::Gsub), ItemResult::Differs);
+        let taller = results(&with_form(500, 400), &with_form(500, 450), 0);
+        assert_eq!(result(&taller, Item::Gsub), ItemResult::Equal);
+        let wider = results(&with_form(500, 400), &with_form(550, 400), 0);
+        assert_eq!(result(&wider, Item::Gsub), ItemResult::Differs);
     }
 
     #[test]
