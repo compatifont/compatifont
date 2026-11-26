@@ -127,7 +127,8 @@ pub enum Basis {
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CompatibleWith {
-    /// The matched font's family.
+    /// The matched font's family: its typographic family name, or its name ID 1 where documents
+    /// name that, such as Arial Narrow, whose typographic family is Arial.
     pub family_name: String,
     /// The matched font's version for which the results hold; without it, they hold for every
     /// version that the basis covers.

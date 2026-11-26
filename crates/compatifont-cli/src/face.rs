@@ -25,6 +25,8 @@ pub struct Face {
     pub family_name: String,
     /// The typographic subfamily name: name ID 17, else 2.
     pub subfamily_name: String,
+    /// The family and subfamily names of name IDs 1 and 2.
+    legacy: (String, String),
     /// Name ID 4.
     pub full_name: String,
     /// Name ID 6.
@@ -87,6 +89,10 @@ impl Face {
         };
         let family_name = name(&[NameId::TYPOGRAPHIC_FAMILY_NAME, NameId::FAMILY_NAME]);
         let subfamily_name = name(&[NameId::TYPOGRAPHIC_SUBFAMILY_NAME, NameId::SUBFAMILY_NAME]);
+        let legacy = (
+            name(&[NameId::FAMILY_NAME]),
+            name(&[NameId::SUBFAMILY_NAME]),
+        );
         let full_name = name(&[NameId::FULL_NAME]);
         let post_script_name = name(&[NameId::POSTSCRIPT_NAME]);
         let version = version_number(&name(&[NameId::VERSION_STRING])).to_owned();
@@ -105,12 +111,31 @@ impl Face {
             file: (bytes, index),
             family_name,
             subfamily_name,
+            legacy,
             full_name,
             post_script_name,
             version,
             weight,
             italic,
             characters,
+        })
+    }
+
+    /// The face under the names by which `family` names it: its typographic names, else its
+    /// names of name IDs 1 and 2, by which documents name a family such as Arial Narrow, whose
+    /// typographic family is Arial; None when neither is `family`.
+    pub fn named(mut self, family: &str) -> Option<Self> {
+        if self.family_name.eq_ignore_ascii_case(family) {
+            return Some(self);
+        }
+        if !self.legacy.0.eq_ignore_ascii_case(family) {
+            return None;
+        }
+        let (family_name, subfamily_name) = std::mem::take(&mut self.legacy);
+        Some(Self {
+            family_name,
+            subfamily_name,
+            ..self
         })
     }
 

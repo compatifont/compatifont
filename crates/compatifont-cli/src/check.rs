@@ -17,8 +17,9 @@ use crate::{Failure, repository};
 pub struct Request {
     /// The description of the described font.
     description: PathBuf,
-    /// The matched font's family; the description's entry for it gives the pairs of
-    /// subfamilies, else equal subfamily names pair. Only the pairs whose matched face is in
+    /// The matched font's family, its typographic family or the family of name ID 1 that
+    /// documents name, such as Arial Narrow; the description's first entry for it gives the
+    /// pairs of subfamilies, else equal subfamily names pair. Only the pairs whose matched face is in
     /// `--matched` are compared, so one family with faces of two versions takes two checks.
     #[arg(long)]
     family: String,
@@ -85,8 +86,7 @@ fn subfamilies(
 fn matched_faces(specs: &[String], family: &str) -> Result<BTreeMap<String, Face>, Failure> {
     let mut faces = BTreeMap::new();
     for spec in specs {
-        let face = Face::read(spec)?;
-        if face.family_name.eq_ignore_ascii_case(family) {
+        if let Some(face) = Face::read(spec)?.named(family) {
             faces.insert(face.subfamily_name.clone(), face);
         }
     }
@@ -291,6 +291,25 @@ mod tests {
             "{}",
             failure.message
         );
+    }
+
+    #[test]
+    fn a_check_takes_a_matched_face_by_the_family_that_documents_name() {
+        let narrow = TestFont {
+            family: "Other Sans Narrow",
+            typographic: Some(("Other Sans", "Narrow")),
+            ..TestFont::full()
+        };
+        let (_, request) = setup("check-legacy", &narrow);
+        let request = Request {
+            family: "Other Sans Narrow".to_owned(),
+            ..request
+        };
+        run(&request).unwrap();
+        let check =
+            Check::from_toml(&std::fs::read_to_string(request.out.as_ref().unwrap()).unwrap())
+                .unwrap();
+        assert_eq!(check.matched.fonts[0].subfamily_name, "Regular");
     }
 
     #[test]

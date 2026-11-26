@@ -48,6 +48,9 @@ pub struct TestGlyph {
 pub struct TestFont {
     pub family: &'static str,
     pub subfamily: &'static str,
+    /// The typographic family and subfamily names (name IDs 16 and 17), where they differ from
+    /// `family` and `subfamily`.
+    pub typographic: Option<(&'static str, &'static str)>,
     pub version: &'static str,
     pub weight: u16,
     pub italic: bool,
@@ -118,6 +121,7 @@ impl Default for TestFont {
         Self {
             family: "Test Sans",
             subfamily: "Regular",
+            typographic: None,
             version: "1.000",
             weight: 400,
             italic: false,
@@ -322,6 +326,10 @@ impl TestFont {
 
     /// `name`, `cmap` and `hmtx`.
     fn add_character_tables(&self, builder: &mut FontBuilder<'_>) {
+        let typographic = self
+            .typographic
+            .into_iter()
+            .flat_map(|(family, subfamily)| [(16, family.to_owned()), (17, subfamily.to_owned())]);
         let names = [
             (1, self.family.to_owned()),
             (2, self.subfamily.to_owned()),
@@ -335,6 +343,7 @@ impl TestFont {
         let name = Name::new(
             names
                 .into_iter()
+                .chain(typographic)
                 .map(|(id, text)| NameRecord::new(3, 1, 0x409, NameId::new(id), text.into()))
                 .collect(),
         );
