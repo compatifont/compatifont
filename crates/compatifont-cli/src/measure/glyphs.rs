@@ -148,7 +148,7 @@ fn per_glyph<D, M>(
 
 /// The bounds of a glyph's outline as `[xMin, yMin, xMax, yMax]`, `None` for a glyph without
 /// points, such as a space.
-fn outline_bounds(scaler: &ScalerFont, glyph: GlyphId) -> Option<[f32; 4]> {
+pub(super) fn outline_bounds(scaler: &ScalerFont, glyph: GlyphId) -> Option<[f32; 4]> {
     let mut sink = BoundsSink::default();
     scaler
         .outline(glyph)?

@@ -234,6 +234,12 @@ result = "absent"
 compared = 0
 differing = 0
 
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 33
+
 [items."OS/2.sxHeight"]
 result = "differs"
 compared = 4
@@ -401,8 +407,9 @@ extra = 4
 
 [items.GSUB]
 result = "differs"
-compared = 830816
-differing = 116
+compared = 831794
+differing = 2090
+largest_difference = 1772
 
 [items.GSUB.scripts]
 Bopo = "equal"
@@ -415,8 +422,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 830816
-differing = 7769
+compared = 831794
+differing = 8336
 largest_difference = 1870
 
 [items.GPOS.scripts]

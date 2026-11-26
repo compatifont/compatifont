@@ -131,7 +131,7 @@ pub fn measure_all(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testfont::{TestFont, TestGlyph};
+    use crate::testfont::{TestFont, TestGlyph, TestMath};
     use compatifont::ItemResult;
 
     fn face(font: &TestFont) -> Face {
@@ -193,6 +193,7 @@ mod tests {
         let items = results(&TestFont::full(), &scaled, 0);
         for item in [
             Item::HheaAscender,
+            Item::Os2XAvgCharWidth,
             Item::Os2SxHeight,
             Item::HmtxAdvanceWidth,
             Item::GlyfXMin,
@@ -293,7 +294,10 @@ mod tests {
         other.vdmx = Some(8);
         other.ltsh = Some(2);
         other.vertical = Some((1100, 870));
-        other.math = Some(60);
+        other.math = Some(TestMath {
+            value: 60,
+            ..TestMath::default()
+        });
         let items = results(&TestFont::full(), &other, 0);
         for item in [
             Item::Gasp,
@@ -318,6 +322,70 @@ mod tests {
         ] {
             assert_eq!(result(&missing, item), ItemResult::Differs, "{item:?}");
         }
+    }
+
+    #[test]
+    fn math_compares_variants_assemblies_and_kerning() {
+        let equal = results(&TestFont::full(), &TestFont::full(), 0);
+        assert_eq!(result(&equal, Item::Math), ItemResult::Equal);
+        for math in [
+            TestMath {
+                variant: 700,
+                ..TestMath::default()
+            },
+            TestMath {
+                kern: 30,
+                ..TestMath::default()
+            },
+        ] {
+            let other = TestFont {
+                math: Some(math),
+                ..TestFont::full()
+            };
+            let items = results(&TestFont::full(), &other, 0);
+            assert_eq!(result(&items, Item::Math), ItemResult::Differs, "{math:?}");
+        }
+    }
+
+    #[test]
+    fn ligatures_outside_the_letter_pairs_are_shaped() {
+        let with_ligature = |advance: u16| {
+            let mut font = TestFont::default();
+            let glyph = |character, advance| TestGlyph {
+                character,
+                advance,
+                bounds: [20, 0, 280, 500],
+            };
+            font.glyphs.extend([
+                glyph(Some('-'), 300),
+                glyph(Some('>'), 300),
+                glyph(None, advance),
+            ]);
+            font.ligature = Some([6, 7, 8]);
+            font
+        };
+        let equal = results(&with_ligature(600), &with_ligature(600), 0);
+        assert_eq!(result(&equal, Item::Gsub), ItemResult::Equal);
+        let wider = results(&with_ligature(600), &with_ligature(700), 0);
+        assert_eq!(result(&wider, Item::Gsub), ItemResult::Differs);
+    }
+
+    #[test]
+    fn math_forms_compare_the_bounds_of_their_glyphs() {
+        let with_form = |y_max: i16| {
+            let mut font = TestFont::default();
+            font.glyphs.push(TestGlyph {
+                character: None,
+                advance: 500,
+                bounds: [40, 0, 460, y_max],
+            });
+            font.forms = vec![(b"dtls", 3, 6)];
+            font
+        };
+        let equal = results(&with_form(400), &with_form(400), 0);
+        assert_eq!(result(&equal, Item::Gsub), ItemResult::Equal);
+        let taller = results(&with_form(400), &with_form(450), 0);
+        assert_eq!(result(&taller, Item::Gsub), ItemResult::Differs);
     }
 
     #[test]

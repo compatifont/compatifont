@@ -220,6 +220,12 @@ result = "differs"
 compared = 5
 differing = 5
 
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 5
+differing = 1
+largest_difference = 65
+
 [items."OS/2.sxHeight"]
 result = "equal"
 compared = 5
@@ -468,18 +474,18 @@ missing = 10
 
 [items.GSUB]
 result = "differs"
-compared = 269785
-differing = 10
+compared = 269871
+differing = 15
 
 [items.GSUB.scripts]
 Latn = "differs"
-Zinh = "equal"
+Zinh = "differs"
 Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 269785
-differing = 19046
+compared = 269871
+differing = 19087
 largest_difference = 549
 
 [items.GPOS.scripts]

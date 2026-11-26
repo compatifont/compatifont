@@ -88,6 +88,7 @@ subfamilies = { "Bold" = "Bold", "Light" = "Light", "Regular" = "Regular", "Semi
 "OS/2.usWinAscent" = "equal"
 "OS/2.usWinDescent" = "equal"
 "VDMX" = "differs"
+"OS/2.xAvgCharWidth" = "differs"
 "OS/2.sxHeight" = "equal"
 "OS/2.sCapHeight" = "equal"
 "post.underlinePosition" = "differs"
