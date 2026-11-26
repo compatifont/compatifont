@@ -223,10 +223,21 @@ impl Description {
     /// fonts, two fonts with one file name or one subfamily, no matched font, a subfamily that
     /// no font has, no items, a subset or a superset of an item other than `cmap`, a check
     /// without a version, or an empty or repeating list of scripts.
+    #[cfg(feature = "toml")]
     pub fn from_toml(text: &str) -> Result<Self, Error> {
         let description: Self = toml::from_str(text)?;
-        description.check_rules()?;
-        Ok(description)
+        description.checked()
+    }
+
+    /// The description, when it keeps the format's rules, such as one that a program read with
+    /// serde from another form than TOML, such as JSON.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when it breaks a rule, as [`Description::from_toml`] gives them.
+    pub fn checked(self) -> Result<Self, Error> {
+        self.check_rules()?;
+        Ok(self)
     }
 
     fn check_rules(&self) -> Result<(), Error> {
@@ -259,7 +270,7 @@ impl Description {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "toml"))]
 pub(crate) mod tests {
     use super::*;
 
@@ -336,22 +347,25 @@ subfamilies = { Regular = "Regular", Italic = "Italic" }
             refused("format = 1", "format = 2"),
             Error::Format(2)
         ));
-        assert!(matches!(refused("spdx_license", "license"), Error::Toml(_)));
+        assert!(matches!(
+            refused("spdx_license", "license"),
+            Error::Syntax(_)
+        ));
         assert!(matches!(
             refused("\"hmtx.advanceWidth\"", "\"hmtx.lsb\""),
-            Error::Toml(_)
+            Error::Syntax(_)
         ));
         assert!(matches!(
             refused("style = \"italic\"", "style = \"oblique\""),
-            Error::Toml(_)
+            Error::Syntax(_)
         ));
         assert!(matches!(
             refused("basis = \"maker\"", "basis = \"rumor\""),
-            Error::Toml(_)
+            Error::Syntax(_)
         ));
         assert!(matches!(
             refused("f6418f708b", "F6418F708B"),
-            Error::Toml(_)
+            Error::Syntax(_)
         ));
     }
 
