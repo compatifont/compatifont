@@ -70,7 +70,9 @@ pub fn descriptions(root: &Path) -> Result<Vec<(PathBuf, Description)>, Failure>
 }
 
 /// Reads every description and check of `root`, and checks each entry whose basis is a check
-/// against that check, and that each font's folder has a description. Gives a line that counts
+/// against that check, and that each font's folder has a description. For a font that the
+/// repository builds (its folder has a `recipe.toml`), each such check must also find every
+/// character of the matched font mapped, or listed in the entry as not covered. Gives a line that counts
 /// them.
 pub fn validate(root: &Path) -> Result<String, Failure> {
     let mut problems: Vec<String> = font_folders(root)?
@@ -92,6 +94,7 @@ pub fn validate(root: &Path) -> Result<String, Failure> {
         }
     }
     for (description_path, description) in &descriptions {
+        let built = description_path.with_file_name("recipe.toml").is_file();
         for entry in description
             .compatible_with
             .iter()
@@ -104,16 +107,20 @@ pub fn validate(root: &Path) -> Result<String, Failure> {
                         .map_err(|error| Failure::input(format!("{}: {error}", path.display())))
                 })
                 .and_then(|check| {
-                    check.confirms(description, entry).map_err(|error| {
-                        let at = description_path.display();
-                        Failure::input(format!("{at}: {}: {error}", entry.reference))
-                    })
+                    check
+                        .confirms(description, entry)
+                        .and_then(|()| if built { check.covers() } else { Ok(()) })
+                        .map_err(|error| {
+                            let at = description_path.display();
+                            Failure::input(format!("{at}: {}: {error}", entry.reference))
+                        })
                 });
             if let Err(failure) = confirmed {
                 problems.push(failure.message);
             }
         }
     }
+    problems.dedup();
     if problems.is_empty() {
         Ok(format!(
             "{} descriptions and {} checks follow the format\n",
@@ -133,13 +140,28 @@ mod tests {
     /// A repository with one font, whose description has an entry with basis "check", and that
     /// check in the font's folder.
     fn repository(test: &str, items: &str) -> PathBuf {
+        written(test, items, "", "")
+    }
+
+    /// A repository with one font that the repository builds, whose entry adds `entry` and whose
+    /// check adds `check`.
+    fn built(test: &str, entry: &str, check: &str) -> PathBuf {
+        let root = written(test, "\"cmap\" = \"equal\"\n", entry, check);
+        std::fs::write(root.join("fonts/test-sans/recipe.toml"), "").unwrap();
+        root
+    }
+
+    /// The repository of `repository`, with `extra_entry` after the entry's items and `extra_check`
+    /// after the check's.
+    fn written(test: &str, items: &str, extra_entry: &str, extra_check: &str) -> PathBuf {
         let root = folder(test);
         std::fs::create_dir_all(root.join("fonts/test-sans/checks")).unwrap();
         let font = TestFont::default();
         let sha256 = font.write(&root);
         let reference = "fonts/test-sans/checks/test.toml";
-        let description =
-            font.description(&sha256) + &entry("Other Sans", "check", reference, items);
+        let description = font.description(&sha256)
+            + &entry("Other Sans", "check", reference, items)
+            + extra_entry;
         std::fs::write(root.join("fonts/test-sans/compatifont.toml"), description).unwrap();
         let check = format!(
             "format = 1\nchecker = \"compatifont 0.1.0\"\ntolerance = 0\n\n\
@@ -148,7 +170,7 @@ mod tests {
              [matched]\nfamily_name = \"Other Sans\"\nversion = \"1.000\"\n\
              fonts = [{{ subfamily_name = \"Regular\", filename = \"OtherSans-Regular.ttf\", sha256 = \"{sha256}\" }}]\n\n\
              [subfamilies]\nRegular = \"Regular\"\n\n\
-             [items.cmap]\nresult = \"equal\"\ncompared = 5\ndiffering = 0\n"
+             [items.cmap]\nresult = \"equal\"\ncompared = 5\ndiffering = 0\n{extra_check}"
         );
         std::fs::write(root.join(reference), check).unwrap();
         root
@@ -183,6 +205,66 @@ mod tests {
         ] {
             assert!(message.contains(part), "{part}: {message}");
         }
+    }
+
+    const HEBREW: &str =
+        "\n[[compatible_with.not_covered]]\ncharacters = \"Hebr\"\nreason = \"r\"\n";
+    const HEBREW_CHECKED: &str = "\n[[not_covered]]\ncharacters = \"Hebr\"\nreason = \"r\"\n";
+
+    #[test]
+    fn a_built_font_that_lacks_whole_scripts_fails() {
+        // The case of a draft that mapped no Arabic and no Hebrew of the font that it replaces.
+        let root = built(
+            "validate-uncovered",
+            "",
+            "\n[uncovered]\nArab = 1346\nHebr = 536\n",
+        );
+        let message = validate(&root).err().unwrap().message;
+        assert!(
+            message.contains(
+                "Test Sans lacks characters of Other Sans that its description does not list as \
+                 not covered: Arab 1346, Hebr 536"
+            ),
+            "{message}"
+        );
+        assert_eq!(message.matches("lacks characters").count(), 1, "{message}");
+    }
+
+    #[test]
+    fn a_built_font_passes_with_its_gaps_listed_as_not_covered() {
+        let check = format!("\n[uncovered]{HEBREW_CHECKED}");
+        let root = built("validate-listed", HEBREW, &check);
+        assert!(validate(&root).is_ok());
+    }
+
+    #[test]
+    fn a_built_font_needs_a_check_that_counts_its_gaps() {
+        let message = validate(&built("validate-old", "", ""))
+            .err()
+            .unwrap()
+            .message;
+        assert!(message.contains("run it again"), "{message}");
+    }
+
+    #[test]
+    fn a_check_must_leave_out_the_characters_that_the_entry_lists() {
+        let root = built("validate-other-list", HEBREW, "\n[uncovered]\n");
+        let message = validate(&root).err().unwrap().message;
+        assert!(
+            message.contains("the characters not covered differs"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn only_a_built_font_must_cover_the_matched_font() {
+        let root = written(
+            "validate-open",
+            "\"cmap\" = \"equal\"\n",
+            "",
+            "\n[uncovered]\nArab = 3\n",
+        );
+        assert!(validate(&root).is_ok());
     }
 
     #[test]

@@ -1,15 +1,16 @@
 //! `compatifont check`: compares a described font with a matched font and writes the check.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use compatifont::{
-    Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, Script, items_block,
+    Basis, Check, CheckedFamily, CheckedFont, Description, FORMAT, Level, NotCovered, Script,
+    items_block,
 };
 
 use crate::face::Face;
-use crate::measure::{Pair, measure_all};
+use crate::measure::{Pair, measure_all, script_of};
 use crate::{Failure, repository};
 
 /// The arguments of `compatifont check`.
@@ -118,6 +119,77 @@ fn checked(face: &Face) -> Result<CheckedFont, Failure> {
     })
 }
 
+/// The script of `c`, `Zzzz` for a character of none.
+fn script_or_unknown(c: char) -> Script {
+    script_of(c).unwrap_or_else(|| "Zzzz".parse().unwrap_or_else(|_| unreachable!()))
+}
+
+/// The characters not covered that the description's entry with basis `check` for `family`
+/// lists.
+fn not_covered(description: &Description, family: &str) -> Vec<NotCovered> {
+    description
+        .compatible_with
+        .iter()
+        .find(|entry| entry.family_name == family && entry.basis == Basis::Check)
+        .map(|entry| entry.not_covered.clone())
+        .unwrap_or_default()
+}
+
+/// The characters that a matched face of `faces` maps and its described face does not, outside
+/// `listed`, by script.
+fn uncovered(faces: &[(Face, &Face)], listed: &[NotCovered]) -> BTreeMap<Script, BTreeSet<char>> {
+    let mut found: BTreeMap<Script, BTreeSet<char>> = BTreeMap::new();
+    for (described, matched) in faces {
+        for &c in matched.characters.keys() {
+            let script = script_or_unknown(c);
+            let skipped = described.characters.contains_key(&c)
+                || listed
+                    .iter()
+                    .any(|entry| entry.characters.contains(c, script));
+            if !skipped {
+                found.entry(script).or_default().insert(c);
+            }
+        }
+    }
+    found
+}
+
+/// `characters` as code points and ranges of consecutive ones, such as `U+05D0-U+05EA, U+05EF`.
+fn ranges(characters: &BTreeSet<char>) -> String {
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for value in characters.iter().map(|&c| u32::from(c)) {
+        match runs.last_mut() {
+            Some((_, last)) if *last + 1 == value => *last = value,
+            _ => runs.push((value, value)),
+        }
+    }
+    let written: Vec<String> = runs
+        .into_iter()
+        .map(|(first, last)| {
+            if first == last {
+                format!("U+{first:04X}")
+            } else {
+                format!("U+{first:04X}-U+{last:04X}")
+            }
+        })
+        .collect();
+    written.join(", ")
+}
+
+/// A line for each script with uncovered characters: its count and the code points.
+fn uncovered_lines(found: &BTreeMap<Script, BTreeSet<char>>) -> String {
+    let mut text = String::new();
+    for (script, characters) in found {
+        let _ = writeln!(
+            text,
+            "uncovered {script}: {} characters: {}",
+            characters.len(),
+            ranges(characters)
+        );
+    }
+    text
+}
+
 /// Runs the check of `request`.
 pub fn run(request: &Request) -> Result<String, Failure> {
     let description = repository::description(&request.description)?;
@@ -141,6 +213,8 @@ pub fn run(request: &Request) -> Result<String, Failure> {
         .map(|(described, matched)| Pair::new(described, matched).listing(request.list))
         .collect();
     let items = measure_all(&pairs, request.tolerance);
+    let listed = not_covered(&description, &request.family);
+    let missing = uncovered(&faces, &listed);
     let first_matched = faces[0].1;
     let check = Check {
         format: FORMAT,
@@ -163,6 +237,13 @@ pub fn run(request: &Request) -> Result<String, Failure> {
                 .collect::<Result<_, _>>()?,
         },
         subfamilies: pairs_of_subfamilies,
+        uncovered: Some(
+            missing
+                .iter()
+                .map(|(script, characters)| (*script, characters.len() as u64))
+                .collect(),
+        ),
+        not_covered: listed,
         items,
     };
     let text = check
@@ -174,15 +255,16 @@ pub fn run(request: &Request) -> Result<String, Failure> {
     std::fs::write(out, &text)
         .map_err(|error| Failure::input(format!("{}: {error}", out.display())))?;
     Ok(format!(
-        "wrote {}; {}",
+        "wrote {}; {}{}",
         out.display(),
-        entry(&check, &out.to_string_lossy(), None)
+        entry(&check, &out.to_string_lossy(), None),
+        uncovered_lines(&missing)
     ))
 }
 
 /// The level that the results of `check` reach, for `scripts` when given, and the
-/// `[[compatible_with]]` entry with basis `check` that lists them, with `reference` as the
-/// check's path.
+/// `[[compatible_with]]` entry with basis `check` that lists them and the characters that the
+/// check left out as not covered, with `reference` as the check's path.
 pub fn entry(check: &Check, reference: &str, scripts: Option<&[Script]>) -> String {
     let results = check.results(scripts);
     let level = Level::of(&results).map_or("no level", Level::name);
@@ -204,13 +286,20 @@ pub fn entry(check: &Check, reference: &str, scripts: Option<&[Script]>) -> Stri
         subfamilies = subfamilies.join(", "),
     );
     let _ = write!(text, "{}", items_block(&results));
+    for listed in &check.not_covered {
+        let _ = write!(
+            text,
+            "\n[[compatible_with.not_covered]]\ncharacters = \"{}\"\nreason = {:?}\n",
+            listed.characters, listed.reason
+        );
+    }
     text
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testfont::{TestFont, entry, folder};
+    use crate::testfont::{TestFont, TestGlyph, entry, folder};
 
     /// A folder with the described font, its description, and a matched font of the family
     /// "Other Sans" in `matched/`.
@@ -248,6 +337,71 @@ mod tests {
             family: "Other Sans",
             ..TestFont::full()
         }
+    }
+
+    /// "Other Sans" with two Arabic letters and a Hebrew letter that the described font lacks.
+    fn wider() -> TestFont {
+        let mut font = other();
+        for character in ['\u{628}', '\u{627}', '\u{5EF}'] {
+            font.glyphs.push(TestGlyph {
+                character: Some(character),
+                advance: 500,
+                bounds: [20, 0, 480, 500],
+            });
+        }
+        font
+    }
+
+    #[test]
+    fn a_check_counts_and_prints_the_characters_that_the_described_font_lacks() {
+        let (_, request) = setup("check-uncovered", &wider());
+        let report = run(&request).unwrap();
+        assert!(
+            report.contains("uncovered Arab: 2 characters: U+0627-U+0628\n"),
+            "{report}"
+        );
+        assert!(
+            report.contains("uncovered Hebr: 1 characters: U+05EF\n"),
+            "{report}"
+        );
+        let check =
+            Check::from_toml(&std::fs::read_to_string(request.out.as_ref().unwrap()).unwrap())
+                .unwrap();
+        let counts: Vec<(String, u64)> = check
+            .uncovered
+            .clone()
+            .unwrap()
+            .into_iter()
+            .map(|(script, count)| (script.to_string(), count))
+            .collect();
+        assert_eq!(counts, [("Arab".to_owned(), 2), ("Hebr".to_owned(), 1)]);
+        assert!(check.covers().is_err());
+    }
+
+    #[test]
+    fn a_check_leaves_out_the_characters_that_the_entry_lists_as_not_covered() {
+        let (root, request) = setup("check-listed", &wider());
+        let listed = entry(
+            "Other Sans",
+            "check",
+            "checks/x.toml",
+            "\"cmap\" = \"equal\"\n",
+        ) + "\n[[compatible_with.not_covered]]\ncharacters = \"Arab\"\nreason = \"later\"\n\
+               \n[[compatible_with.not_covered]]\ncharacters = \"U+05EF\"\nreason = \"no base\"\n";
+        let path = root.join("fonts/test-sans.toml");
+        let description = std::fs::read_to_string(&path).unwrap() + &listed;
+        std::fs::write(&path, description).unwrap();
+        let report = run(&request).unwrap();
+        assert!(!report.contains("uncovered"), "{report}");
+        assert!(
+            report.contains("characters = \"U+05EF\"\nreason = \"no base\"\n"),
+            "{report}"
+        );
+        let check =
+            Check::from_toml(&std::fs::read_to_string(request.out.as_ref().unwrap()).unwrap())
+                .unwrap();
+        assert_eq!(check.not_covered.len(), 2);
+        assert!(check.covers().is_ok());
     }
 
     #[test]

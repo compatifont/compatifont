@@ -100,10 +100,17 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 | `basis` | yes | `maker`, `list` or `check` |
 | `reference` | yes | for `maker` and `list`, the address of the statement or the list; for `check`, the path of the check file |
 | `items` | yes | the results, one per item; an item that is not listed is unchecked |
+| `not_covered` | no | the characters of the matched font that the described font leaves unmapped on purpose: a list of tables, each with `characters` (a script such as `Geor`, a code point such as `U+05EF`, or a range such as `U+10A0-U+10FF`) and `reason` |
 
 A description can have several entries for one matched font: a maker's claim, and a check for each
 version that was measured. An entry with basis `check` lists exactly the results of its check
-(for the scripts of `scripts`, when given).
+(for the scripts of `scripts`, when given) and the characters not covered that the check left out.
+
+```toml
+[[compatible_with.not_covered]]
+characters = "Geor"
+reason = "no open base draws Georgian in this design yet"
+```
 
 ## Items
 
@@ -228,6 +235,8 @@ Grek = "equal"
 | `tolerance` | the largest difference, in units of the matched font's em, that counts as `within` |
 | `described`, `matched` | each family's name and version, and each compared file's subfamily, name and SHA-256 |
 | `subfamilies` | the pairs of subfamilies that were compared |
+| `uncovered` | the characters that the matched font maps and the described font does not, outside the entry's `not_covered`, counted by script (`Zzzz` for a character of no script); the checker prints them as code points and stores only the counts |
+| `not_covered` | the `not_covered` of the description's entry with basis `check` for the matched font, which the check left out of `uncovered` |
 | `items` | for each item: its result, the number of places compared and differing, the largest difference in units of the matched font's em, and for character items the result for each script |
 
 All faces of one matched family in a check have one version. A family whose faces have two
@@ -242,6 +251,10 @@ versions takes two checks.
   files.
 - An entry with basis `check` must list exactly the results of its check; `compatifont validate`
   checks this.
+- A font that a repository builds (its folder has a `recipe.toml`) maps every character of each
+  matched font of its checks, or lists it under `not_covered` with a reason: a character that a
+  font lacks is drawn with another font and moves the line. `compatifont validate` fails when such
+  a check counts an `uncovered` character, or has no `uncovered` count.
 - A check stores results and counts, with the version and SHA-256 of both fonts. It never stores a
   copy of either font's values, tables or outlines.
 
