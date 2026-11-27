@@ -9,7 +9,7 @@ version = "6.27.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CelebornCF-Bold.ttf"
-sha256 = "45355baa335261814a21e8b6d2daa2c8b008e008ef5d707c3c9dfaa3e7958dba"
+sha256 = "b9ebb41c64caa1d8f1d7839d70aad0a443352c081cc9c562f8ef63fa84cd6637"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
@@ -24,7 +24,7 @@ sha256 = "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CelebornCF-Regular.ttf"
-sha256 = "402f0c5a3d8a304193e9294aa892378a15d48ac86ccfb78ae82be253de0a4258"
+sha256 = "2c3d1c4ab5432c44336fc65c68301af2ff7c0a062a3ce3a47a8412f999d8e6fb"
 
 [matched]
 family_name = "Calibri"
@@ -299,8 +299,8 @@ Zyyy = "differs"
 
 [items."GPOS.kern"]
 result = "differs"
-compared = 3130282
-differing = 12575
+compared = 3130429
+differing = 12722
 largest_difference = 3060
 
 [items."GPOS.kern".scripts]
@@ -511,8 +511,8 @@ missing = 12
 
 [items.GSUB]
 result = "differs"
-compared = 38534960
-differing = 5932303
+compared = 38319726
+differing = 5962522
 largest_difference = 1217
 
 [items.GSUB.scripts]
@@ -528,8 +528,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 38534960
-differing = 29711313
+compared = 38319726
+differing = 29496204
 largest_difference = 5677
 
 [items.GPOS.scripts]
