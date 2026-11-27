@@ -6,7 +6,7 @@ This file tells the history of Arimo CF and the credits of the fonts that it is 
 Basic font information
 ----------------------
 
-Arimo CF is an open font with the layout of Arial 7.06: each glyph's advance, the line
+Arimo CF is an open font that tracks the layout of Arial: each glyph's advance, the line
 values and the kerning that a layout reads are Arial's, and the outlines are its own. It
 covers the scripts of its bases, and its Arabic follows Arial's places with Mirza's outlines.
 Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs also move up or
@@ -16,9 +16,9 @@ ChangeLog
 ---------
 
 2026-11-27 The font moved into its own folder fonts/arimo-cf/, with its faces in files/ and the
-           record of its build beside them; the faces are byte-equal to draft 15's.
-2026-11-27 Draft 15: the first draft under the name Arimo CF, built in this repository from the
-           recipe that an earlier draft 14 used.
+           record of its build beside them; the faces stayed byte-equal.
+2026-11-27 The first draft under the name Arimo CF, built in this repository from the
+           recipe of the drafts before it.
 
 Acknowledgements
 ----------------
@@ -26,10 +26,10 @@ Acknowledgements
 Arimo CF is drawn from these fonts, under the SIL Open Font License 1.1:
 
 N: Steve Matteson
-D: Arimo, the base of the outlines outside Arabic (googlefonts/arimo 22e482e2ce), made by Monotype Imaging Inc.
+D: Arimo, the base of the outlines outside Arabic (googlefonts/arimo), made by Monotype Imaging Inc.
 
 N: Kourosh Beigpour
-D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts ofl/mirza 1.0010g)
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts, ofl/mirza)
 
 N: Eduardo Tunni
 D: Mirza, Latin design
