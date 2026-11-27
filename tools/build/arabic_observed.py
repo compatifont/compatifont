@@ -40,8 +40,10 @@ the script `arab`: `ccmp` ligatures of mark sequences (a sequence drawn with sev
 becomes an empty glyph that a multiple substitution splits), `isol`, `init`, `medi` and `fina` single
 substitutions from the nominal glyph, ligatures under the feature that makes each in the Office
 face (those that take in marks first, then those that skip marks, then the others), `kern` pair
-positions, and `mark` (to letters, then to ligature components) and `mkmk` attachments with one
-mark class per mark,
+positions (and, for a pair of letters that the Office face draws as one body with their dots apart,
+a pair position that skips marks and gives the draft's two letters the body's advance), and
+`mark` (to letters, then to ligature components) and `mkmk` attachments with one mark class per
+mark,
 whose anchors are measured on the draft and corrected until HarfBuzz gives the observed offsets;
 `mkmk` only for the stacked pairs whose second mark keeps one offset from the first. A glyph
 that HarfBuzz gives advance 0 in the Office face for a code point alone, or whose Office advance
@@ -78,6 +80,7 @@ ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 `uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] [--marks borrowed|measured] [--moves FILE] FACE...`
 """
 
+import bisect
 import collections
 import contextlib
 import hashlib
@@ -1235,6 +1238,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     ligature_rules = collections.defaultdict(dict)
     unnamed = 0
     for components, (office_id, tag) in seen.ligatures.items():
+        if isinstance(office_id, tuple):
+            continue
         if not all(c in name_of for c in components):
             unnamed += 1
             continue
@@ -1258,6 +1263,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             ligature_rules[(tag, group)][names] = name_of[office_id]
     variant_rules = []
     for (components, at, count), glyphs in seen.variants.items():
+        if isinstance(seen.ligatures[components][0], tuple):
+            continue
         office_id = glyphs.most_common(1)[0][0]
         tag = seen.ligatures[components][1]
         marks = seen.variant_marks[(components, at, count)]
@@ -1513,7 +1520,29 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
                 otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
                 otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset}),
             )
-    kerning = (pairs, singles)
+    # A pair of letters that the Office face draws as one body with their dots apart keeps the
+    # draft's two letters (or their alternates), with the body's advance on the first.
+    alternates_of = collections.defaultdict(set)
+    for (_, glyph, _), alternate in seen.alternates.items():
+        if alternate in name_of:
+            alternates_of[glyph].add(name_of[alternate])
+    widths = font["hmtx"].metrics
+    joined = {}
+    for components, (office_id, _) in seen.ligatures.items():
+        if not isinstance(office_id, tuple) or len(components) != 2:
+            continue
+        if not all(c in name_of for c in components):
+            continue
+        body = sum(office_advances[office_order[glyph]][0] for glyph in office_id)
+        for pair in itertools.product(
+            *(every(name_of[c]) + sorted(alternates_of[c]) for c in components)
+        ):
+            pairs.pop(pair, None)
+            change = body - widths[pair[0]][0] - widths[pair[1]][0]
+            if change:
+                joined[pair] = (otl.buildValue({"XAdvance": change}), None)
+    seen.joined_pairs = len(joined)
+    kerning = (pairs, singles, joined)
     offsets = {}
     for (base, mark), counts in seen.mark_offsets.items():
         if base in name_of and mark in name_of:
@@ -1642,6 +1671,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         "ligatures with marks otherwise": seen.ligatures_otherwise,
         "ligature variants with marks between": seen.variant_rules,
         "contextual alternates": len(alternate_contexts),
+        "pairs kept apart at the width of their body": seen.joined_pairs,
         "contexts of contextual alternates": seen.alternate_rules,
         "ligature variants with more than one result": sum(
             len(c) > 1 for c in seen.variants.values()
@@ -2067,8 +2097,9 @@ def set_gpos(
     borrowed=None,
 ):
     """Points the script `arab` of the draft's `GPOS` at its own `kern`, `mark` and `mkmk`.
-    `kerning` is the pairs {(first, second): (value, value)} and the single places {glyph:
-    (advance, x, y)} of the common characters in an Arabic run. The marks
+    `kerning` is the pairs {(first, second): (value, value)}, the single places {glyph:
+    (advance, x, y)} of the common characters in an Arabic run, and the pairs that the Office face
+    joins into one body, whose lookup skips marks. The marks
     attach as on a letter, and those on a ligature's components before its last then again to the
     component, because HarfBuzz applies every lookup of a feature and the last attachment holds.
     The places of the glyphs after a number sign are context rules of `kern`, longest first, and
@@ -2083,8 +2114,10 @@ def set_gpos(
     del table.FeatureList.FeatureRecord[start[1] :]
     glyph_map = font.getReverseGlyphMap(rebuild=True)
     features = []
-    pairs, singles = kerning
+    pairs, singles, joined = kerning
     kern = [position_lookup(otl.buildPairPosGlyphs(pairs, glyph_map))] if pairs else []
+    if joined:
+        kern.append(position_lookup(otl.buildPairPosGlyphs(joined, glyph_map), IGNORE_MARKS))
     if singles:
         placed = {
             name: otl.buildValue({"XAdvance": advance, "XPlacement": x, "YPlacement": y})
@@ -2276,7 +2309,7 @@ def compared(paths, texts, clusters):
     for text in texts:
         theirs, ours = office(text), draft(text)
         if clusters:
-            theirs, ours = clustered(theirs), clustered(ours)
+            theirs, ours = clustered(theirs), clustered(ours, {g[1] for g in theirs})
         found = difference(theirs, ours)
         differences[found] += 1
         if found and len(examples.setdefault(found, [])) < 3:
@@ -2373,10 +2406,17 @@ def measure(font, seen, stacked_pairs, pool=None):
 FIELDS = ("cluster", "advance", "x offset", "y offset")
 
 
-def clustered(glyphs):
+def clustered(glyphs, starts=None):
     """A shaping with each cluster as one glyph: its first glyph with an advance (else its first
     glyph), with the advance of the whole cluster, so that a ligature drawn with separate dots
-    compares with one drawn as one glyph."""
+    compares with one drawn as one glyph. With `starts`, the clusters of the Office face's
+    shaping, each glyph counts in the Office cluster that holds its character, so that two
+    letters that the draft keeps apart compare with the Office face's one body."""
+    if starts:
+        order = sorted(starts)
+        glyphs = [
+            (g[0], order[max(bisect.bisect_right(order, g[1]) - 1, 0)], *g[2:]) for g in glyphs
+        ]
     found = []
     for cluster, members in by_cluster(glyphs).items():
         body = next((g for g in members if g[2]), members[0])

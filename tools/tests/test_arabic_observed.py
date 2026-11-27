@@ -52,7 +52,7 @@ def with_moves(
             moves.setdefault(sequence[: index + 1], {}).setdefault(index, (-3 * index, 5 * index))
     table = font["GPOS"].table
     start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
-    arabic_observed.set_gpos(font, start, ({}, {}), {}, {}, {}, {}, (), moves)
+    arabic_observed.set_gpos(font, start, ({}, {}, {}), {}, {}, {}, {}, (), moves)
     return font, texts, start
 
 
@@ -66,7 +66,7 @@ def as_format_3(rules: list[Any], glyph_ids: dict[str, int]) -> list[Any]:
 def test_rules_by_first_glyph_move_marks_as_one_rule_per_subtable_does(monkeypatch) -> None:
     reference, texts, start = with_moves(as_format_3, monkeypatch)
     expected = shaped(reference, texts)
-    arabic_observed.set_gpos(reference, start, ({}, {}), {}, {}, {}, {}, ())
+    arabic_observed.set_gpos(reference, start, ({}, {}, {}), {}, {}, {}, {}, ())
     unmoved = shaped(reference, texts)
     assert sum(a != b for a, b in zip(expected, unmoved, strict=True)) > len(texts) // 2
     for most in (arabic_observed.MOST_SUBTABLE_BYTES, 120):
@@ -133,7 +133,7 @@ def test_moves_thousands_of_ways_with_a_few_lookups_that_still_pack() -> None:
     }
     table = font["GPOS"].table
     start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
-    arabic_observed.set_gpos(font, start, ({}, {}), {}, {}, {}, {}, (), moves)
+    arabic_observed.set_gpos(font, start, ({}, {}, {}), {}, {}, {}, {}, (), moves)
     assert len(table.LookupList.Lookup) - start[0] <= 4 * 14 + 1
     with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
         font.save(file.name)
@@ -221,7 +221,7 @@ def test_borrowed_marks_stand_where_the_borrowed_face_places_them() -> None:
     assert counts["borrowed context lookups left out"] > 0
     table = font["GPOS"].table
     start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
-    arabic_observed.set_gpos(font, start, ({}, {}), {}, {}, {}, {}, (), None, borrowed=lookups)
+    arabic_observed.set_gpos(font, start, ({}, {}, {}), {}, {}, {}, {}, (), None, borrowed=lookups)
     without_context_and_kerning(mirza)
     texts = [
         [*before, letter, *marks, *after]
