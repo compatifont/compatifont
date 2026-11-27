@@ -1,3 +1,5 @@
+import pytest
+
 import ink_room
 
 
@@ -23,3 +25,17 @@ def test_joining_takes_arabic_letters_only():
     assert not ink_room.joining(0x0640)
     assert not ink_room.joining(0x064E)
     assert not ink_room.joining(0x0041)
+
+
+class FixedWidths:
+    def __init__(self, widths):
+        self.widths = widths
+
+    def width(self, text):
+        return self.widths[text]
+
+
+def test_width_changes_are_shares_of_the_closed_faces_width():
+    draft = FixedWidths({"a": 110, "b": 90, "c": 5})
+    office = FixedWidths({"a": 100, "b": 100, "c": 0})
+    assert ink_room.width_changes(draft, office, ["a", "b", "c"]) == pytest.approx([0.1, -0.1])
