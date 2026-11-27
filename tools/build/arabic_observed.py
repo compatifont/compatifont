@@ -158,6 +158,7 @@ WITHOUT_LIGATURES = {tag: False for tag in ("liga", "rlig", "calt", "rclt", "cli
 WITHOUT_KERNING = {"kern": False}
 # The ligature features alone, with the contextual alternates (calt, rclt) left on.
 LIGATURES_ALONE = {tag: False for tag in ("liga", "rlig", "clig", "dlig")}
+WITHOUT_ALTERNATES = {"calt": False, "rclt": False}
 WITHOUT_SUBSTITUTIONS = {
     tag: False
     for tag in (
@@ -1142,6 +1143,10 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
 
     substitutions = {form: {} for form in FORMS}
     cmap_names = {}
+    # The draft's form glyphs by the Office glyph of each form without the contextual alternates,
+    # which the alternates' contexts name: the draft draws a form as the Office face shapes it
+    # beside a tatweel, alternates on.
+    plain_names = collections.defaultdict(set)
     first_drawn, twins, too_wide, from_decomposition = (
         {},
         collections.defaultdict(list),
@@ -1192,6 +1197,15 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             )
             twins[first].append(twin)
             names[form] = twin
+        for form, name in names.items():
+            before, after = FORMS[form]
+            plain = [
+                glyph[0]
+                for glyph in alone(before + [code] + after, WITHOUT_ALTERNATES)
+                if glyph[1] == len(before) and glyph[2]
+            ]
+            if len(plain) == 1:
+                plain_names[plain[0]].add(name)
         _, _, glyphs, noto_advance = of_code["isol"]
         nominal_id = office.getGlyphID(office_cmap[code])
         nominal = add(
@@ -1331,6 +1345,14 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             return every(name_of[office_id])
         return common_names.get(office_id)
 
+    def plain_spellings(office_id):
+        """The draft's glyphs that stand where the Office face, without its contextual
+        alternates, has the glyph `office_id`, and those of `spellings`; None without one."""
+        found = set(spellings(office_id) or []) | {
+            spelling for name in plain_names.get(office_id, ()) for spelling in every(name)
+        }
+        return sorted(found) or None
+
     alternate_contexts = collections.defaultdict(set)
     for (before, glyph, after), alternate in seen.alternates.items():
         if alternate not in name_of:
@@ -1342,7 +1364,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
                 else None
             )
             add(alternate, f"alt{len(name_of)}", drawn, BASE)
-        if spellings(before) and spellings(glyph) and spellings(after):
+        if plain_spellings(before) and plain_spellings(glyph) and plain_spellings(after):
             alternate_contexts[(glyph, alternate)].add((before, after))
 
     def small_digit(digit, office_id):
@@ -1515,7 +1537,9 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ]
         if lookups:
             gsub.append((tag, lookups))
-    alternates = alternate_lookup(glyph_ids, lookup_list, alternate_contexts, spellings, name_of)
+    alternates = alternate_lookup(
+        glyph_ids, lookup_list, alternate_contexts, plain_spellings, name_of
+    )
     if alternates is not None:
         calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
         if calt is None:
