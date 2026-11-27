@@ -1,0 +1,82 @@
+//! The open fonts of Compatifont: families with the layout of another font, compiled into the
+//! program, each behind its own feature (`arimo-cf`, `tinos-cf`), with their descriptions in the
+//! Compatifont format.
+
+/// An open font: a family compiled into the program that carries the layout of another family.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct OpenFont {
+    /// The family's description in the Compatifont format, as TOML: the family name, the
+    /// build's version and files, and the families whose layout it carries.
+    pub description: &'static str,
+    /// The version of the build, such as "7.06.1".
+    pub version: &'static str,
+    /// The font files, one for each face.
+    pub files: Vec<FontFile>,
+}
+
+/// A font file of an open font.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct FontFile {
+    /// The file's name, such as "ArimoCF-Regular.ttf".
+    pub name: &'static str,
+    /// The file's bytes.
+    pub bytes: &'static [u8],
+    /// The SHA-256 of the bytes, in lowercase hexadecimal.
+    pub sha256: &'static str,
+}
+
+impl FontFile {
+    /// The file `name` with `bytes` and their SHA-256 `sha256`.
+    #[must_use]
+    pub const fn new(name: &'static str, bytes: &'static [u8], sha256: &'static str) -> Self {
+        Self {
+            name,
+            bytes,
+            sha256,
+        }
+    }
+}
+
+impl OpenFont {
+    /// The font with `description`, `version` and `files`.
+    #[must_use]
+    pub const fn new(description: &'static str, version: &'static str, files: Vec<FontFile>) -> Self {
+        Self {
+            description,
+            version,
+            files,
+        }
+    }
+
+    /// Every open font of this build: the families whose features are on.
+    #[must_use]
+    pub fn all() -> Vec<Self> {
+        vec![
+            #[cfg(feature = "arimo-cf")]
+            open_font!(compatifont_arimo_cf),
+            #[cfg(feature = "tinos-cf")]
+            open_font!(compatifont_tinos_cf),
+        ]
+    }
+}
+
+/// The open font of a font crate, which gives the same constants for each family.
+#[cfg(any(feature = "arimo-cf", feature = "tinos-cf"))]
+macro_rules! open_font {
+    ($font:ident) => {
+        OpenFont::new(
+            $font::DESCRIPTION,
+            $font::VERSION,
+            ($font::FILES.iter())
+                .map(|file| FontFile::new(file.name, file.bytes, file.sha256))
+                .collect(),
+        )
+    };
+}
+#[cfg(any(feature = "arimo-cf", feature = "tinos-cf"))]
+use open_font;
+
+#[cfg(test)]
+mod tests;

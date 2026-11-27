@@ -1,0 +1,29 @@
+[package]
+name = "compatifont-fonts"
+description = "The open fonts of Compatifont, each behind its own feature, with their descriptions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# Nothing is published before the fonts' first release.
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# Each family with its font files. Off by default, since each adds megabytes to a program.
+arimo-cf = ["dep:compatifont-arimo-cf", "compatifont-arimo-cf/files"]
+tinos-cf = ["dep:compatifont-tinos-cf", "compatifont-tinos-cf/files"]
+
+[dependencies]
+compatifont-arimo-cf = { path = "../compatifont-arimo-cf", version = "0.1.0", optional = true }
+compatifont-tinos-cf = { path = "../compatifont-tinos-cf", version = "0.1.0", optional = true }
+
+[dev-dependencies]
+compatifont.workspace = true
+sha2.workspace = true
+# Each family's description, without its font files, which a test reads.
+compatifont-arimo-cf = { path = "../compatifont-arimo-cf" }
+compatifont-tinos-cf = { path = "../compatifont-tinos-cf" }

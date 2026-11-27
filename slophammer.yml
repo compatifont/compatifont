@@ -20,13 +20,23 @@ rust:
     policy: forbid
   mutation:
     enabled: false
-  # The format crate stands alone; the command builds on it.
+  # The format crate and each font crate stand alone; the command builds on the format, and the
+  # bundle of fonts on the font crates, with the format for its tests.
   dependency_boundaries:
     - from: crates/compatifont
       allow: []
     - from: crates/compatifont-cli
       allow:
         - crates/compatifont
+    - from: crates/compatifont-arimo-cf
+      allow: []
+    - from: crates/compatifont-tinos-cf
+      allow: []
+    - from: crates/compatifont-fonts
+      allow:
+        - crates/compatifont
+        - crates/compatifont-arimo-cf
+        - crates/compatifont-tinos-cf
 python:
   coverage:
     threshold: 85

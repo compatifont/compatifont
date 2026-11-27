@@ -1,0 +1,18 @@
+[package]
+name = "compatifont-tinos-cf"
+description = "Tinos CF, the open font with the layout of Times New Roman, compiled into the program."
+license = "OFL-1.1"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+# Nothing is published before the fonts' first release.
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# The font files of the folder `fonts`, which holds the files of one build of the family with
+# their versions and SHA-256 values. Without it the crate holds only the family's description.
+files = []

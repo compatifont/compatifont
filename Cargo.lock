@@ -161,6 +161,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "compatifont-arimo-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-cli"
 version = "0.1.0"
 dependencies = [
@@ -175,6 +179,20 @@ dependencies = [
  "unicode-script",
  "write-fonts",
 ]
+
+[[package]]
+name = "compatifont-fonts"
+version = "0.1.0"
+dependencies = [
+ "compatifont",
+ "compatifont-arimo-cf",
+ "compatifont-tinos-cf",
+ "sha2",
+]
+
+[[package]]
+name = "compatifont-tinos-cf"
+version = "0.1.0"
 
 [[package]]
 name = "const-oid"

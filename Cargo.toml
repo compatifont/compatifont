@@ -1,6 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["crates/compatifont", "crates/compatifont-cli"]
+members = [
+    "crates/compatifont",
+    "crates/compatifont-arimo-cf",
+    "crates/compatifont-cli",
+    "crates/compatifont-fonts",
+    "crates/compatifont-tinos-cf",
+]
 
 [workspace.package]
 version = "0.1.0"

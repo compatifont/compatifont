@@ -113,6 +113,26 @@ more equal items comes first. The third argument is the version of the requested
 document was made with, when it is known. An entry for that version then comes before the entries
 for other versions.
 
+## Open fonts
+
+This repository also makes open fonts that carry the layout of a closed font: Arimo CF has every
+value of Arial 7.06 that text layout reads, and Tinos CF every value of Times New Roman 7.12, with
+the outlines of Arimo and Tinos. Each has a recipe in [`recipes/`](recipes), its description in
+[`fonts/`](fonts) and its check in [`checks/`](checks). `tools/fonts.py` builds the drafts in
+[`drafts/`](drafts) from the recipes and records every input, so that the same command gives the
+same bytes ([tools/README.md](tools/README.md)). The fonts are not released yet.
+
+The crate `compatifont-fonts` holds the fonts for a program, each behind its own feature:
+
+```toml
+[dependencies]
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-cf"] }
+```
+
+Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`), which holds its
+description and, behind its feature `files`, its four faces.
+
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT](LICENSE) license. The open fonts are under the SIL Open Font License
+1.1, in each font crate's `OFL.txt`, and their bases under the licenses of [`licenses/`](licenses).
