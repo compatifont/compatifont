@@ -1,5 +1,5 @@
 //! The open fonts of Compatifont: families with the layout of another font, compiled into the
-//! program, each behind its own feature (`arimo-cf`, `tinos-cf`), with their descriptions in the
+//! program, each behind its own feature (`arimo-cf`, `tinos-cf`, `celeborn-cf`), with their descriptions in the
 //! Compatifont format.
 
 /// An open font: a family compiled into the program that carries the layout of another family.
@@ -62,12 +62,14 @@ impl OpenFont {
             open_font!(compatifont_arimo_cf),
             #[cfg(feature = "tinos-cf")]
             open_font!(compatifont_tinos_cf),
+            #[cfg(feature = "celeborn-cf")]
+            open_font!(compatifont_celeborn_cf),
         ]
     }
 }
 
 /// The open font of a font crate, which gives the same constants for each family.
-#[cfg(any(feature = "arimo-cf", feature = "tinos-cf"))]
+#[cfg(any(feature = "arimo-cf", feature = "tinos-cf", feature = "celeborn-cf"))]
 macro_rules! open_font {
     ($font:ident) => {
         OpenFont::new(
@@ -79,7 +81,7 @@ macro_rules! open_font {
         )
     };
 }
-#[cfg(any(feature = "arimo-cf", feature = "tinos-cf"))]
+#[cfg(any(feature = "arimo-cf", feature = "tinos-cf", feature = "celeborn-cf"))]
 use open_font;
 
 #[cfg(test)]

@@ -1,0 +1,181 @@
+format = 1
+family_name = "Celeborn CF"
+version = "6.27.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "CelebornCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Celeborn CF Regular"
+post_script_name = "CelebornCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "b816af86e147ccdfd3c6125e2b3d804d11f53a9c883d68d993e4889b7cae9443"
+
+[[fonts]]
+filename = "CelebornCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Celeborn CF Bold"
+post_script_name = "CelebornCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "1ac0b90fbfe6d2dbf350bdd44de7fa9b9b2e952461d65f284fe944c65ecff680"
+
+[[fonts]]
+filename = "CelebornCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Celeborn CF Italic"
+post_script_name = "CelebornCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "0719899baa412a4714291441a9f4893c30c8eaa01ffdab8d1eaff2dc0a801daf"
+
+[[fonts]]
+filename = "CelebornCF-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Celeborn CF Bold Italic"
+post_script_name = "CelebornCF-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "232120584cb28db3c19274a017371e130e870f0cbe627915facd2d36bde1d72b"
+
+[[compatible_with]]
+family_name = "Calibri"
+version = "6.27"
+basis = "check"
+reference = "fonts/celeborn-cf/checks/celeborn-cf-6.27.1--calibri-6.27.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "differs"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "differs"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 2708 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "Arab"
+reason = "the Arabic step does not yet build a face of Calibri in reasonable time; the Arabic follows in a later draft"
+
+[[compatible_with.not_covered]]
+characters = "U+064B-U+0655"
+reason = "Arabic marks, which come with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+0670"
+reason = "an Arabic mark, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+060C"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+061B"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+061F"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+0640"
+reason = "the Arabic tatweel, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+06DD"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+08E2"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "U+FD3E-U+FD3F"
+reason = "Arabic ornate parentheses, which come with the Arabic"
+
+[[compatible_with.not_covered]]
+characters = "Armn"
+reason = "no base of this font draws Armenian yet; Noto Sans Armenian is to give it"
+
+[[compatible_with.not_covered]]
+characters = "Geor"
+reason = "no base of this font draws Georgian yet; Noto Sans Georgian is to give it"
+
+[[compatible_with.not_covered]]
+characters = "U+10FB"
+reason = "the Georgian paragraph separator, which comes with the Georgian"
+
+[[compatible_with.not_covered]]
+characters = "Lisu"
+reason = "no base of this font draws Lisu yet; Noto Sans Lisu is to give it"
+
+[[compatible_with.not_covered]]
+characters = "U+05EF"
+reason = "Arimo, the base of the Hebrew, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+10783"
+reason = "no base of this font draws this modifier letter"
+
+[[compatible_with.not_covered]]
+characters = "U+1078E"
+reason = "no base of this font draws this modifier letter"
+
+[[compatible_with.not_covered]]
+characters = "U+107A5"
+reason = "no base of this font draws this modifier letter"
+
+[[compatible_with.not_covered]]
+characters = "U+1DF00-U+1DF04"
+reason = "no base of this font draws these letters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C0-U+20C1"
+reason = "no base of this font draws these currency signs"
