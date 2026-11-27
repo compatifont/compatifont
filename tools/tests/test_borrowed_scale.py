@@ -39,3 +39,14 @@ def test_gives_each_borrowed_face_the_median_of_its_own_characters(tmp_path, cap
         "\tU+0043\t0.900",
         "\tU+0044\t1.500",
     ]
+
+
+def test_measures_the_ranges_and_the_axis_that_it_is_given(tmp_path, capsys):
+    office = tall((0x42, 600), (0x43, 900), (0x44, 300))
+    office_face = face(tmp_path / "office.ttf", 1000, office)
+    main = face(tmp_path / "main.ttf", 1000, tall((0x41, 650)))
+    first = face(tmp_path / "first.ttf", 2000, tall((0x42, 1000), (0x43, 2000), (0x44, 400)))
+    borrowed_scale.main([office_face, main, first, "--range", "42-43"])
+    assert capsys.readouterr().out.splitlines()[1].startswith("first.ttf\t2\t2\t1.050\t")
+    borrowed_scale.main([office_face, main, first, "--range", "44,42-43", "--axis", "width"])
+    assert capsys.readouterr().out.splitlines()[1] == "first.ttf\t3\t3\t2.000\t2.000..2.000"

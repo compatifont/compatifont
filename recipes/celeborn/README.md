@@ -115,3 +115,19 @@ With Noto Sans as well, 321 stay missing: 173 Georgian, 98 Armenian, 48 Lisu, on
    a draft draws them from Noto Sans Georgian, Noto Sans Armenian and Noto Sans Lisu (all OFL).
 
 Each draft gets its sheets, `outline_check.py` and its compatifont check against Calibri 6.27.
+
+## The Hebrew base
+
+The candidates are Noto Sans Hebrew 3.001 (upright only, Regular and Bold) and Arimo's Hebrew
+(all four styles). The rule, set before the measure: over the Hebrew code points that Calibri
+and the candidate both map (U+0590 to U+05FF and U+FB1D to U+FB4F), `borrowed_scale.py
+--shared --range` gives per style the median of Calibri's ink height over the candidate's and of
+the ink widths, with their quartiles. The base is the candidate whose spread (the distance
+between the quartiles over the median) is smaller, summed over both axes, in Regular and Bold.
+In the italic styles, a candidate without italic faces would draw upright letters: that counts
+against it only where Calibri's Hebrew italic leans, which the same measure shows by
+comparing Calibri's Hebrew ink widths in Italic and in Regular.
+
+The prediction before the measure: Noto Sans Hebrew has the smaller spread in Regular and Bold,
+because Arimo's Hebrew follows Arial's wider proportions, and Calibri's Hebrew italic leans, so
+that the italic styles need Arimo's italic Hebrew or a slant of their own.
