@@ -34,8 +34,8 @@ which of its values and tables give the same result as the other font's.
 ## Description
 
 A description is a TOML file. A description shipped beside its font files is named
-`compatifont.toml`. In this repository, descriptions live in `fonts/`, one file per family, named
-after the family in lowercase with hyphens.
+`compatifont.toml`. In this repository, each family has a folder in `fonts/`, named after the
+family in lowercase with hyphens, and its description is the folder's `compatifont.toml`.
 
 ```toml
 format = 1
@@ -188,7 +188,7 @@ Readers compute levels from `items`; a description never stores one.
 
 ## Check
 
-A check is a TOML file in `checks/`, named
+A check is a TOML file in the folder `checks/` of the described font's folder, named
 `<described family>-<version>--<matched family>-<version>.toml` in lowercase with hyphens. The
 checker writes it; nobody edits it by hand. A shortened example, with one of four subfamilies and
 one of 48 items:

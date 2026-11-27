@@ -1,28 +1,29 @@
-"""fonts.py: builds the open fonts of this repository from their recipes, with a record of what
-went in, and puts a build into the fonts' crates.
+"""fonts.py: builds the open fonts of this repository from their recipes into their folders, each of
+which is the font's crate, with a record of what went in.
 
-- `build FONT... --draft N --office DIR [--epoch SECONDS]` builds draft N of the fonts (the
-  folders of `recipes/`, such as arimo-cf) into `drafts/N`, with `tools/build/build.py` through
-  `uv` on the Python version of `PYTHON` and the packages of `tools/requirements.txt`, the Office
-  faces read from DIR. It refuses a draft that exists and inputs with uncommitted changes, so that
-  the record `drafts/N/BUILD.toml` names each input by its Git object at `HEAD` (the tree of a
-  folder, the blob of a file), which a squash or a rebase keeps.
+- `build FONT... --draft N --office DIR [--epoch SECONDS]` builds draft N of each font (a folder
+  of `fonts/` with a `recipe.toml`, such as arimo-cf), the fonts at the same time, with
+  `tools/build/build.py` through `uv` on the Python version of `PYTHON` and the packages of
+  `tools/requirements.txt`, the Office faces read from DIR. It puts the faces into the font's
+  `files/`, in place of the faces there, writes `src/files.rs`, the list that the crate compiles
+  in, writes the record `BUILD.toml` and the list of SHA-256 values `SHA256SUMS` next to them,
+  and draws the cover `cover.svg` again with `tools/cover.py`. It refuses inputs with uncommitted
+  changes, so that the record names each input by its Git object at `HEAD` (the tree of a
+  folder, the blob of a file), which a squash or a rebase keeps: the bases, the build scripts
+  and, of every font, its recipe and its device data.
 - `measure FONT... --office DIR --xtask XTASK --source TEXT [--epoch SECONDS]` measures the
   device data of each font again with the outside layout engine XTASK (TEXT names the engine
-  and its version) into `recipes/<font>/device/`: the advance deltas, the largest size of each
+  and its version) into `fonts/<font>/device/`: the advance deltas, the largest size of each
   hinted advance and the device widths of `hdmx`. A build reads them and needs no layout engine. The
   data name the SHA-256 of the faces that they measured, whose `head` dates come from the time
   SECONDS (by default 0), so a build reads them only with the same `--epoch`.
-- `check --draft N --office DIR` takes the inputs of draft N's record out of Git, builds them
-  again with the record's time, and fails when a file of the draft, its record or its list of
-  SHA-256 values differs by one byte or is missing or new.
-- `import --draft N` copies each font's faces of draft N into its crate's folder `fonts`, with
-  `files.rs`, the list that the crate compiles in; the folder is committed, so that a build from
-  a pinned commit has the faces, and each later draft replaces it in a commit of its own. It
-  then draws each font's cover `fonts/<font>/cover.svg` again with `tools/cover.py`.
+- `check FONT... --office DIR` takes the inputs of each font's record out of Git, builds them
+  again with the record's time, and fails when a rebuilt file's SHA-256 differs from the record,
+  when a face of `files/` differs from it, when the record or its list of SHA-256 values differs
+  by one byte, or when a file is missing or new.
 - `size` prints the size of each font crate and fails above the 10 MiB of crates.io.
 
-`python3 -I -B tools/fonts.py build|measure|check|import|size ...` from the repository's root.
+`python3 -I -B tools/fonts.py build|measure|check|size ...` from the repository's root.
 """
 
 import argparse
@@ -37,6 +38,7 @@ import tempfile
 import time
 import tomllib
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -48,7 +50,9 @@ PYTHON_COMMAND = [
 ]  # fmt: skip
 SCRIPT = "tools/build/build.py"
 COVER = "tools/cover.py"
-INPUTS = ("bases", "licenses", "recipes", "tools/build", "tools/requirements.txt")
+INPUTS = ("bases", "tools/build", "tools/requirements.txt")
+FONTS = "fonts"
+FILES = "files"
 RECORD_FILES = ("BUILD.toml", "SHA256SUMS")
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 PACKAGE_LIMIT = 10 * 1024 * 1024
@@ -83,9 +87,25 @@ def git_text(*arguments: str) -> str:
     return git(*arguments).decode().strip()
 
 
+def built_fonts() -> list[str]:
+    """The folders of `fonts/` that hold a recipe."""
+    found = os.listdir(FONTS) if os.path.isdir(FONTS) else []
+    return sorted(key for key in found if os.path.exists(os.path.join(FONTS, key, "recipe.toml")))
+
+
+def inputs_of() -> list[str]:
+    """The inputs of a build: `INPUTS` and, of every font, its recipe and its device data."""
+    paths = list(INPUTS)
+    for key in built_fonts():
+        paths.append(os.path.join(FONTS, key, "recipe.toml"))
+        if os.path.isdir(os.path.join(FONTS, key, "device")):
+            paths.append(os.path.join(FONTS, key, "device"))
+    return paths
+
+
 def recipe_paths(fonts: Sequence[str]) -> list[str]:
     """The recipe of each font, which must exist."""
-    paths = [os.path.join("recipes", font, "recipe.toml") for font in fonts]
+    paths = [os.path.join(FONTS, font, "recipe.toml") for font in fonts]
     for path in paths:
         if not os.path.exists(path):
             sys.exit(f"no recipe {path}")
@@ -115,24 +135,65 @@ def committed(paths: Sequence[str]) -> None:
         sys.exit(f"the inputs of the build have uncommitted changes:\n{changed}")
 
 
-def draft_folder(number: int) -> str:
-    return os.path.join("drafts", str(number))
+def faces_of(font: str) -> list[str]:
+    """The file names of the four faces of the font of `fonts/<font>`, from its recipe."""
+    with open(os.path.join(FONTS, font, "recipe.toml"), "rb") as file:
+        stem = tomllib.load(file)["font"].replace(" ", "")
+    return [f"{stem}-{style}.ttf" for style in STYLES]
+
+
+def place(font: str, out: str) -> None:
+    """Puts the build `out` of `font` into its folder: the faces into `files/`, in place of the
+    faces there, the record and its list of SHA-256 values next to them, and `src/files.rs`."""
+    record = read_record(out)
+    names = faces_of(font)
+    missing = [name for name in names if name not in record["files"]]
+    if missing:
+        sys.exit(f"the build of {font} lacks {', '.join(missing)}")
+    folder = os.path.join(FONTS, font)
+    files = os.path.join(folder, FILES)
+    if os.path.exists(files):
+        shutil.rmtree(files)
+    os.makedirs(files)
+    for name in names:
+        shutil.copyfile(os.path.join(out, name), os.path.join(files, name))
+    for name in RECORD_FILES:
+        shutil.copyfile(os.path.join(out, name), os.path.join(folder, name))
+    os.makedirs(os.path.join(folder, "src"), exist_ok=True)
+    with open(os.path.join(folder, "src", "files.rs"), "w") as file:
+        file.write(files_rs(version_of(os.path.join(files, names[0])), names, record["files"]))
+    size = sum(os.path.getsize(os.path.join(files, name)) for name in names)
+    print(f"{font}: {len(names)} faces, {size} bytes, into {files}")
+
+
+def build_one(font: str, arguments: argparse.Namespace, inputs: dict[str, str], epoch: int) -> str:
+    """Builds `font` into a folder under `target/fonts` and returns that folder."""
+    folder = os.path.join("target", "fonts", f"build-{font}")
+    out, work = os.path.join(folder, "out"), os.path.join(folder, "work")
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    command = f"python3 tools/fonts.py build {font} --draft {arguments.draft} --epoch {epoch}"
+    recipes = recipe_paths([font])
+    run_build(Build(".", out, work, arguments.office, epoch, inputs, command, recipes))
+    shutil.rmtree(work)
+    return out
 
 
 def build(arguments: argparse.Namespace) -> None:
-    draft = draft_folder(arguments.draft)
-    if os.path.exists(draft):
-        sys.exit(f"{draft} exists")
-    committed(INPUTS)
-    inputs = {path: git_text("rev-parse", f"HEAD:{path}") for path in INPUTS}
+    recipe_paths(arguments.fonts)
+    paths = inputs_of()
+    committed(paths)
+    inputs = {path: git_text("rev-parse", f"HEAD:{path}") for path in paths}
     epoch = arguments.epoch if arguments.epoch is not None else int(time.time())
-    fonts = " ".join(arguments.fonts)
-    command = f"python3 tools/fonts.py build {fonts} --draft {arguments.draft} --epoch {epoch}"
-    work = os.path.join("target", "fonts", f"build-{arguments.draft}")
-    recipes = recipe_paths(arguments.fonts)
-    run_build(Build(".", draft, work, arguments.office, epoch, inputs, command, recipes))
-    shutil.rmtree(work)
-    print(f"{draft}: built")
+    with ThreadPoolExecutor() as pool:
+        outs = list(
+            pool.map(lambda font: build_one(font, arguments, inputs, epoch), arguments.fonts)
+        )
+    for font, out in zip(arguments.fonts, outs, strict=True):
+        place(font, out)
+        shutil.rmtree(os.path.dirname(out))
+    subprocess.run([*PYTHON_COMMAND, COVER, *arguments.fonts], check=True)
+    print(f"draft {arguments.draft}: {', '.join(arguments.fonts)}")
 
 
 def measure(arguments: argparse.Namespace) -> None:
@@ -177,76 +238,58 @@ def read_record(draft: str) -> dict[str, Any]:
         return tomllib.load(file)
 
 
-def differences(draft: str, rebuilt: str, names: list[str]) -> list[str]:
-    """The files of `names` that differ between `draft` and `rebuilt` or that one lacks, and the
-    files that only `rebuilt` has."""
+def differences(folder: str, rebuilt: str, digests: dict[str, str]) -> list[str]:
+    """The files of the record `digests` that `rebuilt` lacks or whose SHA-256 differs, the faces
+    of `folder/files` that differ from the record, the record's own files that differ between
+    `folder` and `rebuilt`, and the files that only `rebuilt` has."""
     differ = []
-    for name in names:
-        ours, theirs = os.path.join(draft, name), os.path.join(rebuilt, name)
+    for name, digest in sorted(digests.items()):
+        path = os.path.join(rebuilt, name)
+        if not os.path.exists(path) or hashlib.sha256(read(path)).hexdigest() != digest:
+            differ.append(name)
+    files = os.path.join(folder, FILES)
+    for name in files_under(files) if os.path.isdir(files) else []:
+        if hashlib.sha256(read(os.path.join(files, name))).hexdigest() != digests.get(name):
+            differ.append(f"{FILES}/{name}")
+    for name in RECORD_FILES:
+        ours, theirs = os.path.join(folder, name), os.path.join(rebuilt, name)
         if not (os.path.exists(ours) and os.path.exists(theirs)) or read(ours) != read(theirs):
             differ.append(name)
+    names = set(digests) | set(RECORD_FILES)
     return differ + [f"{name} (new)" for name in files_under(rebuilt) if name not in names]
 
 
-def check(arguments: argparse.Namespace) -> None:
-    draft = draft_folder(arguments.draft)
-    record = read_record(draft)
-    folder = os.path.join("target", "fonts", f"check-{arguments.draft}")
+def check_one(font: str, office: str) -> list[str]:
+    """Rebuilds `font` from its record; the files that differ."""
+    record = read_record(os.path.join(FONTS, font))
+    folder = os.path.join("target", "fonts", f"check-{font}")
     if os.path.exists(folder):
         shutil.rmtree(folder)
     root, rebuilt, work = (os.path.join(folder, name) for name in ("root", "out", "work"))
     os.makedirs(root)
     extract(record["inputs"], root)
-    recipes = [font["recipe"] for font in record["fonts"]]
+    recipes = [entry["recipe"] for entry in record["fonts"]]
     inputs, command = record["inputs"], record["command"]
-    run_build(
-        Build(root, rebuilt, work, arguments.office, record["epoch"], inputs, command, recipes)
-    )
-    names = sorted(record["files"]) + list(RECORD_FILES)
-    differ = differences(draft, rebuilt, names)
+    run_build(Build(root, rebuilt, work, office, record["epoch"], inputs, command, recipes))
+    differ = differences(os.path.join(FONTS, font), rebuilt, record["files"])
     shutil.rmtree(folder)
-    if differ:
-        listed = ", ".join(differ)
-        sys.exit(f"draft {arguments.draft}: {len(differ)} of {len(names)} files differ: {listed}")
-    print(f"draft {arguments.draft}: {len(names)} files equal, rebuilt from its record")
+    return differ
 
 
-def crate_of(font: str) -> str:
-    return os.path.join("crates", f"compatifont-{font}")
-
-
-def import_font(draft: str, font: dict[str, str], digests: dict[str, str]) -> None:
-    """Copies the four faces of `font` from `draft` into its crate's folder `fonts`."""
-    key = os.path.basename(os.path.dirname(font["recipe"]))
-    stem = font["font"].replace(" ", "")
-    names = [f"{stem}-{style}.ttf" for style in STYLES]
-    missing = [name for name in names if name not in digests]
-    if missing:
-        sys.exit(f"{draft} lacks {', '.join(missing)}")
-    fonts = os.path.join(crate_of(key), "fonts")
-    if os.path.exists(fonts):
-        shutil.rmtree(fonts)
-    os.makedirs(fonts)
-    size = 0
-    for name in names:
-        data = read(os.path.join(draft, name))
-        if hashlib.sha256(data).hexdigest() != digests[name]:
-            sys.exit(f"{draft}/{name} differs from its record")
-        with open(os.path.join(fonts, name), "wb") as file:
-            file.write(data)
-        size += len(data)
-    with open(os.path.join(fonts, "files.rs"), "w") as file:
-        file.write(files_rs(version_of(os.path.join(draft, names[0])), names, digests))
-    print(f"{font['font']}: {len(names)} faces, {size} bytes, into {fonts}")
-
-
-def import_draft(arguments: argparse.Namespace) -> None:
-    draft = draft_folder(arguments.draft)
-    record = read_record(draft)
-    for font in record["fonts"]:
-        import_font(draft, font, record["files"])
-    keys = [os.path.basename(os.path.dirname(font["recipe"])) for font in record["fonts"]]
-    subprocess.run([*PYTHON_COMMAND, COVER, *keys], check=True)
+def check(arguments: argparse.Namespace) -> None:
+    with ThreadPoolExecutor() as pool:
+        found = list(pool.map(lambda font: check_one(font, arguments.office), arguments.fonts))
+    failed = False
+    for font, differ in zip(arguments.fonts, found, strict=True):
+        record = read_record(os.path.join(FONTS, font))
+        names = len(record["files"]) + len(RECORD_FILES)
+        if differ:
+            failed = True
+            print(f"{font}: {len(differ)} of {names} files differ: {', '.join(differ)}")
+        else:
+            print(f"{font}: {names} files equal, rebuilt from its record")
+    if failed:
+        sys.exit("the check failed")
 
 
 def version_of(path: str) -> str:
@@ -284,7 +327,7 @@ def unique_name(data: bytes, path: str) -> str:
 FONT_FILE = """/// A font file of the family.
 #[derive(Clone, Copy, Debug)]
 pub struct FontFile {
-    /// The file's name in the folder `fonts`.
+    /// The file's name in the crate's folder.
     pub name: &'static str,
     /// The file's bytes.
     pub bytes: &'static [u8],
@@ -295,7 +338,7 @@ pub struct FontFile {
 
 
 def files_rs(version: str, names: list[str], digests: dict[str, str]) -> str:
-    """The text of a crate's `fonts/files.rs` for the build of `version` with the files `names`."""
+    """The text of a crate's `src/files.rs` for the build of `version` with the files `names`."""
     lines = [
         FONT_FILE,
         "/// The version of the build.",
@@ -308,7 +351,7 @@ def files_rs(version: str, names: list[str], digests: dict[str, str]) -> str:
         lines += [
             "    FontFile {",
             f'        name: "{name}",',
-            f'        bytes: include_bytes!("{name}"),',
+            f'        bytes: include_bytes!("../{FILES}/{name}"),',
             f'        sha256: "{digests[name]}",',
             "    },",
         ]
@@ -317,20 +360,23 @@ def files_rs(version: str, names: list[str], digests: dict[str, str]) -> str:
 
 
 def crate_size(folder: str) -> int:
-    """The bytes of the files of the crate `folder`, without its build folder."""
-    names = [name for name in files_under(folder) if not name.startswith("target" + os.sep)]
+    """The bytes of the files of the crate `folder` that its package holds: without its build
+    folder, its recipe, its device data, its checks and its record."""
+    folders = tuple(name + os.sep for name in ("target", "device", "checks"))
+    left_out = (*folders, "recipe.toml", *RECORD_FILES)
+    names = [name for name in files_under(folder) if not name.startswith(left_out)]
     return sum(os.path.getsize(os.path.join(folder, name)) for name in names)
 
 
 def size(_arguments: argparse.Namespace) -> None:
     too_large = []
-    for font in sorted(os.listdir("recipes")):
-        folder = crate_of(font)
-        if not os.path.isdir(folder):
+    for font in built_fonts():
+        folder = os.path.join(FONTS, font)
+        if not os.path.exists(os.path.join(folder, "Cargo.toml")):
             continue
         total = crate_size(folder)
-        imported = os.path.isdir(os.path.join(folder, "fonts"))
-        print(f"{folder}: {total} bytes{'' if imported else ', no build imported'}")
+        built = os.path.exists(os.path.join(folder, "BUILD.toml"))
+        print(f"{folder}: {total} bytes{'' if built else ', not built'}")
         if total > PACKAGE_LIMIT:
             too_large.append(font)
     if too_large:
@@ -341,7 +387,6 @@ COMMANDS: dict[str, Callable[[argparse.Namespace], None]] = {
     "build": build,
     "measure": measure,
     "check": check,
-    "import": import_draft,
     "size": size,
 }
 
@@ -360,10 +405,8 @@ def parser() -> argparse.ArgumentParser:
         measured.add_argument(flag, required=True)
     measured.add_argument("--epoch", type=int, default=0)
     checked = commands.add_parser("check")
-    checked.add_argument("--draft", type=int, required=True)
+    checked.add_argument("fonts", nargs="+")
     checked.add_argument("--office", required=True)
-    imported = commands.add_parser("import")
-    imported.add_argument("--draft", type=int, required=True)
     commands.add_parser("size")
     return found
 

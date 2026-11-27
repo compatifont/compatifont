@@ -7,9 +7,9 @@ them a credit line of the designers and makers of the font's bases.
 Every line is shaped with HarfBuzz in the open font's own Regular face and drawn from its own
 outlines as SVG paths, so the picture needs no installed font and shows only the open font. The
 credit line takes the designer (name ID 9) and the maker (name ID 8) of each base of the recipe
-from the base's own name table. FONT is a folder of `recipes/` (default: every one);
+from the base's own name table. FONT is a folder of `fonts/` with a recipe (default: every one);
 `--check` writes nothing and fails when a cover differs from what the tool makes.
-`tools/fonts.py import` makes the covers again with the faces.
+`tools/fonts.py build` makes the covers again with the faces.
 
 `uv run -q --no-project --python 3.14.7 --with-requirements tools/requirements.txt python3 -I -B
 tools/cover.py`
@@ -48,7 +48,7 @@ LINES = (
     ("ÀÁÂÄÅÆÇÉÊËÍÎÑÓÔÖØŒÚÜßàáâäåæçéêëíîñóôöøœúüÿ", SMALL_SIZE),
 )
 # The folder of a font's faces, from the repository's root.
-FACES = "crates/compatifont-{font}/fonts"
+FACES = "fonts/{font}/files"
 # The widest line of the credit, in pixels, before it wraps.
 CREDIT_WIDTH = 900
 
@@ -203,8 +203,8 @@ def regular_face(font: str, root: str) -> str:
 
 
 def cover(font: str, root: str) -> str:
-    """The SVG text of the cover of the open font of `recipes/<font>`."""
-    with open(os.path.join(root, "recipes", font, "recipe.toml"), "rb") as file:
+    """The SVG text of the cover of the open font of `fonts/<font>`."""
+    with open(os.path.join(root, "fonts", font, "recipe.toml"), "rb") as file:
         recipe = tomllib.load(file)
     face = Face(regular_face(font, root))
     lines = [shaped(face, face.family(), NAME_SIZE)]
@@ -224,7 +224,7 @@ def cover_path(font: str, root: str) -> str:
 def fonts_of(root: str) -> list[str]:
     return sorted(
         os.path.basename(os.path.dirname(path))
-        for path in glob.glob(os.path.join(root, "recipes", "*", "recipe.toml"))
+        for path in glob.glob(os.path.join(root, "fonts", "*", "recipe.toml"))
     )
 
 

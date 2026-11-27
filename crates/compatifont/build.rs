@@ -1,6 +1,6 @@
-//! With the feature `known`, turns the descriptions of the repository's folder `fonts` into one
-//! JSON array in the build's output folder, which the crate compiles in, so that reading them
-//! needs no TOML reader.
+//! With the feature `known`, turns the descriptions of the repository's folder `fonts`, the
+//! `compatifont.toml` of each font's folder, into one JSON array in the build's output folder,
+//! which the crate compiles in, so that reading them needs no TOML reader.
 
 use std::error::Error;
 use std::path::PathBuf;
@@ -13,12 +13,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     let fonts = manifest.join("../../fonts");
     println!("cargo::rerun-if-changed={}", fonts.display());
     let mut paths: Vec<PathBuf> = std::fs::read_dir(&fonts)?
-        .map(|entry| entry.map(|entry| entry.path()))
+        .map(|entry| entry.map(|entry| entry.path().join("compatifont.toml")))
         .collect::<Result<_, _>>()?;
-    paths.retain(|path| {
-        path.extension()
-            .is_some_and(|extension| extension == "toml")
-    });
+    paths.retain(|path| path.is_file());
     paths.sort();
     let mut descriptions = Vec::new();
     for path in &paths {

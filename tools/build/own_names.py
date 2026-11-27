@@ -8,7 +8,7 @@ but the names and the `head` revision stays. Writes FAMILY-STYLE.ttf into OUT an
 file's names and version.
 
 `OWN` maps each Office family, in lower case, to the open family that takes its place, from the
-recipes beside the tools (`recipes/*/recipe.toml`, their `office` and `font`), so that a later
+recipes beside the tools (`fonts/*/recipe.toml`, their `office` and `font`), so that a later
 step finds the Office face of a face that carries the open font's names.
 
 `uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B
@@ -30,12 +30,12 @@ import open_draft
 import own_vdmx
 
 RELEASE = 1
-RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "recipes")
+RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts")
 
 
 def own_families(recipes: str = RECIPES) -> dict[str, str]:
     """The open family of each Office family (in lower case, as `own_vdmx.names` gives it), from
-    the recipes in the folder `recipes`."""
+    the recipes in the folders of `fonts`."""
     found = {}
     for path in sorted(glob.glob(os.path.join(recipes, "*", "recipe.toml"))):
         with open(path, "rb") as file:

@@ -2,21 +2,23 @@
 
 The build and the checks of the open fonts. Run them from the repository's root.
 
-- `fonts.py`: builds the drafts from the recipes (`build`), measures the device data again with
-  an outside layout engine (`measure`), rebuilds a draft from its record and fails on any byte
-  difference (`check`), puts a draft into the fonts' crates (`import`) and checks the crates'
-  sizes (`size`): `python3 -I -B tools/fonts.py build arimo-cf tinos-cf --draft N --office DIR`.
+- `fonts.py`: builds each font from its recipe into its folder `fonts/<font>/`, with the faces in
+  `files/` and the record `BUILD.toml` beside them (`build`), measures the device data again with
+  an outside layout engine (`measure`), rebuilds a font from its record and fails on any byte
+  difference (`check`) and checks the crates' sizes (`size`):
+  `python3 -I -B tools/fonts.py build arimo-cf tinos-cf --draft N --office DIR`.
 - `cover.py`: the cover picture of each open font, `fonts/<font>/cover.svg`, as a type specimen:
   the family name, the alphabet, the digits, punctuation and symbols, accented Latin, the font's
   other scripts and a credit line of its bases' designers and makers (name IDs 9 and 8), each
   line shaped with HarfBuzz and drawn from the open font's own outlines, so it shows no other
-  font; `fonts.py import` draws the covers again, and `tests/test_cover.py` fails when a cover
+  font; `fonts.py build` draws the covers again, and `tests/test_cover.py` fails when a cover
   differs from the tool's: `uv run -q --no-project --python 3.14.7 --with-requirements
   tools/requirements.txt python3 -I -B tools/cover.py [FONT...] [--check]`.
-- `readme_table.py`: the README's two tables, from `fonts/`, `checks/`, the recipes and the
-  drafts' records: the fonts that this repository builds, with what each replaces, its base,
-  license and last draft; and what each font's maker or a known list claims against what the
-  checks measured, each name linked to its folder or homepage:
+- `readme_table.py`: the README's two tables and its covers, from the font folders of `fonts/`
+  (descriptions, checks, recipes, covers and build records): the fonts that this repository
+  builds, with what each replaces, its base, license and last draft; their covers; and what each
+  font's maker or a known list claims against what the checks measured, each name linked to its
+  folder or homepage:
   `python3 -I -B tools/readme_table.py --write`.
 - `table_compare.py`: whether two faces have the same tables byte for byte, `head` without its
   checksum adjustment and the tables of `--except` left out:
@@ -57,7 +59,7 @@ and `arabic_connect.py`.
 - `arabic_widths.py` and `arabic-sample.txt` (sentences written for it): how close candidate bases of the Arabic come to an Office face's widths (the median of word widths over Office's, the words within 5 % and 10 %, the letter forms within 10 % of Office's advance), and with `--sheet` the sample's lines in Office and in each face below it; used to choose the base of the Arabic after draft 8 (the candidates' files in a folder outside every repository, the variable ones as static instances of their own masters): `uv run -q --with uharfbuzz --with fonttools --with freetype-py --with pillow python3 -I -B tools/build/arabic_widths.py OFFICE tools/build/arabic-sample.txt FACE... [--sheet OUT_PNG] [--sheet-faces N] [--single LINES OUT_PNG]`; `--single` draws the lines single-spaced at the Windows ascent and descent in alternate colours and counts the pixels where two lines touch; `--touch` counts the spaces where two words come within 0.1 em or their ink reaches across, and boxes them in red on the sheet; `--size N` sets the sheet's pixels per em.
 - `fetch_arabic_candidates.py`: downloads the open Arabic faces of Google Fonts (families with the Arabic subset), of Debian's font packages and of the Persian projects' GitHub releases into one folder and lists them with their source and license in `candidates.tsv`: `uv run -q --with fonttools python3 -I -B tools/build/fetch_arabic_candidates.py OUT`.
 - `arabic_dimensions.py`: whether a draft's Arabic glyphs have the Office face's dimensions: each Arabic character that the Office face maps, in its four joining contexts, shaped with both faces; for each pair of glyphs at one place, the advance and the top, bottom and height of the ink box, as counts of equal pairs and of differences in bands of hundredths of an em, never a value of the Office face; its `rise` is the one vertical move of a draft's Arabic measured from the Office face (the median of how far the middle of the Office glyph's ink box sits above the draft's), and `--rise N` counts the draft's Arabic moved up by N units; measured draft 9 for the owner's visual check and drafts 9 and 10 for the Arabic rise: `uv run -q --with uharfbuzz --with fonttools --with freetype-py python3 -I -B tools/build/arabic_dimensions.py OFFICE DRAFT [--rise N]`.
-- `build.py`: the build of the open fonts, which `python3 tools/fonts.py build FONT... --draft N` runs with the Python and package versions of `tools/requirements.txt`: for each recipe of `recipes/`, checks the bases' SHA-256 and the Office faces' versions, runs `open_draft.py`, `own_outlines.py`, `arabic_observed.py` (for a recipe with Arabic), `own_cmap.py`, the advance deltas, `own_ltsh.py`, `own_hdmx.py`, `own_vdmx.py`, `office_values.py`, `own_names.py`, `ink_overlap.py apply` twice, `hamza_move.py` and `vowel_marks.py` (for the moves the recipe allows), each with PYTHONHASHSEED=0 and SOURCE_DATE_EPOCH, and writes the draft's folder with its record BUILD.toml; `python3 tools/fonts.py check --draft N` builds the draft again from the record and fails on any byte. The fonts of the recipes build at the same time. The record names each input folder and file by its Git object (tree or blob), which a squash merge keeps. Draft 14 is its first draft.
+- `build.py`: the build of the open fonts, which `python3 tools/fonts.py build FONT... --draft N` runs for each font with the Python and package versions of `tools/requirements.txt`: for the recipe `fonts/<font>/recipe.toml`, checks the bases' SHA-256 and the Office faces' versions, runs `open_draft.py`, `own_outlines.py`, `arabic_observed.py` (for a recipe with Arabic), `own_cmap.py`, the advance deltas, `own_ltsh.py`, `own_hdmx.py`, `own_vdmx.py`, `office_values.py`, `own_names.py`, `ink_overlap.py apply` twice, `hamza_move.py` and `vowel_marks.py` (for the moves the recipe allows), each with PYTHONHASHSEED=0 and SOURCE_DATE_EPOCH, and writes the build with its record BUILD.toml, which `fonts.py` puts into the font's folder; `python3 tools/fonts.py check FONT` builds the font again from the record and fails on any byte. The fonts build at the same time, one run each. The record names each input folder and file by its Git object (tree or blob), which a squash merge keeps. Draft 14 is its first draft.
 - `draft_compare.py`: whether two builds of the same faces draw the same glyphs, for a new build route: per face, each code point's decomposed outline, advance and left side bearing, each glyph that a code point reaches through `GSUB` in both under one name, and the glyphs that nothing reaches, by count; draft 14 against draft 13: `uv run -q --with fonttools python3 -I -B tools/build/draft_compare.py OLD NEW [--show N]`.
 - `shaping_compare.py`: whether two builds of the same faces shape the same with HarfBuzz: each mapped character alone and three times, each ordered pair of Arabic and of Hebrew letters, and each letter with each mark and each ordered pair of marks, in its four forms; prints the count of differing samples per face (draft 14 against draft 13): `uv run -q --with fonttools --with uharfbuzz python3 -I -B tools/build/shaping_compare.py OLD NEW [--show N]`.
 - `compat_diff.py`: the items of two results of `compatifont check` that differ, with both values; exits 1 on any (draft 14 against draft 13): `python3 -I -B tools/build/compat_diff.py OLD.toml NEW.toml`.

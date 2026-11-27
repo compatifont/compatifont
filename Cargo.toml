@@ -2,10 +2,9 @@
 resolver = "3"
 members = [
     "crates/compatifont",
-    "crates/compatifont-arimo-cf",
     "crates/compatifont-cli",
     "crates/compatifont-fonts",
-    "crates/compatifont-tinos-cf",
+    "fonts/*-cf",
 ]
 
 [workspace.package]

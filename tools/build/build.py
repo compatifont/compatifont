@@ -2,7 +2,7 @@
 open fonts of the recipes into the draft folder OUT, the steps of `tools/fonts.py build`, which
 calls it.
 
-For each recipe (recipes/<font>/recipe.toml) it checks the SHA-256 of each base file and the
+For each recipe (fonts/<font>/recipe.toml) it checks the SHA-256 of each base file and the
 version of each Office face (the files of the recipe's `office_faces` in OFFICE, the target's font
 folder), and runs the same ordered steps on its four faces, each step's output in its own folder
 of WORK; the recipes build at the same time:
@@ -205,7 +205,7 @@ def rows(path):
 
 
 def record(out, recipes, inputs, written, epoch, objects, command):
-    lines = ["# The record of this draft: `python3 tools/fonts.py check --draft N` builds it again from",
+    lines = ["# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from",
              "# these inputs and fails when a file differs by one byte.", "",
              f"command = {quoted(command)}",
              "inputs = { " + ", ".join(f"{quoted(path)} = {quoted(value)}" for path, value in

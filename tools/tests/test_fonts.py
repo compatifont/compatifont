@@ -85,8 +85,8 @@ def repository(tmp_path, monkeypatch):
     monkeypatch.setattr(fonts, "PYTHON_COMMAND", [sys.executable, "-I", "-B"])
     files = {
         "bases/base/Base-Regular.ttf": "base",
-        "licenses/Base-OFL.txt": "license",
-        "recipes/test-cf/recipe.toml": 'font = "Test CF"\n',
+        "bases/base/OFL.txt": "license",
+        "fonts/test-cf/recipe.toml": 'font = "Test CF"\n',
         "tools/build/build.py": STAND_IN,
         "tools/cover.py": COVER,
         "tools/requirements.txt": "",
@@ -102,34 +102,49 @@ def repository(tmp_path, monkeypatch):
     return tmp_path
 
 
+FOLDER = "fonts/test-cf"
+
+
 def build(draft: int = 1) -> None:
     arguments = ["build", "test-cf", "--draft", str(draft), "--office", "office", "--epoch", "5"]
     fonts.main(arguments)
 
 
-def test_builds_a_draft_with_a_record_of_its_committed_inputs(repository, capsys):
+def test_builds_a_draft_into_the_fonts_folder_with_a_record_of_its_inputs(repository, capsys):
+    os.makedirs(f"{FOLDER}/files")
+    with open(f"{FOLDER}/files/TestCF-Old.ttf", "w") as file:
+        file.write("old")
     build()
-    record = fonts.read_record("drafts/1")
+    record = fonts.read_record(FOLDER)
     assert record["epoch"] == 5
-    assert set(record["inputs"]) == set(fonts.INPUTS)
+    assert record["command"] == "python3 tools/fonts.py build test-cf --draft 1 --epoch 5"
+    assert set(record["inputs"]) == {*fonts.INPUTS, "fonts/test-cf/recipe.toml"}
     assert len(record["files"]) == 4
-    assert not os.path.exists("target/fonts/build-1")
-    assert "drafts/1: built" in capsys.readouterr().out
+    assert sorted(os.listdir(FOLDER)) == [
+        "BUILD.toml", "SHA256SUMS", "cover.svg", "files", "recipe.toml", "src"
+    ]  # fmt: skip
+    assert sorted(os.listdir(f"{FOLDER}/files")) == sorted(
+        f"TestCF-{style}.ttf" for style in fonts.STYLES
+    )
+    with open(f"{FOLDER}/src/files.rs") as file:
+        text = file.read()
+    assert 'pub const VERSION: &str = "7.06.1";' in text
+    assert 'include_bytes!("../files/TestCF-Regular.ttf")' in text
+    with open(f"{FOLDER}/cover.svg") as file:
+        assert file.read() == "<svg>test-cf</svg>\n"
+    assert not os.path.exists("target/fonts/build-test-cf")
+    out = capsys.readouterr().out
+    assert "test-cf: 4 faces" in out
+    assert "draft 1: test-cf" in out
 
 
 def test_takes_the_time_of_the_build_when_no_epoch_is_given(repository):
     fonts.main(["build", "test-cf", "--draft", "1", "--office", "office"])
-    assert fonts.read_record("drafts/1")["epoch"] > 0
-
-
-def test_refuses_a_draft_that_exists(repository):
-    os.makedirs("drafts/1")
-    with pytest.raises(SystemExit, match="exists"):
-        build()
+    assert fonts.read_record(FOLDER)["epoch"] > 0
 
 
 def test_refuses_inputs_with_uncommitted_changes(repository):
-    with open("recipes/test-cf/recipe.toml", "a") as file:
+    with open("fonts/test-cf/recipe.toml", "a") as file:
         file.write("# changed\n")
     with pytest.raises(SystemExit, match="uncommitted"):
         build()
@@ -153,69 +168,68 @@ def test_stops_with_gits_message_when_git_fails(repository):
 
 def test_measures_the_device_data_into_the_recipe_folder(repository, capsys):
     fonts.main(MEASURE)
-    with open("recipes/test-cf/device/Regular.deltas.tsv") as file:
+    with open("fonts/test-cf/device/Regular.deltas.tsv") as file:
         assert file.read() == "# source S 1\n# epoch 0\n"
     assert "measured: test-cf" in capsys.readouterr().out
 
 
 def test_measures_with_the_time_of_the_build_that_reads_the_data(repository):
     fonts.main([*MEASURE, "--epoch", "7"])
-    with open("recipes/test-cf/device/Regular.deltas.tsv") as file:
+    with open("fonts/test-cf/device/Regular.deltas.tsv") as file:
         assert file.read() == "# source S 1\n# epoch 7\n"
 
 
-def test_checks_a_draft_by_building_it_again_from_its_record(repository, capsys):
+def test_checks_a_font_by_building_it_again_from_its_record(repository, capsys):
     build()
-    with open("recipes/test-cf/recipe.toml", "w") as file:
+    with open("fonts/test-cf/recipe.toml", "w") as file:
         file.write('font = "Changed CF"\n')
-    fonts.main(["check", "--draft", "1", "--office", "office"])
-    assert "draft 1: 6 files equal" in capsys.readouterr().out
+    fonts.main(["check", "test-cf", "--office", "office"])
+    assert "test-cf: 6 files equal" in capsys.readouterr().out
 
 
-def test_fails_the_check_of_a_draft_whose_files_differ(repository):
+def test_fails_the_check_of_a_font_whose_record_differs(repository, capsys):
     build()
-    with open("drafts/1/TestCF-Bold.ttf", "ab") as file:
+    with open(f"{FOLDER}/SHA256SUMS", "a") as file:
+        file.write("\n")
+    os.makedirs("target/fonts/check-test-cf")
+    with pytest.raises(SystemExit, match="the check failed"):
+        fonts.main(["check", "test-cf", "--office", "office"])
+    assert "test-cf: 1 of 6 files differ: SHA256SUMS" in capsys.readouterr().out
+
+
+def test_fails_the_check_of_a_face_that_differs_from_its_record(repository, capsys):
+    build()
+    with open(f"{FOLDER}/files/TestCF-Regular.ttf", "ab") as file:
         file.write(b"\0")
-    os.makedirs("target/fonts/check-1")
-    with pytest.raises(SystemExit, match=re.escape("1 of 6 files differ: TestCF-Bold.ttf")):
-        fonts.main(["check", "--draft", "1", "--office", "office"])
+    with pytest.raises(SystemExit, match="the check failed"):
+        fonts.main(["check", "test-cf", "--office", "office"])
+    assert "files/TestCF-Regular.ttf" in capsys.readouterr().out
 
 
-def test_finds_files_that_only_the_rebuild_has():
-    assert fonts.differences("missing", "missing", ["a"]) == ["a"]
-
-
-def test_imports_a_draft_into_the_fonts_crate(repository, capsys):
+def test_takes_the_device_data_of_every_font_as_inputs(repository):
+    os.makedirs("fonts/test-cf/device")
+    os.makedirs("fonts/no-recipe")
+    with open("fonts/test-cf/device/Regular.deltas.tsv", "w") as file:
+        file.write("data\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "device")
     build()
-    os.makedirs("crates/compatifont-test-cf/fonts")
-    fonts.main(["import", "--draft", "1"])
-    folder = "crates/compatifont-test-cf/fonts"
-    assert sorted(os.listdir(folder)) == sorted(
-        ["files.rs"] + [f"TestCF-{style}.ttf" for style in fonts.STYLES]
-    )
-    with open(os.path.join(folder, "files.rs")) as file:
-        text = file.read()
-    assert 'pub const VERSION: &str = "7.06.1";' in text
-    assert text.count("include_bytes!") == 4
-    assert "Test CF: 4 faces" in capsys.readouterr().out
-    with open("fonts/test-cf/cover.svg") as file:
-        assert file.read() == "<svg>test-cf</svg>\n"
+    assert "fonts/test-cf/device" in fonts.read_record(FOLDER)["inputs"]
 
 
-def test_refuses_to_import_a_face_that_differs_from_its_record(repository):
-    build()
-    with open("drafts/1/TestCF-Regular.ttf", "ab") as file:
-        file.write(b"\0")
-    with pytest.raises(SystemExit, match="differs from its record"):
-        fonts.main(["import", "--draft", "1"])
+def test_finds_files_that_differ_from_the_record_or_that_only_the_rebuild_has(tmp_path):
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "a").write_text("a")
+    (tmp_path / "out" / "extra").write_text("x")
+    digests = {"a": hashlib.sha256(b"b").hexdigest(), "gone": "0"}
+    found = fonts.differences(str(tmp_path / "font"), str(tmp_path / "out"), digests)
+    assert found == ["a", "gone", "BUILD.toml", "SHA256SUMS", "extra (new)"]
 
 
-def test_refuses_to_import_a_draft_that_lacks_a_face(repository):
-    build()
-    record = fonts.read_record("drafts/1")
-    del record["files"]["TestCF-Italic.ttf"]
-    with pytest.raises(SystemExit, match=re.escape("lacks TestCF-Italic.ttf")):
-        fonts.import_font("drafts/1", record["fonts"][0], record["files"])
+def test_refuses_to_place_a_build_that_lacks_a_face(repository, monkeypatch):
+    monkeypatch.setattr(fonts, "STYLES", (*fonts.STYLES, "Black"))
+    with pytest.raises(SystemExit, match=re.escape("lacks TestCF-Black.ttf")):
+        build()
 
 
 def test_reads_no_unique_name_from_a_face_without_one():
@@ -225,14 +239,18 @@ def test_reads_no_unique_name_from_a_face_without_one():
 
 
 def test_prints_the_size_of_each_font_crate(repository, capsys, monkeypatch):
-    os.makedirs("recipes/other-cf")
-    os.makedirs("crates/compatifont-test-cf/target/debug")
-    with open("crates/compatifont-test-cf/Cargo.toml", "w") as file:
+    os.makedirs("fonts/other-cf")
+    with open("fonts/other-cf/recipe.toml", "w") as file:
+        file.write("")
+    os.makedirs("fonts/test-cf/target/debug")
+    os.makedirs("fonts/test-cf/device")
+    with open("fonts/test-cf/Cargo.toml", "w") as file:
         file.write("x" * 10)
-    with open("crates/compatifont-test-cf/target/debug/big", "w") as file:
-        file.write("x" * 100)
+    for big in ("target/debug/big", "device/Regular.deltas.tsv"):
+        with open(f"fonts/test-cf/{big}", "w") as file:
+            file.write("x" * 100)
     fonts.main(["size"])
-    assert "compatifont-test-cf: 10 bytes, no build imported" in capsys.readouterr().out
+    assert "fonts/test-cf: 10 bytes, not built" in capsys.readouterr().out
     monkeypatch.setattr(fonts, "PACKAGE_LIMIT", 5)
     with pytest.raises(SystemExit, match=re.escape("above the 5 bytes of crates.io: test-cf")):
         fonts.main(["size"])
