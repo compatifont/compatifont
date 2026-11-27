@@ -202,19 +202,30 @@ def shaped_piece(task):
 WORKER_CONTEXT = {}
 
 
+class Counted:
+    """A shaper that counts the texts that it shapes."""
+
+    def __init__(self, shape):
+        self.shape, self.count = shape, 0
+
+    def __call__(self, text, features=None):
+        self.count += 1
+        return self.shape(text, features)
+
+
 def observed_piece(task):
     """The results of a piece of seeds of one phase of observations (`PHASES`) of the face at
     `path`, in a worker process or in this one: for each seed, the arguments of each record that
-    the phase makes, in order. The phase's context is read once from the file that the task
-    names."""
+    the phase makes, in order, and the count of shapings that they took. The phase's context is
+    read once from the file that the task names."""
     path, phase, context_path, seeds = task
     if context_path not in WORKER_CONTEXT:
         WORKER_CONTEXT.clear()
         with open(context_path, "rb") as file:
             WORKER_CONTEXT[context_path] = pickle.load(file)
-    shape, context = worker_shaper(path), WORKER_CONTEXT[context_path]
+    shape, context = Counted(worker_shaper(path)), WORKER_CONTEXT[context_path]
     expand = PHASES[phase][0]
-    return [list(expand(shape, context, seed)) for seed in seeds]
+    return [list(expand(shape, context, seed)) for seed in seeds], shape.count
 
 
 class Prefetched:
@@ -491,6 +502,9 @@ class Observations:
         self.mark_texts = []
         self.pair_codes = collections.defaultdict(set)
         self.in_pairs = collections.defaultdict(collections.Counter)
+        # The shapings and the records of each phase, for the counts that the step prints.
+        self.shapings = collections.Counter()
+        self.records = collections.Counter()
         cmap = set(codes)
         basic = [code for code in range(0x0621, 0x064B) if code in cmap]
         joining = [code for code in self.letters if code < 0xFB50]
@@ -615,9 +629,17 @@ class Observations:
         `seeds`, in their order: the worker processes of `pool` make, shape and look at the texts,
         a piece of seeds a task, and this process records what they give, or does it all itself
         without a pool. The phase's context goes to the workers once, in a file."""
-        _, record, size = PHASES[phase]
-        record = getattr(self, record)
+        _, record_name, size = PHASES[phase]
+        record_one = getattr(self, record_name)
         seeds = list(seeds)
+
+        def record(piece):
+            results, shapings = piece
+            self.shapings[phase] += shapings
+            for found in itertools.chain.from_iterable(results):
+                self.records[phase] += 1
+                record_one(*found)
+
         with tempfile.TemporaryDirectory() as folder:
             context_path = os.path.join(folder, "context.pickle")
             with open(context_path, "wb") as file:
@@ -628,18 +650,14 @@ class Observations:
             )
             if pool is None:
                 for task in tasks:
-                    for results in observed_piece(task):
-                        for found in results:
-                            record(*found)
+                    record(observed_piece(task))
                 return
             waiting = collections.deque()
             for task in itertools.chain(tasks, [None] * AHEAD):
                 if task is not None:
                     waiting.append(pool.apply_async(observed_piece, (task,)))
                 if waiting and (task is None or len(waiting) >= AHEAD):
-                    for results in waiting.popleft().get():
-                        for found in results:
-                            record(*found)
+                    record(waiting.popleft().get())
 
     def record_letters(self, text, found):
         kind, items = found
@@ -852,8 +870,17 @@ def build(path, noto_path, office_path, pool=None):
     office_order = office.getGlyphOrder()
     codes = sorted(code for code in office.getBestCmap() if arabic_ranges.arabic(code))
     office_cmap = office.getBestCmap()
+    started = time.monotonic()
     seen = observed(
         office_path, codes, {code: office.getGlyphID(office_cmap[code]) for code in codes}, pool
+    )
+    print(
+        f"{os.path.basename(path)}: observations in {time.monotonic() - started:.0f} s; shapings "
+        f"by phase {dict(seen.shapings)}; records by phase {dict(seen.records)}; texts that each "
+        f"pass on the draft shapes: {len(seen.mark_texts)} of marks on letters and "
+        f"{len(seen.ligature_mark_texts)} of marks on ligatures",
+        file=sys.stderr,
+        flush=True,
     )
     noto = TTFont(noto_path)
     noto_order = noto.getGlyphOrder()
