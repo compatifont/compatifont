@@ -1,0 +1,157 @@
+from pathlib import Path
+from typing import Any
+
+import pytest
+from faces import Box, face
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
+
+import borrowed_glyphs
+import outline_check
+
+EM = 2048
+BASE: dict[int, Box | None] = {0x41: (100, 900, 0, 1400), 0x42: (100, 900, 0, 1400), 0x20: None}
+
+
+def drawn_as(path: Path, name: str, rectangles: list[Box]) -> None:
+    """The glyph `name` of the face at `path` redrawn as `rectangles`."""
+    font: Any = TTFont(path)
+    pen = TTGlyphPen(None)
+    for left, right, bottom, top in rectangles:
+        pen.moveTo((left, bottom))
+        pen.lineTo((left, top))
+        pen.lineTo((right, top))
+        pen.lineTo((right, bottom))
+        pen.closePath()
+    font["glyf"][name] = pen.glyph()
+    font.save(path)
+
+
+def checked(arguments: list[str]) -> tuple[int, list[str]]:
+    lines: list[str] = []
+    with pytest.raises(SystemExit) as stop:
+        outline_check.main(arguments, write=lines.append)
+    return int(str(stop.value.code)), lines
+
+
+def test_passes_a_move_across_and_fails_a_move_up(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    draft = tmp_path / "draft.ttf"
+    face(draft, EM, {**BASE, 0x43: (0, 10, 0, 10), 0x44: (0, 10, 0, 10)})
+    drawn_as(draft, "u0041", [(150, 950, 0, 1400)])
+    drawn_as(draft, "u0042", [(100, 900, 5, 1405)])
+    (tmp_path / "new.txt").write_text("u0043\n")
+    code, lines = checked([str(draft), base, "--drawn-new", str(tmp_path / "new.txt")])
+    assert code == 1
+    assert lines == [
+        "{'drawn new fails': 1, 'drawn new passes': 1, 'empty passes': 2, "
+        "'from the base fails': 1, 'from the base passes': 1} Arabic rise 0",
+        "fails: u0042",
+        "fails: u0044",
+    ]
+
+
+def test_needs_the_same_units_per_em(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", 1000, BASE)
+    draft = face(tmp_path / "draft.ttf", EM, BASE)
+    with pytest.raises(SystemExit, match="other units per em"):
+        outline_check.main([draft, base])
+
+
+def borrowed_draft(tmp_path: Path) -> tuple[str, str, str]:
+    """A draft whose U+0301 `borrowed_glyphs.py` drew from a font at the factor 0.5."""
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    face(tmp_path / "Draft-Regular.ttf", EM, {**BASE, 0x301: None})
+    office = face(tmp_path / "office.ttf", EM, {**BASE, 0x301: (300, 500, 1500, 1700)})
+    borrowed = face(tmp_path / "Marks-Regular.ttf", 1000, {0x301: (50, 250, 700, 900)})
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            str(tmp_path / "Draft-Regular.ttf"),
+            "--font",
+            "Marks",
+            str(tmp_path / "Marks-{}.ttf"),
+            "0.5,1,1,1",
+        ]
+    )
+    return str(tmp_path / "out" / "Draft-Regular.ttf"), base, borrowed
+
+
+def test_passes_a_borrowed_glyph_at_its_font_factor(tmp_path: Path) -> None:
+    draft, base, borrowed = borrowed_draft(tmp_path)
+    listed = draft + ".borrowed.tsv"
+    assert Path(listed).read_text() == "u0301\t0301\tMarks\tu0301\t0.5\t249\n"
+    code, lines = checked([draft, base, "--borrowed", listed, "--font", "Marks", borrowed, "0.5"])
+    assert (code, lines) == (
+        0,
+        [
+            "{'borrowed from Marks passes': 1, 'empty passes': 2, 'from the base passes': 2} "
+            "Arabic rise 0"
+        ],
+    )
+
+
+def test_fails_a_borrowed_glyph_at_another_factor_or_without_its_font(tmp_path: Path) -> None:
+    draft, base, borrowed = borrowed_draft(tmp_path)
+    listed = draft + ".borrowed.tsv"
+    code, lines = checked([draft, base, "--borrowed", listed, "--font", "Marks", borrowed, "0.6"])
+    assert (code, lines[1]) == (1, "fails: u0301")
+    code, lines = checked([draft, base, "--borrowed", listed])
+    assert (code, lines[0]) == (
+        1,
+        "{'borrowed from a font without --font fails': 1, "
+        "'empty passes': 2, 'from the base passes': 2} Arabic rise 0",
+    )
+
+
+def noto_lists(tmp_path: Path) -> list[str]:
+    """Lists of an Arabic glyph from Noto with a stroke, a hamza moved up and a vowel mark moved
+    down, all raised by the face's rise of 7."""
+    (tmp_path / "outlines.tsv").write_text(
+        "#rise\t7\n"
+        "u0628\t1:0:0\t0\t5\t0:10:0:20\n"
+        "u0623\t1:0:0;2:0:0\t0\t0\t-\n"
+        "u064E\t2:0:0\t0\t0\t-\n"
+    )
+    (tmp_path / "hamza.tsv").write_text("u0623\t1\t30\n")
+    (tmp_path / "marks.tsv").write_text("u064E\t-40\n")
+    return [
+        "--outlines",
+        str(tmp_path / "outlines.tsv"),
+        "--hamza",
+        str(tmp_path / "hamza.tsv"),
+        "--marks",
+        str(tmp_path / "marks.tsv"),
+    ]
+
+
+def test_passes_the_glyphs_drawn_from_noto(tmp_path: Path) -> None:
+    letters: dict[int, Box | None] = {0x628: (100, 900, 0, 500), 0x64E: (300, 500, 800, 900)}
+    noto = face(tmp_path / "noto.ttf", EM, letters)
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    draft = tmp_path / "draft.ttf"
+    face(draft, EM, {**BASE, 0x628: None, 0x623: None, 0x64E: None, 0x5D0: None})
+    drawn_as(draft, "u0628", [(105, 905, 7, 507), (0, 10, 7, 27)])
+    drawn_as(draft, "u0623", [(100, 900, 7, 507), (300, 500, 837, 937)])
+    drawn_as(draft, "u064E", [(300, 500, 767, 867)])
+    code, lines = checked([str(draft), base, "--noto", noto, *noto_lists(tmp_path)])
+    assert lines[0] == (
+        "{'empty passes': 3, 'from Noto passes': 1, 'from Noto, hamza moved up passes': 1, "
+        "'from Noto, vowel mark moved passes': 1, 'from the base passes': 2} Arabic rise 7"
+    )
+    assert code == 0
+
+
+def test_fails_a_move_that_no_list_allows(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    (tmp_path / "marks.tsv").write_text("u0041\t-40\n")
+    noto = face(tmp_path / "noto.ttf", EM, {0x42: (100, 900, 0, 1400), 0x43: (0, 10, 0, 10)})
+    draft = face(tmp_path / "draft.ttf", EM, {**BASE, 0x43: (5, 15, 0, 10)})
+    code, lines = checked([draft, base, "--noto", noto, "--marks", str(tmp_path / "marks.tsv")])
+    assert code == 1
+    assert lines[0] == (
+        "{\"Noto's by name passes\": 1, 'empty passes': 2, 'from the base passes': 1, "
+        "'moved outside OUTLINES, or both a hamza and a vowel mark fails': 1} "
+        "Arabic rise 0"
+    )

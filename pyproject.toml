@@ -23,11 +23,11 @@ package = false
 line-length = 100
 src = ["tools", "tools/build"]
 # The build scripts that moved here from another repository join the checks one group at a time;
-# the prefixes leave out those that have joined (open_draft.py, borrowed_glyphs.py).
+# the prefixes leave out those that have joined (open_draft.py, borrowed_glyphs.py, outline_check.py).
 extend-exclude = [
     "tools/build/a*", "tools/build/bu*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
     "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
-    "tools/build/ou*", "tools/build/ow*", "tools/build/s*", "tools/build/v*", "tools/sources",
+    "tools/build/ow*", "tools/build/s*", "tools/build/v*", "tools/sources",
 ]
 
 [tool.ruff.lint]
@@ -51,7 +51,7 @@ addopts = "-q"
 source = ["tools"]
 omit = [
     "tools/build/a*", "tools/build/bu*", "tools/build/c*", "tools/build/d*", "tools/build/f*", "tools/build/g*", "tools/build/h*",
-    "tools/build/i*", "tools/build/k*", "tools/build/of*", "tools/build/ou*", "tools/build/ow*", "tools/build/s*", "tools/build/v*",
+    "tools/build/i*", "tools/build/k*", "tools/build/of*", "tools/build/ow*", "tools/build/s*", "tools/build/v*",
     "tools/sources/*", "tools/tests/*",
 ]
 branch = true

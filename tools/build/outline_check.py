@@ -1,10 +1,11 @@
-"""The test of the open fonts' build that no outline is scaled or stretched: fails when a glyph of a
-draft differs from its base's outline by more than a move across, outside a named list of glyphs
-drawn new.
+"""The test of the open fonts' build that no outline is stretched or scaled glyph by glyph: fails
+when a glyph of a draft differs from its base's outline by more than a move across, outside a
+named list of glyphs drawn new.
 
-- Each glyph of DRAFT whose name BASE has (Arimo or Tinos, the same style, the same units per em)
-  must have the base glyph's contours, components decomposed, each point moved by one and the same
-  x and not at all in y; a glyph without contours passes (an empty glyph has no shape to keep).
+- Each glyph of DRAFT whose name BASE has (Arimo, Tinos or Carlito, the same style, the same
+  units per em) must have the base glyph's contours, components decomposed, each point moved by
+  one and the same x and not at all in y; a glyph without contours passes (an empty glyph has no
+  shape to keep).
 - Each glyph that OUTLINES (FACE.outlines.tsv of `arabic_observed.py`) lists must be NOTO's glyphs
   at their x and y, less the lift, in the draft's units (one scale for both sides, the units per
   em of the draft over Noto's), moved by the listed x, followed by exactly the listed joining
@@ -15,6 +16,11 @@ drawn new.
   a glyph of OUTLINES; and each glyph that MARKS (FACE.marks.tsv of `vowel_marks.py`: name, amount)
   lists, an Arabic vowel mark, must have its whole outline moved up or down by the listed amount
   and must be a glyph of OUTLINES.
+- Each glyph that BORROWED (FACE.borrowed.tsv of `borrowed_glyphs.py`: name, character, font,
+  the font's glyph, factor, move) lists must be the listed glyph of the font that a `--font NAME
+  FILE FACTOR` option names, scaled on both axes by that one recorded FACTOR (the factor of every
+  glyph from the font, never one of its own) times the draft's units per em over the font's,
+  each point rounded, and moved by one x.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Any other glyph with contours fails, unless DRAWN_NEW (a file of glyph names, one per line)
@@ -22,63 +28,84 @@ drawn new.
 
 Prints the counts and each failing glyph's name, and exits 1 when any glyph fails.
 
-`uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--noto NOTO --outlines OUTLINES [--hamza HAMZA] [--marks MARKS]] [--drawn-new DRAWN_NEW]`
+`uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--noto NOTO --outlines
+OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE FACTOR...]
+[--drawn-new DRAWN_NEW]`
 """
+
 import argparse
 import collections
+import os
 import sys
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any
 
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from borrowed_glyphs import scaled, units_per_em
 
-def contours(font, name, transform=(1, 0, 0, 1, 0, 0)):
-    """The glyph `name` of `font`, components decomposed, as a list of contours of (x, y, on curve)."""
+# A contour as its points (x, y, on curve), and a glyph as its contours.
+Point = tuple[float, float, int]
+Contours = list[list[Point]]
+Transform = tuple[float, float, float, float, float, float]
+IDENTITY: Transform = (1, 0, 0, 1, 0, 0)
+
+
+def contours(font: TTFont, name: str, transform: Transform = IDENTITY) -> Contours:
+    """The glyph `name` of `font`, components decomposed, as its contours."""
     glyph_set = font.getGlyphSet()
     recording = DecomposingRecordingPen(glyph_set)
     glyph_set[name].draw(recording)
     return of_recording(recording, transform)
 
 
-def of_recording(recording, transform):
+def of_recording(recording: RecordingPen, transform: Transform) -> Contours:
     pen = TTGlyphPen(None)
     recording.replay(TransformPen(pen, transform))
     return of_glyph(pen.glyph())
 
 
-def of_glyph(glyph):
+def of_glyph(glyph: Any) -> Contours:  # noqa: ANN401 - a fontTools glyph
     if glyph.numberOfContours <= 0:
         return []
     found, start = [], 0
     for end in glyph.endPtsOfContours:
-        found.append([(x, y, flag & 1) for (x, y), flag in zip(glyph.coordinates[start:end + 1], glyph.flags[start:end + 1])])
+        points = zip(glyph.coordinates[start : end + 1], glyph.flags[start : end + 1], strict=True)
+        found.append([(x, y, flag & 1) for (x, y), flag in points])
         start = end + 1
     return found
 
 
-def drawn(font, name):
-    glyf = font["glyf"]
-    glyph = glyf[name]
+def drawn(font: TTFont, name: str) -> Contours:
+    glyph: Any = font["glyf"][name]
     if glyph.isComposite():
         return contours(font, name)
     return of_glyph(glyph)
 
 
-def moved_only(ours, theirs):
+def moved_only(ours: Contours, theirs: Contours) -> bool:
     """Whether `ours` is `theirs` moved by one x and no y."""
-    if len(ours) != len(theirs) or any(len(a) != len(b) for a, b in zip(ours, theirs)):
+    if len(ours) != len(theirs) or any(len(a) != len(b) for a, b in zip(ours, theirs, strict=True)):
         return False
-    moves = {(a[0] - b[0], a[1] - b[1], a[2] - b[2]) for c, d in zip(ours, theirs) for a, b in zip(c, d)}
+    moves = {
+        (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        for c, d in zip(ours, theirs, strict=True)
+        for a, b in zip(c, d, strict=True)
+    }
     return len(moves) <= 1 and all(dy == 0 and flag == 0 for _, dy, flag in moves)
 
 
-def rectangle(x0, x1, y0, y1):
+def rectangle(x0: int, x1: int, y0: int, y1: int) -> list[Point]:
     return [(x0, y0, 1), (x0, y1, 1), (x1, y1, 1), (x1, y0, 1)]
 
 
-def noto_expected(noto, entry, scale, rise=0):
+def noto_expected(noto: TTFont, entry: Sequence[str], scale: float, rise: int = 0) -> Contours:
     """The contours that an entry of the outlines list gives: Noto's glyphs, the move and strokes,
     all moved up by `rise`."""
     glyph_text, lift, move, strokes = entry
@@ -93,88 +120,168 @@ def noto_expected(noto, entry, scale, rise=0):
         pen.replay(TransformPen(recording, (1, 0, 0, 1, x, y)))
     found = of_recording(recording, (scale, 0, 0, scale, int(move), -float(lift) * scale))
     for stroke in [] if strokes == "-" else strokes.split(";"):
-        found.append(rectangle(*(int(v) for v in stroke.split(":"))))
+        x0, x1, y0, y1 = (int(v) for v in stroke.split(":"))
+        found.append(rectangle(x0, x1, y0, y1))
     return [[(x, y + rise, flag) for x, y, flag in contour] for contour in found]
 
 
-def hamza_moved(contours, indices, amount):
-    """`contours` with the contours `indices` moved up by `amount`."""
-    return [[(x, y + amount, flag) for x, y, flag in contour] if index in indices else contour for index, contour in enumerate(contours)]
+def hamza_moved(found: Contours, indices: set[int], amount: int) -> Contours:
+    """`found` with the contours `indices` moved up by `amount`."""
+    return [
+        [(x, y + amount, flag) for x, y, flag in contour] if index in indices else contour
+        for index, contour in enumerate(found)
+    ]
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def rows(path: str | None) -> list[list[str]]:
+    """The tab-separated lines of the file `path`, none without one."""
+    if path is None:
+        return []
+    with open(path) as file:
+        return [line.rstrip("\n").split("\t") for line in file]
+
+
+@dataclass
+class Lists:
+    """What the build's lists say of the draft's glyphs."""
+
+    listed: dict[str, list[str]] = field(default_factory=dict)
+    rise: int = 0
+    hamza: dict[str, tuple[set[int], int]] = field(default_factory=dict)
+    marks: dict[str, int] = field(default_factory=dict)
+    borrowed: dict[str, tuple[str, str, str]] = field(default_factory=dict)
+    new: set[str] = field(default_factory=set)
+
+
+def lists_of(arguments: argparse.Namespace) -> Lists:
+    found = Lists()
+    for name, *entry in rows(arguments.outlines):
+        if name == "#rise":
+            found.rise = int(entry[0])
+        else:
+            found.listed[name] = entry
+    for name, indices, amount, *_ in rows(arguments.hamza):
+        found.hamza[name] = ({int(index) for index in indices.split(",")}, int(amount))
+    for name, amount, *_ in rows(arguments.marks):
+        found.marks[name] = int(amount)
+    for name, _, font, glyph, factor, *_ in rows(arguments.borrowed):
+        found.borrowed[name] = (font, glyph, factor)
+    found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
+    return found
+
+
+class Check:
+    """The judgement of each glyph of a draft."""
+
+    def __init__(
+        self,
+        draft: TTFont,
+        base: TTFont,
+        noto: TTFont | None,
+        lists: Lists,
+        fonts: dict[str, tuple[TTFont, str]],
+    ) -> None:
+        self.draft, self.base, self.noto, self.lists, self.fonts = draft, base, noto, lists, fonts
+        self.scale = units_per_em(draft) / units_per_em(noto) if noto else 1
+        self.base_names = set(base.getGlyphOrder())
+        self.noto_names = set(noto.getGlyphOrder()) if noto else set()
+
+    def noto_name(self, name: str) -> str:
+        """Noto's name of a glyph that the merge of Noto's Arabic into the draft renamed: `.N`
+        added where the base had the name already."""
+        stem, _, number = name.rpartition(".")
+        known = stem in self.noto_names and stem in self.base_names
+        return stem if number.isdigit() and known else name
+
+    def expected(self, name: str) -> Contours | None:
+        if self.noto is None:
+            return None
+        return noto_expected(self.noto, self.lists.listed[name], self.scale, self.lists.rise)
+
+    def from_noto(self, name: str, ours: Contours) -> tuple[str, bool]:
+        """The judgement of a glyph that the outlines list names."""
+        expected = self.expected(name)
+        if name in self.lists.hamza:
+            indices, amount = self.lists.hamza[name]
+            ok = expected is not None and amount > 0
+            return "from Noto, hamza moved up", ok and ours == hamza_moved(
+                expected, indices, amount
+            )
+        if name in self.lists.marks:
+            amount = self.lists.marks[name]
+            ok = expected is not None and amount != 0
+            whole = set(range(len(expected or [])))
+            return "from Noto, vowel mark moved", ok and ours == hamza_moved(
+                expected or [], whole, amount
+            )
+        return "from Noto", expected is not None and ours == expected
+
+    def borrowed(self, name: str, ours: Contours) -> tuple[str, bool]:
+        """The judgement of a glyph that the list of borrowed glyphs names."""
+        font_name, glyph, factor = self.lists.borrowed[name]
+        if font_name not in self.fonts:
+            return "borrowed from a font without --font", False
+        font, recorded = self.fonts[font_name]
+        scale = float(recorded) * units_per_em(self.draft) / units_per_em(font)
+        expected = of_glyph(scaled(font, glyph, scale))
+        return f"borrowed from {font_name}", factor == recorded and moved_only(ours, expected)
+
+    def judge(self, name: str) -> tuple[str, bool]:
+        ours = drawn(self.draft, name)
+        if name in self.lists.listed:
+            return self.from_noto(name, ours)
+        if name in self.lists.hamza or name in self.lists.marks:
+            return "moved outside OUTLINES, or both a hamza and a vowel mark", False
+        if name in self.lists.borrowed:
+            return self.borrowed(name, ours)
+        return self.other(name, ours)
+
+    def other(self, name: str, ours: Contours) -> tuple[str, bool]:
+        if not ours:
+            return "empty", True
+        if name in self.base_names:
+            return "from the base", moved_only(ours, contours(self.base, name))
+        if self.noto is not None and self.noto_name(name) in self.noto_names:
+            noto = contours(self.noto, self.noto_name(name), (self.scale, 0, 0, self.scale, 0, 0))
+            return "Noto's by name", moved_only(ours, noto)
+        return "drawn new", name in self.lists.new
+
+
+def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="outline_check.py")
     parser.add_argument("draft")
     parser.add_argument("base")
-    parser.add_argument("--noto")
-    parser.add_argument("--outlines")
-    parser.add_argument("--hamza")
-    parser.add_argument("--marks")
-    parser.add_argument("--drawn-new")
-    arguments = parser.parse_args()
+    for flag in ("--noto", "--outlines", "--hamza", "--marks", "--borrowed", "--drawn-new"):
+        parser.add_argument(flag)
+    parser.add_argument(
+        "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print) -> None:
+    arguments = parsed(argv)
     draft, base = TTFont(arguments.draft), TTFont(arguments.base)
-    if draft["head"].unitsPerEm != base["head"].unitsPerEm:
+    if units_per_em(draft) != units_per_em(base):
         raise SystemExit("the draft and its base have other units per em")
-    listed, rise = {}, 0
-    if arguments.outlines:
-        for line in open(arguments.outlines):
-            name, *entry = line.rstrip("\n").split("\t")
-            if name == "#rise":
-                rise = int(entry[0])
-            else:
-                listed[name] = entry
-    hamza = {}
-    for line in open(arguments.hamza) if arguments.hamza else []:
-        name, indices, amount, *_ = line.rstrip("\n").split("\t")
-        hamza[name] = ({int(index) for index in indices.split(",")}, int(amount))
-    marks = {}
-    for line in open(arguments.marks) if arguments.marks else []:
-        name, amount, *_ = line.rstrip("\n").split("\t")
-        marks[name] = int(amount)
-    new = {line.strip() for line in open(arguments.drawn_new)} if arguments.drawn_new else set()
     noto = TTFont(arguments.noto) if arguments.noto else None
-    scale = draft["head"].unitsPerEm / noto["head"].unitsPerEm if noto else 1
-    base_names = set(base.getGlyphOrder())
-    noto_names = set(noto.getGlyphOrder()) if noto else set()
-
-    def noto_name(name):
-        """Noto's name of a glyph that the merge of Noto's Arabic into the draft renamed: `.N` added
-        where the base had the name already."""
-        stem, _, number = name.rpartition(".")
-        return stem if number.isdigit() and stem in noto_names and stem in base_names else name
-
-    counts, failing = collections.Counter(), []
+    fonts = {name: (TTFont(path), factor) for name, path, factor in arguments.font}
+    lists = lists_of(arguments)
+    check = Check(draft, base, noto, lists, fonts)
+    counts: collections.Counter[tuple[str, bool]] = collections.Counter()
+    failing = []
     for name in draft.getGlyphOrder():
-        ours = drawn(draft, name)
-        if name in listed and name in hamza:
-            kind = "from Noto, hamza moved up"
-            indices, amount = hamza[name]
-            ok = noto is not None and amount > 0 and ours == hamza_moved(noto_expected(noto, listed[name], scale, rise), indices, amount)
-        elif name in listed and name in marks:
-            kind = "from Noto, vowel mark moved"
-            expected = noto_expected(noto, listed[name], scale, rise) if noto is not None else None
-            ok = expected is not None and marks[name] != 0 and ours == hamza_moved(expected, set(range(len(expected))), marks[name])
-        elif name in hamza or name in marks:
-            kind, ok = "moved outside OUTLINES, or both a hamza and a vowel mark", False
-        elif name in listed:
-            kind = "from Noto"
-            ok = noto is not None and ours == noto_expected(noto, listed[name], scale, rise)
-        elif not ours:
-            kind, ok = "empty", True
-        elif name in base_names:
-            kind = "from the base"
-            ok = moved_only(ours, contours(base, name))
-        elif noto is not None and noto_name(name) in noto_names:
-            kind = "Noto's by name"
-            ok = moved_only(ours, contours(noto, noto_name(name), (scale, 0, 0, scale, 0, 0)))
-        else:
-            kind, ok = "drawn new", name in new
+        kind, ok = check.judge(name)
         counts[(kind, ok)] += 1
         if not ok:
             failing.append(name)
-    print({f"{kind} {'passes' if ok else 'fails'}": count for (kind, ok), count in sorted(counts.items())}, f"Arabic rise {rise}")
+    summary = {
+        f"{kind} {'passes' if ok else 'fails'}": count
+        for (kind, ok), count in sorted(counts.items())
+    }
+    write(f"{summary} Arabic rise {lists.rise}")
     for name in failing:
-        print(f"fails: {name}")
+        write(f"fails: {name}")
     sys.exit(1 if failing else 0)
 
 
