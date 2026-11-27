@@ -1,0 +1,253 @@
+# The free fonts of step 1 of F-Office's face match plan: each font that is said to match an
+# Office font, or that is a base candidate of an open font, from its publisher's release.
+# `tools/sources/open_fonts.py fetch` downloads each release into a new empty folder of its own
+# and checks each SHA-256 value; `verify` downloads every address again.
+#
+# A release is one archive, whose members the files name, or single files at their own
+# addresses. `office` names the Office font that a file is compared with: a file of the Office
+# font folder of Word for Windows, and `#N` a face of a collection. The Office fonts are only
+# read there, never copied or changed.
+
+[[release]]
+id = "liberation-2.1.5"
+family = "Liberation"
+version = "2.1.5"
+folder = "liberation/2.1.5"
+source = "the release 2.1.5 of liberationfonts/liberation-fonts on GitHub"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz", sha256 = "7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0" }
+files = [
+  { file = "LiberationSans-Regular.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSans-Regular.ttf", sha256 = "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8", office = "windows-arial.ttf" },
+  { file = "LiberationSans-Bold.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSans-Bold.ttf", sha256 = "788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173", office = "windows-arialbd.ttf" },
+  { file = "LiberationSans-Italic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSans-Italic.ttf", sha256 = "e5bae5c4cde31f22142753855f4f8fb86da6ff39955ed3c0a11248b0d16948b0", office = "windows-ariali.ttf" },
+  { file = "LiberationSans-BoldItalic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSans-BoldItalic.ttf", sha256 = "698da70fc191cc5f33ad4d6d3fe830fe4624b898ea2e3169955928b7c491f1ee", office = "windows-arialbi.ttf" },
+  { file = "LiberationSerif-Regular.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSerif-Regular.ttf", sha256 = "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74", office = "windows-times.ttf" },
+  { file = "LiberationSerif-Bold.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSerif-Bold.ttf", sha256 = "d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce", office = "windows-timesbd.ttf" },
+  { file = "LiberationSerif-Italic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSerif-Italic.ttf", sha256 = "0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e", office = "windows-timesi.ttf" },
+  { file = "LiberationSerif-BoldItalic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationSerif-BoldItalic.ttf", sha256 = "f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7", office = "windows-timesbi.ttf" },
+  { file = "LiberationMono-Regular.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationMono-Regular.ttf", sha256 = "f2b83c763e8afd21709333370bed4774337fae82267937e2b5aea7e2fbd922c1", office = "windows-cour.ttf" },
+  { file = "LiberationMono-Bold.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationMono-Bold.ttf", sha256 = "bd62a0672d0b9b6710b01df434c80ad54fa5f0835207eb7b17b7a761463067bb", office = "windows-courbd.ttf" },
+  { file = "LiberationMono-Italic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationMono-Italic.ttf", sha256 = "605c01c711b44480a7508d349dfbf3264e81fa43d69e61cfa7d10b86e764c4d1", office = "windows-couri.ttf" },
+  { file = "LiberationMono-BoldItalic.ttf", member = "liberation-fonts-ttf-2.1.5/LiberationMono-BoldItalic.ttf", sha256 = "79451f3c09fe25116098853b7a2ca6e2436220ccc11af022979adbcf195be130", office = "windows-courbi.ttf" },
+  { file = "LICENSE", member = "liberation-fonts-ttf-2.1.5/LICENSE", sha256 = "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b" },
+]
+
+[[release]]
+id = "liberation-1.07.4"
+family = "Liberation"
+version = "1.07.4"
+folder = "liberation/1.07.4"
+source = "the publisher's archive of release 1.07.4 (pagure.org, earlier fedorahosted.org), which is no longer served; the Wayback Machine's copies from both addresses have the same SHA-256"
+license = "GNU General Public License 2 with the Liberation font exception"
+archive = { url = "https://web.archive.org/web/20220306222348id_/https://releases.pagure.org/liberation-fonts/liberation-fonts-ttf-1.07.4.tar.gz", sha256 = "61a7e2b6742a43c73e8762cdfeaf6dfcf9abdd2cfa0b099a9854d69bc4cfee5c" }
+files = [
+  { file = "LiberationSans-Regular.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSans-Regular.ttf", sha256 = "fc977b8f8a736c45ee4126383d0b8a929af7d4f4a9c4a1c974ed5a32387db822", office = "windows-arial.ttf" },
+  { file = "LiberationSans-Bold.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSans-Bold.ttf", sha256 = "32f8698422f13692f85b57b32b72d726e0aae3190a7cef0b5c10a8e36ef82845", office = "windows-arialbd.ttf" },
+  { file = "LiberationSans-Italic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSans-Italic.ttf", sha256 = "36c6d220d11c157f499c0371f2b2aa29a4ef2aa868b6b93564d8d460ae2ffad3", office = "windows-ariali.ttf" },
+  { file = "LiberationSans-BoldItalic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSans-BoldItalic.ttf", sha256 = "cba635aca7f71a00faffe7e89a2301fbb1bb9739b4ac44329ccaf90d622b5fe3", office = "windows-arialbi.ttf" },
+  { file = "LiberationSerif-Regular.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSerif-Regular.ttf", sha256 = "efd6ccb77f54876e7d4498d518445e587b6f7c0883a12470de87ba4543940024", office = "windows-times.ttf" },
+  { file = "LiberationSerif-Bold.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSerif-Bold.ttf", sha256 = "9e5f67f97c15b9aeb1b842fb0510dfcead3aeac7071f3e97faa91729648c3064", office = "windows-timesbd.ttf" },
+  { file = "LiberationSerif-Italic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSerif-Italic.ttf", sha256 = "3a02e61fbf8d60bfaa639ce0380b998ef28fe33f06f1f5e238ffc584b104312a", office = "windows-timesi.ttf" },
+  { file = "LiberationSerif-BoldItalic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationSerif-BoldItalic.ttf", sha256 = "6e47495d0849feca6ba190a59e415683a4e3a68b3b8b2dfe1b31924c78baa488", office = "windows-timesbi.ttf" },
+  { file = "LiberationMono-Regular.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationMono-Regular.ttf", sha256 = "ec0c6a59d822da3b7d373793079a46039d9501ce22f2ea4972d269fa515a5f9f", office = "windows-cour.ttf" },
+  { file = "LiberationMono-Bold.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationMono-Bold.ttf", sha256 = "cf0572205f68a66c331c3aa3e245205855925efeecb4bf8fd1947089977ce790", office = "windows-courbd.ttf" },
+  { file = "LiberationMono-Italic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationMono-Italic.ttf", sha256 = "5c43c7286454387970bfd84e9c7cd790426036cbfa8770c6a090334e64dae9c7", office = "windows-couri.ttf" },
+  { file = "LiberationMono-BoldItalic.ttf", member = "liberation-fonts-ttf-1.07.4/LiberationMono-BoldItalic.ttf", sha256 = "8aa3a8eddfc9e4c0aaa1dd2f2ac3178c63a11eb2102c69a801122a7c1813d5f0", office = "windows-courbi.ttf" },
+  { file = "License.txt", member = "liberation-fonts-ttf-1.07.4/License.txt", sha256 = "c40dd6adebad817defd68c7edad151d9c13d2ac3b4e1790ce2b727b024438b6d" },
+  { file = "COPYING", member = "liberation-fonts-ttf-1.07.4/COPYING", sha256 = "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6" },
+]
+
+[[release]]
+id = "urw-base35-20200910"
+family = "URW base 35 (Nimbus)"
+version = "20200910"
+folder = "urw-base35/20200910"
+source = "the tag 20200910 of ArtifexSoftware/urw-base35-fonts on GitHub, commit c15105598aa7eb256b1ebfcecd3d078801521e73"
+license = "GNU Affero General Public License 3 with the font exception"
+files = [
+  { file = "NimbusSans-Regular.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusSans-Regular.ttf", sha256 = "df5d1ce7b86c2e74974008623612bae136123a35ba7885de8a0721b68258edbc", office = "windows-arial.ttf" },
+  { file = "NimbusSans-Bold.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusSans-Bold.ttf", sha256 = "148726be75d2060a38dfd2e2637569f56c82af9f671e97131023b47add06f2cb", office = "windows-arialbd.ttf" },
+  { file = "NimbusSans-Italic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusSans-Italic.ttf", sha256 = "225992b14bd46ce8feef45d4a46a0a950bf21042691b534293ded0b98be15d8f", office = "windows-ariali.ttf" },
+  { file = "NimbusSans-BoldItalic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusSans-BoldItalic.ttf", sha256 = "f02dd8d808c9bf70323810c3f3f4ebfd4bb0d6da97b28e584869d26815afe7eb", office = "windows-arialbi.ttf" },
+  { file = "NimbusRoman-Regular.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusRoman-Regular.ttf", sha256 = "47dbff21ede6f3b8428ffe9f8c7c4ac5f1e3c1bc33cd987cfe42e99e0298c495", office = "windows-times.ttf" },
+  { file = "NimbusRoman-Bold.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusRoman-Bold.ttf", sha256 = "03a62d23942e51f48e42da30f0c50e008c67f0e5d6dacf739b5117c15a2e0bfd", office = "windows-timesbd.ttf" },
+  { file = "NimbusRoman-Italic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusRoman-Italic.ttf", sha256 = "b9111288e478cb36a23433df28a54aab49f9007663ddc877d35c7e0275724129", office = "windows-timesi.ttf" },
+  { file = "NimbusRoman-BoldItalic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusRoman-BoldItalic.ttf", sha256 = "4b80d3617da875d4fa789bf4698417117cf2c52a9e678038b3b5f490736ce39c", office = "windows-timesbi.ttf" },
+  { file = "NimbusMonoPS-Regular.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusMonoPS-Regular.ttf", sha256 = "bf749d47bf69f4bf6963833afb66a3a5b6e62185bfffaf068b7a1b3f0276ba82", office = "windows-cour.ttf" },
+  { file = "NimbusMonoPS-Bold.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusMonoPS-Bold.ttf", sha256 = "068c0ab2d516f9da930421b75fa5dd00892764cf635c9e423e602e01c44bcb83", office = "windows-courbd.ttf" },
+  { file = "NimbusMonoPS-Italic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusMonoPS-Italic.ttf", sha256 = "ab1fd6320a326643a9be6bddb65abcf499a51f3efad5578f291302ebbc7a28bc", office = "windows-couri.ttf" },
+  { file = "NimbusMonoPS-BoldItalic.ttf", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/NimbusMonoPS-BoldItalic.ttf", sha256 = "3b19993e134cd18bb4ee7c6a811a39eacf287d2f1f4b41121de00dcf034c734d", office = "windows-courbi.ttf" },
+  { file = "LICENSE", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/LICENSE", sha256 = "772b1b47eead8722156abaed483154e1dd1137e7035290550cea6444192a2e3f" },
+  { file = "COPYING", url = "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/c15105598aa7eb256b1ebfcecd3d078801521e73/fonts/COPYING", sha256 = "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6" },
+]
+
+[[release]]
+id = "arimo-22e482e2ce"
+family = "Arimo"
+version = "22e482e2ce"
+folder = "arimo/22e482e2ce"
+source = "googlefonts/arimo on GitHub, commit 22e482e2ce0ebb2e6f88ba49d029d60f558d5d67"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Arimo-Regular.ttf", url = "https://raw.githubusercontent.com/googlefonts/arimo/22e482e2ce0ebb2e6f88ba49d029d60f558d5d67/fonts/ttf/Arimo-Regular.ttf", sha256 = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", office = "windows-arial.ttf" },
+  { file = "Arimo-Bold.ttf", url = "https://raw.githubusercontent.com/googlefonts/arimo/22e482e2ce0ebb2e6f88ba49d029d60f558d5d67/fonts/ttf/Arimo-Bold.ttf", sha256 = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", office = "windows-arialbd.ttf" },
+  { file = "Arimo-Italic.ttf", url = "https://raw.githubusercontent.com/googlefonts/arimo/22e482e2ce0ebb2e6f88ba49d029d60f558d5d67/fonts/ttf/Arimo-Italic.ttf", sha256 = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", office = "windows-ariali.ttf" },
+  { file = "Arimo-BoldItalic.ttf", url = "https://raw.githubusercontent.com/googlefonts/arimo/22e482e2ce0ebb2e6f88ba49d029d60f558d5d67/fonts/ttf/Arimo-BoldItalic.ttf", sha256 = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34", office = "windows-arialbi.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/googlefonts/arimo/22e482e2ce0ebb2e6f88ba49d029d60f558d5d67/OFL.txt", sha256 = "c46fda6859efb80c0a3c1faa868908a3d2fcb26eb7fd9602d73bebeec21bca3a" },
+]
+
+[[release]]
+id = "tinos-4106aab86d"
+family = "Tinos"
+version = "4106aab86d"
+folder = "tinos/4106aab86d"
+source = "googlefonts/tinos on GitHub, commit 4106aab86ddefe26d58a69745e04ae9479d22993"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Tinos-Regular.ttf", url = "https://raw.githubusercontent.com/googlefonts/tinos/4106aab86ddefe26d58a69745e04ae9479d22993/fonts/ttf/Tinos-Regular.ttf", sha256 = "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", office = "windows-times.ttf" },
+  { file = "Tinos-Bold.ttf", url = "https://raw.githubusercontent.com/googlefonts/tinos/4106aab86ddefe26d58a69745e04ae9479d22993/fonts/ttf/Tinos-Bold.ttf", sha256 = "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", office = "windows-timesbd.ttf" },
+  { file = "Tinos-Italic.ttf", url = "https://raw.githubusercontent.com/googlefonts/tinos/4106aab86ddefe26d58a69745e04ae9479d22993/fonts/ttf/Tinos-Italic.ttf", sha256 = "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", office = "windows-timesi.ttf" },
+  { file = "Tinos-BoldItalic.ttf", url = "https://raw.githubusercontent.com/googlefonts/tinos/4106aab86ddefe26d58a69745e04ae9479d22993/fonts/ttf/Tinos-BoldItalic.ttf", sha256 = "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e", office = "windows-timesbi.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/googlefonts/tinos/4106aab86ddefe26d58a69745e04ae9479d22993/OFL.txt", sha256 = "cb3382d4643e8b02c12e322c220a3c76a5020d667e4fd4e7c75e744cca6caa6b" },
+]
+
+[[release]]
+id = "cousine-c0fbdb4384"
+family = "Cousine"
+version = "c0fbdb4384"
+folder = "cousine/c0fbdb4384"
+source = "googlefonts/cousine on GitHub, commit c0fbdb438443968c884a5c13f5f9bee916a7f89b"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Cousine-Regular.ttf", url = "https://raw.githubusercontent.com/googlefonts/cousine/c0fbdb438443968c884a5c13f5f9bee916a7f89b/fonts/ttf/Cousine-Regular.ttf", sha256 = "5a57f0184000371cb22fe3fcea4c500354cab1a69efaf7beaf3e6eca6ecfefea", office = "windows-cour.ttf" },
+  { file = "Cousine-Bold.ttf", url = "https://raw.githubusercontent.com/googlefonts/cousine/c0fbdb438443968c884a5c13f5f9bee916a7f89b/fonts/ttf/Cousine-Bold.ttf", sha256 = "331215ec6445f41e98d8971251bb6237e722907f4101faae990583accfe79545", office = "windows-courbd.ttf" },
+  { file = "Cousine-Italic.ttf", url = "https://raw.githubusercontent.com/googlefonts/cousine/c0fbdb438443968c884a5c13f5f9bee916a7f89b/fonts/ttf/Cousine-Italic.ttf", sha256 = "afb869eee8643d09915c3286edb61dad66278ceb1511c79b474ce21548421bcd", office = "windows-couri.ttf" },
+  { file = "Cousine-BoldItalic.ttf", url = "https://raw.githubusercontent.com/googlefonts/cousine/c0fbdb438443968c884a5c13f5f9bee916a7f89b/fonts/ttf/Cousine-BoldItalic.ttf", sha256 = "7f804549c941ceaac0a9635389ed09c4bbc86e4bfe37589191dacd1b5b0e26a5", office = "windows-courbi.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/googlefonts/cousine/c0fbdb438443968c884a5c13f5f9bee916a7f89b/OFL.txt", sha256 = "b81c4d4dc0a9f72c9155e78187316e016e2012a8102468804173dc61468b906d" },
+]
+
+[[release]]
+id = "tex-gyre-2.501"
+family = "TeX Gyre"
+version = "2.501"
+folder = "tex-gyre/2.501"
+source = "the GUST e-foundry's archive of the TeX Gyre OpenType fonts, version 2.501, and the GUST Font License from the same site"
+license = "GUST Font License"
+archive = { url = "https://www.gust.org.pl/projects/e-foundry/tex-gyre/whole/tg2_501otf.zip", sha256 = "d7f8be5317bec4e644cf16c5abf876abeeb83c43dbec0ccb4eee4516b73b1bbe" }
+files = [
+  { file = "texgyreheros-regular.otf", member = "tg2_501otf/texgyreheros-regular.otf", sha256 = "6ae1a09d5a940367b7aaaa91ee8bd8a2c333bfe193e7096e23f931357d62081f", office = "windows-arial.ttf" },
+  { file = "texgyreheros-bold.otf", member = "tg2_501otf/texgyreheros-bold.otf", sha256 = "b170162835f4efc288886dd4231406dc47e19b614cf4416836635599d44a7d60", office = "windows-arialbd.ttf" },
+  { file = "texgyreheros-italic.otf", member = "tg2_501otf/texgyreheros-italic.otf", sha256 = "6473df7fa107b3fb4be38973710afe22b0640c2ac076d5337cf126bed9aa108c", office = "windows-ariali.ttf" },
+  { file = "texgyreheros-bolditalic.otf", member = "tg2_501otf/texgyreheros-bolditalic.otf", sha256 = "166fc6d068d9c9974281555cb3d730365537a9b676ab269bb5163f5a75496505", office = "windows-arialbi.ttf" },
+  { file = "texgyretermes-regular.otf", member = "tg2_501otf/texgyretermes-regular.otf", sha256 = "cc3fe7c707b81428d23d54df3eadd9228a2bf6a4d43125d94df56f5f63134659", office = "windows-times.ttf" },
+  { file = "texgyretermes-bold.otf", member = "tg2_501otf/texgyretermes-bold.otf", sha256 = "2fb3e952065fa153c7e4e64e04b98b9d79225739b6025aa3f0f0782d299ff61e", office = "windows-timesbd.ttf" },
+  { file = "texgyretermes-italic.otf", member = "tg2_501otf/texgyretermes-italic.otf", sha256 = "6dd103a1672e50568cd2f8a706ccd48443d44d7d073a59d2286f4e6f746575d6", office = "windows-timesi.ttf" },
+  { file = "texgyretermes-bolditalic.otf", member = "tg2_501otf/texgyretermes-bolditalic.otf", sha256 = "1bf6af99cb0e26c12951317032d79b96ae009551e59ccf02a5b24f325ecfec87", office = "windows-timesbi.ttf" },
+  { file = "texgyrecursor-regular.otf", member = "tg2_501otf/texgyrecursor-regular.otf", sha256 = "0667deb48aa0e88be8f499c4d308e8b9116f290e7f969b0f5a34ee15c9644272", office = "windows-cour.ttf" },
+  { file = "texgyrecursor-bold.otf", member = "tg2_501otf/texgyrecursor-bold.otf", sha256 = "95e9755bfa05759e8d1f8fba21a919ba46091e1275aeb5bf831dffd9c93b041e", office = "windows-courbd.ttf" },
+  { file = "texgyrecursor-italic.otf", member = "tg2_501otf/texgyrecursor-italic.otf", sha256 = "545f24a2a9e5dd5ace865fe5e80134f55a37794b36e26abae5424aebff600056", office = "windows-couri.ttf" },
+  { file = "texgyrecursor-bolditalic.otf", member = "tg2_501otf/texgyrecursor-bolditalic.otf", sha256 = "6aa5c41f489b898aa890c543e7dcd5e732c63894babc65569e01ee7e46533d82", office = "windows-courbi.ttf" },
+  { file = "GUST-FONT-LICENSE.txt", url = "https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt", sha256 = "5eb61bb836bb1845ef668717cb15b382e997748ce2629e4388cc5e4c3fa4e433" },
+]
+
+[[release]]
+id = "freefont-20120503"
+family = "GNU FreeFont"
+version = "20120503"
+folder = "freefont/20120503"
+source = "the GNU project's release freefont-ttf-20120503"
+license = "GNU General Public License 3 with the font exception"
+archive = { url = "https://ftp.gnu.org/gnu/freefont/freefont-ttf-20120503.zip", sha256 = "7c85baf1bf82a1a1845d1322112bc6ca982221b484e3b3925022e25b5cae89af" }
+files = [
+  { file = "FreeSans.ttf", member = "freefont-20120503/FreeSans.ttf", sha256 = "c80858440d8fb618e0ac5ff6f16251dbfa6b3316f00f3cdd17d477297dd87b04", office = "windows-arial.ttf" },
+  { file = "FreeSansBold.ttf", member = "freefont-20120503/FreeSansBold.ttf", sha256 = "982534a3731416a15e2756601721f26053f68bf4239011550f3dd23ce6308215", office = "windows-arialbd.ttf" },
+  { file = "FreeSansOblique.ttf", member = "freefont-20120503/FreeSansOblique.ttf", sha256 = "43ef481308dfb3aa1103a75699cb4976139b6339eda0901df69a25533f07cf6b", office = "windows-ariali.ttf" },
+  { file = "FreeSansBoldOblique.ttf", member = "freefont-20120503/FreeSansBoldOblique.ttf", sha256 = "deb48d677df0b521793df8da28729316bfcc255309aeb6dacfbd38241ac9b7ba", office = "windows-arialbi.ttf" },
+  { file = "FreeSerif.ttf", member = "freefont-20120503/FreeSerif.ttf", sha256 = "658563c732eafdc851de2b3f38b27d0afcde5674b2f93440971b9693438c6494", office = "windows-times.ttf" },
+  { file = "FreeSerifBold.ttf", member = "freefont-20120503/FreeSerifBold.ttf", sha256 = "973791e2bb5ef4ba7ac9e7423f8a8d8441468da3a37c7e38ab38256011f5f261", office = "windows-timesbd.ttf" },
+  { file = "FreeSerifItalic.ttf", member = "freefont-20120503/FreeSerifItalic.ttf", sha256 = "1cef05c1ea5d88f0e06b212bdb0510edf65c5456523dd81ddccfe9847a77284f", office = "windows-timesi.ttf" },
+  { file = "FreeSerifBoldItalic.ttf", member = "freefont-20120503/FreeSerifBoldItalic.ttf", sha256 = "38e39596c9daec677633761324216ffda969c65b9515cf273b001521f22cb2b3", office = "windows-timesbi.ttf" },
+  { file = "FreeMono.ttf", member = "freefont-20120503/FreeMono.ttf", sha256 = "0517b67f1e50bbcde4e54834a5fa597be2526cf3cbb69487a9fbdb0de1a83b4c", office = "windows-cour.ttf" },
+  { file = "FreeMonoBold.ttf", member = "freefont-20120503/FreeMonoBold.ttf", sha256 = "acd5fbb1985f9c2266c96a995b6cfba981609d598c9ce815388c1d5a8a23962a", office = "windows-courbd.ttf" },
+  { file = "FreeMonoOblique.ttf", member = "freefont-20120503/FreeMonoOblique.ttf", sha256 = "196b630f5572a331e9619d6791f305bc47d32159720486a38b4306da5775fc0e", office = "windows-couri.ttf" },
+  { file = "FreeMonoBoldOblique.ttf", member = "freefont-20120503/FreeMonoBoldOblique.ttf", sha256 = "f51bd5acb07ba63498bb4434f63198f45163bf97822f361b67605619b0f78ce8", office = "windows-courbi.ttf" },
+  { file = "COPYING", member = "freefont-20120503/COPYING", sha256 = "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" },
+]
+
+[[release]]
+id = "carlito-83c62e30d8"
+family = "Carlito"
+version = "83c62e30d8"
+folder = "carlito/83c62e30d8"
+source = "google/fonts on GitHub, folder ofl/carlito, commit 83c62e30d87daa70216dab6b984d00d20d96d585"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Carlito-Regular.ttf", url = "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito/Carlito-Regular.ttf", sha256 = "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595", office = "windows-calibri.ttf" },
+  { file = "Carlito-Bold.ttf", url = "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito/Carlito-Bold.ttf", sha256 = "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db", office = "windows-calibrib.ttf" },
+  { file = "Carlito-Italic.ttf", url = "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito/Carlito-Italic.ttf", sha256 = "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c", office = "windows-calibrii.ttf" },
+  { file = "Carlito-BoldItalic.ttf", url = "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito/Carlito-BoldItalic.ttf", sha256 = "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/google/fonts/83c62e30d87daa70216dab6b984d00d20d96d585/ofl/carlito/OFL.txt", sha256 = "58402f82a7c332a700294988fe7554fbb0a63a8d27ccc1ee3bbc640311990a00" },
+]
+
+[[release]]
+id = "caladea-336a529cfa"
+family = "Caladea"
+version = "336a529cfa"
+folder = "caladea/336a529cfa"
+source = "huertatipografica/Caladea on GitHub, commit 336a529cfad3d103d6527752686f8331d13e820a"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Caladea-Regular.ttf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/336a529cfad3d103d6527752686f8331d13e820a/fonts/ttf/Caladea-Regular.ttf", sha256 = "f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd", office = "windows-cambria.ttc#0" },
+  { file = "Caladea-Bold.ttf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/336a529cfad3d103d6527752686f8331d13e820a/fonts/ttf/Caladea-Bold.ttf", sha256 = "ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742", office = "windows-cambriab.ttf" },
+  { file = "Caladea-Italic.ttf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/336a529cfad3d103d6527752686f8331d13e820a/fonts/ttf/Caladea-Italic.ttf", sha256 = "4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb", office = "windows-cambriai.ttf" },
+  { file = "Caladea-BoldItalic.ttf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/336a529cfad3d103d6527752686f8331d13e820a/fonts/ttf/Caladea-BoldItalic.ttf", sha256 = "ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0", office = "windows-cambriaz.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/336a529cfad3d103d6527752686f8331d13e820a/OFL.txt", sha256 = "ccdab61d371d8c8683a128a92cd7d498dbdb1d37689f7cb21f1bf6b16658d213" },
+]
+
+[[release]]
+id = "gelasio-7ab20e7e5c"
+family = "Gelasio"
+version = "7ab20e7e5c"
+folder = "gelasio/7ab20e7e5c"
+source = "SorkinType/Gelasio on GitHub, commit 7ab20e7e5c42791e603b9ee3201a0b49849cfdb2"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Gelasio-Regular.ttf", url = "https://raw.githubusercontent.com/SorkinType/Gelasio/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2/fonts/ttf/Gelasio-Regular.ttf", sha256 = "48c797fbe0e07c48a18cb962e7bdfa23f19618327dddf54093265328dc9eb39d", office = "windows-georgia.ttf" },
+  { file = "Gelasio-Bold.ttf", url = "https://raw.githubusercontent.com/SorkinType/Gelasio/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2/fonts/ttf/Gelasio-Bold.ttf", sha256 = "e0ef3addf1acf35f5c6aef2be00d0a2c01363bf70a5950e16650976051a0c462", office = "windows-georgiab.ttf" },
+  { file = "Gelasio-Italic.ttf", url = "https://raw.githubusercontent.com/SorkinType/Gelasio/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2/fonts/ttf/Gelasio-Italic.ttf", sha256 = "1d8bda4ff258bb8251eae4f7d7500c8d97d084136192bb264bc2305168765d1b", office = "windows-georgiai.ttf" },
+  { file = "Gelasio-BoldItalic.ttf", url = "https://raw.githubusercontent.com/SorkinType/Gelasio/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2/fonts/ttf/Gelasio-BoldItalic.ttf", sha256 = "aa87e21b46aef3dcb50a68dc6e1946f0c0a9819d067e4be6a98a6daa8f5b3c16", office = "windows-georgiaz.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/SorkinType/Gelasio/7ab20e7e5c42791e603b9ee3201a0b49849cfdb2/OFL.txt", sha256 = "b393cb01867c919b44381512120dc3e4c954c7b47e2035c405f3a324799a4d29" },
+]
+
+[[release]]
+id = "selawik-1.01"
+family = "Selawik"
+version = "1.01"
+folder = "selawik/1.01"
+source = "the release 1.01 of microsoft/Selawik on GitHub, and the license file of its tag"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip", sha256 = "3f62c51e05e3b5a1e6241cf92a371f0be2ea1183aa87b30718bbd40832a8d423" }
+files = [
+  { file = "selawk.ttf", member = "selawk.ttf", sha256 = "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727d9a830ee1c", office = "windows-segoeui.ttf" },
+  { file = "selawkb.ttf", member = "selawkb.ttf", sha256 = "f0db5e174a90e0956ad7d2844bdca1d5e6da92ec65b2c04e57ba9b180668c904", office = "windows-segoeuib.ttf" },
+  { file = "selawkl.ttf", member = "selawkl.ttf", sha256 = "8e19d073091a1e869b5b0d48b925e605c0a4c6ece7df7b22a364fb065314c4c5", office = "windows-segoeuil.ttf" },
+  { file = "selawksl.ttf", member = "selawksl.ttf", sha256 = "8620960344f12093482cded984a1aafa5a57d24cbf7e9299da125ccf0e9d4102", office = "windows-segoeuisl.ttf" },
+  { file = "selawksb.ttf", member = "selawksb.ttf", sha256 = "0a9e9d0549a10f24bef9b3a29e06fe6e0b5c21e7a784c503b048a307841a7783" },
+  { file = "LICENSE.txt", url = "https://raw.githubusercontent.com/microsoft/Selawik/1.01/LICENSE.txt", sha256 = "77b7c2506d4efb22e09c8ccf10159f4956eab3ef7c007fef95de136bcf45300c" },
+]
+
+[[release]]
+id = "dejavu-2.37"
+family = "DejaVu"
+version = "2.37"
+folder = "dejavu/2.37"
+source = "the release version_2_37 of dejavu-fonts/dejavu-fonts on GitHub; a near design of Verdana, for the record"
+license = "Bitstream Vera Fonts license, with the DejaVu changes in the public domain"
+archive = { url = "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip", sha256 = "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a" }
+files = [
+  { file = "DejaVuSans.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf", sha256 = "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954", office = "windows-verdana.ttf" },
+  { file = "DejaVuSans-Bold.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-Bold.ttf", sha256 = "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724", office = "windows-verdanab.ttf" },
+  { file = "DejaVuSans-Oblique.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-Oblique.ttf", sha256 = "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4", office = "windows-verdanai.ttf" },
+  { file = "DejaVuSans-BoldOblique.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-BoldOblique.ttf", sha256 = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f", office = "windows-verdanaz.ttf" },
+  { file = "LICENSE", member = "dejavu-fonts-ttf-2.37/LICENSE", sha256 = "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93" },
+]

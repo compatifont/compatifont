@@ -13,8 +13,9 @@
 
 ## Content rules
 
-- Never commit a font file, or a copy of any font's tables or outlines. A check stores counts, the
-  level found, and the SHA-256 and version of both fonts.
+- Never commit a closed font's file, or a copy of any closed font's tables or outlines. A check
+  stores counts, the level found, and the SHA-256 and version of both fonts. The open fonts' bases
+  and drafts are committed as the next section says.
 - Every declaration has a `basis` and a `reference` that a reader can follow. List an item only
   when the maker's statement, the known list or a check says it; leave every other item out.
 - `family_name`, `version` and each entry of `fonts` must equal the published files.
@@ -22,6 +23,56 @@
   old forms.
 - Write nothing about the owner except his name: no machines, local paths, accounts or private
   repository names.
+
+## Open fonts
+
+The open fonts (Arimo CF, Tinos CF) carry the layout of a closed font with outlines of their own.
+Each has a recipe in `recipes/<font>/`, the device data that a layout engine measured beside it,
+a description in `fonts/<font>.toml` and a crate `crates/compatifont-<font>`; the crate
+`compatifont-fonts` bundles them, one feature per font. Onur moved them here on 2026-11-27: "we
+need to remove our branding of the fonts. and just name Arien like Arimo", "we could name it
+like Arimo CF for Compatifont", "collect all the fonts in one repo, and their provenance scripts
+as well. in the compatifont repo", "we will move all the fonts to compatifont package, including
+crate names as well", "ok good, do it like that".
+
+- Never ship a closed font or a private test font: no font file that a vendor made, no face
+  rebuilt from a closed font's documents and no other font of a test machine goes into this
+  repository, a release, an issue or a pull request's text. The open fonts ship in their crates
+  from tagged releases only; their drafts are committed in `drafts/` and go to no public
+  repository or release before the owner's release decision.
+- Never scale or stretch an outline of an open font, not even by a little (Onur, 2026-11-26:
+  "why do we change aspect ratio at all?"; drafts 3 to 7 fitted each outline to the closed
+  glyph's box in width and height apart, squeezed the digit 1 and thickened the italic f). Each
+  glyph keeps its base's outline exactly; the build may move it sideways only, and a glyph that
+  needs another shape is drawn new. Three exceptions, all for Arabic:
+  - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
+    that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
+    closed font's Arabic sits (Onur, 2026-11-26: "arabic -> yes");
+  - in each form of an Arabic letter with hamza above, the hamza's own contour moves up by one
+    measured amount for that glyph, to the closed font's hamza top (Onur, 2026-11-26: "go with
+    the recommended ones");
+  - each Arabic vowel mark glyph's outline, and that of maddah and of the hamza marks (U+0653 to
+    U+0655, U+065F), moves up or down by one measured amount for that glyph, so that its ink
+    lands where the closed font's mark ink lands, while its anchors and `GPOS` stay the closed
+    font's (Onur, 2026-11-26: "yo ucan do that for vowel marks", and "yes" for maddah and the
+    hamza marks).
+
+  An Arabic form reaches the closed advance by its joining stroke. The outline check
+  (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
+  than a sideways move plus these vertical moves, outside a named list of glyphs drawn new.
+- Look at the shapes, not only the numbers. Each draft comes with a sheet
+  (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
+  the author and the reviewer look at it before a test or a viewer uses the draft.
+- Record every change to an open font, and make it reproducible (Onur, 2026-11-26: "any changes
+  we do should also be recorded and reproducible btw. to fonts. in the private repo, the
+  records"). A draft or a release comes only from `python3 tools/fonts.py build` run on committed
+  inputs: the recipe, the generated data beside it (the device data and the measured moves per
+  glyph), the base release, each closed face named by version and SHA-256, and the tools. The
+  draft's folder holds its build record with all of these, and `python3 tools/fonts.py check
+  --draft N` builds it again and fails unless the bytes are equal. Nobody edits a font file or a
+  generated data file by hand; the device data changes only through `python3 tools/fonts.py
+  measure`, which names the layout engine's commit. The record names the closed faces and never
+  holds their outlines or tables.
 
 ## Commits
 
