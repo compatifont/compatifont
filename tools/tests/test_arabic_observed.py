@@ -261,3 +261,23 @@ def test_a_borrowed_anchor_moves_and_scales_with_its_glyph() -> None:
         2 * (anchor.XCoordinate + 7) + 40,
         2 * (anchor.YCoordinate + 3 - 5),
     )
+
+
+PLACE = arabic_observed.placement
+
+
+def test_a_free_side_keeps_the_ink_edge_of_the_office_glyph() -> None:
+    # A final form (joins on the right): its left ink stands where the Office glyph's does, and
+    # a stroke fills the right side where the borrowed drawing is narrower.
+    assert PLACE(1000, 700, (False, True), (50, 0, 650, 500), (80, 0, 950, 500)) == (30, "right")
+    # A wider final form reaches over its right edge and needs no stroke.
+    assert PLACE(1000, 1300, (False, True), (-20, 0, 1290, 500), (80, 0, 950, 500)) == (100, None)
+    # An initial form (joins on the left): its right ink stands where the Office glyph's does.
+    assert PLACE(1000, 700, (True, False), (0, 0, 600, 500), (-80, 0, 990, 500)) == (390, "left")
+    assert PLACE(1000, 1300, (True, False), (0, 0, 1250, 500), (-80, 0, 990, 500)) == (-260, None)
+    # A letter alone has its ink in the middle of the Office glyph's ink.
+    assert PLACE(1000, 700, (False, False), (40, 0, 640, 500), (100, 0, 900, 500)) == (160, None)
+    # A medial form keeps its left side at the left edge, its stroke made by the caller.
+    assert PLACE(1000, 700, (True, True), (0, 0, 700, 500), (0, 0, 1000, 500)) == (300, None)
+    # Without ink, the edges of the advances stand in their place.
+    assert PLACE(1000, 700, (False, True), None, (80, 0, 950, 500)) == (300, None)

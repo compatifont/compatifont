@@ -119,6 +119,28 @@ FIXED_SIDES = {
 WIDEST_DECOMPOSED = 2
 BASE, MARK = 1, 3
 STROKE_OVERLAP = 40
+
+
+def placement(advance, width, sides, ink, office_ink):
+    """The move across of a borrowed drawing `width` wide (its advance in the draft's units) with
+    `ink` (x min, y min, x max, y max in the draft's units, before the move) in an Office glyph
+    `advance` wide with `office_ink`, and the side ("left", "right" or None) on which a joining
+    stroke fills the advance, for the joining `sides` (left, right); see shaped_glyph."""
+    left, right = sides
+    difference = advance - width
+    if left and right:
+        return round(max(difference, 0)), None
+    if ink is None or office_ink is None:
+        return round(difference if right else 0 if left else difference / 2), None
+    if right:
+        move = round(office_ink[0] - ink[0])
+        return move, "right" if move + width < advance else None
+    if left:
+        move = round(office_ink[2] - ink[2])
+        return move, "left" if move > 0 else None
+    return round((office_ink[0] + office_ink[2]) / 2 - (ink[0] + ink[2]) / 2), None
+
+
 IGNORE_MARKS = 0x0008
 # The first presentation form of Arabic; those that the Office face draws without advance are
 # placed on letters as marks.
@@ -957,12 +979,17 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return left, right
 
     def shaped_glyph(glyphs, noto_advance, office_id, sides, key=None):
-        """Noto's glyphs never scaled but to the draft's units: a letter that joins on one side
-        only has that side at its edge, one that joins on both has its left side at the left edge
-        and, where Noto is narrower than the Office advance, a joining stroke there (where Noto is
-        wider, it reaches over its right edge), and one that does not join stands in the middle.
-        A form that Noto draws with its .notdef glyph, because it lacks the letter, stays empty.
-        `key` names the glyph in the build records when it is not the Office glyph's first one."""
+        """Noto's glyphs never scaled but to the draft's units. A letter that joins on both sides
+        has its left side at the left edge and, where Noto is narrower than the Office advance, a
+        joining stroke there (where Noto is wider, it reaches over its right edge). A letter that
+        joins on one side has the ink of its other, free side where the Office glyph has it, so
+        that the space after a word or a letter that does not join is the Office face's, and the
+        joining side takes the rest: a joining stroke to the edge where Noto is narrower, a reach
+        over the edge where it is wider. A letter that does not join has its ink in the middle of
+        the Office glyph's ink. Without ink on either side, the edges of the advances stand in
+        their place. A form that Noto draws with its .notdef glyph, because it lacks the letter,
+        stays empty. `key` names the glyph in the build records when it is not the Office glyph's
+        first one."""
         if any(glyph == 0 for glyph, _, _ in glyphs):
             if key is None:
                 lacking.add(office_id)
@@ -972,22 +999,23 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         advance = office_advances[office_order[office_id]][0]
         recording = arabic_layout.outline(noto, glyphs)
         width = noto_advance * scale
-        difference = advance - width
         left, right = sides
-        move = round(
-            max(difference, 0)
-            if left and right
-            else difference
-            if right
-            else 0
-            if left
-            else difference / 2
+        ink = arabic_layout.bounds(recording)
+        move, strokes = placement(
+            advance,
+            width,
+            sides,
+            tuple(value * scale for value in ink) if ink else None,
+            arabic_layout.office_box(office, office_order[office_id]),
         )
-        strokes = (
-            [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)]
-            if left and right and move > 0
-            else []
-        )
+        if left and right and move > 0:
+            strokes = [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)]
+        elif strokes == "left":
+            strokes = [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)]
+        elif strokes == "right":
+            strokes = [(round(move + width) - STROKE_OVERLAP, advance, stroke_low, stroke_high)]
+        else:
+            strokes = []
         ratios.setdefault(key, advance / width if width else 1)
         drawn_from.setdefault(key, (glyphs, lift, move, strokes))
         return arabic_layout.joined(recording, scale, move, lift, strokes)
