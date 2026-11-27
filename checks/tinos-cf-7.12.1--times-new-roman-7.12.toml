@@ -3,28 +3,28 @@ checker = "compatifont 0.1.0"
 tolerance = 0
 
 [described]
-family_name = "Tilion"
+family_name = "Tinos CF"
 version = "7.12.1"
 
 [[described.fonts]]
 subfamily_name = "Bold"
-filename = "Tilion-Bold.ttf"
-sha256 = "03f396fbf82ea9312181c70375f0f51a775d2f75501261ab45b64e057cb52b4e"
+filename = "TinosCF-Bold.ttf"
+sha256 = "7e468163b65344dbf1f934d781306d122f41d3f2b4e9009163515a505f23e3b9"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
-filename = "Tilion-BoldItalic.ttf"
-sha256 = "af99788b30730acda48748874fa63840b06c186be0ed03c365897d0195460dc2"
+filename = "TinosCF-BoldItalic.ttf"
+sha256 = "1f759281a6cdcbce84a7ec9695d12d93fa6fc85dbcaca2958e90674282e50388"
 
 [[described.fonts]]
 subfamily_name = "Italic"
-filename = "Tilion-Italic.ttf"
-sha256 = "be1a4641f537d9ac88fb64f5fe08e2d545405aa2805076841585285a23c4196f"
+filename = "TinosCF-Italic.ttf"
+sha256 = "2a0a68ddb51c405ccb285b5bb8077c6b296b7e0d7d7f6afe77f90a9132fb5788"
 
 [[described.fonts]]
 subfamily_name = "Regular"
-filename = "Tilion-Regular.ttf"
-sha256 = "49a2f828888c2f501cedc5278126a1f50bbbad21fdd76b7711b4dd6e2f869ae5"
+filename = "TinosCF-Regular.ttf"
+sha256 = "a3a8e4ba0234208cd85e7a9cf2e6a582f665bd6857ca319356b25e5fb3e1a6bd"
 
 [matched]
 family_name = "Times New Roman"
