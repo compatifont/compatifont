@@ -79,6 +79,7 @@ ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 """
 
 import collections
+import types
 import contextlib
 import hashlib
 import inspect
@@ -153,6 +154,8 @@ DIGIT_SETS = (range(0x0660, 0x066A), range(0x06F0, 0x06FA))
 MOST_DIGITS = 10
 WITHOUT_LIGATURES = {tag: False for tag in ("liga", "rlig", "calt", "rclt", "clig", "dlig")}
 WITHOUT_KERNING = {"kern": False}
+# The ligature features alone, with the contextual alternates (calt, rclt) left on.
+LIGATURES_ALONE = {tag: False for tag in ("liga", "rlig", "clig", "dlig")}
 WITHOUT_SUBSTITUTIONS = {
     tag: False
     for tag in (
@@ -336,7 +339,10 @@ def look_letters(shape, text):
     advance and others without, a ligature that the face draws with separate dots (its glyphs,
     that one first, as `glyph`), else ("kerning", [((first, second), change)])
     for the neighbours whose advances or offsets kerning changes; None when the kerned shaping
-    has another count of glyphs. Each glyph's change counts once, for the pair in which it comes
+    has another count of glyphs. Kerning is seen with the contextual alternates on, so that its
+    pairs name them, and with it the alternates in the text's middle: [((glyph before, glyph, glyph
+    after), alternate, cluster)], the glyph before as the alternates leave it, the others as they
+    find them. Each glyph's change counts once, for the pair in which it comes
     first in the text's order, and the last glyph's for the pair in which it comes second, so that
     a glyph that kerning moves for its next neighbour is not taken as kerned after its last one."""
     full = shape(text)
@@ -361,10 +367,20 @@ def look_letters(shape, text):
                 if len(components) == end - start:
                     found.append((start, end, components, glyph, tag_of(shape, text, start, end)))
         return "ligatures", found
-    kerned = shape(text, WITHOUT_LIGATURES)
-    if len(kerned) != len(plain):
+    unaltered = plain
+    kerned = shape(text, LIGATURES_ALONE)
+    plain = shape(text, LIGATURES_ALONE | WITHOUT_KERNING)
+    if len(kerned) != len(plain) or len(unaltered) != len(plain):
         return None
     order = sorted(range(len(plain)), key=lambda i: plain[i][1])
+    before = sorted(range(len(unaltered)), key=lambda i: unaltered[i][1])
+    contexts = []
+    if [plain[i][1] for i in order] == [unaltered[i][1] for i in before]:
+        for at in range(1, len(order) - 1):
+            glyph, alternate = unaltered[before[at]][0], plain[order[at]][0]
+            if alternate != glyph:
+                key = (plain[order[at - 1]][0], glyph, unaltered[before[at + 1]][0])
+                contexts.append((key, alternate, plain[order[at]][1]))
     changes = []
     for index, (left, right) in enumerate(itertools.pairwise(order)):
         a, b = plain[left], plain[right]
@@ -378,7 +394,7 @@ def look_letters(shape, text):
         )
         if any(change):
             changes.append(((a[0], b[0]), change))
-    return "kerning", changes
+    return "kerning", (changes, contexts)
 
 
 def look_ligature_marks(shape, text, start, end):
@@ -529,6 +545,8 @@ class Observations:
         self.variant_marks = collections.defaultdict(sets_by_index)
         self.kerning = {}
         self.kerning_texts = []
+        self.alternates = {}
+        self.alternate_texts = {}
         self.nominal = nominal
         self.mark_sequences = {}
         self.mark_offsets = collections.defaultdict(collections.Counter)
@@ -549,6 +567,9 @@ class Observations:
         self.common = look_common(shape, common)
         sequences = [(a, b) for a in joining for b in joining]
         sequences += [pair for a in joining for n in common for pair in ((a, n), (n, a))]
+        sequences += [
+            triple for a in basic for b in basic for triple in ((a, b, 0x20), (0x20, a, b))
+        ]
         sequences += [(a, b, c) for a in basic for b in basic for c in basic]
         for code in codes:
             decomposition = [ord(c) for c in unicodedata.normalize("NFKC", chr(code))]
@@ -562,7 +583,13 @@ class Observations:
             found = set(self.ligature_codes)
             tried.update(sequences)
             observe("letters", None, sequences)
-            new = {codes for key, (_, codes, _) in self.ligature_codes.items() if key not in found}
+            # Longer texts grow from the ligatures drawn as one glyph; one drawn with separate
+            # dots joins two letters, and the triples of the basic letters hold their neighbours.
+            new = {
+                codes
+                for key, (_, codes, _) in self.ligature_codes.items()
+                if key not in found and not isinstance(self.ligatures[key][0], tuple)
+            }
             sequences = sorted(
                 {
                     grown
@@ -718,9 +745,13 @@ class Observations:
                         text[end:],
                     )
             return
-        for pair, change in items:
+        changes, contexts = items
+        for pair, change in changes:
             self.kerning.setdefault(pair, change)
             self.kerning_texts.append(text)
+        for key, alternate, cluster in contexts:
+            self.alternates.setdefault(key, alternate)
+            self.alternate_texts.setdefault(alternate, (text, cluster))
 
     def record_ligature_marks(self, components, text, start, end, at, inside, found):
         """Records the marks after the ligature's component `at - 1`: a ligature that skips them
@@ -1247,6 +1278,29 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         )
         variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
 
+    common_names, singles = common_places(font, office, seen.common)
+
+    def spellings(office_id):
+        """The draft's glyphs for the Office glyph `office_id`, a letter's or a common
+        character's; None for another."""
+        if office_id in name_of:
+            return every(name_of[office_id])
+        return [common_names[office_id]] if office_id in common_names else None
+
+    alternate_contexts = collections.defaultdict(set)
+    for (before, glyph, after), alternate in seen.alternates.items():
+        if alternate not in name_of:
+            text, at = seen.alternate_texts[alternate]
+            shaped = noto_shaper.cluster(text, at, at)
+            drawn = (
+                shaped_glyph(shaped[0], shaped[1], alternate, joins_of(text, at, at + 1))
+                if shaped
+                else None
+            )
+            add(alternate, f"alt{len(name_of)}", drawn, BASE)
+        if spellings(before) and spellings(glyph) and spellings(after):
+            alternate_contexts[(glyph, alternate)].add((before, after))
+
     def small_digit(digit, office_id):
         """The base's small form of `digit` (its glyph name with `.small`, or the digit itself) in
         the middle of the Office glyph's box; None for a glyph without advance."""
@@ -1414,22 +1468,21 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ]
         if lookups:
             gsub.append((tag, lookups))
+    alternates = alternate_lookup(font, lookup_list, alternate_contexts, spellings, name_of)
+    if alternates is not None:
+        calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
+        if calt is None:
+            gsub.append(("calt", [alternates]))
+        else:
+            calt.append(alternates)
     seen.variant_rules = len(variant_rules)
+    seen.alternate_rules = sum(len(contexts) for contexts in alternate_contexts.values())
     arabic_forms.arab_script(font["GSUB"].table, gsub)
     font.setGlyphOrder(font.glyphOrder)
     font["glyf"].setGlyphOrder(font.glyphOrder)
     font["GDEF"].table.GlyphClassDef.classDefs = classes
 
-    common_names, singles = common_places(font, office, seen.common)
     own_changes = {office_id: change for office_id, change in seen.common.values()}
-
-    def spellings(office_id):
-        """The draft's glyphs for the Office glyph `office_id`, a letter's or a common
-        character's; None for another."""
-        if office_id in name_of:
-            return every(name_of[office_id])
-        return [common_names[office_id]] if office_id in common_names else None
-
     pairs = {}
     for (a, b), (
         first_advance,
@@ -1915,6 +1968,41 @@ def borrowed_marks(font, noto, scale, drawn, components_of):
         [name for name in marks_of if name in gdef.MarkAttachClassDef.classDefs]
     )
     return lookups, dict(counts)
+
+
+def alternate_lookup(font, lookup_list, contexts, spellings, name_of):
+    """The lookup of the contextual alternates, a chained context substitution with a glyph before
+    and after: for each Office glyph and its alternate, the contexts {(glyph before, glyph after)}
+    of `contexts`, grouped by the glyph after, each group a rule that applies a single
+    substitution of the glyph's spellings by the alternate's draft glyph, marks skipped; None
+    without one. Each single substitution goes to the end of `lookup_list`, before the chained
+    lookup. A context at the start or the end of a run has no rule: a rule without a glyph before
+    or after would also apply where one stands."""
+    if not contexts:
+        return None
+    builder = otl.ChainContextSubstBuilder(font, None)
+    builder.lookupflag = IGNORE_MARKS
+    for (glyph, alternate), pairs in sorted(contexts.items()):
+        lookup_list.Lookup.append(
+            otl.buildLookup(
+                [otl.buildSingleSubstSubtable(dict.fromkeys(spellings(glyph), name_of[alternate]))]
+            )
+        )
+        lookup_list.LookupCount = len(lookup_list.Lookup)
+        nested = types.SimpleNamespace(lookup_index=len(lookup_list.Lookup) - 1)
+        befores_of = collections.defaultdict(set)
+        for before, after in pairs:
+            befores_of[after].update(spellings(before))
+        afters_of = collections.defaultdict(set)
+        for after, befores in befores_of.items():
+            afters_of[frozenset(befores)].update(spellings(after))
+        for befores, afters in sorted(afters_of.items(), key=lambda item: sorted(item[0])):
+            builder.rules.append(
+                otl.ChainContextualRule(
+                    [set(befores)], [set(spellings(glyph))], [set(afters)], [[nested]]
+                )
+            )
+    return builder.build()
 
 
 def common_places(font, office, common):
