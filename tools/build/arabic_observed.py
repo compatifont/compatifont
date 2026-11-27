@@ -62,9 +62,13 @@ HarfBuzz shapes for the draft with the Office face's advances and offsets, by co
 With `--why`, the check also counts, per kind, the first field in which the draft's shaping differs,
 with up to three of the generated texts as code points.
 
+With `--moves FILE`, the step writes the moves of marks that its first round of moves finds, before
+the rules that make them go into the face, to FILE, a pickle of {the draft's glyph names of a
+letter or ligature and its marks: {index of a mark: (x, y)}}, for a study of their form.
+
 ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 
-`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] FACE...`
+`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] [--moves FILE] FACE...`
 """
 
 import collections
@@ -849,7 +853,7 @@ def observed(office_path, codes, nominal, pool=None):
     return seen
 
 
-def build(path, noto_path, office_path, pool=None):
+def build(path, noto_path, office_path, pool=None, moves_path=None):
     font = TTFont(path)
     office = TTFont(office_path)
     office_order = office.getGlyphOrder()
@@ -1404,6 +1408,10 @@ def build(path, noto_path, office_path, pool=None):
                 )
     moves = {}
     for _ in range(2):
+        if moves and moves_path:
+            with open(moves_path, "wb") as file:
+                pickle.dump(moves, file, protocol=pickle.HIGHEST_PROTOCOL)
+            moves_path = None
         set_gpos(
             font,
             start,
@@ -2027,6 +2035,11 @@ def observe(arguments, pool):
     """The step for the arguments of `main`, with the worker processes of `pool`."""
     checking = "--check" in arguments or "--why" in arguments
     why = "--why" in arguments
+    moves_path = None
+    if "--moves" in arguments:
+        at = arguments.index("--moves")
+        moves_path = arguments[at + 1]
+        arguments = arguments[:at] + arguments[at + 2 :]
     arguments = [argument for argument in arguments if argument not in ("--check", "--why")]
     out, arabic_base, office_dir, faces = arguments[0], arguments[1], arguments[2], arguments[3:]
     os.makedirs(out, exist_ok=True)
@@ -2045,7 +2058,7 @@ def observe(arguments, pool):
         regular, _, bold = arabic_base.partition(",")
         noto = bold if bold and "bold" in style else regular
         started = time.monotonic()
-        font, counts, seen = build(path, noto, office_face.path, pool)
+        font, counts, seen = build(path, noto, office_face.path, pool, moves_path)
         font.save(target)
         font = TTFont(target)
         counts["replaced glyphs emptied"] = empty_replaced(path, font)
