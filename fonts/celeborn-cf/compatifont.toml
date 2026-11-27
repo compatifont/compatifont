@@ -56,7 +56,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "LTSH" = "absent"
 "gasp" = "equal"
 "kern" = "differs"
-"GPOS.kern" = "equal"
+"GPOS.kern" = "differs"
 "hhea.ascender" = "equal"
 "hhea.descender" = "equal"
 "hhea.lineGap" = "equal"
@@ -88,7 +88,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "differs"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 2708 }
+"cmap" = { result = "subset", missing = 1460 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
