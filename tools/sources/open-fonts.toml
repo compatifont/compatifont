@@ -267,3 +267,19 @@ files = [
   { file = "Lato-BoldItalic.ttf", member = "Lato2OFL/Lato-BoldItalic.ttf", sha256 = "e2f9244fdcd20840f2480f91370cea885bf99230c49d153199fa64853ad74b69", office = "windows-calibriz.ttf" },
   { file = "OFL.txt", member = "Lato2OFL/OFL.txt", sha256 = "bac163b7ef3044511d80804165ff7ca3df6677da83ed32f21fa6c17041d6fa28" },
 ]
+
+[[release]]
+id = "noto-sans-2.015"
+family = "Noto Sans"
+version = "2.015"
+folder = "noto-sans/2.015"
+source = "the release NotoSans-v2.015 of notofonts/latin-greek-cyrillic on GitHub, the unhinted static faces; a candidate base of Celeborn's Latin, Cyrillic and Greek beyond Carlito"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip", sha256 = "0c34df072a3fa7efbb7cbf34950e1f971a4447cffe365d3a359e2d4089b958f5" }
+files = [
+  { file = "NotoSans-Regular.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Regular.ttf", sha256 = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", office = "windows-calibri.ttf" },
+  { file = "NotoSans-Bold.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Bold.ttf", sha256 = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", office = "windows-calibrib.ttf" },
+  { file = "NotoSans-Italic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Italic.ttf", sha256 = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", office = "windows-calibrii.ttf" },
+  { file = "NotoSans-BoldItalic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-BoldItalic.ttf", sha256 = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a" },
+]

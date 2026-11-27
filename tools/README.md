@@ -13,10 +13,14 @@ The build and the checks of the open fonts. Run them from the repository's root.
   maps, by Unicode script (Common and Inherited by block); measured Calibri 6.27 against Carlito
   1.104, Arimo and Noto Sans Arabic for Celeborn's plan:
   `uv run python3 -I -B tools/coverage_gap.py OFFICE BASE...`.
+- `letter_sizes.py`: the cap height, x-height and stem of each face in units of an em of 2048,
+  with each face's share of the first face's, to choose a base whose borrowed glyphs keep their
+  size; measured Carlito, Noto Sans, Arimo and Lato for Celeborn's plan:
+  `uv run python3 -I -B tools/letter_sizes.py FACE...`.
 - `requirements.txt`: the Python packages of the build, each at one version.
 - `sources/`: the free fonts that the bases come from, and their first comparison with the closed
   fonts ([sources/README.md](sources/README.md)).
-- `tests/`: the tests of `fonts.py`, `table_compare.py` and `coverage_gap.py` (`uv run pytest`).
+- `tests/`: the tests of `fonts.py`, `table_compare.py`, `coverage_gap.py` and `letter_sizes.py` (`uv run pytest`).
 
 ## Build
 

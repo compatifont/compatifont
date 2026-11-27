@@ -5,7 +5,7 @@
 root = ["tools"]
 
 [src]
-include = ["tools/fonts.py", "tools/table_compare.py", "tools/coverage_gap.py", "tools/tests"]
+include = ["tools/fonts.py", "tools/table_compare.py", "tools/coverage_gap.py", "tools/letter_sizes.py", "tools/tests"]
 
 [terminal]
 error-on-warning = true
