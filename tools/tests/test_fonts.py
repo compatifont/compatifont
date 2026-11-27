@@ -33,7 +33,7 @@ STAND_IN = textwrap.dedent("""
             device = os.path.join(os.path.dirname(recipe), "device")
             os.makedirs(device, exist_ok=True)
             with open(os.path.join(device, "Regular.deltas.tsv"), "w") as file:
-                file.write(f"# source {source}\\n")
+                file.write(f"# source {source}\\n# epoch {args[3]}\\n")
         sys.exit(0)
     out, work, office, epoch, inputs, command, *recipes = args
     os.makedirs(out)
@@ -59,6 +59,7 @@ STAND_IN = textwrap.dedent("""
     with open(os.path.join(out, "SHA256SUMS"), "w") as file:
         file.write("".join(f"{sha}  {name}\\n" for name, sha in sorted(files.items())))
 """)
+MEASURE = ["measure", "test-cf", "--office", "office", "--xtask", "xtask", "--source", "S 1"]
 
 
 def git(*arguments: str) -> None:
@@ -141,10 +142,16 @@ def test_stops_with_gits_message_when_git_fails(repository):
 
 
 def test_measures_the_device_data_into_the_recipe_folder(repository, capsys):
-    fonts.main(["measure", "test-cf", "--office", "office", "--xtask", "xtask", "--source", "S 1"])
+    fonts.main(MEASURE)
     with open("recipes/test-cf/device/Regular.deltas.tsv") as file:
-        assert file.read() == "# source S 1\n"
+        assert file.read() == "# source S 1\n# epoch 0\n"
     assert "measured: test-cf" in capsys.readouterr().out
+
+
+def test_measures_with_the_time_of_the_build_that_reads_the_data(repository):
+    fonts.main([*MEASURE, "--epoch", "7"])
+    with open("recipes/test-cf/device/Regular.deltas.tsv") as file:
+        assert file.read() == "# source S 1\n# epoch 7\n"
 
 
 def test_checks_a_draft_by_building_it_again_from_its_record(repository, capsys):
