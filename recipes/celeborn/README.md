@@ -8,10 +8,10 @@ outline of an open base, at Calibri's advances, kerning, line values and mark po
 | Part | Base | License | Reserved font names |
 | --- | --- | --- | --- |
 | Latin, digits, punctuation | Carlito 1.104 (googlefonts/carlito 605c9f29dd) | SIL Open Font License 1.1 | "Carlito" |
-| Combining marks and the few letters and signs that Carlito lacks and Lato has | Lato 2.015, the design that Carlito takes Calibri's widths on | SIL Open Font License 1.1 | "Lato" |
+| Combining marks and the few letters and signs that Carlito lacks and Lato has | Lato 2.015, the design that Carlito takes Calibri's widths on, scaled by 0.920 | SIL Open Font License 1.1 | "Lato" |
 | Arabic | Noto Sans Arabic 2.013 | SIL Open Font License 1.1 | none |
 | Hebrew | Noto Sans Hebrew or Arimo's Hebrew, whichever fits Calibri's better | SIL Open Font License 1.1 | none |
-| The other Latin (IPA, phonetic extensions), Cyrillic and Greek | Arimo (googlefonts/arimo 22e482e2ce), the base of Arimo CF, and Noto Sans 2.015 for what Arimo lacks | SIL Open Font License 1.1 | none |
+| The other Latin (IPA, phonetic extensions), Cyrillic and Greek | Noto Sans 2.015 (notofonts/latin-greek-cyrillic), scaled by 0.897 | SIL Open Font License 1.1 | none |
 
 Celeborn uses none of the reserved names. Every base is under the same license, so the font
 stays one OFL font, with each base's copyright line kept and ours added. No glyph comes from a
@@ -43,10 +43,19 @@ from H, the x-height from x, the stem from the width of l, upright faces only):
 | Lato Bold | 1481 (111.5 %) | 1051 (105.8 %) | 253 (99.6 %) |
 
 Carlito is Lato's design drawn about a tenth smaller, so every candidate's letters, Lato's
-included, stand 6 to 13 % taller than Carlito's. None is within a few percent. Draft 1 takes the
-426 from the closer base by size, Arimo, and the 49 Latin letters that Arimo lacks from Noto Sans;
-the owner decides whether a borrowed base may be scaled once to Carlito's size, as Carlito scaled
-Lato.
+included, stand 6 to 13 % taller than Carlito's, and none is within a few percent. The owner
+allowed one uniform scale for each borrowed font (2026-11-27 11:53, asked "May XI scale each
+borrowed font once, uniformly, to Carlito's size?": "ok"). So Celeborn takes the combining marks
+and Lato's few letters and signs from Lato and the 426 other Latin, Cyrillic and Greek code
+points from Noto Sans, the humanist design nearer Carlito's, each at one factor on both axes
+for every glyph from it. Arimo gives none of these.
+
+The factor of a borrowed font is the mean of four ratios, Carlito's size over the borrowed
+font's: the cap height and the x-height, in Regular and in Bold. One factor serves all four
+faces, as the italics share the uprights' heights. Lato's ratios are 0.896 and 0.943 (Regular)
+and 0.897 and 0.945 (Bold), so its factor is 0.920; Noto Sans's are 0.899 and 0.891, 0.908 and
+0.888, factor 0.897. Scaled, Noto Sans's letters stand within 1.3 % of Carlito's cap height and
+x-height; Lato's within 2.7 %, as Carlito is not a uniform scale of Lato.
 
 ## What Calibri maps and Carlito does not
 
@@ -83,10 +92,12 @@ With Noto Sans as well, 321 stay missing: 173 Georgian, 98 Armenian, 48 Lisu, on
 3. Arabic in Regular and Bold: the steps of Arimo CF on the Arabic base, then Calibri's mark
    positions (`mark`, `mkmk`).
 4. Hebrew in all four faces from the chosen Hebrew base, with Calibri's mark positions.
-5. The combining marks and Lato's few letters and signs from Lato; the other Latin, Cyrillic and
-   Greek from Arimo, and the 49 Latin letters and 2 currency signs that Arimo lacks from Noto Sans.
-6. The code points that no base has (Georgian, Armenian, Lisu, one currency sign and the Hebrew
-   letter U+05EF, besides what the chosen Hebrew base lacks) stay unmapped: an empty glyph would hide the text and
+5. The combining marks and Lato's few letters and signs from Lato, and the other Latin, Cyrillic
+   and Greek from Noto Sans, each at its font's factor; the sheet shows them beside Carlito's
+   letters, and the outline check allows each borrowed glyph its font's recorded factor and a
+   move, nothing per glyph.
+6. The code points that no base has (Georgian, Armenian, Lisu, and what the chosen Hebrew base
+   lacks) stay unmapped: an empty glyph would hide the text and
    stop a program's fallback to another font. The compatifont check lists them as missing until
    a draft draws them from Noto Sans Georgian, Noto Sans Armenian and Noto Sans Lisu (all OFL).
 

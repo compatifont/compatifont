@@ -44,7 +44,13 @@ crate names as well", "ok good, do it like that".
   "why do we change aspect ratio at all?"; drafts 3 to 7 fitted each outline to the closed
   glyph's box in width and height apart, squeezed the digit 1 and thickened the italic f). Each
   glyph keeps its base's outline exactly; the build may move it sideways only, and a glyph that
-  needs another shape is drawn new. Three exceptions, all for Arabic:
+  needs another shape is drawn new. One exception for borrowed fonts: a glyph that a font takes
+  from another open font than its main base (such as Celeborn's combining marks from Lato and its
+  further Latin, Cyrillic and Greek from Noto Sans) is scaled by one uniform factor for that
+  borrowed font in that font, the same on both axes and for every glyph from it, recorded in the
+  recipe, so that the borrowed letters stand at the main base's size; nothing is scaled per glyph
+  (Onur, 2026-11-27 11:53, asked "May XI scale each borrowed font once, uniformly, to Carlito's
+  size?": "ok"). Three exceptions, all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
     closed font's Arabic sits (Onur, 2026-11-26: "arabic -> yes");
@@ -59,7 +65,8 @@ crate names as well", "ok good, do it like that".
 
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
-  than a sideways move plus these vertical moves, outside a named list of glyphs drawn new.
+  than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
+  borrowed font's recorded factor and a move, outside a named list of glyphs drawn new.
 - Look at the shapes, not only the numbers. Each draft comes with a sheet
   (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
   the author and the reviewer look at it before a test or a viewer uses the draft.
