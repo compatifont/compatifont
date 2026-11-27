@@ -1,5 +1,5 @@
-"""ink_overlap.py measure|apply: how well each draft glyph's ink covers the Office glyph's ink of the
-same character, and the sideways move that makes the cover best.
+"""ink_overlap.py measure|apply: how well each draft glyph's ink covers the Office glyph's ink of
+the same character, and the sideways move that makes the cover best.
 
 Each glyph is drawn unhinted at its place in its advance. The measure is the area of ink that the
 two glyphs do not share (the sum of the gray differences), as a share of the Office glyph's ink.
@@ -9,60 +9,102 @@ follows the strokes that the two glyphs share, so a part that only one of them h
 digit one, a longer hook of an f) does not pull the glyph away. Arabic glyphs are left out, as in
 ink_centers.py.
 
+The areas of all shifts of a glyph come at once, in whole gray levels, from one padded image and
+its sliding windows. The area in floats, as the gray values of 0 to 1 sum it, then decides
+between the shifts whose whole-level areas lie within its rounding of the least, so a tie falls
+as the float sums make it fall.
+
 `measure OFFICE BEFORE AFTER [OFFICE BEFORE AFTER...] [--top N] [--show CHARS]` prints per face
 and script the area of BEFORE, of AFTER and at AFTER's best shift, how many glyphs AFTER makes
 better and worse than BEFORE, and how many lie more than 0.01 em from the best shift; then the N
 glyphs farthest from it, and the characters of --show (default "f1").
 
-`apply OUT OFFICE DRAFT [OFFICE DRAFT...]` moves each glyph outside Arabic by its best shift, to
-the nearest unit: simple glyphs first, then each composite by what it still needs after its
-components moved, its components by one offset; with the left side bearing in `hmtx`. Nothing
-moves up or down, and no advance, kerning or place changes. Each face is written to OUT under its
-own file name.
+`apply OUT OFFICE DRAFT [OFFICE DRAFT...] [--jobs N] [--report]` moves each glyph outside Arabic
+by its best shift, to the nearest unit: simple glyphs first, then each composite by what it still
+needs after its components moved, its components by one offset; with the left side bearing in
+`hmtx`. Nothing moves up or down, and no advance, kerning or place changes. Each face is written
+to OUT under its own file name, and the count of moves is printed; with --report, also how many
+glyphs lie more than 2 units from their best shift after the moves, which measures every glyph
+again. N processes (default 1) measure the glyphs; each draws an Office glyph once per size.
 
 `uv run -q --with fonttools --with freetype-py --with numpy python3 -I -B ink_overlap.py ...`
 """
+
 import argparse
+import concurrent.futures
+import ctypes
 import os
 import sys
 import tempfile
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from functools import cached_property
+from typing import Any, NamedTuple
 
 import freetype
 import numpy as np
+import numpy.typing as npt
 from fontTools.ttLib import TTFont
+from freetype.ft_enums.ft_load_flags import FT_LOAD_FLAGS
 
+# `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ink_centers import ARABIC_PART, script_of, shift_glyph  # noqa: E402
+from ink_centers import ARABIC_PART, script_of, shift_glyph
 
 REACH = 0.1
 COARSE, FINE = 240, 960
 LIMIT = 0.01
+UNHINTED = FT_LOAD_FLAGS["FT_LOAD_NO_HINTING"] | FT_LOAD_FLAGS["FT_LOAD_RENDER"]
+# The float sum of an area errs by less than this share of the two glyphs' ink.
+ROUNDING = 1e-4
+
+
+class Ink:
+    """A glyph's gray levels (0 to 255) with the left and top edge of its image, in pixels."""
+
+    def __init__(self, levels: npt.NDArray[np.uint8], left: int, top: int) -> None:
+        self.levels, self.left, self.top = levels, left, top
+
+    @cached_property
+    def gray(self) -> npt.NDArray[np.float32]:
+        return self.levels.astype(np.float32) / np.float32(255)
+
+    @cached_property
+    def total(self) -> int:
+        return int(self.levels.sum(dtype=np.int64))
 
 
 class Face:
-    """A face drawn by FreeType, unhinted, at `ppem` pixels per em."""
+    """A face drawn by FreeType, unhinted, at `ppem` pixels per em; each glyph drawn once."""
 
-    def __init__(self, path, ppem):
+    def __init__(self, path: str, ppem: int) -> None:
         self.face = freetype.Face(path)
         self.face.set_pixel_sizes(ppem, ppem)
         self.ppem = ppem
+        self.drawn: dict[int, Ink | None] = {}
 
-    def ink(self, code):
-        """(gray image as floats, left edge, top edge) of a character's glyph, or None without ink."""
-        self.face.load_char(chr(code), freetype.FT_LOAD_NO_HINTING | freetype.FT_LOAD_RENDER)
+    def ink(self, code: int) -> Ink | None:
+        """The ink of a character's glyph, or None without ink."""
+        if code not in self.drawn:
+            self.drawn[code] = self.draw(code)
+        return self.drawn[code]
+
+    def draw(self, code: int) -> Ink | None:
+        self.face.load_char(chr(code), UNHINTED)
         slot = self.face.glyph
         bitmap = slot.bitmap
         if bitmap.width == 0 or bitmap.rows == 0:
             return None
-        gray = np.array(bitmap.buffer, dtype=np.float32).reshape(bitmap.rows, bitmap.pitch)
-        return gray[:, : bitmap.width] / 255, slot.bitmap_left, slot.bitmap_top
+        # `bitmap.buffer` copies the image into a list one pixel at a time; this copies its bytes.
+        data = ctypes.string_at(bitmap._FT_Bitmap.buffer, bitmap.rows * bitmap.pitch)
+        levels = np.frombuffer(data, dtype=np.uint8).reshape(bitmap.rows, bitmap.pitch)
+        return Ink(levels[:, : bitmap.width], slot.bitmap_left, slot.bitmap_top)
 
 
-def unshared(ours, theirs, shift):
+def unshared(ours: Ink, theirs: Ink, shift: int) -> float:
     """The ink area that two glyphs do not share, `theirs` moved `shift` pixels to the right."""
-    (a, ax, ay), (b, bx, by) = ours, theirs
-    bx += shift
+    a, ax, ay = ours.gray, ours.left, ours.top
+    b, bx, by = theirs.gray, theirs.left + shift, theirs.top
     left, top = min(ax, bx), max(ay, by)
     right = max(ax + a.shape[1], bx + b.shape[1])
     bottom = min(ay - a.shape[0], by - b.shape[0])
@@ -72,134 +114,285 @@ def unshared(ours, theirs, shift):
     return float(np.abs(canvas[..., 0] - canvas[..., 1]).sum())
 
 
-def smallest(ours, theirs, shifts):
-    """(shift, area) of the shift that leaves the least ink unshared, the smaller shift on a tie."""
-    areas = {shift: unshared(ours, theirs, shift) for shift in shifts}
-    best = min(areas, key=lambda shift: (areas[shift], abs(shift)))
-    return best, areas[best]
+def level_areas(ours: Ink, theirs: Ink, shifts: range) -> npt.NDArray[np.int64]:
+    """The unshared area in gray levels of each shift of `shifts`, all at once. The area is the
+    two glyphs' ink less twice the ink that they share, the smaller gray level of each pixel,
+    which is nothing outside the rows of both images and the columns of `ours`: so `theirs` is
+    cut to those rows and padded so that each sliding window holds it at one shift over the
+    columns of `ours`."""
+    a, b = ours.levels, theirs.levels
+    count, total = len(shifts), ours.total + theirs.total
+    top, bottom = min(ours.top, theirs.top), max(ours.top - a.shape[0], theirs.top - b.shape[0])
+    if top <= bottom:
+        return np.full(count, total, dtype=np.int64)
+    a, b = a[ours.top - top : ours.top - bottom], b[theirs.top - top : theirs.top - bottom]
+    width = a.shape[1]
+    offset = count - 1 + theirs.left + shifts[0] - ours.left
+    padded = np.zeros((top - bottom, width + count - 1), dtype=np.uint8)
+    start, end = max(0, offset), min(padded.shape[1], offset + b.shape[1])
+    if start < end:
+        padded[:, start:end] = b[:, start - offset : end - offset]
+    windows = np.lib.stride_tricks.sliding_window_view(padded, width, axis=1)
+    shared = np.minimum(a[:, None, :], windows).sum(axis=(0, 2), dtype=np.int64)
+    return total - 2 * shared[::-1]
+
+
+def smallest(ours: Ink, theirs: Ink, shifts: range) -> int:
+    """The shift that leaves the least ink unshared, the smaller shift on a tie. The float areas
+    decide only between the shifts whose whole-level areas they could put first."""
+    exact = level_areas(ours, theirs, shifts).tolist()
+    near = min(exact) + ROUNDING * (ours.total + theirs.total)
+    candidates = [shift for shift, area in zip(shifts, exact, strict=True) if area <= near]
+    if len(candidates) == 1:
+        return candidates[0]
+    areas = {shift: unshared(ours, theirs, shift) for shift in candidates}
+    return min(areas, key=lambda shift: (areas[shift], abs(shift)))
+
+
+class Move(NamedTuple):
+    """A sideways move in whole pixels at `ppem` pixels per em."""
+
+    pixels: int
+    ppem: int
+
+    @property
+    def em(self) -> float:
+        return self.pixels / self.ppem
+
+
+class Drawn(NamedTuple):
+    office: Ink
+    draft: Ink
+    ppem: int
 
 
 class Pair:
     """An Office face and a draft face, each drawn at the coarse and the fine size."""
 
-    def __init__(self, office, draft):
-        self.office = [Face(office, ppem) for ppem in (COARSE, FINE)]
+    def __init__(self, office: Sequence[Face], draft: str) -> None:
+        self.office = office
         self.draft = [Face(draft, ppem) for ppem in (COARSE, FINE)]
 
-    def drawn(self, code):
-        """(Office ink, draft ink, pixels per em) at the fine size, or at the coarse size for a glyph
+    @classmethod
+    def of(cls, office: str, draft: str) -> Pair:
+        return cls(office_faces(office), draft)
+
+    def drawn(self, code: int) -> Drawn:
+        """The two inks and the pixels per em at the fine size, or at the coarse size for a glyph
         too large for FreeType's rasterizer at the fine size."""
         for index in (1, 0):
             try:
-                return self.office[index].ink(code), self.draft[index].ink(code), self.office[index].ppem
+                ours, theirs = self.office[index].ink(code), self.draft[index].ink(code)
             except freetype.FT_Exception:
                 continue
+            if ours is None or theirs is None:
+                raise SystemExit(f"U+{code:04X} has no ink at {self.office[index].ppem} ppem")
+            return Drawn(ours, theirs, self.office[index].ppem)
         raise SystemExit(f"U+{code:04X} cannot be drawn")
 
-    def area(self, code):
+    def area(self, code: int) -> float:
         """The share of the Office ink that the draft glyph leaves unshared at its own place."""
         ours, theirs, _ = self.drawn(code)
-        return unshared(ours, theirs, 0) / float(ours[0].sum())
+        return unshared(ours, theirs, 0) / float(ours.gray.sum())
 
-    def best_shift(self, code):
-        """The draft glyph's best sideways move in em, and the share of the Office ink left
-        unshared there, or None when either glyph has no ink."""
+    def best_move(self, code: int) -> Move | None:
+        """The draft glyph's best sideways move, or None when either glyph has no ink."""
         ours, theirs = self.office[0].ink(code), self.draft[0].ink(code)
         if ours is None or theirs is None:
             return None
         reach = round(REACH * COARSE)
-        coarse, _ = smallest(ours, theirs, range(-reach, reach + 1))
+        coarse = smallest(ours, theirs, range(-reach, reach + 1))
         ours, theirs, ppem = self.drawn(code)
         step = ppem // COARSE
-        shift, area = smallest(ours, theirs, range(coarse * step - step + 1, coarse * step + step))
-        return shift / ppem, area / float(ours[0].sum())
+        return Move(
+            smallest(ours, theirs, range(coarse * step - step + 1, coarse * step + step)), ppem
+        )
+
+    def best_shift(self, code: int) -> tuple[float, float] | None:
+        """The draft glyph's best sideways move in em, and the share of the Office ink left
+        unshared there, or None when either glyph has no ink."""
+        move = self.best_move(code)
+        if move is None:
+            return None
+        ours, theirs, _ = self.drawn(code)
+        return move.em, unshared(ours, theirs, move.pixels) / float(ours.gray.sum())
 
 
-def shared_codes(*faces):
-    codes = set.intersection(*(set(TTFont(face, lazy=True).getBestCmap()) for face in faces))
+OFFICE: dict[str, list[Face]] = {}
+
+
+def office_faces(path: str) -> list[Face]:
+    """The Office face at both sizes, drawn once in this process: the Office faces never change."""
+    if path not in OFFICE:
+        OFFICE[path] = [Face(path, ppem) for ppem in (COARSE, FINE)]
+    return OFFICE[path]
+
+
+def cmap_of(face: TTFont) -> dict[int, str]:
+    return face.getBestCmap() or {}
+
+
+def shared_codes(*faces: str) -> list[int]:
+    codes = set.intersection(*(set(cmap_of(TTFont(face, lazy=True))) for face in faces))
     return sorted(code for code in codes if script_of(code) != "Arab")
 
 
-def measure(args):
+class Row(NamedTuple):
+    code: int
+    script: str
+    before: float
+    after: float
+    best: float
+    distance: float
+
+
+def measure(args: argparse.Namespace) -> None:
     if len(args.faces) % 3:
         raise SystemExit("give the faces in threes: OFFICE BEFORE AFTER")
-    for office, before, after in zip(args.faces[::3], args.faces[1::3], args.faces[2::3]):
-        old, new = Pair(office, before), Pair(office, after)
+    for office, before, after in zip(
+        args.faces[::3], args.faces[1::3], args.faces[2::3], strict=True
+    ):
+        old, new = Pair.of(office, before), Pair.of(office, after)
         rows = []
         for code in shared_codes(office, before, after):
             found = new.best_shift(code)
             if found is None or old.draft[0].ink(code) is None:
                 continue
             shift, best = found
-            rows.append((code, script_of(code), old.area(code), new.area(code), best, -shift))
+            rows.append(Row(code, script_of(code), old.area(code), new.area(code), best, -shift))
         report(after, rows, args.top, args.show)
 
 
-def report(path, rows, top, show):
+def report(path: str, rows: list[Row], top: int, show: str) -> None:
     print(os.path.basename(path))
-    by_script = defaultdict(list)
+    by_script: defaultdict[str, list[Row]] = defaultdict(list)
     for row in rows:
-        by_script[row[1]].append(row)
+        by_script[row.script].append(row)
     order = sorted(by_script, key=lambda s: (s != "Latn", -len(by_script[s])))
-    for script in order + ["all"]:
-        group = rows if script == "all" else by_script[script]
-        better = sum(1 for r in group if r[3] < r[2] - 0.01)
-        worse = sum(1 for r in group if r[3] > r[2] + 0.01)
-        far = sum(1 for r in group if abs(r[5]) > LIMIT)
-        mean = lambda index: sum(r[index] for r in group) / len(group)  # noqa: E731
-        print(f"  {script}: {len(group)} glyphs; mean unshared ink before {mean(2):.3f}, after {mean(3):.3f}, "
-              f"at the best shift {mean(4):.3f}; after better {better}, worse {worse}; "
-              f"after more than 0.01 em from the best shift {far}")
+    for script in [*order, "all"]:
+        summary(script, rows if script == "all" else by_script[script])
     print("  farthest from the best shift (em, + means the best shift lies to the left):")
-    shown = [r for r in rows if chr(r[0]) in show]
-    for row in sorted(rows, key=lambda r: -abs(r[5]))[:top] + [None] + shown:
-        if row is None:
-            print("  the characters of --show:")
-            continue
-        code, script, old, new, best, distance = row
-        print(f"    U+{code:04X} {script} {distance:+.3f}  before {old:.3f} after {new:.3f} best {best:.3f}")
+    for row in sorted(rows, key=lambda r: -abs(r.distance))[:top]:
+        line(row)
+    print("  the characters of --show:")
+    for row in rows:
+        if chr(row.code) in show:
+            line(row)
 
 
-def moves(office, draft_path, names):
-    """{glyph: move in units} of the glyphs of `names` ({glyph: character})."""
-    pair = Pair(office, draft_path)
-    upem = TTFont(draft_path, lazy=True)["head"].unitsPerEm
-    found = {name: pair.best_shift(code) for name, code in names.items()}
-    return {name: round(shift[0] * upem) for name, shift in found.items() if shift and round(shift[0] * upem)}
+def summary(script: str, group: list[Row]) -> None:
+    better = sum(1 for r in group if r.after < r.before - 0.01)
+    worse = sum(1 for r in group if r.after > r.before + 0.01)
+    far = sum(1 for r in group if abs(r.distance) > LIMIT)
+
+    def mean(values: Iterable[float]) -> float:
+        return sum(values) / len(group)
+
+    print(
+        f"  {script}: {len(group)} glyphs; mean unshared ink before "
+        f"{mean(r.before for r in group):.3f}, after {mean(r.after for r in group):.3f}, "
+        f"at the best shift {mean(r.best for r in group):.3f}; after better {better}, "
+        f"worse {worse}; after more than 0.01 em from the best shift {far}"
+    )
 
 
-def apply(args):
+def line(row: Row) -> None:
+    print(
+        f"    U+{row.code:04X} {row.script} {row.distance:+.3f}  before {row.before:.3f} "
+        f"after {row.after:.3f} best {row.best:.3f}"
+    )
+
+
+class Measurer:
+    """The best shifts of a draft's glyphs, measured by `jobs` processes, each with its own
+    drawings of the Office face."""
+
+    def __init__(self, office: str, jobs: int) -> None:
+        self.office = office
+        self.pool = (
+            concurrent.futures.ProcessPoolExecutor(
+                jobs, initializer=office_faces, initargs=(office,)
+            )
+            if jobs > 1
+            else None
+        )
+        self.jobs = jobs
+
+    def __enter__(self) -> Measurer:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        if self.pool:
+            self.pool.shutdown()
+
+    def moves(self, draft: str, names: dict[str, int]) -> dict[str, int]:
+        """{glyph: move in units} of the glyphs of `names` ({glyph: character}) that move."""
+        face: Any = TTFont(draft, lazy=True)
+        upem = face["head"].unitsPerEm
+        items = list(names.items())
+        if self.pool is None:
+            found = shifts(self.office, draft, items)
+        else:
+            parts = [items[start :: self.jobs * 4] for start in range(self.jobs * 4)]
+            measured: dict[str, Move | None] = {}
+            for part in self.pool.map(
+                shifts, [self.office] * len(parts), [draft] * len(parts), parts
+            ):
+                measured |= part
+            found = {name: measured[name] for name, _ in items}
+        moved = {name: round(move.em * upem) for name, move in found.items() if move}
+        return {name: dx for name, dx in moved.items() if dx}
+
+
+def shifts(office: str, draft: str, items: list[tuple[str, int]]) -> dict[str, Move | None]:
+    pair = Pair.of(office, draft)
+    return {name: pair.best_move(code) for name, code in items}
+
+
+def apply(args: argparse.Namespace) -> None:
     if len(args.faces) % 2:
         raise SystemExit("give the faces in pairs: OFFICE DRAFT")
     os.makedirs(args.out, exist_ok=True)
-    for office, draft_path in zip(args.faces[::2], args.faces[1::2]):
-        draft = TTFont(draft_path)
-        cmap, glyf = draft.getBestCmap(), draft["glyf"]
-        names = {}
-        for code in shared_codes(office, draft_path):
-            if not ARABIC_PART.match(cmap[code]):
-                names.setdefault(cmap[code], code)
-        out = os.path.join(args.out, os.path.basename(draft_path))
-        moved = 0
-        with tempfile.TemporaryDirectory() as work:
-            current = draft_path
-            for composite in (False, True):
-                group = {name: code for name, code in names.items() if glyf[name].isComposite() == composite}
-                for name, dx in moves(office, current, group).items():
-                    shift_glyph(draft, name, dx)
-                    moved += 1
-                current = os.path.join(work, "step.ttf")
-                draft.save(current)
-                draft = TTFont(current)
-                glyf = draft["glyf"]
-        draft.save(out)
-        left = moves(office, out, names)
-        print(f"{os.path.basename(draft_path)}: {moved} moves; more than 2 units from the best shift now "
-              f"{sum(1 for dx in left.values() if abs(dx) > 2)} of {len(names)}")
+    for office, draft_path in zip(args.faces[::2], args.faces[1::2], strict=True):
+        with Measurer(office, args.jobs) as measurer:
+            apply_face(measurer, office, draft_path, args.out, report=args.report)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def apply_face(
+    measurer: Measurer, office: str, draft_path: str, out_folder: str, *, report: bool
+) -> None:
+    draft = TTFont(draft_path)
+    cmap = cmap_of(draft)
+    names: dict[str, int] = {}
+    for code in shared_codes(office, draft_path):
+        if not ARABIC_PART.match(cmap[code]):
+            names.setdefault(cmap[code], code)
+    out = os.path.join(out_folder, os.path.basename(draft_path))
+    moved = 0
+    with tempfile.TemporaryDirectory() as work:
+        current = draft_path
+        for composite in (False, True):
+            glyf = draft["glyf"]
+            group = {
+                name: code for name, code in names.items() if glyf[name].isComposite() == composite
+            }
+            for name, dx in measurer.moves(current, group).items():
+                shift_glyph(draft, name, dx)
+                moved += 1
+            current = os.path.join(work, f"step-{composite}.ttf")
+            draft.save(current)
+            draft = TTFont(current)
+    draft.save(out)
+    line = f"{os.path.basename(draft_path)}: {moved} moves"
+    if report:
+        left = measurer.moves(out, names)
+        far = sum(1 for dx in left.values() if abs(dx) > 2)
+        line += f"; more than 2 units from the best shift now {far} of {len(names)}"
+    print(line)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     measuring = commands.add_parser("measure")
     measuring.add_argument("faces", nargs="+")
@@ -208,8 +401,13 @@ def main():
     applying = commands.add_parser("apply")
     applying.add_argument("out")
     applying.add_argument("faces", nargs="+")
-    args = parser.parse_args()
-    measure(args) if args.command == "measure" else apply(args)
+    applying.add_argument("--jobs", type=int, default=1)
+    applying.add_argument("--report", action="store_true")
+    args = parser.parse_args(argv)
+    if args.command == "measure":
+        measure(args)
+    else:
+        apply(args)
 
 
 if __name__ == "__main__":
