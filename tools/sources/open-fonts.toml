@@ -251,3 +251,19 @@ files = [
   { file = "DejaVuSans-BoldOblique.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-BoldOblique.ttf", sha256 = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f", office = "windows-verdanaz.ttf" },
   { file = "LICENSE", member = "dejavu-fonts-ttf-2.37/LICENSE", sha256 = "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93" },
 ]
+
+[[release]]
+id = "lato-2.015"
+family = "Lato"
+version = "2.015"
+folder = "lato/2.015"
+source = "the publisher's archive Lato2OFL of release 2.015, which latofonts.com no longer serves, as Debian keeps it unchanged (fonts-lato_2.015.orig.tar.xz); the design that Carlito takes Calibri's widths on"
+license = "SIL Open Font License 1.1, with Reserved Font Name \"Lato\""
+archive = { url = "https://deb.debian.org/debian/pool/main/f/fonts-lato/fonts-lato_2.015.orig.tar.xz", sha256 = "789e1e664a7c369acd896398efa3defbb22e5e1c962837d5d4626cfd629bd703" }
+files = [
+  { file = "Lato-Regular.ttf", member = "Lato2OFL/Lato-Regular.ttf", sha256 = "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780", office = "windows-calibri.ttf" },
+  { file = "Lato-Bold.ttf", member = "Lato2OFL/Lato-Bold.ttf", sha256 = "bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b", office = "windows-calibrib.ttf" },
+  { file = "Lato-Italic.ttf", member = "Lato2OFL/Lato-Italic.ttf", sha256 = "8c863f833b12bc8486671d26e3a58b13b0f9eaff1d6b10398e7c107a9b7ee05a", office = "windows-calibrii.ttf" },
+  { file = "Lato-BoldItalic.ttf", member = "Lato2OFL/Lato-BoldItalic.ttf", sha256 = "e2f9244fdcd20840f2480f91370cea885bf99230c49d153199fa64853ad74b69", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", member = "Lato2OFL/OFL.txt", sha256 = "bac163b7ef3044511d80804165ff7ca3df6677da83ed32f21fa6c17041d6fa28" },
+]
