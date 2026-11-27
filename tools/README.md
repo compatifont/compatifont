@@ -6,6 +6,13 @@ The build and the checks of the open fonts. Run them from the repository's root.
   an outside layout engine (`measure`), rebuilds a draft from its record and fails on any byte
   difference (`check`), puts a draft into the fonts' crates (`import`) and checks the crates'
   sizes (`size`): `python3 -I -B tools/fonts.py build arimo-cf tinos-cf --draft N --office DIR`.
+- `cover.py`: the cover picture of each open font, `fonts/<font>/cover.svg`, as a type specimen:
+  the family name, the alphabet, the digits, punctuation and symbols, accented Latin, the font's
+  other scripts and a credit line of its bases' designers and makers (name IDs 9 and 8), each
+  line shaped with HarfBuzz and drawn from the open font's own outlines, so it shows no other
+  font; `fonts.py import` draws the covers again, and `tests/test_cover.py` fails when a cover
+  differs from the tool's: `uv run -q --no-project --python 3.14.7 --with-requirements
+  tools/requirements.txt python3 -I -B tools/cover.py [FONT...] [--check]`.
 - `readme_table.py`: the README's two tables, from `fonts/`, `checks/`, the recipes and the
   drafts' records: the fonts that this repository builds, with what each replaces, its base,
   license and last draft; and what each font's maker or a known list claims against what the
