@@ -5,7 +5,7 @@ and kerning of the matching face of the target's Office font.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos (`--base
-tinos`) and takes Times New Roman's; Celeborn from Carlito (`--base carlito`) and takes Calibri's.
+tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes Calibri's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
 names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...) and only
@@ -33,7 +33,7 @@ reads. For each face:
   program, `advance_deltas.py`), and each character that the Office font maps and the base does
   not gets an empty glyph with the Office font's advance, so that the face lays out with its width
   before it has a shape;
-- the names become the font's family (`Arimo CF`, `Tinos CF`, `Celeborn`), with the full name
+- the names become the font's family (`Arimo CF`, `Tinos CF`, `Celeborn CF`), with the full name
   `FAMILY draft N` and the style, and the PostScript name `FAMILYDraftN-STYLE` without spaces;
   with --as-office the Office font's family and PostScript names and its version string, for the
   measuring steps, whose layout engine reads the device widths of the program of a face only when
@@ -152,7 +152,7 @@ OFFICE = {
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
     "tinos": Base("Tinos-{}.ttf", "Tinos CF", "Times New Roman"),
-    "carlito": Base("Carlito-{}.ttf", "Celeborn", "Calibri", gpos_kerning=True),
+    "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
 }
 
 

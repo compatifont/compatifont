@@ -153,9 +153,9 @@ def test_takes_the_office_gpos_pair_lookups_for_carlito(tmp_path: Path, capsys: 
     )
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == (
-        "CelebornDraft1-Regular.ttf\t4 advances\t2 kerning pairs\t0 shared\t1 decomposed\t2 empty"
+        "CelebornCFDraft1-Regular.ttf\t4 advances\t2 kerning pairs\t0 shared\t1 decomposed\t2 empty"
     )
-    font: Any = TTFont(tmp_path / "out" / "CelebornDraft1-Regular.ttf")
+    font: Any = TTFont(tmp_path / "out" / "CelebornCFDraft1-Regular.ttf")
     assert kerned(font) == {
         "DFLT/dflt": [],
         "latn/dflt": LATIN,
@@ -163,9 +163,9 @@ def test_takes_the_office_gpos_pair_lookups_for_carlito(tmp_path: Path, capsys: 
         "hebr/dflt": [("fill05D0", "A", "-7")],
     }
     assert font["kern"].kernTables[0].kernTable == {("A", "V"): -90, ("fill005A", "A"): -20}
-    assert font["name"].getDebugName(1) == "Celeborn"
-    assert font["name"].getDebugName(4) == "Celeborn draft 1 Regular"
-    assert font["name"].getDebugName(6) == "CelebornDraft1-Regular"
+    assert font["name"].getDebugName(1) == "Celeborn CF"
+    assert font["name"].getDebugName(4) == "Celeborn CF draft 1 Regular"
+    assert font["name"].getDebugName(6) == "CelebornCFDraft1-Regular"
     assert font["hmtx"]["A"][0] == 1300
     assert font["OS/2"].sCapHeight == 1400
 
@@ -176,7 +176,7 @@ def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:
     open_draft.main(
         [str(tmp_path / "out"), str(base), str(office), "--base", "carlito"], write=lambda _: None
     )
-    gpos: Any = TTFont(tmp_path / "out" / "CelebornDraft1-Bold.ttf")["GPOS"].table
+    gpos: Any = TTFont(tmp_path / "out" / "CelebornCFDraft1-Bold.ttf")["GPOS"].table
     assert gpos.LookupList.LookupCount == 0
     assert gpos.FeatureList.FeatureCount == 0
 

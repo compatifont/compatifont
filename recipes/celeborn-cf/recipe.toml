@@ -1,10 +1,10 @@
-# The recipe of Celeborn, the open font in the place of Calibri: what `python3 tools/fonts.py
+# The recipe of Celeborn CF, the open font in the place of Calibri: what `python3 tools/fonts.py
 # build` makes it from. The build reads the Office faces from the Office font folder and records
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
 # device data that `python3 tools/fonts.py measure` takes from a layout engine. Draft 1 draws the
 # Latin, Cyrillic and Greek; the Arabic and the Hebrew follow (README.md).
 
-font = "Celeborn"
+font = "Celeborn CF"
 office = "Calibri"
 office_version = "6.27"
 target = "word-win"
