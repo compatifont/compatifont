@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -125,3 +126,34 @@ def test_needs_the_faces_in_pairs_and_threes(tmp_path: Path) -> None:
         ink_overlap.main(["apply", str(tmp_path), "office.ttf"])
     with pytest.raises(SystemExit):
         ink_overlap.main(["measure", "office.ttf", "before.ttf"])
+
+
+def test_measures_only_the_glyphs_whose_key_the_cache_has_not_seen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    office = font(tmp_path / "office.ttf", 100, composite=False)
+    (tmp_path / "draft").mkdir()
+    draft = font(tmp_path / "draft" / "Face-Regular.ttf", 140, composite=True)
+    ink_overlap.main(["apply", str(tmp_path / "plain"), office, draft])
+    monkeypatch.setenv(ink_overlap.CACHE_VARIABLE, str(tmp_path / "cache"))
+    measured: list[str] = []
+    real = ink_overlap.shifts
+
+    def counted(office: str, draft: str, items: list[tuple[str, int]]) -> Any:
+        measured.extend(name for name, _ in items)
+        return real(office, draft, items)
+
+    monkeypatch.setattr(ink_overlap, "shifts", counted)
+    for out in ("cold", "warm"):
+        ink_overlap.main(["apply", str(tmp_path / out), office, draft])
+    plain = (tmp_path / "plain" / "Face-Regular.ttf").read_bytes()
+    assert (tmp_path / "cold" / "Face-Regular.ttf").read_bytes() == plain
+    assert (tmp_path / "warm" / "Face-Regular.ttf").read_bytes() == plain
+    assert sorted(measured) == ["a", "b", "c"]
+    face = TTFont(draft)
+    face["hmtx"]["c"] = (800, 210)
+    face.save(draft)
+    measured.clear()
+    ink_overlap.main(["apply", str(tmp_path / "changed"), office, draft])
+    assert measured == ["c"]
+    capsys.readouterr()

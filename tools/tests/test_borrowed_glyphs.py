@@ -1,0 +1,106 @@
+from pathlib import Path
+from typing import Any
+
+import pytest
+from faces import face
+from fontTools.ttLib import TTFont
+
+import borrowed_glyphs
+
+FACTORS = "0.5,0.6,0.7,0.8"
+
+
+def fonts(tmp_path: Path) -> tuple[str, str, str]:
+    """A face that lacks U+0301 and U+0400, its Office face, and two fonts to borrow from."""
+    draft = face(
+        tmp_path / "Draft-Bold.ttf",
+        2048,
+        {0x41: (0, 900, 0, 1400), 0x301: None, 0x400: None, 0x20: None},
+    )
+    office = face(
+        tmp_path / "office.ttf",
+        2048,
+        {
+            0x41: (0, 900, 0, 1400),
+            0x301: (0, 300, 1500, 1700),
+            0x400: (0, 900, 0, 1400),
+            0x20: None,
+        },
+    )
+    face(tmp_path / "Marks-Bold.ttf", 2000, {0x301: (100, 300, 1400, 1600), 0x400: None})
+    face(tmp_path / "Letters-Bold.ttf", 1000, {0x301: (0, 10, 0, 10), 0x400: (50, 550, 0, 700)})
+    return draft, office, str(tmp_path)
+
+
+def test_scales_each_font_by_its_factor_and_moves_it_to_the_office_side(
+    tmp_path: Path, capsys: Any
+) -> None:
+    draft, office, folder = fonts(tmp_path)
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft,
+            "--font",
+            "Marks",
+            f"{folder}/Marks-{{}}.ttf",
+            FACTORS,
+            "--font",
+            "Letters",
+            f"{folder}/Letters-{{}}.ttf",
+            "0.9,0.8,0.9,0.9",
+        ]
+    )
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 1 from Marks, 1 from Letters\n"
+    listed = (tmp_path / "out" / "Draft-Bold.ttf.borrowed.tsv").read_text().splitlines()
+    # 0.6 * 2048 / 2000 = 0.6144 and 0.8 * 2048 / 1000 = 1.6384, each point rounded.
+    assert listed == [
+        "u0301\t0301\tMarks\tu0301\t0.6\t-61",
+        "u0400\t0400\tLetters\tu0400\t0.8\t-82",
+    ]
+    font: Any = TTFont(tmp_path / "out" / "Draft-Bold.ttf")
+    mark = font["glyf"]["u0301"]
+    assert (mark.xMin, mark.xMax, mark.yMin, mark.yMax) == (0, 123, 860, 983)
+    letter = font["glyf"]["u0400"]
+    assert (letter.xMin, letter.xMax, letter.yMin, letter.yMax) == (0, 819, 0, 1147)
+    assert font["hmtx"]["u0400"] == (1024, 0)
+    assert font["glyf"]["u0020"].numberOfContours == 0
+
+
+def test_leaves_a_glyph_that_no_font_draws(tmp_path: Path, capsys: Any) -> None:
+    draft, office, folder = fonts(tmp_path)
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft,
+            "--font",
+            "Marks",
+            f"{folder}/Marks-{{}}.ttf",
+            FACTORS,
+        ]
+    )
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 1 from Marks\n"
+    font: Any = TTFont(tmp_path / "out" / "Draft-Bold.ttf")
+    assert font["glyf"]["u0400"].numberOfContours == 0
+
+
+def test_needs_a_factor_for_each_style(tmp_path: Path) -> None:
+    draft, office, folder = fonts(tmp_path)
+    with pytest.raises(SystemExit, match="Marks: 2 factors"):
+        borrowed_glyphs.main(
+            [
+                str(tmp_path / "out"),
+                office,
+                draft,
+                "--font",
+                "Marks",
+                f"{folder}/Marks-{{}}.ttf",
+                "0.5,0.6",
+            ]
+        )
+
+
+def test_needs_the_style_in_the_file_name(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="no style"):
+        borrowed_glyphs.style_of(str(tmp_path / "Draft.ttf"))

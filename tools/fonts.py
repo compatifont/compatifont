@@ -17,10 +17,14 @@ which is the font's crate, with a record of what went in.
   hinted advance and the device widths of `hdmx`. A build reads them and needs no layout engine. The
   data name the SHA-256 of the faces that they measured, whose `head` dates come from the time
   SECONDS (by default 0), so a build reads them only with the same `--epoch`.
+- `build` and `measure` keep the output of each step in a step cache (`--cache DIR`, else the
+  folder of the environment variable COMPATIFONT_CACHE, else `target/cache`) and take a step whose
+  inputs did not change from it; `--no-cache` runs every step. The cache holds values measured from
+  the Office faces and is never committed; a build gives the same bytes with and without it.
 - `check FONT... --office DIR` takes the inputs of each font's record out of Git, builds them
-  again with the record's time, and fails when a rebuilt file's SHA-256 differs from the record,
-  when a face of `files/` differs from it, when the record or its list of SHA-256 values differs
-  by one byte, or when a file is missing or new.
+  again with the record's time and without the step cache, and fails when a rebuilt file's
+  SHA-256 differs from the record, when a face of `files/` differs from it, when the record or its
+  list of SHA-256 values differs by one byte, or when a file is missing or new.
 - `size` prints the size of each font crate and fails above the 10 MiB of crates.io.
 
 `python3 -I -B tools/fonts.py build|measure|check|size ...` from the repository's root.
@@ -72,6 +76,7 @@ class Build:
     inputs: dict[str, str]
     command: str
     recipes: list[str]
+    cache: str | None = None
 
 
 def git(*arguments: str) -> bytes:
@@ -118,6 +123,8 @@ def run_build(build: Build, measure: Sequence[str] = ()) -> None:
         shutil.rmtree(build.work)
     objects = ",".join(f"{path}={object_}" for path, object_ in sorted(build.inputs.items()))
     extra = ["--measure", *measure] if measure else []
+    if build.cache:
+        extra += ["--cache", os.path.abspath(build.cache)]
     folders = [os.path.abspath(path) for path in (build.out, build.work, build.office)]
     done = subprocess.run(
         [*PYTHON_COMMAND, SCRIPT, *extra, *folders, str(build.epoch), objects, build.command,
@@ -174,9 +181,18 @@ def build_one(font: str, arguments: argparse.Namespace, inputs: dict[str, str], 
         shutil.rmtree(out)
     command = f"python3 tools/fonts.py build {font} --draft {arguments.draft} --epoch {epoch}"
     recipes = recipe_paths([font])
-    run_build(Build(".", out, work, arguments.office, epoch, inputs, command, recipes))
+    cache = cache_of(arguments)
+    run_build(Build(".", out, work, arguments.office, epoch, inputs, command, recipes, cache))
     shutil.rmtree(work)
     return out
+
+
+def cache_of(arguments: argparse.Namespace) -> str | None:
+    """The step cache of a build or a measurement: `--cache`, else the folder that the
+    environment variable COMPATIFONT_CACHE names, else `target/cache`; none with `--no-cache`."""
+    if arguments.no_cache:
+        return None
+    return arguments.cache or os.environ.get("COMPATIFONT_CACHE") or os.path.join("target", "cache")
 
 
 def build(arguments: argparse.Namespace) -> None:
@@ -200,7 +216,10 @@ def measure(arguments: argparse.Namespace) -> None:
     work = os.path.join("target", "fonts", "measure")
     recipes = recipe_paths(arguments.fonts)
     with tempfile.TemporaryDirectory() as out:
-        run = Build(".", out, work, arguments.office, arguments.epoch, {}, "measure", recipes)
+        run = Build(
+            ".", out, work, arguments.office, arguments.epoch, {}, "measure", recipes,
+            cache_of(arguments),
+        )  # fmt: skip
         run_build(run, (os.path.abspath(arguments.xtask), arguments.source))
     shutil.rmtree(work)
     print(f"measured: {', '.join(arguments.fonts)}")
@@ -404,6 +423,9 @@ def parser() -> argparse.ArgumentParser:
     for flag in ("--office", "--xtask", "--source"):
         measured.add_argument(flag, required=True)
     measured.add_argument("--epoch", type=int, default=0)
+    for cached in (built, measured):
+        cached.add_argument("--cache")
+        cached.add_argument("--no-cache", action="store_true")
     checked = commands.add_parser("check")
     checked.add_argument("fonts", nargs="+")
     checked.add_argument("--office", required=True)

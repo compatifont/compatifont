@@ -251,3 +251,49 @@ files = [
   { file = "DejaVuSans-BoldOblique.ttf", member = "dejavu-fonts-ttf-2.37/ttf/DejaVuSans-BoldOblique.ttf", sha256 = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f", office = "windows-verdanaz.ttf" },
   { file = "LICENSE", member = "dejavu-fonts-ttf-2.37/LICENSE", sha256 = "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93" },
 ]
+
+[[release]]
+id = "lato-2.015"
+family = "Lato"
+version = "2.015"
+folder = "lato/2.015"
+source = "the publisher's archive Lato2OFL of release 2.015, which latofonts.com no longer serves, as Debian keeps it unchanged (fonts-lato_2.015.orig.tar.xz); the design that Carlito takes Calibri's widths on"
+license = "SIL Open Font License 1.1, with Reserved Font Name \"Lato\""
+archive = { url = "https://deb.debian.org/debian/pool/main/f/fonts-lato/fonts-lato_2.015.orig.tar.xz", sha256 = "789e1e664a7c369acd896398efa3defbb22e5e1c962837d5d4626cfd629bd703" }
+files = [
+  { file = "Lato-Regular.ttf", member = "Lato2OFL/Lato-Regular.ttf", sha256 = "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780", office = "windows-calibri.ttf" },
+  { file = "Lato-Bold.ttf", member = "Lato2OFL/Lato-Bold.ttf", sha256 = "bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b", office = "windows-calibrib.ttf" },
+  { file = "Lato-Italic.ttf", member = "Lato2OFL/Lato-Italic.ttf", sha256 = "8c863f833b12bc8486671d26e3a58b13b0f9eaff1d6b10398e7c107a9b7ee05a", office = "windows-calibrii.ttf" },
+  { file = "Lato-BoldItalic.ttf", member = "Lato2OFL/Lato-BoldItalic.ttf", sha256 = "e2f9244fdcd20840f2480f91370cea885bf99230c49d153199fa64853ad74b69", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", member = "Lato2OFL/OFL.txt", sha256 = "bac163b7ef3044511d80804165ff7ca3df6677da83ed32f21fa6c17041d6fa28" },
+]
+
+[[release]]
+id = "noto-sans-2.015"
+family = "Noto Sans"
+version = "2.015"
+folder = "noto-sans/2.015"
+source = "the release NotoSans-v2.015 of notofonts/latin-greek-cyrillic on GitHub, the unhinted static faces; a candidate base of Celeborn's Latin, Cyrillic and Greek beyond Carlito"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip", sha256 = "0c34df072a3fa7efbb7cbf34950e1f971a4447cffe365d3a359e2d4089b958f5" }
+files = [
+  { file = "NotoSans-Regular.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Regular.ttf", sha256 = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", office = "windows-calibri.ttf" },
+  { file = "NotoSans-Bold.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Bold.ttf", sha256 = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", office = "windows-calibrib.ttf" },
+  { file = "NotoSans-Italic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Italic.ttf", sha256 = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", office = "windows-calibrii.ttf" },
+  { file = "NotoSans-BoldItalic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-BoldItalic.ttf", sha256 = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a" },
+]
+
+[[release]]
+id = "noto-sans-hebrew-3.001"
+family = "Noto Sans Hebrew"
+version = "3.001"
+folder = "noto-sans-hebrew/3.001"
+source = "the release NotoSansHebrew-v3.001 of notofonts/hebrew on GitHub, the unhinted static faces, upright only; a candidate base of Celeborn's Hebrew, against Arimo's"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/hebrew/releases/download/NotoSansHebrew-v3.001/NotoSansHebrew-v3.001.zip", sha256 = "df0a71814b4e63644cf40fcc4529111b61266b7a2dafbe95068b29a7520cc3cb" }
+files = [
+  { file = "NotoSansHebrew-Regular.ttf", member = "NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Regular.ttf", sha256 = "04272f5600d0ec816d31d0df73b23aa8d3501ea359ebe820da31c11ffcf00853", office = "windows-calibri.ttf" },
+  { file = "NotoSansHebrew-Bold.ttf", member = "NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Bold.ttf", sha256 = "dfdb3056de1f4542b888c77a1a8a750548a802e271479f56e52152423b64dde8", office = "windows-calibrib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47" },
+]
