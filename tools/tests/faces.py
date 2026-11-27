@@ -34,7 +34,8 @@ def face(path: Path, em: int, characters: Mapping[int, Box | None]) -> str:
     glyphs = {".notdef": TTGlyphPen(None).glyph()}
     glyphs.update({names[code]: rectangle(box).glyph() for code, box in characters.items()})
     builder.setupGlyf(glyphs)
-    builder.setupHorizontalMetrics({name: (em // 2, 0) for name in order})
+    sides = {names[code]: box[0] for code, box in characters.items() if box is not None}
+    builder.setupHorizontalMetrics({name: (em // 2, sides.get(name, 0)) for name in order})
     builder.setupHorizontalHeader(ascent=em, descent=0)
     builder.setupNameTable({"familyName": "Test", "styleName": "Regular"})
     builder.setupOS2()
