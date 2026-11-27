@@ -68,6 +68,7 @@ ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 """
 
 import collections
+import contextlib
 import hashlib
 import inspect
 import itertools
@@ -141,10 +142,6 @@ CONTEXTS = [([], []), ([TATWEEL], []), ([], [TATWEEL]), ([TATWEEL], [TATWEEL])]
 # The size of one subtable of the rules that move marks, well below the 64 KiB that its 16-bit
 # offsets reach.
 MOST_SUBTABLE_BYTES = 32768
-# The texts of one batch of observations, whose shapings the worker processes make before the
-# batch is recorded, and the requests of one task of a worker.
-BATCH = 50000
-PIECE = 1000
 # The faces that a worker process keeps open: the Office face and the drafts of one pass.
 MOST_WORKER_FACES = 4
 # The variable that names the folder of the build's caches, and the one that sets the number of
@@ -171,11 +168,6 @@ class Shaper:
         ]
 
 
-def features_key(features):
-    """A set of features as a key: its items in order, empty for none."""
-    return tuple(sorted(features.items())) if features else ()
-
-
 # Each worker process's shaper of the face that its last task named.
 WORKER_SHAPERS = {}
 
@@ -190,16 +182,39 @@ def worker_shaper(path):
     return shape
 
 
-def shaped_piece(task):
-    """The shapings of a piece of requests [(text, features key)] of the face at `path`, in a
-    worker process."""
-    path, requests = task
-    shape = worker_shaper(path)
-    return [shape(list(text), dict(features)) for text, features in requests]
-
-
-# Each worker process's context of the phase of observations that its last task named.
+# Each worker process's context of the phase or pass that its last task named.
 WORKER_CONTEXT = {}
+# Each worker process's glyph order of the faces that its last tasks named.
+WORKER_ORDERS = {}
+
+
+def worker_context(context_path):
+    """The context of a phase or pass, read once in this process from the file at `context_path`."""
+    if context_path not in WORKER_CONTEXT:
+        WORKER_CONTEXT.clear()
+        with open(context_path, "rb") as file:
+            WORKER_CONTEXT[context_path] = pickle.load(file)
+    return WORKER_CONTEXT[context_path]
+
+
+def worker_order(path):
+    """This process's glyph order of the face at `path`, read once."""
+    order = WORKER_ORDERS.get(path)
+    if order is None:
+        if len(WORKER_ORDERS) >= MOST_WORKER_FACES:
+            WORKER_ORDERS.clear()
+        order = WORKER_ORDERS[path] = TTFont(path, lazy=True).getGlyphOrder()
+    return order
+
+
+@contextlib.contextmanager
+def context_file(context):
+    """A file that holds `context` for the tasks of a phase or a pass, removed after."""
+    with tempfile.TemporaryDirectory() as folder:
+        context_path = os.path.join(folder, "context.pickle")
+        with open(context_path, "wb") as file:
+            pickle.dump(context, file, protocol=pickle.HIGHEST_PROTOCOL)
+        yield context_path
 
 
 class Counted:
@@ -219,56 +234,9 @@ def observed_piece(task):
     the phase makes, in order, and the count of shapings that they took. The phase's context is
     read once from the file that the task names."""
     path, phase, context_path, seeds = task
-    if context_path not in WORKER_CONTEXT:
-        WORKER_CONTEXT.clear()
-        with open(context_path, "rb") as file:
-            WORKER_CONTEXT[context_path] = pickle.load(file)
-    shape, context = Counted(worker_shaper(path)), WORKER_CONTEXT[context_path]
+    shape, context = Counted(worker_shaper(path)), worker_context(context_path)
     expand = PHASES[phase][0]
     return [list(expand(shape, context, seed)) for seed in seeds], shape.count
-
-
-class Prefetched:
-    """A `Shaper` of the face at `path` that answers the requests that `fetch` named from the
-    shapings that the worker processes of `pool` made beforehand, and shapes any other text
-    itself; HarfBuzz gives the same glyphs either way."""
-
-    def __init__(self, path, pool):
-        self.path, self.pool, self.local, self.known = path, pool, Shaper(path), {}
-
-    def fetch(self, requests):
-        if self.pool is None:
-            return
-        keys = list(
-            dict.fromkeys((tuple(text), features_key(features)) for text, features in requests)
-        )
-        pieces = [keys[start : start + PIECE] for start in range(0, len(keys), PIECE)]
-        for piece, results in zip(
-            pieces, self.pool.imap(shaped_piece, [(self.path, piece) for piece in pieces])
-        ):
-            self.known.update(zip(piece, results))
-
-    def clear(self):
-        self.known.clear()
-
-    def __call__(self, text, features=None):
-        found = self.known.get((tuple(text), features_key(features)))
-        return self.local(text, features) if found is None else found
-
-
-def batched(calls, shape, requests_of, call):
-    """`call(item)` for each item of `calls` in their order, a batch at a time, after the
-    `Prefetched` shaper `shape` fetched the requests [(text, features)] that `requests_of(item)`
-    gives for the items of the batch. `shape` may be a list of (shaper, requests_of) pairs."""
-    fetches = shape if isinstance(shape, list) else [(shape, requests_of)]
-    calls = iter(calls)
-    while batch := list(itertools.islice(calls, BATCH)):
-        for shaper, requested in fetches:
-            shaper.fetch(request for item in batch for request in requested(item))
-        for item in batch:
-            call(item)
-        for shaper, _ in fetches:
-            shaper.clear()
 
 
 def sets_by_index():
@@ -642,10 +610,7 @@ class Observations:
                 self.records[phase] += 1
                 record_one(*found)
 
-        with tempfile.TemporaryDirectory() as folder:
-            context_path = os.path.join(folder, "context.pickle")
-            with open(context_path, "wb") as file:
-                pickle.dump(context, file, protocol=pickle.HIGHEST_PROTOCOL)
+        with context_file(context) as context_path:
             tasks = (
                 (path, phase, context_path, seeds[at : at + size])
                 for at in range(0, len(seeds), size)
@@ -1740,6 +1705,143 @@ def set_gpos(
     arabic_forms.arab_script(table, features)
 
 
+def letter_span(glyphs, text):
+    """The letter and its marks in a shaping of `text`, a letter with marks between tatweels: the
+    letter as (glyph, cluster, 1, 0, 0), then each mark's glyph; None when the shaper merged the
+    letter with a mark or drew no mark."""
+    at = next(i for i, c in enumerate(text) if c != TATWEEL)
+    count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
+    found = base_and_marks(glyphs, at, count)
+    return None if found is None else [(found[0], at, 1, 0, 0), *found[1]]
+
+
+def ligature_span(glyphs, start, end):
+    """The ligature of the characters `start` to `end` and the marks on it in a shaping, the
+    ligature first; None unless one letter glyph comes first and only marks follow it."""
+    span = [glyph for glyph in glyphs[::-1] if start <= glyph[1] < end]
+    if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
+        return None
+    return span
+
+
+def measured_letters(paths, texts, stacked_pairs):
+    """The draft's mark offsets on letters and of stacked marks on their first mark, in the texts
+    of marks on letters, the later text's where two give one key."""
+    shape, order = worker_shaper(paths[0]), worker_order(paths[0])
+    offsets, stacked = {}, {}
+    for text in texts:
+        span = letter_span(shape(text), text)
+        if span is None:
+            continue
+        base, placed = span[0][0], span[1:]
+        offsets[(order[base], order[placed[0][0]])] = placed[0][3:5]
+        if len(placed) == 2:
+            pair = (order[placed[0][0]], order[placed[1][0]])
+            if pair in stacked_pairs:
+                stacked[pair] = (placed[1][3] - placed[0][3], placed[1][4] - placed[0][4])
+            else:
+                offsets[(order[base], pair[1])] = placed[1][3:5]
+    return offsets, stacked
+
+
+def measured_ligatures(paths, items, stacked_pairs):
+    """The draft's mark offsets on ligature components in the texts of marks on ligatures."""
+    shape, order = worker_shaper(paths[0]), worker_order(paths[0])
+    on_components = {}
+    for text, start, end, component, first_mark in items:
+        span = ligature_span(shape(text), start, end)
+        if span is None:
+            continue
+        ligature = order[span[0][0]]
+        span = span[:1] + [glyph for glyph in span[1:] if glyph[1] >= first_mark]
+        if len(span) < 2:
+            continue
+        on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
+        for first, second in itertools.pairwise(span[1:]):
+            if (order[first[0]], order[second[0]]) not in stacked_pairs:
+                on_components[(ligature, component, order[second[0]])] = second[3:5]
+    return on_components
+
+
+def moved(paths, texts_and_spans):
+    """For each (text, span of a shaping) the differences of the marks' offsets between the
+    Office face (`paths[0]`) and the draft (`paths[1]`): {(the draft's glyphs, index of the
+    mark): Counter of (x, y)}."""
+    office, draft, order = worker_shaper(paths[0]), worker_shaper(paths[1]), worker_order(paths[1])
+    found = {}
+    for text, span_of in texts_and_spans:
+        theirs, ours = span_of(office(text)), span_of(draft(text))
+        if theirs is None or ours is None or len(theirs) != len(ours):
+            continue
+        sequence = tuple(order[glyph[0]] for glyph in ours)
+        for index, (a, b) in enumerate(zip(theirs[1:], ours[1:]), 1):
+            counts = found.setdefault((sequence, index), collections.Counter())
+            counts[(a[3] - b[3], a[4] - b[4])] += 1
+    return found
+
+
+def moved_on_letters(paths, texts, _):
+    return moved(
+        paths, ((text, lambda glyphs, text=text: letter_span(glyphs, text)) for text in texts)
+    )
+
+
+def moved_on_ligatures(paths, items, _):
+    spans = (
+        (text, lambda glyphs, start=start, end=end: ligature_span(glyphs, start, end))
+        for text, start, end, _, _ in items
+    )
+    return moved(paths, spans)
+
+
+def compared(paths, texts, _):
+    """How each text's shaping by the draft (`paths[1]`) first differs from the Office face's
+    (`paths[0]`): the count of each first difference (None where they agree) and up to three
+    texts of each, as code points."""
+    office, draft = worker_shaper(paths[0]), worker_shaper(paths[1])
+    differences, examples = collections.Counter(), {}
+    for text in texts:
+        found = difference(office(text), draft(text))
+        differences[found] += 1
+        if found and len(examples.setdefault(found, [])) < 3:
+            examples[found].append(" ".join(f"{c:04X}" for c in text))
+    return differences, examples
+
+
+# The passes on a draft: what a worker does with a piece of texts and the faces of `paths`, and
+# gives back as a small result that this process merges in the texts' order.
+PASSES = {
+    "measure letters": measured_letters,
+    "measure ligatures": measured_ligatures,
+    "moves on letters": moved_on_letters,
+    "moves on ligatures": moved_on_ligatures,
+    "compare": compared,
+}
+# The texts of one task of a pass.
+PASS_PIECE = 2000
+
+
+def pass_piece(task):
+    """The result of the pass `name` (`PASSES`) on a piece of texts, in a worker process or in
+    this one."""
+    name, paths, items, context_path = task
+    return PASSES[name](paths, items, worker_context(context_path))
+
+
+def run_pass(pool, name, paths, items, context, merge):
+    """Runs the pass `name` on `items`, a piece of `PASS_PIECE` at a time, in the worker processes
+    of `pool` or in this one without a pool, and gives each piece's result to `merge` in the
+    items' order, so that the merged result is the one of one pass over all items. The context
+    goes to the workers once, in a file."""
+    with context_file(context) as context_path:
+        tasks = (
+            (name, paths, items[at : at + PASS_PIECE], context_path)
+            for at in range(0, len(items), PASS_PIECE)
+        )
+        for result in map(pass_piece, tasks) if pool is None else pool.imap(pass_piece, tasks):
+            merge(result)
+
+
 def mark_moves(font, seen, office_path, moves, pool=None):
     """Adds to `moves` the differences between the Office face's mark offsets and the draft's on
     the observed texts of marks on letters and on ligatures, keyed by the draft's glyphs of the
@@ -1747,44 +1849,17 @@ def mark_moves(font, seen, office_path, moves, pool=None):
     a key give one; returns whether it added any. A mark sequence on a ligature whose marks stand
     on different components in different texts gets the move of most texts, because a context
     rule cannot tell the component and the marks take the ligature's cluster."""
-    office = Prefetched(office_path, pool)
-
-    def on_letter(glyphs, text):
-        at = next(i for i, c in enumerate(text) if c != TATWEEL)
-        count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
-        found = base_and_marks(glyphs, at, count)
-        return None if found is None else [(found[0], at, 1, 0, 0)] + found[1]
-
-    def on_ligature(glyphs, start, end):
-        span = [glyph for glyph in glyphs[::-1] if start <= glyph[1] < end]
-        if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
-            return None
-        return span
-
     found = collections.defaultdict(collections.Counter)
+
+    def merge(piece):
+        for key, counts in piece.items():
+            found[key].update(counts)
+
     with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
         font.save(file.name)
-        draft = Prefetched(file.name, pool)
-        order = TTFont(file.name).getGlyphOrder()
-
-        def record(item):
-            text, span_of = item
-            theirs, ours = span_of(office(text)), span_of(draft(text))
-            if theirs is None or ours is None or len(theirs) != len(ours):
-                return
-            sequence = tuple(order[glyph[0]] for glyph in ours)
-            for index, (a, b) in enumerate(zip(theirs[1:], ours[1:]), 1):
-                found[(sequence, index)][(a[3] - b[3], a[4] - b[4])] += 1
-
-        spans = itertools.chain(
-            ((text, lambda glyphs, text=text: on_letter(glyphs, text)) for text in seen.mark_texts),
-            (
-                (text, lambda glyphs, s=start, e=end: on_ligature(glyphs, s, e))
-                for text, start, end, _, _ in seen.ligature_mark_texts
-            ),
-        )
-        text_of = lambda item: [(item[0], None)]  # noqa: E731
-        batched(spans, [(office, text_of), (draft, text_of)], None, record)
+        paths = (office_path, file.name)
+        run_pass(pool, "moves on letters", paths, seen.mark_texts, None, merge)
+        run_pass(pool, "moves on ligatures", paths, seen.ligature_mark_texts, None, merge)
     added = False
     for (sequence, index), counts in found.items():
         move = counts.most_common(1)[0][0]
@@ -1799,42 +1874,23 @@ def measure(font, seen, stacked_pairs, pool=None):
     """The mark offsets on letters, the offsets of stacked marks on their first mark and the mark
     offsets on ligature components that HarfBuzz gives the draft on the observed texts."""
     offsets, stacked, on_components = {}, {}, {}
+
+    def merge_letters(piece):
+        offsets.update(piece[0])
+        stacked.update(piece[1])
+
     with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
         font.save(file.name)
-        shape = Prefetched(file.name, pool)
-        order = TTFont(file.name).getGlyphOrder()
-
-        def on_letter(text):
-            at = next(i for i, c in enumerate(text) if c != TATWEEL)
-            count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
-            found = base_and_marks(shape(text), at, count)
-            if found is None:
-                return
-            base, placed = found
-            offsets[(order[base], order[placed[0][0]])] = placed[0][3:5]
-            if len(placed) == 2:
-                pair = (order[placed[0][0]], order[placed[1][0]])
-                if pair in stacked_pairs:
-                    stacked[pair] = (placed[1][3] - placed[0][3], placed[1][4] - placed[0][4])
-                else:
-                    offsets[(order[base], pair[1])] = placed[1][3:5]
-
-        def on_ligature(item):
-            text, start, end, component, first_mark = item
-            span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
-            if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
-                return
-            ligature = order[span[0][0]]
-            span = span[:1] + [glyph for glyph in span[1:] if glyph[1] >= first_mark]
-            if len(span) < 2:
-                return
-            on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
-            for first, second in zip(span[1:], span[2:]):
-                if (order[first[0]], order[second[0]]) not in stacked_pairs:
-                    on_components[(ligature, component, order[second[0]])] = second[3:5]
-
-        batched(seen.mark_texts, shape, lambda text: [(text, None)], on_letter)
-        batched(seen.ligature_mark_texts, shape, lambda item: [(item[0], None)], on_ligature)
+        paths = (file.name,)
+        run_pass(pool, "measure letters", paths, seen.mark_texts, stacked_pairs, merge_letters)
+        run_pass(
+            pool,
+            "measure ligatures",
+            paths,
+            seen.ligature_mark_texts,
+            stacked_pairs,
+            on_components.update,
+        )
     return offsets, stacked, on_components
 
 
@@ -1856,7 +1912,6 @@ def check(office_path, draft_path, seen, why=False, pool=None):
     """The observed texts that HarfBuzz shapes for the draft with the Office face's advances and
     offsets: {kind: (equal, texts)}, and with `why` per kind the count of each first difference and
     up to three of its generated texts as code points."""
-    office, draft = Prefetched(office_path, pool), Prefetched(draft_path, pool)
     kinds = {
         "forms": [
             before + [code] + after for code in seen.letters for before, after in FORMS.values()
@@ -1872,14 +1927,12 @@ def check(office_path, draft_path, seen, why=False, pool=None):
         differences = collections.Counter()
         examples = collections.defaultdict(list)
 
-        def compare(text, differences=differences, examples=examples):
-            found = difference(office(text), draft(text))
-            differences[found] += 1
-            if found and len(examples[found]) < 3:
-                examples[found].append(" ".join(f"{c:04X}" for c in text))
+        def merge(piece, differences=differences, examples=examples):
+            differences.update(piece[0])
+            for found, texts_of_found in piece[1].items():
+                examples[found].extend(texts_of_found[: 3 - len(examples[found])])
 
-        text_of = lambda text: [(text, None)]  # noqa: E731
-        batched(texts, [(office, text_of), (draft, text_of)], None, compare)
+        run_pass(pool, "compare", (office_path, draft_path), texts, None, merge)
         result[kind] = (differences[None], len(texts))
         if why:
             result[f"{kind} differences"] = {
