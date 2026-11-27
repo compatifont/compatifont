@@ -1582,10 +1582,17 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         second_offset -= own_changes.get(b, (0, 0, 0))[1]
         if not (first_advance or first_offset or second_advance or second_offset):
             continue
+        # A pair that leaves its second glyph alone has no second value, so that the second glyph
+        # can begin the next pair, as in the Office faces.
+        second = (
+            otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset})
+            if second_advance or second_offset
+            else None
+        )
         for pair in itertools.product(firsts, seconds):
             pairs[pair] = (
                 otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
-                otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset}),
+                second,
             )
     # A pair of letters that the Office face draws as one body with their dots apart keeps the
     # draft's two letters (or their alternates), with the body's advance on the first.
