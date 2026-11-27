@@ -27,18 +27,27 @@ to OUT under its own file name, and the count of moves is printed; with --report
 glyphs lie more than 2 units from their best shift after the moves, which measures every glyph
 again. N processes (default 1) measure the glyphs; each draws an Office glyph once per size.
 
+When COMPATIFONT_CACHE names a folder, `apply` keeps each glyph's best move there, keyed by the
+Office face's bytes, the character, the draft glyph's own bytes (its outline, the outlines of its
+components and their metrics) and this code, and measures only the glyphs whose key it has not
+seen: a draft that changes a few glyphs measures those. The kept moves come from the Office
+faces and stay on the machine.
+
 `uv run -q --with fonttools --with freetype-py --with numpy python3 -I -B ink_overlap.py ...`
 """
 
 import argparse
 import concurrent.futures
 import ctypes
+import hashlib
 import os
+import sqlite3
 import sys
 import tempfile
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from functools import cached_property
+from importlib import metadata
 from typing import Any, NamedTuple
 
 import freetype
@@ -57,6 +66,8 @@ LIMIT = 0.01
 UNHINTED = FT_LOAD_FLAGS["FT_LOAD_NO_HINTING"] | FT_LOAD_FLAGS["FT_LOAD_RENDER"]
 # The float sum of an area errs by less than this share of the two glyphs' ink.
 ROUNDING = 1e-4
+# The variable that names the folder of the build's caches.
+CACHE_VARIABLE = "COMPATIFONT_CACHE"
 
 
 class Ink:
@@ -303,12 +314,99 @@ def line(row: Row) -> None:
     )
 
 
+def digest(*parts: bytes) -> str:
+    found = hashlib.sha256()
+    for part in parts:
+        found.update(len(part).to_bytes(8, "little"))
+        found.update(part)
+    return found.hexdigest()
+
+
+def code_digest() -> str:
+    """The digest of the code that measures a move and of the libraries that draw the glyphs."""
+    with open(os.path.abspath(__file__), "rb") as file:
+        source = file.read()
+    versions = f"{freetype.version()} {metadata.version('freetype-py')} {np.__version__}".encode()
+    return digest(source, versions)
+
+
+def glyph_keys(office: str, draft: str, items: list[tuple[str, int]]) -> dict[str, str]:
+    """The key of the best move of each glyph of `items` [(glyph, character)] of the face at
+    `draft` against the face at `office`: what FreeType draws on both sides and how it measures."""
+    with open(office, "rb") as file:
+        office_part = hashlib.sha256(file.read()).digest()
+    face: Any = TTFont(draft)
+    glyf, hmtx, head = face["glyf"], face["hmtx"], face["head"]
+    common = digest(code_digest().encode(), office_part, f"{head.unitsPerEm} {head.flags}".encode())
+    own: dict[str, bytes] = {}
+
+    def drawn(name: str) -> bytes:
+        if name not in own:
+            glyph = glyf[name]
+            parts = [
+                name.encode(),
+                glyph.compile(glyf, recalcBBoxes=False),
+                repr(hmtx[name]).encode(),
+            ]
+            if glyph.isComposite():
+                parts += [drawn(component) for component in glyph.getComponentNames(glyf)]
+            own[name] = digest(*parts).encode()
+        return own[name]
+
+    return {name: digest(common.encode(), str(code).encode(), drawn(name)) for name, code in items}
+
+
+class Kept:
+    """The best moves kept in the folder that COMPATIFONT_CACHE names, or none without it."""
+
+    def __init__(self) -> None:
+        root = os.environ.get(CACHE_VARIABLE)
+        self.db = None
+        if root:
+            folder = os.path.join(root, "ink-overlap")
+            os.makedirs(folder, exist_ok=True)
+            self.db = sqlite3.connect(os.path.join(folder, "moves.sqlite"), timeout=600)
+            with self.db:
+                self.db.execute(
+                    "create table if not exists moves"
+                    " (key text primary key, pixels integer, ppem integer)"
+                )
+
+    def get(self, keys: Iterable[str]) -> dict[str, Move | None]:
+        if self.db is None:
+            return {}
+        wanted, found = list(keys), {}
+        for start in range(0, len(wanted), 500):
+            part = wanted[start : start + 500]
+            rows = self.db.execute(
+                f"select key, pixels, ppem from moves where key in ({','.join('?' * len(part))})",
+                part,
+            )
+            for key, pixels, ppem in rows:
+                found[key] = None if pixels is None else Move(pixels, ppem)
+        return found
+
+    def put(self, moves: dict[str, Move | None]) -> None:
+        if self.db is None:
+            return
+        with self.db:
+            self.db.executemany(
+                "insert or replace into moves values (?, ?, ?)",
+                [(key, *(move or (None, None))) for key, move in moves.items()],
+            )
+
+    def close(self) -> None:
+        if self.db is not None:
+            self.db.close()
+
+
 class Measurer:
     """The best shifts of a draft's glyphs, measured by `jobs` processes, each with its own
-    drawings of the Office face."""
+    drawings of the Office face, and taken from the moves kept before where they are known."""
 
     def __init__(self, office: str, jobs: int) -> None:
         self.office = office
+        self.kept = Kept()
         self.pool = (
             concurrent.futures.ProcessPoolExecutor(
                 jobs, initializer=office_faces, initargs=(office,)
@@ -324,22 +422,29 @@ class Measurer:
     def __exit__(self, *_: object) -> None:
         if self.pool:
             self.pool.shutdown()
+        self.kept.close()
 
     def moves(self, draft: str, names: dict[str, int]) -> dict[str, int]:
         """{glyph: move in units} of the glyphs of `names` ({glyph: character}) that move."""
         face: Any = TTFont(draft, lazy=True)
         upem = face["head"].unitsPerEm
         items = list(names.items())
-        if self.pool is None:
-            found = shifts(self.office, draft, items)
+        keys = glyph_keys(self.office, draft, items) if self.kept.db is not None else {}
+        known = self.kept.get(keys.values())
+        missing = [(name, code) for name, code in items if keys.get(name) not in known]
+        measured: dict[str, Move | None] = {}
+        if self.pool is None or not missing:
+            measured = shifts(self.office, draft, missing)
         else:
-            parts = [items[start :: self.jobs * 4] for start in range(self.jobs * 4)]
-            measured: dict[str, Move | None] = {}
+            parts = [missing[start :: self.jobs * 4] for start in range(self.jobs * 4)]
             for part in self.pool.map(
                 shifts, [self.office] * len(parts), [draft] * len(parts), parts
             ):
                 measured |= part
-            found = {name: measured[name] for name, _ in items}
+        self.kept.put({keys[name]: move for name, move in measured.items() if name in keys})
+        found = {
+            name: measured[name] if name in measured else known[keys[name]] for name, _ in items
+        }
         moved = {name: round(move.em * upem) for name, move in found.items() if move}
         return {name: dx for name, dx in moved.items() if dx}
 

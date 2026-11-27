@@ -26,6 +26,11 @@ STAND_IN = textwrap.dedent("""
         return head + entry + name
 
     args = sys.argv[1:]
+    if "--cache" in args:
+        at = args.index("--cache")
+        os.makedirs(args[at + 1], exist_ok=True)
+        open(os.path.join(args[at + 1], "used"), "w").close()
+        del args[at : at + 2]
     if args[0] == "--measure":
         xtask, source, args = args[1], args[2], args[3:]
         os.makedirs(args[1])
@@ -261,3 +266,27 @@ def test_lists_the_files_of_a_build_with_their_checksums():
     text = fonts.files_rs("1.0", ["A-Regular.ttf"], {"A-Regular.ttf": digest})
     assert f'sha256: "{digest}"' in text
     assert text.endswith("];\n")
+
+
+def test_builds_and_measures_through_the_step_cache_of_target_by_default(repository, monkeypatch):
+    monkeypatch.delenv("COMPATIFONT_CACHE", raising=False)
+    build()
+    assert os.path.exists("target/cache/used")
+    os.remove("target/cache/used")
+    fonts.main(MEASURE)
+    assert os.path.exists("target/cache/used")
+
+
+def test_takes_the_cache_from_the_option_or_the_environment(repository, monkeypatch):
+    monkeypatch.setenv("COMPATIFONT_CACHE", "elsewhere")
+    build()
+    assert os.path.exists("elsewhere/used")
+    fonts.main(["build", "test-cf", "--draft", "2", "--office", "office", "--cache", "chosen"])
+    assert os.path.exists("chosen/used")
+
+
+def test_builds_without_a_cache_with_no_cache_and_checks_without_one(repository, monkeypatch):
+    monkeypatch.delenv("COMPATIFONT_CACHE", raising=False)
+    fonts.main(["build", "test-cf", "--draft", "1", "--office", "office", "--no-cache"])
+    fonts.main(["check", "test-cf", "--office", "office"])
+    assert not os.path.exists("target/cache")

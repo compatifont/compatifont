@@ -34,11 +34,14 @@ rust:
       allow: []
     - from: fonts/tinos-cf
       allow: []
+    - from: fonts/celeborn-cf
+      allow: []
     - from: crates/compatifont-fonts
       allow:
         - crates/compatifont
         - fonts/arimo-cf
         - fonts/tinos-cf
+        - fonts/celeborn-cf
 python:
   coverage:
     threshold: 85
@@ -46,9 +49,7 @@ python:
       - tools
     exclude:
       - pattern: "tools/build/a*"
-        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (own_names.py has joined, so the patterns are prefixes of the others)
-      - pattern: "tools/build/b*"
-        reason: *moved
+        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py, own_vdmx.py, build.py and unmapped.py have joined, so the patterns are prefixes of the others)
       - pattern: "tools/build/c*"
         reason: *moved
       - pattern: "tools/build/d*"
@@ -65,10 +66,6 @@ python:
         reason: *moved
       - pattern: "tools/build/of*"
         reason: *moved
-      - pattern: "tools/build/op*"
-        reason: *moved
-      - pattern: "tools/build/ou*"
-        reason: *moved
       - pattern: "tools/build/own_c*"
         reason: *moved
       - pattern: "tools/build/own_h*"
@@ -76,8 +73,6 @@ python:
       - pattern: "tools/build/own_l*"
         reason: *moved
       - pattern: "tools/build/own_o*"
-        reason: *moved
-      - pattern: "tools/build/own_v*"
         reason: *moved
       - pattern: "tools/build/s*"
         reason: *moved
@@ -94,8 +89,6 @@ python:
     exclude:
       - pattern: "tools/build/a*"
         reason: *moved
-      - pattern: "tools/build/b*"
-        reason: *moved
       - pattern: "tools/build/c*"
         reason: *moved
       - pattern: "tools/build/d*"
@@ -112,10 +105,6 @@ python:
         reason: *moved
       - pattern: "tools/build/of*"
         reason: *moved
-      - pattern: "tools/build/op*"
-        reason: *moved
-      - pattern: "tools/build/ou*"
-        reason: *moved
       - pattern: "tools/build/own_c*"
         reason: *moved
       - pattern: "tools/build/own_h*"
@@ -123,8 +112,6 @@ python:
       - pattern: "tools/build/own_l*"
         reason: *moved
       - pattern: "tools/build/own_o*"
-        reason: *moved
-      - pattern: "tools/build/own_v*"
         reason: *moved
       - pattern: "tools/build/s*"
         reason: *moved
