@@ -2,10 +2,10 @@
 
 [environment]
 # The tools import each other from their folder, beside the repository's folder `fonts`.
-root = ["tools"]
+root = ["tools", "tools/build"]
 
 [src]
-include = ["tools/fonts.py", "tools/table_compare.py", "tools/coverage_gap.py", "tools/letter_sizes.py", "tools/borrowed_scale.py", "tools/tests"]
+include = ["tools/fonts.py", "tools/table_compare.py", "tools/coverage_gap.py", "tools/letter_sizes.py", "tools/borrowed_scale.py", "tools/build/open_draft.py", "tools/tests"]
 
 [terminal]
 error-on-warning = true

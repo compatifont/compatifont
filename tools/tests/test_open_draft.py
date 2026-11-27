@@ -1,0 +1,243 @@
+from pathlib import Path
+from typing import Any
+
+import pytest
+from faces import rectangle
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
+
+import open_draft
+
+STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
+CALIBRI = ("Calibri", "Calibri-Bold", "Calibri-Italic", "Calibri-BoldItalic")
+ARIAL = ("ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT")
+
+
+def built(
+    path: Path,
+    glyphs: dict[str, tuple[int, int]],
+    postscript: str,
+    version: str = "Version 1.00",
+    em: int = 2048,
+) -> FontBuilder:
+    """A face whose glyph NAME maps (advance, code point) and is a box, or an accent composite of
+    the first glyph for a name that starts with `acc`."""
+    order = [".notdef", *glyphs]
+    builder = FontBuilder(em, isTTF=True)
+    builder.setupGlyphOrder(order)
+    builder.setupCharacterMap({code: name for name, (_, code) in glyphs.items()})
+    drawn = {".notdef": rectangle(None).glyph()}
+    first = next(iter(glyphs))
+    for name, (advance, _) in glyphs.items():
+        pen = rectangle((10, advance - 10, 0, 700))
+        if name.startswith("acc"):
+            pen = TTGlyphPen(drawn)
+            pen.addComponent(first, (1, 0, 0, 1, 0, 0))
+        drawn[name] = pen.glyph()
+    builder.setupGlyf(drawn)
+    builder.setupHorizontalMetrics({name: (glyphs.get(name, (500, 0))[0], 0) for name in order})
+    builder.setupHorizontalHeader(ascent=1800, descent=-400)
+    builder.setupNameTable(
+        {"familyName": "Test", "styleName": "Regular", "psName": postscript, "version": version}
+    )
+    builder.setupOS2(sxHeight=1000, sCapHeight=1400, usWinAscent=1900)
+    builder.setupPost()
+    builder.save(path)
+    return builder
+
+
+def with_kerning(path: Path, pairs: dict[tuple[str, str], int], features: str = "") -> None:
+    font: Any = TTFont(path)
+    kern: Any = newTable("kern")
+    kern.version = 0
+    subtable = KernTable_format_0()
+    subtable.version, subtable.coverage, subtable.format = 0, 1, 0
+    subtable.kernTable = dict(pairs)
+    kern.kernTables = [subtable]
+    font["kern"] = kern
+    if features:
+        addOpenTypeFeaturesFromString(font, features, tables=["GPOS"])
+    font.save(path)
+
+
+BASE_GLYPHS = {"A": (1200, 0x41), "V": (1100, 0x56), "space": (500, 0x20), "accA": (1200, 0xC1)}
+OFFICE_GLYPHS = {
+    "g1": (1300, 0x41),
+    "g2": (1250, 0x56),
+    "g3": (600, 0x20),
+    "g4": (900, 0x5A),
+    "g5": (1300, 0xC1),
+    "g6": (700, 0x5D0),
+}
+GPOS = """languagesystem DFLT dflt;
+languagesystem latn dflt;
+languagesystem latn TRK;
+languagesystem hebr dflt;
+@left = [g1 g4];
+@right = [g2 g6];
+lookup pairs { pos g1 g2 -90; pos g4 g1 -20; pos g6 g6 -5; } pairs;
+lookup classes useExtension { pos @left @right -30; } classes;
+lookup hebrew { pos g6 g1 -7; } hebrew;
+lookup marks { pos g3 10; } marks;
+feature kern {
+  script latn; lookup pairs; lookup classes; language TRK;
+  script hebr; lookup hebrew;
+} kern;
+feature cpsp { lookup marks; } cpsp;
+"""
+
+
+def faces(
+    tmp_path: Path, base: str, names: tuple[str, ...], features: str = ""
+) -> tuple[Path, Path]:
+    """BASE-STYLE.ttf faces in tmp/base and Office faces of the PostScript `names` in tmp/office."""
+    (tmp_path / "base").mkdir()
+    (tmp_path / "office").mkdir()
+    word = names[0].lower().removesuffix("mt")
+    for style, postscript in zip(STYLES, names, strict=True):
+        built(tmp_path / "base" / f"{base}-{style}.ttf", BASE_GLYPHS, f"{base}-{style}", em=1000)
+        office = tmp_path / "office" / f"windows-{word}-{style.lower()}.ttf"
+        built(office, OFFICE_GLYPHS, postscript, version="Version 7.06")
+        with_kerning(office, {("g1", "g2"): -90, ("g4", "g1"): -20}, features)
+    (tmp_path / "office" / "readme.txt").write_text("not a face")
+    return tmp_path / "base", tmp_path / "office"
+
+
+def kerned(font: TTFont) -> dict[str, list[tuple[str, ...]]]:
+    """Each kern lookup's pairs or classes by the face's glyphs, by script/language."""
+    gpos: Any = font["GPOS"].table
+    found = {}
+    for record in gpos.ScriptList.ScriptRecord:
+        default = record.Script.DefaultLangSys
+        for name, language in [("dflt", default)] + [
+            (item.LangSysTag, item.LangSys) for item in record.Script.LangSysRecord
+        ]:
+            lookups = []
+            for index in language.FeatureIndex:
+                feature = gpos.FeatureList.FeatureRecord[index]
+                assert feature.FeatureTag == "kern"
+                for lookup in feature.Feature.LookupListIndex:
+                    for subtable in gpos.LookupList.Lookup[lookup].SubTable:
+                        table = getattr(subtable, "ExtSubTable", subtable)
+                        if table.Format == 1:
+                            lookups += [
+                                (first, pair.SecondGlyph, str(pair.Value1.XAdvance))
+                                for first, pairs in zip(
+                                    table.Coverage.glyphs, table.PairSet, strict=True
+                                )
+                                for pair in pairs.PairValueRecord
+                            ]
+                        else:
+                            lookups.append(
+                                (*table.Coverage.glyphs, "|", *sorted(table.ClassDef2.classDefs))
+                            )
+            found[f"{record.ScriptTag}/{name.strip()}"] = lookups
+    return found
+
+
+LATIN = [
+    ("A", "V", "-90"),
+    ("fill005A", "A", "-20"),
+    ("fill05D0", "fill05D0", "-5"),
+    ("A", "fill005A", "|", "V", "fill05D0"),
+]
+
+
+def test_takes_the_office_gpos_pair_lookups_for_carlito(tmp_path: Path, capsys: Any) -> None:
+    base, office = faces(tmp_path, "Carlito", CALIBRI, GPOS)
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--base", "carlito", "--fill", "--share"]
+    )
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == (
+        "CelebornDraft1-Regular.ttf\t4 advances\t2 kerning pairs\t0 shared\t1 decomposed\t2 empty"
+    )
+    font: Any = TTFont(tmp_path / "out" / "CelebornDraft1-Regular.ttf")
+    assert kerned(font) == {
+        "DFLT/dflt": [],
+        "latn/dflt": LATIN,
+        "latn/TRK": LATIN,
+        "hebr/dflt": [("fill05D0", "A", "-7")],
+    }
+    assert font["kern"].kernTables[0].kernTable == {("A", "V"): -90, ("fill005A", "A"): -20}
+    assert font["name"].getDebugName(1) == "Celeborn"
+    assert font["name"].getDebugName(4) == "Celeborn draft 1 Regular"
+    assert font["name"].getDebugName(6) == "CelebornDraft1-Regular"
+    assert font["hmtx"]["A"][0] == 1300
+    assert font["OS/2"].sCapHeight == 1400
+
+
+def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:
+    features = "languagesystem DFLT dflt;\nfeature kern { pos g6 g6 -5; } kern;\n"
+    base, office = faces(tmp_path, "Carlito", CALIBRI, features)
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--base", "carlito"], write=lambda _: None
+    )
+    gpos: Any = TTFont(tmp_path / "out" / "CelebornDraft1-Bold.ttf")["GPOS"].table
+    assert gpos.LookupList.LookupCount == 0
+    assert gpos.FeatureList.FeatureCount == 0
+
+
+def test_writes_the_kern_pairs_as_a_gpos_feature_for_arimo(tmp_path: Path, capsys: Any) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL, GPOS)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office), "--as-office", "--draft", "4"])
+    assert capsys.readouterr().out.splitlines()[3] == (
+        "ArimoCFDraft4-BoldItalic.ttf\t4 advances\t1 kerning pairs"
+    )
+    font: Any = TTFont(tmp_path / "out" / "ArimoCFDraft4-BoldItalic.ttf")
+    assert kerned(font)["latn/dflt"] == [("A", "V", "-90")]
+    assert font["name"].getDebugName(1) == "Arial"
+    assert font["name"].getDebugName(6) == "Arial-BoldItalicMT"
+    assert font["name"].getDebugName(5) == "Version 7.06"
+    assert font["head"].unitsPerEm == 2048
+
+
+def test_names_a_release_by_the_office_version(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--release", "2"], write=lambda _: None
+    )
+    font: Any = TTFont(tmp_path / "out" / "ArimoCF-Italic.ttf")
+    assert font["name"].getDebugName(4) == "Arimo CF Italic"
+    assert font["name"].getDebugName(5) == "Version 7.06.2"
+    assert font["name"].getDebugName(3) == "7.06.2;ArimoCF-Italic"
+    assert font["head"].fontRevision == pytest.approx(7.06)
+
+
+def test_takes_the_head_revision_without_a_version_string(tmp_path: Path) -> None:
+    path = tmp_path / "face.ttf"
+    built(path, OFFICE_GLYPHS, "ArialMT", version="none")
+    font: Any = TTFont(path)
+    font["head"].fontRevision = 5.5
+    assert open_draft.office_version(font) == "5.50"
+
+
+def test_unhints_the_face(tmp_path: Path) -> None:
+    path = tmp_path / "face.ttf"
+    built(path, BASE_GLYPHS, "Arimo-Regular")
+    font: Any = TTFont(path)
+    font["fpgm"] = newTable("fpgm")
+    font["fpgm"].program = open_draft.empty_program()
+    open_draft.unhint(font)
+    assert "fpgm" not in font
+    assert (font["maxp"].maxZones, font["maxp"].maxStorage) == (1, 0)
+
+
+def test_stops_without_an_office_face(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Carlito", CALIBRI)
+    (office / "windows-calibri-bold.ttf").unlink()
+    with pytest.raises(SystemExit, match="no face Calibri-Bold"):
+        open_draft.main(
+            [str(tmp_path / "out"), str(base), str(office), "--base", "carlito"],
+            write=lambda _: None,
+        )
+
+
+def test_refuses_a_release_with_the_office_names(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        open_draft.main(
+            [str(tmp_path), str(tmp_path), str(tmp_path), "--release", "1", "--as-office"]
+        )

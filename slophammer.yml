@@ -43,8 +43,34 @@ python:
     paths:
       - tools
     exclude:
-      - pattern: "tools/build/**"
-        reason: build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time
+      - pattern: "tools/build/a*"
+        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (open_draft.py has joined, so the patterns are prefixes of the others)
+      - pattern: "tools/build/b*"
+        reason: *moved
+      - pattern: "tools/build/c*"
+        reason: *moved
+      - pattern: "tools/build/d*"
+        reason: *moved
+      - pattern: "tools/build/f*"
+        reason: *moved
+      - pattern: "tools/build/g*"
+        reason: *moved
+      - pattern: "tools/build/h*"
+        reason: *moved
+      - pattern: "tools/build/i*"
+        reason: *moved
+      - pattern: "tools/build/k*"
+        reason: *moved
+      - pattern: "tools/build/of*"
+        reason: *moved
+      - pattern: "tools/build/ou*"
+        reason: *moved
+      - pattern: "tools/build/ow*"
+        reason: *moved
+      - pattern: "tools/build/s*"
+        reason: *moved
+      - pattern: "tools/build/v*"
+        reason: *moved
       - pattern: "tools/sources/**"
         reason: download scripts of the bases moved here from another repository; they join the checks one group at a time
   complexity:
@@ -54,8 +80,34 @@ python:
     paths:
       - tools
     exclude:
-      - pattern: "tools/build/**"
-        reason: build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time
+      - pattern: "tools/build/a*"
+        reason: *moved
+      - pattern: "tools/build/b*"
+        reason: *moved
+      - pattern: "tools/build/c*"
+        reason: *moved
+      - pattern: "tools/build/d*"
+        reason: *moved
+      - pattern: "tools/build/f*"
+        reason: *moved
+      - pattern: "tools/build/g*"
+        reason: *moved
+      - pattern: "tools/build/h*"
+        reason: *moved
+      - pattern: "tools/build/i*"
+        reason: *moved
+      - pattern: "tools/build/k*"
+        reason: *moved
+      - pattern: "tools/build/of*"
+        reason: *moved
+      - pattern: "tools/build/ou*"
+        reason: *moved
+      - pattern: "tools/build/ow*"
+        reason: *moved
+      - pattern: "tools/build/s*"
+        reason: *moved
+      - pattern: "tools/build/v*"
+        reason: *moved
       - pattern: "tools/sources/**"
         reason: download scripts of the bases moved here from another repository; they join the checks one group at a time
     copied_blocks:

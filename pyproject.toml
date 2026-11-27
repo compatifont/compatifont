@@ -21,9 +21,14 @@ package = false
 
 [tool.ruff]
 line-length = 100
-src = ["tools"]
-# The build scripts that moved here from another repository join the checks one group at a time.
-extend-exclude = ["tools/build", "tools/sources"]
+src = ["tools", "tools/build"]
+# The build scripts that moved here from another repository join the checks one group at a time;
+# the prefixes leave out those that have joined (open_draft.py).
+extend-exclude = [
+    "tools/build/a*", "tools/build/b*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
+    "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
+    "tools/build/ou*", "tools/build/ow*", "tools/build/s*", "tools/build/v*", "tools/sources",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "C90", "ANN", "RUF", "TID"]
@@ -39,12 +44,16 @@ max-complexity = 8
 
 [tool.pytest.ini_options]
 testpaths = ["tools/tests"]
-pythonpath = ["tools"]
+pythonpath = ["tools", "tools/build"]
 addopts = "-q"
 
 [tool.coverage.run]
 source = ["tools"]
-omit = ["tools/build/*", "tools/sources/*", "tools/tests/*"]
+omit = [
+    "tools/build/a*", "tools/build/b*", "tools/build/c*", "tools/build/d*", "tools/build/f*", "tools/build/g*", "tools/build/h*",
+    "tools/build/i*", "tools/build/k*", "tools/build/of*", "tools/build/ou*", "tools/build/ow*", "tools/build/s*", "tools/build/v*",
+    "tools/sources/*", "tools/tests/*",
+]
 branch = true
 
 [tool.coverage.report]
