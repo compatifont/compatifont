@@ -131,3 +131,18 @@ comparing Calibri's Hebrew ink widths in Italic and in Regular.
 The prediction before the measure: Noto Sans Hebrew has the smaller spread in Regular and Bold,
 because Arimo's Hebrew follows Arial's wider proportions, and Calibri's Hebrew italic leans, so
 that the italic styles need Arimo's italic Hebrew or a slant of their own.
+
+The measure (2026-11-27), over 133 code points for Arimo and 134 for Noto Sans Hebrew, the
+spread of height plus the spread of width:
+
+| Style | Arimo | Noto Sans Hebrew |
+|---|---|---|
+| Regular | 0.20 + 0.21 = 0.41 | 0.41 + 0.40 = 0.81 |
+| Bold | 0.30 + 0.28 = 0.58 | 0.39 + 0.36 = 0.75 |
+
+The prediction failed: Arimo's Hebrew fits Calibri's better in both styles, so Arimo is the
+Hebrew base, borrowed after Lato and Noto Sans at its own factor. Calibri's Hebrew italic leans
+(against Noto's upright Regular, the median width ratio rises from 0.948 in Regular to 1.075 in
+Italic), and Arimo has italic Hebrew of its own. Calibri maps one Hebrew character that Arimo
+lacks, U+05EF (yod triangle), which Noto Sans Hebrew draws; it follows Arimo as the last
+borrowed font.
