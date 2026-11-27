@@ -1425,6 +1425,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     ]
     glyph_ids = {name: index for index, name in enumerate(font.glyphOrder)}
     lookup_list = font["GSUB"].table.LookupList
+    own_from = len(lookup_list.Lookup)
     if number_substitutions:
         rules = []
         for count, inputs, records in sorted(number_substitutions, key=lambda rule: -rule[0]):
@@ -1482,6 +1483,9 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     seen.variant_rules = len(variant_rules)
     seen.alternate_rules = sum(len(contexts) for contexts in alternate_contexts.values())
     arabic_forms.arab_script(font["GSUB"].table, gsub)
+    lookup_list.Lookup[own_from:] = [
+        substitution_extension(lookup) for lookup in lookup_list.Lookup[own_from:]
+    ]
     font.setGlyphOrder(font.glyphOrder)
     font["glyf"].setGlyphOrder(font.glyphOrder)
     font["GDEF"].table.GlyphClassDef.classDefs = classes
@@ -1754,6 +1758,21 @@ def glyph_subtable(by_first, glyph_ids):
     return subtable
 
 
+def substitution_extension(lookup):
+    """The `GSUB` lookup `lookup` with its subtables in extension subtables, as `position_lookup`
+    makes those of `GPOS`, so that the many ligatures and alternates of an Office face pack;
+    the same lookup when it has them already."""
+    if lookup.LookupType == 7:
+        return lookup
+    return otl.buildLookup(
+        lookup.SubTable,
+        lookup.LookupFlag,
+        getattr(lookup, "MarkFilteringSet", None),
+        table="GSUB",
+        extension=True,
+    )
+
+
 def position_lookup(subtables, flags=0):
     """A lookup of `GPOS` that holds `subtables` through extension subtables, as every lookup of
     the Office faces does: their 32-bit offsets reach a subtable anywhere in the table, so that
@@ -1981,7 +2000,7 @@ def borrowed_marks(font, noto, scale, drawn, components_of):
 
 def alternate_lookup(glyph_ids, lookup_list, contexts, spellings, name_of):
     """The lookup of the contextual alternates, chained context substitutions of format 3 with a
-    glyph before and after, marks skipped, in extension subtables: for each Office glyph and its
+    glyph before and after, marks skipped: for each Office glyph and its
     alternate, the contexts {(glyph before, glyph after)} of `contexts`, grouped by the glyph
     after and then by the same glyphs before, each group a rule that applies a single
     substitution of the glyph's spellings by the alternate's draft glyph; None without one. Each
@@ -2009,7 +2028,7 @@ def alternate_lookup(glyph_ids, lookup_list, contexts, spellings, name_of):
             )
     if not rules:
         return None
-    return otl.buildLookup(rules, IGNORE_MARKS, table="GSUB", extension=True)
+    return otl.buildLookup(rules, IGNORE_MARKS)
 
 
 def common_places(font, office, common):
