@@ -1223,6 +1223,16 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         """The glyph `name` and the glyphs of the other forms that share its Office glyph."""
         return [name, *twins.get(name, [])]
 
+    def form_spellings(office_id):
+        """The draft's glyphs for the letter glyph `office_id` of the Office face, which a
+        ligature's components and an alternate's context name without the contextual
+        alternates: its own and those of the forms that stand where it stands."""
+        found = set(every(name_of[office_id])) if office_id in name_of else set()
+        found.update(
+            spelling for name in plain_names.get(office_id, ()) for spelling in every(name)
+        )
+        return sorted(found)
+
     for code in seen.marks:
         office_id = office.getGlyphID(office_cmap[code])
         glyph = None
@@ -1287,7 +1297,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     for components, (office_id, tag) in seen.ligatures.items():
         if isinstance(office_id, tuple):
             continue
-        if not all(c in name_of for c in components):
+        if not all(form_spellings(c) for c in components):
             unnamed += 1
             continue
         if office_id not in name_of:
@@ -1306,7 +1316,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             if components in seen.skipping
             else "letters"
         )
-        for names in itertools.product(*(every(name_of[c]) for c in components)):
+        for names in itertools.product(*(form_spellings(c) for c in components)):
             ligature_rules[(tag, group)][names] = name_of[office_id]
     variant_rules = []
     for (components, at, count), glyphs in seen.variants.items():
@@ -1315,7 +1325,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         office_id = glyphs.most_common(1)[0][0]
         tag = seen.ligatures[components][1]
         marks = seen.variant_marks[(components, at, count)]
-        if not all(c in name_of for c in components) or not all(
+        if not all(form_spellings(c) for c in components) or not all(
             m in name_of for index in marks for m in marks[index]
         ):
             continue
@@ -1328,7 +1338,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
                 else None
             )
             add(office_id, f"lig{len(name_of)}", glyph, BASE)
-        spellings = [every(name_of[c]) for c in components]
+        spellings = [form_spellings(c) for c in components]
         inputs = (
             [set(n) for n in spellings[:at]]
             + [{name_of[m] for m in marks[index]} for index in range(count)]
@@ -1347,11 +1357,9 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
 
     def plain_spellings(office_id):
         """The draft's glyphs that stand where the Office face, without its contextual
-        alternates, has the glyph `office_id`, and those of `spellings`; None without one."""
-        found = set(spellings(office_id) or []) | {
-            spelling for name in plain_names.get(office_id, ()) for spelling in every(name)
-        }
-        return sorted(found) or None
+        alternates, has the glyph `office_id` (`form_spellings`), and those of `spellings`; None
+        without one."""
+        return sorted(set(spellings(office_id) or []) | set(form_spellings(office_id))) or None
 
     alternate_contexts = collections.defaultdict(set)
     for (before, glyph, after), alternate in seen.alternates.items():
@@ -1590,11 +1598,14 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     for components, (office_id, _) in seen.ligatures.items():
         if not isinstance(office_id, tuple) or len(components) != 2:
             continue
-        if not all(c in name_of for c in components):
+        if not all(form_spellings(c) for c in components):
             continue
         body = sum(office_advances[office_order[glyph]][0] for glyph in office_id)
         for pair in itertools.product(
-            *(every(name_of[c]) + sorted(alternates_of[c]) for c in components)
+            *(
+                form_spellings(c) + sorted(alternates_of[c] - set(form_spellings(c)))
+                for c in components
+            )
         ):
             pairs.pop(pair, None)
             change = body - widths[pair[0]][0] - widths[pair[1]][0]
