@@ -17,12 +17,12 @@ pub const FILES: &[FontFile] = &[
     FontFile {
         name: "CelebornCF-Regular.ttf",
         bytes: include_bytes!("../files/CelebornCF-Regular.ttf"),
-        sha256: "402f0c5a3d8a304193e9294aa892378a15d48ac86ccfb78ae82be253de0a4258",
+        sha256: "2c3d1c4ab5432c44336fc65c68301af2ff7c0a062a3ce3a47a8412f999d8e6fb",
     },
     FontFile {
         name: "CelebornCF-Bold.ttf",
         bytes: include_bytes!("../files/CelebornCF-Bold.ttf"),
-        sha256: "45355baa335261814a21e8b6d2daa2c8b008e008ef5d707c3c9dfaa3e7958dba",
+        sha256: "b9ebb41c64caa1d8f1d7839d70aad0a443352c081cc9c562f8ef63fa84cd6637",
     },
     FontFile {
         name: "CelebornCF-Italic.ttf",
