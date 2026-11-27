@@ -57,7 +57,7 @@ python:
         reason: *moved
       - pattern: "tools/build/h*"
         reason: *moved
-      - pattern: "tools/build/i*"
+      - pattern: "tools/build/ink_c*"
         reason: *moved
       - pattern: "tools/build/k*"
         reason: *moved
@@ -104,7 +104,7 @@ python:
         reason: *moved
       - pattern: "tools/build/h*"
         reason: *moved
-      - pattern: "tools/build/i*"
+      - pattern: "tools/build/ink_c*"
         reason: *moved
       - pattern: "tools/build/k*"
         reason: *moved
