@@ -1,0 +1,465 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Arimo"
+version = "1.33"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "Arimo-Bold.ttf"
+sha256 = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "Arimo-BoldItalic.ttf"
+sha256 = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "Arimo-Italic.ttf"
+sha256 = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "Arimo-Regular.ttf"
+sha256 = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c"
+
+[matched]
+family_name = "Arial"
+version = "7.06"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "arialbd.ttf"
+sha256 = "e8f4e3baf6cc35fed6fcce3a540e8b39e8f6cda1d22a28f2ec8f526fef7a43f5"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "arialbi.ttf"
+sha256 = "267a411525980d648f10a7222a6ff1ebe4d4feeefbf9b3100cae2b5cfab5594a"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "ariali.ttf"
+sha256 = "86b32db9a06f9694e2a3760c42e5117bcdc5cc1255bb5186ca8ce0305e22f288"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "arial.ttf"
+sha256 = "b3658eadae55e682b5f69eb64c439c1ecc8f196c0bb8d4756d145d13bc86476a"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[items."hmtx.advanceWidth"]
+result = "differs"
+compared = 10272
+differing = 1089
+largest_difference = 756
+
+[items."hmtx.advanceWidth".scripts]
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 10272
+differing = 9850
+largest_difference = 887
+
+[items."glyf.xMin".scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 10272
+differing = 7145
+largest_difference = 519
+
+[items."glyf.yMin".scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 10272
+differing = 9927
+largest_difference = 934
+
+[items."glyf.xMax".scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 10272
+differing = 9905
+largest_difference = 737
+
+[items."glyf.yMax".scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "differs"
+compared = 246528
+differing = 246528
+
+[items.hdmx.scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.LTSH]
+result = "differs"
+compared = 10272
+differing = 10272
+
+[items.LTSH.scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.gasp]
+result = "differs"
+compared = 12
+differing = 11
+largest_difference = 12
+
+[items.kern]
+result = "differs"
+compared = 3631
+differing = 3630
+largest_difference = 387
+
+[items.kern.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."GPOS.kern"]
+result = "differs"
+compared = 45842
+differing = 5087
+largest_difference = 178
+
+[items."GPOS.kern".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 363
+
+[items."OS/2.sTypoDescender"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 9
+
+[items."OS/2.sTypoLineGap"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 240
+
+[items."OS/2.usWinAscent"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 282
+
+[items."OS/2.usWinDescent"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 363
+
+[items.VDMX]
+result = "differs"
+compared = 4
+differing = 4
+
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 287
+
+[items."OS/2.sxHeight"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 20
+
+[items."OS/2.sCapHeight"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 58
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 65
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 103
+
+[items."OS/2.ySubscriptYSize"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 102
+
+[items."OS/2.ySubscriptXOffset"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 63
+
+[items."OS/2.ySubscriptYOffset"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 129
+
+[items."OS/2.ySuperscriptXSize"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 103
+
+[items."OS/2.ySuperscriptYSize"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 102
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 62
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "differs"
+compared = 4
+differing = 4
+largest_difference = 260
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "differs"
+compared = 4
+differing = 4
+
+[items."OS/2.panose"]
+result = "differs"
+compared = 4
+differing = 2
+
+[items."OS/2.ulCodePageRange"]
+result = "differs"
+compared = 4
+differing = 4
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 2362
+compared = 14402
+differing = 2362
+
+[items.cmap.scripts]
+Bopo = "equal"
+Copt = "equal"
+Grek = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 1348
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 384
+
+[items.cmap.scripts.Cyrl]
+result = "superset"
+extra = 556
+
+[items.cmap.scripts.Hebr]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 560
+
+[items.cmap.scripts.Zinh]
+result = "subset"
+missing = 24
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 38
+
+[items.cmap.scripts.Zzzz]
+result = "subset"
+missing = 4
+
+[items.GSUB]
+result = "differs"
+compared = 8489860
+differing = 6361917
+largest_difference = 1217
+
+[items.GSUB.scripts]
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 8489860
+differing = 7019726
+largest_difference = 2020
+
+[items.GPOS.scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

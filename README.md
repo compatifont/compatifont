@@ -49,6 +49,7 @@ with Microsoft Windows and Office:
 
 | Font | Replaces | Claimed | Measured advance widths |
 |---|---|---|---|
+| Arimo 1.33 | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
 | Arimo CF 7.06.1 | Arial 7.06 | no claim | equal in all 12,634 places |
 | Caladea 1.001 | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | Caladea 1.001 | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
@@ -60,11 +61,13 @@ with Microsoft Windows and Office:
 | P052 1.00 | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
 | P052 1.00 | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
 | Selawik 1.01 | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
+| Tinos 1.340 | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
 | Tinos CF 7.12.1 | Times New Roman 7.12 | no claim | equal in all 13,322 places |
 | URW Bookman 1.00 | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
 | URW Bookman 1.00 | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
 
-Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
+Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build
+changed. Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
 each item the result in each script. `tools/readme_table.py` writes this table from them.
 
 ## Install
