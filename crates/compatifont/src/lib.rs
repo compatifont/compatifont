@@ -51,6 +51,7 @@ mod item;
 mod item_result;
 #[cfg(feature = "known")]
 mod known;
+mod not_covered;
 mod script;
 
 pub use check::{Check, CheckedFamily, CheckedFont, CheckedItem};
@@ -62,6 +63,7 @@ pub use item::{Group, Item};
 pub use item_result::{ItemResult, Level, items_block};
 #[cfg(feature = "known")]
 pub use known::known;
+pub use not_covered::{Characters, NotCovered};
 pub use script::Script;
 
 /// The version of the format that this crate reads and writes, the value of every file's

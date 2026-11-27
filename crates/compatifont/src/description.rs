@@ -3,7 +3,7 @@ use std::fmt;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::{Error, FORMAT, Item, ItemResult, Level, Script};
+use crate::{Error, FORMAT, Item, ItemResult, Level, NotCovered, Script};
 
 /// One TOML file about one font family, the described font, and the fonts that it can
 /// replace.
@@ -145,6 +145,11 @@ pub struct CompatibleWith {
     pub reference: String,
     /// The results, one for each item; an item that is not listed is unchecked.
     pub items: BTreeMap<Item, ItemResult>,
+    /// The characters of the matched font that the described font leaves unmapped on purpose,
+    /// each with its reason. A check counts every other character that the described font
+    /// lacks as uncovered.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub not_covered: Vec<NotCovered>,
 }
 
 impl CompatibleWith {

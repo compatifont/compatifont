@@ -4,7 +4,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::description::{CompatibleWith, Description, Sha256};
 use crate::item_result::ResultParts;
-use crate::{Error, FORMAT, Item, ItemResult, Script};
+use crate::{Error, FORMAT, Item, ItemResult, NotCovered, Script};
 
 /// What a check measured for one described font and one version of one matched font. A check
 /// stores results and counts, and never a value of either font.
@@ -24,6 +24,14 @@ pub struct Check {
     pub matched: CheckedFamily,
     /// Which subfamily of the described font was compared with which of the matched font.
     pub subfamilies: BTreeMap<String, String>,
+    /// The characters that the matched font maps and the described font does not, outside
+    /// `not_covered`, counted by script (`Zzzz` for a character of no script); `None` in a
+    /// check made before the format counted them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncovered: Option<BTreeMap<Script, u64>>,
+    /// The description's characters not covered, which the check left out of `uncovered`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub not_covered: Vec<NotCovered>,
     /// The result of each item that the check measured.
     pub items: BTreeMap<Item, CheckedItem>,
 }
@@ -197,7 +205,8 @@ impl Check {
 
     /// Whether this check is the basis of `entry` of `description`: the check compared the
     /// described files and the matched version with the entry's pairs of subfamilies, and the
-    /// entry lists exactly the check's results for its scripts.
+    /// entry lists exactly the check's results for its scripts and the characters that the check
+    /// left out as not covered.
     ///
     /// # Errors
     ///
@@ -235,7 +244,39 @@ impl Check {
         if self.results(entry.scripts.as_deref()) != entry.items {
             return disagree("items");
         }
+        if self.not_covered != entry.not_covered {
+            return disagree("the characters not covered");
+        }
         Ok(())
+    }
+
+    /// Whether the described font maps every character of the matched font that `not_covered`
+    /// does not list.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error that counts the uncovered characters by script, or says that the check
+    /// was made before the format counted them.
+    pub fn covers(&self) -> Result<(), Error> {
+        let Some(uncovered) = &self.uncovered else {
+            return Err(Error::rule(
+                "the check does not count the uncovered characters; run it again",
+            ));
+        };
+        let counts: Vec<String> = uncovered
+            .iter()
+            .filter(|(_, count)| **count > 0)
+            .map(|(script, count)| format!("{script} {count}"))
+            .collect();
+        if counts.is_empty() {
+            return Ok(());
+        }
+        Err(Error::rule(format!(
+            "{} lacks characters of {} that its description does not list as not covered: {}",
+            self.described.family_name,
+            self.matched.family_name,
+            counts.join(", ")
+        )))
     }
 }
 
@@ -317,6 +358,24 @@ largest_difference = 2
 
     fn check() -> Check {
         Check::from_toml(CHECK).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    #[test]
+    fn reads_and_writes_the_uncovered_characters_and_those_not_covered() {
+        let text = format!(
+            "{CHECK}\n[uncovered]\nArab = 3\n\n[[not_covered]]\ncharacters = \"U+05EF\"\nreason = \"r\"\n"
+        );
+        let check = Check::from_toml(&text).unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(check.not_covered[0].characters.to_string(), "U+05EF");
+        let written = check.to_toml().unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(Check::from_toml(&written).as_ref(), Ok(&check));
+        assert_eq!(
+            check.covers(),
+            Err(Error::rule(
+                "Carlito lacks characters of Calibri that its description does not list as not \
+                 covered: Arab 3"
+            ))
+        );
     }
 
     #[test]
