@@ -123,6 +123,9 @@ FIXED_SIDES = {
 WIDEST_DECOMPOSED = 2
 BASE, MARK = 1, 3
 STROKE_OVERLAP = 40
+# Font units by which the base's ink for an Office ligature or contextual alternate may be wider
+# than the Office glyph's ink before the build draws the letters apart, or the letter's plain form.
+ROOM_LIMIT = 10
 
 
 def placement(advance, width, sides, ink, office_ink):
@@ -1292,13 +1295,47 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             arabic_forms.add_glyph(font, joined, TTGlyphPen(None).glyph(), 0, MARK, classes)
             mark_ligatures[key] = joined
             mark_splits[joined] = names
+
+    def wider(shaped, office_id):
+        """How much wider, in the draft's units, the base's ink of the cluster `shaped` is than
+        the Office glyph's ink; 0 without either."""
+        office_ink = arabic_layout.office_box(office, office_order[office_glyph(office_id)])
+        ink = arabic_layout.bounds(arabic_layout.outline(noto, shaped[0])) if shaped else None
+        if not office_ink or not ink:
+            return 0
+        return (ink[2] - ink[0]) * scale - (office_ink[2] - office_ink[0])
+
+    def plain_form(text, at):
+        """The base's shaping of the letter at `at` of `text` beside tatweels on the sides where
+        it joins in `text`, without its other neighbours, as `noto_shaper.cluster` gives it."""
+        code = text[at]
+        letters = [c for c in text if unicodedata.category(chr(c)) != "Mn"]
+        place = sum(1 for c in text[:at] if unicodedata.category(chr(c)) != "Mn")
+        right = place > 0 and joins(letters[place - 1], "left") and joins(code, "right")
+        left = (
+            place + 1 < len(letters) and joins(code, "left") and joins(letters[place + 1], "right")
+        )
+        plain = [TATWEEL] * right + [code] + [TATWEEL] * left
+        return noto_shaper.cluster(plain, int(right), int(right))
+
     ligature_rules = collections.defaultdict(dict)
+    # The two-letter ligatures whose base ink is wider than the Office ligature's: their letters
+    # stay apart, at the ligature's advance, as the joined pairs below.
+    apart = set()
+    too_wide = {}
     unnamed = 0
     for components, (office_id, tag) in seen.ligatures.items():
         if isinstance(office_id, tuple):
             continue
         if not all(form_spellings(c) for c in components):
             unnamed += 1
+            continue
+        if office_id not in too_wide:
+            text, start, end = seen.ligature_texts[office_id]
+            shaped = noto_shaper.cluster(text, start, end - 1)
+            too_wide[office_id] = wider(shaped, office_id) > ROOM_LIMIT
+        if too_wide[office_id] and len(components) == 2:
+            apart.add(components)
             continue
         if office_id not in name_of:
             text, start, end = seen.ligature_texts[office_id]
@@ -1320,7 +1357,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             ligature_rules[(tag, group)][names] = name_of[office_id]
     variant_rules = []
     for (components, at, count), glyphs in seen.variants.items():
-        if isinstance(seen.ligatures[components][0], tuple):
+        if isinstance(seen.ligatures[components][0], tuple) or components in apart:
             continue
         office_id = glyphs.most_common(1)[0][0]
         tag = seen.ligatures[components][1]
@@ -1366,6 +1403,12 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         if alternate not in name_of:
             text, at = seen.alternate_texts[alternate]
             shaped = noto_shaper.cluster(text, at, at)
+            if wider(shaped, alternate) > ROOM_LIMIT:
+                # The base's form in this context is wider than the Office alternate: the base's
+                # plain form of the letter stands in its place when it is narrower.
+                plain = plain_form(text, at)
+                if plain and wider(plain, alternate) < wider(shaped, alternate):
+                    shaped = plain
             drawn = (
                 shaped_glyph(shaped[0], shaped[1], alternate, joins_of(text, at, at + 1))
                 if shaped
@@ -1594,8 +1637,11 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
                 otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
                 second,
             )
-    # A pair of letters that the Office face draws as one body with their dots apart keeps the
-    # draft's two letters (or their alternates), with the body's advance on the first.
+    # A pair of letters that the Office face draws as one body with their dots apart, or as a
+    # ligature that the base draws wider, keeps the draft's two letters (or their alternates), with
+    # the body's advance on the first. Where the two letters are wider than the body, the first
+    # also moves across by as much, so that they overlap where they join and the first letter's
+    # free side stays where the body's is.
     alternates_of = collections.defaultdict(set)
     for (_, glyph, _), alternate in seen.alternates.items():
         if alternate in name_of:
@@ -1603,11 +1649,15 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     widths = font["hmtx"].metrics
     joined = {}
     for components, (office_id, _) in seen.ligatures.items():
-        if not isinstance(office_id, tuple) or len(components) != 2:
+        if components in apart:
+            body_glyphs = (office_id,)
+        elif isinstance(office_id, tuple) and len(components) == 2:
+            body_glyphs = office_id
+        else:
             continue
         if not all(form_spellings(c) for c in components):
             continue
-        body = sum(office_advances[office_order[glyph]][0] for glyph in office_id)
+        body = sum(office_advances[office_order[glyph]][0] for glyph in body_glyphs)
         for pair in itertools.product(
             *(
                 form_spellings(c) + sorted(alternates_of[c] - set(form_spellings(c)))
@@ -1616,7 +1666,9 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ):
             pairs.pop(pair, None)
             change = body - widths[pair[0]][0] - widths[pair[1]][0]
-            if change:
+            if change < 0:
+                joined[pair] = (otl.buildValue({"XAdvance": change, "XPlacement": change}), None)
+            elif change:
                 joined[pair] = (otl.buildValue({"XAdvance": change}), None)
     seen.joined_pairs = len(joined)
     kerning = (pairs, singles, joined)
