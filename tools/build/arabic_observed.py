@@ -1473,7 +1473,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ]
         if lookups:
             gsub.append((tag, lookups))
-    alternates = alternate_lookup(font, glyph_ids, lookup_list, alternate_contexts, spellings, name_of)
+    alternates = alternate_lookup(font, lookup_list, alternate_contexts, spellings, name_of)
     if alternates is not None:
         calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
         if calt is None:
@@ -1975,18 +1975,19 @@ def borrowed_marks(font, noto, scale, drawn, components_of):
     return lookups, dict(counts)
 
 
-def alternate_lookup(font, glyph_ids, lookup_list, contexts, spellings, name_of):
+def alternate_lookup(font, lookup_list, contexts, spellings, name_of):
     """The lookup of the contextual alternates, a chained context substitution with a glyph before
     and after: for each Office glyph and its alternate, the contexts {(glyph before, glyph after)}
-    of `contexts`, grouped by the glyph after (glyphs by `glyph_ids`), each group a rule that applies a single
+    of `contexts`, grouped by the glyph after, each group a rule that applies a single
     substitution of the glyph's spellings by the alternate's draft glyph, marks skipped; None
     without one. Each single substitution goes to the end of `lookup_list`, before the chained
-    lookup. A context at the start or the end of a run has no rule: a rule without a glyph before
+    lookup. The font's glyph order is set first: the builder compiles its subtables to choose
+    their format. A context at the start or the end of a run has no rule: a rule without a glyph before
     or after would also apply where one stands."""
     if not contexts:
         return None
+    font.setGlyphOrder(font.glyphOrder)
     builder = otl.ChainContextSubstBuilder(font, None)
-    builder.glyphMap = glyph_ids
     builder.lookupflag = IGNORE_MARKS
     for (glyph, alternate), pairs in sorted(contexts.items()):
         lookup_list.Lookup.append(
