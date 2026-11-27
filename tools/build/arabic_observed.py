@@ -969,12 +969,27 @@ def observed(office_path, codes, nominal, pool=None):
     return seen
 
 
+def arabic_codes(office_path, office):
+    """The Arabic code points of the Office face `office` that the step draws: those that HarfBuzz
+    shapes alone to a glyph of their own, not the characters that it hides by giving them the
+    face's space glyph without advance (default ignorable ones, such as the Arabic letter mark)."""
+    cmap = office.getBestCmap()
+    shape = Shaper(office_path)
+    hidden = [(office.getGlyphID(cmap[0x20]), 0)] if 0x20 in cmap else []
+    return sorted(
+        code
+        for code in cmap
+        if arabic_ranges.arabic(code)
+        and [(glyph[0], glyph[2]) for glyph in shape([code])] != hidden
+    )
+
+
 def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=False):
     font = TTFont(path)
     office = TTFont(office_path)
     office_order = office.getGlyphOrder()
-    codes = sorted(code for code in office.getBestCmap() if arabic_ranges.arabic(code))
     office_cmap = office.getBestCmap()
+    codes = arabic_codes(office_path, office)
     started = time.monotonic()
     seen = observed(
         office_path, codes, {code: office.getGlyphID(office_cmap[code]) for code in codes}, pool
@@ -1407,10 +1422,12 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     for code in codes:
         if code not in cmap_names and office.getGlyphID(office_cmap[code]) in name_of:
             cmap_names[code] = name_of[office.getGlyphID(office_cmap[code])]
+    # A character that the step leaves out because HarfBuzz hides it keeps the draft's glyph.
     for table in font["cmap"].tables:
         if table.isUnicode():
             for code in [code for code in table.cmap if arabic_ranges.arabic(code)]:
-                del table.cmap[code]
+                if code in codes or code not in office_cmap:
+                    del table.cmap[code]
             for code, name in cmap_names.items():
                 if code <= 0xFFFF or table.format in (12, 13):
                     table.cmap[code] = name
