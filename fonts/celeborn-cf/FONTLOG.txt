@@ -9,8 +9,8 @@ Basic font information
 Celeborn CF is an open font that tracks the layout of Calibri: each glyph's advance, the line
 values and the kerning that a layout reads are Calibri's, and the outlines are its own. Its Latin,
 Cyrillic and Greek come from Carlito, with the glyphs that Carlito lacks from Lato and Noto Sans;
-its Hebrew comes from Arimo. It draws no Arabic yet. Each borrowed font is drawn at one size for
-each style. Each glyph keeps its base's outline and moves only sideways. The characters of
+its Hebrew comes from Arimo, and its Arabic follows Calibri's places with Mirza's outlines.
+Each borrowed font is drawn at one size for each style. Each glyph keeps its base's outline and moves only sideways. The characters of
 Calibri that no base draws yet stay unmapped, so that a program draws them with another font,
 and its description lists them with the reasons. It is licensed under the SIL Open Font License
 1.1 (OFL.txt).
@@ -18,6 +18,7 @@ and its description lists them with the reasons. It is licensed under the SIL Op
 ChangeLog
 ---------
 
+2026-11-28 Arabic from Mirza, at Calibri's places and advances.
 2026-11-27 Hebrew from Arimo, and Calibri's spaces mapped; the Arabic waits for a faster build.
 2026-11-27 The first draft: the Latin, Cyrillic and Greek.
 
@@ -41,3 +42,12 @@ D: Noto Sans, the other Latin, Cyrillic and Greek (notofonts/latin-greek-cyrilli
 
 N: Steve Matteson
 D: Arimo, the Hebrew (googlefonts/arimo), made by Monotype Imaging Inc.
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts, ofl/mirza)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering
