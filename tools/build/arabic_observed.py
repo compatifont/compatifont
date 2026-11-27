@@ -1553,32 +1553,45 @@ def position_lookup(subtables, flags=0):
     return otl.buildLookup(subtables, flags, table="GPOS", extension=True)
 
 
+def signed_digits(value):
+    """The signed binary digits of `value`, lowest first, each -1, 0 or 1, no two neighbours both
+    other than 0 (its non-adjacent form): the sum of each digit times 2 to its place is `value`."""
+    digits = []
+    while value:
+        digit = 2 - value % 4 if value % 2 else 0
+        digits.append(digit)
+        value = (value - digit) // 2
+    return digits
+
+
+def move_steps(move):
+    """The steps whose sum is the move (x, y): each (axis, amount), an amount a power of 2 or its
+    negative, by the signed binary digits of x and of y."""
+    return [
+        (axis, digit * 2**place)
+        for axis, value in zip(("XPlacement", "YPlacement"), move, strict=True)
+        for place, digit in enumerate(signed_digits(value))
+        if digit
+    ]
+
+
 def move_lookups(table, moved_marks, glyph_map):
     """Appends to the `LookupList` of `table` the single positionings that move the marks of
-    `moved_marks` {sequence: {index: (x, y)}} and returns the index of the lookup of each
-    (glyph, move): the k-th lookup holds the k-th of each glyph's moves in their order, so that
-    there are as many lookups as one glyph has moves at most, not one for each move."""
-    moves_of = collections.defaultdict(set)
-    for sequence, moved in moved_marks.items():
-        for index, move in moved.items():
-            moves_of[sequence[index]].add(move)
-    layers = collections.defaultdict(dict)
-    for glyph, moves in moves_of.items():
-        for layer, move in enumerate(sorted(moves)):
-            layers[layer][glyph] = move
+    `moved_marks` {sequence: {index: (x, y)}} and returns the indices of the lookups of each
+    move: one lookup for each step of `move_steps` that a move takes, which moves every moved
+    mark by that step, so that a move is the sum of its steps' lookups, as HarfBuzz adds the
+    offsets of each lookup that it applies. Their count is at most four per bit of the largest
+    move, however many moves the marks have."""
+    moves = {move for moved in moved_marks.values() for move in moved.values()}
+    glyphs = {sequence[index] for sequence, moved in moved_marks.items() for index in moved}
     lookup_of = {}
-    for layer in sorted(layers):
-        values = {
-            glyph: otl.buildValue({"XPlacement": x, "YPlacement": y})
-            for glyph, (x, y) in layers[layer].items()
-        }
-        table.LookupList.Lookup.append(
-            position_lookup([otl.buildSinglePosSubtable(values, glyph_map)])
-        )
-        for glyph, move in layers[layer].items():
-            lookup_of[(glyph, move)] = len(table.LookupList.Lookup) - 1
+    for axis, amount in sorted({step for move in moves for step in move_steps(move)}):
+        value = otl.buildValue({axis: amount})
+        subtable = otl.buildSinglePosSubtable(dict.fromkeys(glyphs, value), glyph_map)
+        table.LookupList.Lookup.append(position_lookup([subtable]))
+        lookup_of[(axis, amount)] = len(table.LookupList.Lookup) - 1
     table.LookupList.LookupCount = len(table.LookupList.Lookup)
-    return lookup_of
+    return {move: [lookup_of[step] for step in move_steps(move)] for move in moves}
 
 
 def set_gpos(
@@ -1658,11 +1671,11 @@ def set_gpos(
         stacking.extension = True
         features.append(("mkmk", [stacking.build()]))
     if moved_marks:
-        lookup_of = move_lookups(table, moved_marks, glyph_map)
+        lookups_of = move_lookups(table, moved_marks, glyph_map)
         records = collections.defaultdict(list)
         for sequence, moved in moved_marks.items():
             records[sequence] += [
-                (index, lookup_of[(sequence[index], move)]) for index, move in moved.items()
+                (index, lookup) for index, move in moved.items() for lookup in lookups_of[move]
             ]
         table.LookupList.LookupCount = len(table.LookupList.Lookup)
         rules = [
