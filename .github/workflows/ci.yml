@@ -48,3 +48,25 @@ jobs:
         run: slophammer-rs unsafe .
       - name: Slophammer
         run: slophammer-rs check .
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Sync
+        run: uv sync --frozen
+      - name: Format
+        run: uv run ruff format --check tools
+      - name: Lint
+        run: uv run ruff check tools
+      - name: Types
+        run: uv run ty check
+      - name: Test
+        run: uv run pytest --cov=tools --cov-fail-under=85
+      - name: Audit
+        run: uv audit
+      - name: Slophammer Python DRY
+        run: uvx slophammer-py@$SLOPHAMMER_VERSION dry .
+      - name: Slophammer Python
+        run: uvx slophammer-py@$SLOPHAMMER_VERSION check .

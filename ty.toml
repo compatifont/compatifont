@@ -1,0 +1,20 @@
+# ty configured to the contract of slophammer-py's py.types-strict-required.
+
+[environment]
+# The tools import each other from their folder, beside the repository's folder `fonts`.
+root = ["tools"]
+
+[src]
+include = ["tools/fonts.py", "tools/tests"]
+
+[terminal]
+error-on-warning = true
+
+[analysis]
+respect-type-ignore-comments = false
+
+[rules]
+missing-type-argument = "error"
+possibly-missing-attribute = "error"
+possibly-unresolved-reference = "error"
+possibly-missing-import = "error"

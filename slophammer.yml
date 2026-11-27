@@ -27,3 +27,30 @@ rust:
     - from: crates/compatifont-cli
       allow:
         - crates/compatifont
+python:
+  coverage:
+    threshold: 85
+    paths:
+      - tools
+    exclude:
+      - pattern: "tools/build/**"
+        reason: build scripts moved from F-Office; each joins the checks in the change that edits it, the rest one group at a time
+      - pattern: "tools/sources/**"
+        reason: download scripts of the bases moved from F-Office; they join the checks one group at a time
+  complexity:
+    max: 8
+  dry:
+    max_findings: 0
+    paths:
+      - tools
+    exclude:
+      - pattern: "tools/build/**"
+        reason: build scripts moved from F-Office; each joins the checks in the change that edits it, the rest one group at a time
+      - pattern: "tools/sources/**"
+        reason: download scripts of the bases moved from F-Office; they join the checks one group at a time
+    copied_blocks:
+      enabled: true
+      min_tokens: 100
+  mutation:
+    enabled: false
+  dependency_boundaries: []

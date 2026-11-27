@@ -1,0 +1,51 @@
+# The Python tools of the open fonts. The font build itself runs on the pinned packages of
+# tools/requirements.txt (tools/fonts.py); this project holds the checks of the tools.
+[project]
+name = "compatifont-tools"
+version = "0.1.0"
+description = "The build and checks of Compatifont's open fonts."
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "ty==0.0.112",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+src = ["tools"]
+# The build scripts moved from F-Office join the checks one group at a time.
+extend-exclude = ["tools/build", "tools/sources"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C90", "ANN", "RUF", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+"tools/tests/**" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tools/tests"]
+pythonpath = ["tools"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["tools"]
+omit = ["tools/build/*", "tools/sources/*", "tools/tests/*"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

@@ -91,10 +91,21 @@ cargo llvm-cov --workspace --fail-under-lines 85
 cargo audit
 cargo run --quiet --bin compatifont -- validate .
 slophammer-rs check .
+uv run ruff format --check tools
+uv run ruff check tools
+uv run ty check
+uv run pytest --cov=tools --cov-fail-under=85
+uv audit
+uvx slophammer-py@0.6.0 dry .
+uvx slophammer-py@0.6.0 check .
 ```
 
-- CI runs the same commands, with `slophammer-rs` pinned to the version in
-  `.github/workflows/ci.yml`. Change that pin and the local tool together.
+- CI runs the same commands, with `slophammer-rs` and `slophammer-py` pinned to the version in
+  `.github/workflows/ci.yml`. Change that pin and the local tools together.
+- The Python checks cover the tools outside `tools/build` and `tools/sources`, the build scripts
+  that moved from F-Office. A change that edits a moved file brings it under the checks (out of
+  the excludes of `pyproject.toml`, `ty.toml` and `slophammer.yml`); the rest join one group at a
+  time.
 - Mutation tests are off: `slophammer.yml` keeps `mutation.enabled: false`. Do not add
   cargo-mutants to CI or run it.
 - After a change to a description, run `compatifont verify fonts/<file>.toml <folder of its
