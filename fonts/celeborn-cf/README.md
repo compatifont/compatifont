@@ -20,11 +20,13 @@ Celeborn CF is drawn from:
 - Noto Sans, designed by the Monotype Design Team and made by Monotype Imaging Inc.
   (notofonts/latin-greek-cyrillic), for the other Latin, Cyrillic and Greek;
 - Arimo, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/arimo), for
-  the Hebrew.
+  the Hebrew;
+- Mirza, with Arabic design by Kourosh Beigpour, Latin design by Eduardo Tunni and engineering by
+  Lasse Fister (google/fonts, ofl/mirza), for the Arabic.
 
 Each borrowed font is drawn at one size for each style, so that its letters stand as tall as
-Calibri's. Celeborn CF draws no Arabic yet: its description lists Calibri's Arabic as not
-covered, with the reason. Celeborn CF uses none of its bases' reserved font names. [`FONTLOG.txt`](FONTLOG.txt)
+Calibri's. The Arabic keeps Mirza's outlines at Calibri's places and advances. Celeborn CF uses
+none of its bases' reserved font names. [`FONTLOG.txt`](FONTLOG.txt)
 tells what this repository changed in them.
 
 ## Use
