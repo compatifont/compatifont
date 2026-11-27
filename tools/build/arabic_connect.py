@@ -1,5 +1,5 @@
 """How well candidate faces for the Arabic of the open fonts connect when they are laid out with the
-Office face's numbers, as F-Office would draw a draft built on them.
+Office face's numbers, as a layout engine would draw a draft built on them.
 
 Each line of PLAIN (text without marks) and VOWELLED (text with harakat), both written for this, is
 shaped with HarfBuzz in OFFICE, which gives each glyph's place, advance and mark offset. The

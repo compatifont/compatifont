@@ -1,8 +1,8 @@
 """own_ltsh.py measure XTASK DATA SOURCE FACE | OUT DATA FACE...: gives each open-font draft an
-`LTSH` table of its own, from F-Office's hinter on the draft, kept as data so that a build needs no
-layout engine.
+`LTSH` table of its own, from the hinter of the layout engine XTASK on the draft, kept as data so
+that a build needs no layout engine.
 
-F-Office takes a glyph's advance as linear when the face has a font or control program, its
+A Windows-like layout engine takes a glyph's advance as linear when the face has a font or control program, its
 `head` flags say that the instructions may alter advances (bit 4), and its `LTSH` table gives the
 glyph a threshold at or below the size; a face whose instructions sit in its glyphs only, as the
 drafts' deltas do, has its advances hinted at every size. For each FACE this makes a copy whose
@@ -39,7 +39,7 @@ PLACE = re.compile(r"^\tU\+([0-9A-F]+) at (\d+) px\t")
 
 
 def with_control_program(face):
-    """`face` with a control program that does nothing, so that F-Office reads its flags."""
+    """`face` with a control program that does nothing, so that the engine reads its flags."""
     if "prep" not in face and "fpgm" not in face:
         program = newTable("prep")
         program.program = ttProgram.Program()

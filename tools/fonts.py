@@ -8,9 +8,9 @@ went in, and puts a build into the fonts' crates.
   the record `drafts/N/BUILD.toml` names each input by its Git object at `HEAD` (the tree of a
   folder, the blob of a file), which a squash or a rebase keeps.
 - `measure FONT... --office DIR --xtask XTASK --source TEXT [--epoch SECONDS]` measures the
-  device data of each font again with the layout engine XTASK (F-Office's command, whose commit
-  TEXT names) into `recipes/<font>/device/`: the advance deltas, the largest size of each hinted
-  advance and the device widths of `hdmx`. A build reads them and needs no layout engine. The
+  device data of each font again with the outside layout engine XTASK (TEXT names the engine
+  and its version) into `recipes/<font>/device/`: the advance deltas, the largest size of each
+  hinted advance and the device widths of `hdmx`. A build reads them and needs no layout engine. The
   data name the SHA-256 of the faces that they measured, whose `head` dates come from the time
   SECONDS (by default 0), so a build reads them only with the same `--epoch`.
 - `check --draft N --office DIR` takes the inputs of draft N's record out of Git, builds them

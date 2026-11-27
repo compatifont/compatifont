@@ -6,7 +6,7 @@ in the middle (between two) and last (after one), and lam with each alef alone a
 Office face and in Noto Naskh Arabic (NOTO, Regular, or Bold for the bold faces). Where the Office
 face gives the character's cluster one glyph, the draft gets one glyph for each distinct glyph of
 the Office face, shared as the Office face shares it by letters, forms and presentation forms, so
-that F-Office's PDF, which records one text per glyph, records the same text: Noto's glyphs of the
+that a PDF that records one text per glyph records the same text: Noto's glyphs of the
 first cluster that the Office face draws with it (a letter, its dots and its other parts) drawn
 into one simple glyph at their shaped places, its letter on the baseline, stretched to the Office
 face's advance of the cluster. Marks (category Mn) keep Noto's own outline with no advance. The

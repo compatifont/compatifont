@@ -5,8 +5,8 @@ faces of the base, each with the advances, line values and kerning of the matchi
 target's Office font, Arial or Times New Roman.
 Draft 1 of Arimo CF is built from Arimo 1.33 (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and draft 1 of Tinos CF from Tinos 1.34 (`--base
-tinos`: Tinos-{Regular,...}.ttf), whose hinting programs go, so that the deltas of `cargo xtask
-advance-deltas` alone give their device widths. Arimo CF takes Arial's values, Tinos CF Times New
+tinos`: Tinos-{Regular,...}.ttf), whose hinting programs go, so that the deltas of `advance_deltas.py`
+alone give their device widths. Arimo CF takes Arial's values, Tinos CF Times New
 Roman's. OFFICE_DIR holds the Office font's faces, which the script
 finds by their PostScript names (ArialMT, Arial-BoldMT, Arial-ItalicMT, Arial-BoldItalicMT;
 TimesNewRomanPSMT, TimesNewRomanPS-BoldMT, TimesNewRomanPS-ItalicMT,
@@ -17,7 +17,7 @@ TimesNewRomanPS-BoldItalicMT) and only reads. For each face:
 - each glyph of a character that the Office font maps takes its advance for it, its outline moved by
   half the change so that its side bearings share it, a composite glyph's components moved by
   the difference of the two halves;
-- every value of `hhea`, `OS/2`, `post` and `head` that F-Office reads takes the Office font's:
+- every value of `hhea`, `OS/2`, `post` and `head` that a layout engine reads takes the Office font's:
   the line values, the average width, the weight class, `fsSelection`, the x-height and cap height,
   the strikeout, the subscript and superscript sizes and offsets, PANOSE, the first code page
   range, the underline and `macStyle`;
@@ -27,15 +27,14 @@ TimesNewRomanPS-BoldItalicMT) and only reads. For each face:
 - the kerning becomes the Office font's `kern` table pairs whose two characters the face maps,
   as a `kern` table and as the `kern` feature of a new `GPOS` (the base's `GPOS` goes);
 - with --fill, every composite glyph becomes a simple glyph (so that each glyph can hold a
-  program, `cargo xtask advance-deltas`), and each character that the Office font maps and the
+  program, `advance_deltas.py`), and each character that the Office font maps and the
   base does not gets an empty glyph with the Office font's advance, so that the face lays out with its width before it has a shape;
 - the names become the family `Arimo CF` (`Tinos CF` for Tinos), with the full name `Arimo CF draft 1`
   (`Tinos CF draft 1`) and the style, and the PostScript name `ArimoCFDraft1-STYLE`
   (`TinosCFDraft1-STYLE`); with
-  --as-office the Office font's family and PostScript names, for a drawing of F-Office in its
-  place, which takes only a face that the target's font listing names, and its version string,
-  so that F-Office counts the copy as the target's own face and reads the device widths of its
-  program, as it does for no other face; the copyright, the license and every other name stay
+  --as-office the Office font's family and PostScript names and its version string, for the
+  measuring steps, whose layout engine reads the device widths of the program of a face only
+  when it counts the face as the Office font's own; the copyright, the license and every other name stay
   the base's.
 
 --draft N gives the draft's number in its names (by default 1).
@@ -194,7 +193,7 @@ def fill(font, office):
 
 
 def set_face_values(font, office):
-    """the Office font's values of every field of `hhea`, `OS/2`, `post` and `head` that F-Office reads."""
+    """the Office font's values of every field of `hhea`, `OS/2`, `post` and `head` that a layout engine reads."""
     for table, fields in FACE_VALUES.items():
         for field in fields:
             setattr(font[table], field, getattr(office[table], field))

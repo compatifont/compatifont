@@ -2,9 +2,9 @@
 that give an open font's draft the device widths of its Office face, kept as data so that a build
 needs no layout engine.
 
-`measure` runs `XTASK advance-deltas FACE OFFICE_FACE` (F-Office's command, which writes the face
-with a delta on the advance point of each glyph at each size where its device width in F-Office's
-interpreter differs from the Office face's), with OFFICE_FACE the face of the same family and
+`measure` runs `XTASK advance-deltas FACE OFFICE_FACE` (the command of an outside layout engine,
+which writes the face with a delta on the advance point of each glyph at each size where its
+device width in the engine's TrueType interpreter differs from the Office face's), with OFFICE_FACE the face of the same family and
 style in OFFICE, reads back from each glyph's program the instructions that it appended, and
 writes DATA: a header with the SHA-256 of FACE and SOURCE (the commit of the layout engine that
 measured them), then one line per delta, `U+XXXX<TAB>size<TAB>pixels`, by character, as the

@@ -103,7 +103,7 @@ uvx slophammer-py@0.6.0 check .
 - CI runs the same commands, with `slophammer-rs` and `slophammer-py` pinned to the version in
   `.github/workflows/ci.yml`. Change that pin and the local tools together.
 - The Python checks cover the tools outside `tools/build` and `tools/sources`, the build scripts
-  that moved from F-Office. A change that edits a moved file brings it under the checks (out of
+  that moved here from another repository. A change that edits a moved file brings it under the checks (out of
   the excludes of `pyproject.toml`, `ty.toml` and `slophammer.yml`); the rest join one group at a
   time.
 - Mutation tests are off: `slophammer.yml` keeps `mutation.enabled: false`. Do not add

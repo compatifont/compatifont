@@ -78,7 +78,7 @@ def table_bytes(heights):
 
 def ansi_group(table):
     """{pixels per em: (yMax, yMin)} of the first group of a `VDMX` table for Windows ANSI
-    whose ratio record takes in square pixels, as F-Office reads it, or {}."""
+    whose ratio record takes in square pixels, as a Windows-like layout engine reads it, or {}."""
     ratios = struct.unpack_from(">H", table, 4)[0]
     for index in range(ratios):
         char_set, x, first, last = table[6 + 4 * index:10 + 4 * index]

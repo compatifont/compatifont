@@ -44,9 +44,9 @@ python:
       - tools
     exclude:
       - pattern: "tools/build/**"
-        reason: build scripts moved from F-Office; each joins the checks in the change that edits it, the rest one group at a time
+        reason: build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time
       - pattern: "tools/sources/**"
-        reason: download scripts of the bases moved from F-Office; they join the checks one group at a time
+        reason: download scripts of the bases moved here from another repository; they join the checks one group at a time
   complexity:
     max: 8
   dry:
@@ -55,9 +55,9 @@ python:
       - tools
     exclude:
       - pattern: "tools/build/**"
-        reason: build scripts moved from F-Office; each joins the checks in the change that edits it, the rest one group at a time
+        reason: build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time
       - pattern: "tools/sources/**"
-        reason: download scripts of the bases moved from F-Office; they join the checks one group at a time
+        reason: download scripts of the bases moved here from another repository; they join the checks one group at a time
     copied_blocks:
       enabled: true
       min_tokens: 100

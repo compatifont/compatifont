@@ -1,4 +1,4 @@
-# The free fonts of step 1 of F-Office's face match plan: each font that is said to match an
+# The free fonts of step 1 of the face match survey: each font that is said to match an
 # Office font, or that is a base candidate of an open font, from its publisher's release.
 # `tools/sources/open_fonts.py fetch` downloads each release into a new empty folder of its own
 # and checks each SHA-256 value; `verify` downloads every address again.

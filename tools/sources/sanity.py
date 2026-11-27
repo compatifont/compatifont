@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compares an Office font with a free font, by character, and prints counts and gaps only.
 
-Step 2 of the face match plan of F-Office: the first comparison,
-before the Rust tool, and later its independent check. It reads both faces with fontTools and
+Step 2 of the face match survey: the first comparison, before the layout engine's own
+`face-match` command, and later its independent check. It reads both faces with fontTools and
 compares, by Unicode character:
 
 - the characters that each face maps (its best `cmap` subtable);
@@ -10,9 +10,9 @@ compares, by Unicode character:
   code page 1252, the characters of a Latin document;
 - the bounding box of each such character's glyph (`glyf` header, or the outline's bounds for
   CFF); with `--placed-boxes`, the box of the glyph's points (off-curve points too, components
-  placed), moved by the `hmtx` left side bearing less the header's least x, as F-Office's font
-  reader places an outline;
-- the pair kerning that F-Office's font reader takes: the `kern` feature of `GPOS` for the
+  placed), moved by the `hmtx` left side bearing less the header's least x, as a layout engine
+  that draws by the glyphs' points places an outline;
+- the pair kerning that a layout engine of OpenType takes: the `kern` feature of `GPOS` for the
   default language of the Latin script, or else of the default script, where the first subtable
   of a lookup that covers a pair gives its value; otherwise the horizontal format 0 subtables of
   the `kern` table. Pairs are compared when both characters are mapped by both faces;
@@ -35,7 +35,7 @@ of the manifest `tools/sources/open-fonts.toml` that names an Office font: the f
 `tables` prints the Markdown tables of its output, one for each Office family, with the gaps
 in the Office font's units. `header-boxes` counts, for each TrueType face, the mapped
 characters whose glyph header box is not the box of the glyph's points (off-curve points too,
-components placed), which F-Office's layout takes as a glyph's ink, and names them.
+components placed), which a layout engine that draws by the points takes as a glyph's ink, and names them.
 Run it with `uv run --offline --with fonttools python -I -B`.
 """
 
@@ -119,7 +119,7 @@ def boxes(font, cmap):
 
 
 def placed_boxes(font, cmap):
-    """The box of each character's glyph as F-Office's font reader places it: the box of its
+    """The box of each character's glyph as a layout engine that draws by the points places it: the box of its
     points, moved by the left side bearing less the header's least x; None without an outline.
     A face without TrueType outlines keeps the outline's bounds."""
     if 'glyf' not in font:
@@ -218,7 +218,7 @@ def lookup_pairs(subtables, glyphs):
 
 def kerning(font, cmap):
     """`({(left, right): value}, source)`: the nonzero pair kerning by character, from the
-    source that F-Office's font reader takes."""
+    source that a layout engine of OpenType takes."""
     by_glyph = {}
     for character, name in cmap.items():
         by_glyph.setdefault(name, []).append(character)

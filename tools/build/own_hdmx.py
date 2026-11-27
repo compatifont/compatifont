@@ -1,6 +1,6 @@
 """own_hdmx.py measure XTASK DATA SOURCE OFFICE FACE [--office-widths] | OUT DATA OFFICE
 [--office-widths] FACE...: gives each open-font draft an `hdmx` table of its own: the device
-widths that F-Office's interpreter gives the draft's own glyphs (`XTASK device-widths`), at the
+widths that the TrueType interpreter of the layout engine XTASK gives the draft's own glyphs (`XTASK device-widths`), at the
 sizes that the Office face's `hdmx` lists, kept as data so that a build needs no layout engine.
 
 `measure` writes DATA: a header with the SHA-256 of FACE and SOURCE, the commit of the layout
@@ -16,10 +16,9 @@ draft's table and the Office face's give the same width, by count only. No width
 Office face.
 
 With --office-widths, each glyph that a character maps in both faces takes instead the Office
-face's width for that character as a metric, as the drafts take its advances (the plan's hand-over
-list, "hinted widths at every size"): F-Office's interpreter itself gives the Office faces' own
-`hdmx` widths at only about 94 % of their places, so no table of F-Office's widths can equal
-them. The widths are read from OFFICE when it runs and written into the draft in the scratch
+face's width for that character as a metric, as the drafts take its advances: the engine's
+interpreter itself gives the Office faces' own `hdmx` widths at only about 94 % of their places,
+so no table of the engine's widths can equal them. The widths are read from OFFICE when it runs and written into the draft in the scratch
 folder only, never committed. A width above 255, which `hdmx` cannot hold, is written as 255.
 
 `uv run -q --with fonttools --with freetype-py python3 -I -B tools/build/own_hdmx.py measure XTASK DATA SOURCE OFFICE FACE [--office-widths]`
@@ -37,7 +36,7 @@ import own_vdmx  # noqa: E402
 
 
 def device_widths(xtask, path, sizes):
-    """{(glyph id, size): width in dots} that F-Office's interpreter gives the face at `path`."""
+    """{(glyph id, size): width in dots} that the engine's interpreter gives the face at `path`."""
     result = subprocess.run(
         [xtask, "device-widths", path, "--ppem", ",".join(map(str, sizes))],
         capture_output=True,

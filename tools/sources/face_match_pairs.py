@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Runs `cargo xtask face-match` on each free font of the manifest against its Office font.
+"""Runs `XTASK face-match` on each free font of the manifest against its Office font.
 
-Step 4 of the face match plan of F-Office: the Rust tool on the
+Step 4 of the face match survey: the layout engine's command on the
 pairs that `sanity.py` compared in step 2, a check that both give the same counts in the kinds
 that both read, and the tables of the kinds that only the tool reads (the hinted widths, the
 `VDMX` heights, the ligatures, the other forms, the math values, the shaped glyphs, the `kern`

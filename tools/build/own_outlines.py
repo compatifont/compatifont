@@ -7,7 +7,7 @@ STYLE Regular, Bold, Italic or BoldItalic) gets the base's outline again (compon
 and each glyph of a character outside the Arabic that the face, the base and the Office face map
 and whose Office glyph has an outline is moved so that its left edge is the Office glyph's left
 side bearing; a composite keeps its parts' places against each other. A glyph whose new outline
-is the one that it had keeps its program; another loses it, so that `cargo xtask advance-deltas` gives it its deltas
+is the one that it had keeps its program; another loses it, so that `advance_deltas.py` gives it its deltas
 again. Writes each face to OUT under its own file name and prints per face the counts of the
 glyphs moved and changed.
 

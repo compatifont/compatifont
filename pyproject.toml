@@ -21,7 +21,7 @@ package = false
 [tool.ruff]
 line-length = 100
 src = ["tools"]
-# The build scripts moved from F-Office join the checks one group at a time.
+# The build scripts that moved here from another repository join the checks one group at a time.
 extend-exclude = ["tools/build", "tools/sources"]
 
 [tool.ruff.lint]

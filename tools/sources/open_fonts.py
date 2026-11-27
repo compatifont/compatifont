@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads the free fonts that the manifest `open-fonts.toml` lists, and checks them.
 
-Step 1 of the face match plan of F-Office. Each release of the
+Step 1 of the face match survey. Each release of the
 manifest goes into a new empty folder of its own, `ROOT/<folder>`, outside every repository. A
 release is either one archive, from which only the files that the manifest names are taken, or
 single files at their own addresses. Every file is data: nothing in a download is run, and an
