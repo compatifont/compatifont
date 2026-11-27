@@ -113,6 +113,35 @@ def test_packs_the_rules_into_subtables_of_at_most_the_given_size() -> None:
     assert kept == rules
 
 
+def test_a_move_is_the_sum_of_its_steps_with_no_two_neighbouring_digits() -> None:
+    for value in range(-5000, 5001):
+        digits = arabic_observed.signed_digits(value)
+        assert sum(digit * 2**place for place, digit in enumerate(digits)) == value
+        assert all(not (a and b) for a, b in itertools.pairwise(digits))
+    steps = arabic_observed.move_steps((-7, 12))
+    assert sum(amount for axis, amount in steps if axis == "XPlacement") == -7
+    assert sum(amount for axis, amount in steps if axis == "YPlacement") == 12
+
+
+def test_moves_thousands_of_ways_with_a_few_lookups_that_still_pack() -> None:
+    font: Any = TTFont(MIRZA)
+    cmap = font.getBestCmap()
+    letter, mark = cmap[LETTERS[0]], cmap[MARKS[0]]
+    moves = {
+        (letter, mark, *[mark] * (index % 3)): {1: (index - 2000, 3 * index - 4500)}
+        for index in range(4000)
+    }
+    table = font["GPOS"].table
+    start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
+    arabic_observed.set_gpos(font, start, {}, {}, {}, {}, {}, (), moves)
+    assert len(table.LookupList.Lookup) - start[0] <= 4 * 14 + 1
+    with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
+        font.save(file.name)
+        assert len(TTFont(file.name)["GPOS"].table.LookupList.Lookup) == len(
+            table.LookupList.Lookup
+        )
+
+
 CODES = [0x0627, 0x0628, 0x062A, 0x0644, 0x0647, 0x064E, 0x064F, 0x0650, 0x0651, 0x0652]
 
 
