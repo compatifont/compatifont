@@ -18,7 +18,11 @@ def test_maps_each_office_family_to_its_open_family_from_the_recipes(tmp_path: P
 
 
 def test_reads_the_recipes_of_the_repository() -> None:
-    assert own_names.OWN == {"arial": "Arimo CF", "times new roman": "Tinos CF"}
+    assert own_names.OWN == {
+        "arial": "Arimo CF",
+        "calibri": "Celeborn",
+        "times new roman": "Tinos CF",
+    }
 
 
 def test_needs_a_face() -> None:

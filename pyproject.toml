@@ -26,7 +26,7 @@ src = ["tools", "tools/build"]
 # The build scripts that moved here from another repository join the checks one group at a time;
 # the prefixes leave out those that have joined (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py and own_vdmx.py).
 extend-exclude = [
-    "tools/build/a*", "tools/build/bu*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
+    "tools/build/a*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
     "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
     "tools/build/own_c*", "tools/build/own_h*", "tools/build/own_l*", "tools/build/own_o*",
     "tools/build/s*", "tools/build/v*", "tools/sources",
@@ -52,7 +52,7 @@ addopts = "-q"
 [tool.coverage.run]
 source = ["tools"]
 omit = [
-    "tools/build/a*", "tools/build/bu*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
+    "tools/build/a*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
     "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
     "tools/build/own_c*", "tools/build/own_h*", "tools/build/own_l*", "tools/build/own_o*",
     "tools/build/s*", "tools/build/v*", "tools/sources/*",

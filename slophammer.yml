@@ -44,9 +44,7 @@ python:
       - tools
     exclude:
       - pattern: "tools/build/a*"
-        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py and own_vdmx.py have joined, so the patterns are prefixes of the others)
-      - pattern: "tools/build/bu*"
-        reason: *moved
+        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py, own_vdmx.py, build.py and unmapped.py have joined, so the patterns are prefixes of the others)
       - pattern: "tools/build/c*"
         reason: *moved
       - pattern: "tools/build/d*"
@@ -85,8 +83,6 @@ python:
       - tools
     exclude:
       - pattern: "tools/build/a*"
-        reason: *moved
-      - pattern: "tools/build/bu*"
         reason: *moved
       - pattern: "tools/build/c*"
         reason: *moved

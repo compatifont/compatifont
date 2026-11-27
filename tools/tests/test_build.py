@@ -1,0 +1,363 @@
+import hashlib
+import os
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pytest
+from faces import face
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.DefaultTable import DefaultTable
+
+import build
+
+FACES = {0x41: (100, 900, 0, 1400)}
+FILES = {
+    "Regular": "office.ttf",
+    "Bold": "officeb.ttf",
+    "Italic": "officei.ttf",
+    "BoldItalic": "officez.ttf",
+}
+
+
+def office_faces(folder: Path, tables: tuple[str, ...]) -> dict[str, str]:
+    """The four Office faces of a test recipe in `folder`, version 6.27, with empty tables
+    `tables`."""
+    folder.mkdir(exist_ok=True)
+    for name in FILES.values():
+        path = face(folder / name, 2048, FACES)
+        font: Any = TTFont(path)
+        font["name"].setName("Version 6.27", 5, 3, 1, 0x409)
+        for tag in tables:
+            table: Any = DefaultTable(tag)
+            table.data = b"\0\0"
+            font[tag] = table
+        font.save(path)
+    return FILES
+
+
+def recipe(**extra: Any) -> dict[str, Any]:
+    found = {
+        "font": "Test CF",
+        "office": "Test",
+        "office_version": "6.27",
+        "base": {
+            "name": "Base",
+            "release": "base 1",
+            "folder": "bases/base",
+            "files": {"Base-Regular.ttf": ""},
+        },
+        "office_faces": FILES,
+    }
+    found.update(extra)
+    return found
+
+
+class Steps:
+    """A stand-in for `Build.run` that keeps each command and makes the step's output folder
+    with one face and a list of one row, as the step would."""
+
+    def __init__(self, root: Path) -> None:
+        self.root, self.commands = str(root), []
+
+    def __call__(self, *command: str) -> None:
+        self.commands.append(command)
+        for argument in command:
+            if argument.startswith(self.root) and not os.path.exists(argument):
+                os.makedirs(argument)
+                Path(argument, "Test-Regular.ttf").write_text("face")
+                for end in ("outlines", "borrowed", "hamza", "marks"):
+                    Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
+
+    def scripts(self) -> list[str]:
+        """Each command's script with its first argument when that is a mode."""
+        found = []
+        for command in self.commands:
+            script = os.path.basename(command[3]).removesuffix(".py")
+            mode = command[4] if command[4] in ("measure", "apply") else ""
+            found.append(f"{script} {mode}".strip())
+        return found
+
+
+def run(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tables: tuple[str, ...],
+    measure: tuple[str, str] | None = None,
+    **extra: Any,
+) -> tuple[list[str], list[str]]:
+    """The steps of one test recipe's build and the files that it writes."""
+    office = tmp_path / "office"
+    office_faces(office, tables)
+    work, out = tmp_path / "work", tmp_path / "out"
+    out.mkdir()
+    steps = Steps(work)
+    monkeypatch.setattr(build.Build, "run", steps)
+    inputs = build.Inputs(
+        {"base": "bases/base", "arabic": "bases/arabic", "Lato": "bases/lato"},
+        {style: (str(office / name), "Version 6.27", "") for style, name in FILES.items()},
+    )
+    written = build.build_font(
+        str(tmp_path / "recipes" / "test" / "recipe.toml"),
+        recipe(**extra),
+        inputs,
+        str(work),
+        str(out),
+        1,
+        measure,
+    )
+    return steps.scripts(), written
+
+
+DEVICE = ["advance_deltas apply", "own_ltsh", "own_hdmx", "own_vdmx"]
+FINISH = ["office_values", "own_names", "ink_overlap apply", "ink_overlap apply"]
+
+
+def test_builds_a_font_whose_office_faces_have_device_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, written = run(tmp_path, monkeypatch, ("LTSH", "hdmx", "VDMX"))
+    assert scripts == ["open_draft", "own_outlines", "own_cmap", *DEVICE, *FINISH]
+    assert written == ["Test-Regular.ttf"]
+
+
+def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    borrowed = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
+    }
+    scripts, written = run(
+        tmp_path,
+        monkeypatch,
+        (),
+        borrowed=[borrowed],
+        scripts=["arabic"],
+        arabic={"regular": "A-Regular.ttf", "bold": "A-Bold.ttf"},
+        missing="unmapped",
+        moves=["hamza-up", "marks"],
+    )
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "borrowed_glyphs",
+        "arabic_observed",
+        "own_cmap",
+        "unmapped",
+        "advance_deltas apply",
+        *FINISH,
+        "hamza_move",
+        "vowel_marks",
+    ]
+    assert written == [
+        "Test-Regular.ttf",
+        "outlines/Test-Regular.tsv",
+        "borrowed/Test-Regular.tsv",
+        "hamza/Test-Regular.tsv",
+        "marks/Test-Regular.tsv",
+    ]
+
+
+def test_gives_the_borrowed_fonts_their_files_and_factors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    borrowed = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
+    }
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    inputs = build.Inputs(
+        {"base": "b", "Lato": "bases/lato"},
+        {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
+    )
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"),
+        recipe(borrowed=[borrowed]),
+        inputs,
+        str(tmp_path / "work"),
+        1,
+        None,
+    )
+    Path(tmp_path / "last").mkdir()
+    Path(tmp_path / "last" / "Test-Bold.ttf").write_text("face")
+    build.borrowed(font, str(tmp_path / "last"))
+    assert steps.commands[0][5:] == (
+        font.office_of["Bold"],
+        str(tmp_path / "last" / "Test-Bold.ttf"),
+        "--font",
+        "Lato",
+        "bases/lato/Lato-{}.ttf",
+        "0.9,0.8,0.7,0.6",
+    )
+
+
+@pytest.mark.parametrize(
+    ("tables", "measured"),
+    [
+        (
+            ("LTSH", "hdmx", "VDMX"),
+            [
+                "advance_deltas measure",
+                "advance_deltas apply",
+                "own_ltsh measure",
+                "own_ltsh",
+                "own_hdmx measure",
+            ],
+        ),
+        (
+            ("LTSH",),
+            ["advance_deltas measure", "advance_deltas apply", "own_ltsh measure", "own_ltsh"],
+        ),
+        ((), ["advance_deltas measure", "advance_deltas apply"]),
+    ],
+)
+def test_measures_the_device_data_of_the_tables_that_the_office_faces_have(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tables: tuple[str, ...], measured: list[str]
+) -> None:
+    scripts, written = run(tmp_path, monkeypatch, tables, ("xtask", "abc"))
+    assert scripts == ["open_draft", "own_outlines", "own_cmap", *measured]
+    assert written == []
+
+
+def test_knows_the_style_of_a_face() -> None:
+    assert [build.style_of(f"F-{style}.ttf") for style in build.STYLES] == list(build.STYLES)
+
+
+def write_inputs(root: Path, extra: dict[str, Any]) -> dict[str, Any]:
+    """A recipe with its base and borrowed files under `root`, by their SHA-256."""
+    found = recipe(**extra)
+    for entry in [found["base"], *found.get("borrowed", [])]:
+        folder = root / entry["folder"]
+        folder.mkdir(parents=True)
+        for name in list(entry["files"]):
+            (folder / name).write_text(name)
+            entry["files"][name] = hashlib.sha256(name.encode()).hexdigest()
+    return found
+
+
+def test_checks_the_files_and_the_office_version(tmp_path: Path) -> None:
+    lato = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "files": {"Lato-Regular.ttf": ""},
+    }
+    found = write_inputs(tmp_path, {"borrowed": [lato]})
+    office_faces(tmp_path / "office", ())
+    inputs = build.checked(found, str(tmp_path), str(tmp_path / "office"))
+    assert inputs.folders == {
+        "base": str(tmp_path / "bases/base"),
+        "Lato": str(tmp_path / "bases/lato"),
+    }
+    assert inputs.office["Regular"][1] == "Version 6.27"
+    with pytest.raises(SystemExit, match="not 7"):
+        build.checked(dict(found, office_version="7"), str(tmp_path), str(tmp_path / "office"))
+    (tmp_path / "bases/lato/Lato-Regular.ttf").write_text("changed")
+    with pytest.raises(SystemExit, match=r"Lato-Regular\.ttf has SHA-256"):
+        build.checked(found, str(tmp_path), str(tmp_path / "office"))
+
+
+def test_builds_and_records_a_draft(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(build.importlib.metadata, "version", lambda _name: "1.0")
+    lato = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {"Lato-Regular.ttf": ""},
+        "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
+    }
+    found = write_inputs(tmp_path, {"borrowed": [lato]})
+    path = tmp_path / "recipe.toml"
+    path.write_text(toml(found))
+    office_faces(tmp_path / "office", ())
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    build.main(
+        [
+            str(tmp_path / "out"),
+            str(tmp_path / "work"),
+            str(tmp_path / "office"),
+            "7",
+            "bases=abc,recipes=def",
+            "fonts.py build",
+            str(path),
+        ]
+    )
+    with open(tmp_path / "out" / "BUILD.toml", "rb") as file:
+        record = tomllib.load(file)
+    assert record["inputs"] == {"bases": "abc", "recipes": "def"}
+    assert record["epoch"] == 7
+    assert record["fonts"][0]["borrowed"] == [{"release": "lato 1", "files": lato["files"]}]
+    assert record["fonts"][0]["base"]["release"] == "base 1"
+    assert record["fonts"][0]["office"]["Regular"]["version"] == "Version 6.27"
+    assert set(record["files"]) == {"Test-Regular.ttf", "borrowed/Test-Regular.tsv"}
+    sums = (tmp_path / "out" / "SHA256SUMS").read_text()
+    assert sums == f"{record['files']['Test-Regular.ttf']}  Test-Regular.ttf\n"
+    assert capsys.readouterr().out.splitlines()[-1].endswith("2 files and BUILD.toml")
+
+
+def test_measures_without_a_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    found = write_inputs(tmp_path, {})
+    path = tmp_path / "recipe.toml"
+    path.write_text(toml(found))
+    office_faces(tmp_path / "office", ())
+    monkeypatch.setattr(build.Build, "run", Steps(tmp_path / "work"))
+    build.main(
+        [
+            "--measure",
+            "xtask",
+            "abc",
+            str(tmp_path / "out"),
+            str(tmp_path / "work"),
+            str(tmp_path / "office"),
+            "7",
+            "bases=abc",
+            "fonts.py measure",
+            str(path),
+        ]
+    )
+    assert not (tmp_path / "out" / "BUILD.toml").exists()
+
+
+def test_needs_its_arguments() -> None:
+    with pytest.raises(SystemExit):
+        build.main(["out"])
+
+
+def test_runs_a_step_and_stops_at_a_failure(tmp_path: Path) -> None:
+    steps = build.Build(str(tmp_path), 1, str(tmp_path / "log"))
+    steps.run("true")
+    with pytest.raises(SystemExit, match="step failed"):
+        steps.run("false")
+    assert (tmp_path / "log").read_text() == "$ true\n$ false\n"
+
+
+def toml(value: dict[str, Any]) -> str:
+    """`value` as TOML, for the tables and lists of strings and numbers of a recipe."""
+
+    def inline(item: Any) -> str:
+        if isinstance(item, dict):
+            return (
+                "{ " + ", ".join(f'"{key}" = {inline(entry)}' for key, entry in item.items()) + " }"
+            )
+        if isinstance(item, list):
+            return "[" + ", ".join(inline(entry) for entry in item) + "]"
+        return f'"{item}"' if isinstance(item, str) else str(item)
+
+    return "".join(f"{key} = {inline(entry)}\n" for key, entry in value.items())
