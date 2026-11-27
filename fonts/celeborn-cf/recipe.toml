@@ -1,0 +1,61 @@
+# The recipe of Celeborn CF, the open font in the place of Calibri: what `python3 tools/fonts.py
+# build` makes it from. The build reads the Office faces from the Office font folder and records
+# them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
+# device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
+# Cyrillic and Greek from Carlito, Lato and Noto Sans and the Hebrew from Arimo at Calibri's
+# places (README.md). It has no Arabic yet: its Arabic step is too slow to build a face.
+
+font = "Celeborn CF"
+office = "Calibri"
+office_version = "6.27"
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Carlito"
+release = "google/fonts ofl/carlito 83c62e30d8"
+folder = "bases/carlito-83c62e30d8"
+license = "bases/carlito-83c62e30d8/OFL.txt"
+files = { "Carlito-Regular.ttf" = "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595", "Carlito-Bold.ttf" = "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db", "Carlito-Italic.ttf" = "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c", "Carlito-BoldItalic.ttf" = "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517" }
+
+# The fonts that give the glyphs that the base lacks, in order: each glyph comes from the first
+# that draws its character, scaled on both axes by the font's one factor for the style, the
+# median of Calibri's ink height over the font's (`tools/borrowed_scale.py`): Lato over the
+# characters that it shares with Calibri (most of its own are marks, whose height is their
+# design), Noto Sans over the characters that it gives.
+[[borrowed]]
+name = "Lato"
+release = "Lato2OFL 2.015"
+folder = "bases/lato-2.015"
+license = "bases/lato-2.015/OFL.txt"
+pattern = "Lato-{}.ttf"
+files = { "Lato-Regular.ttf" = "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780", "Lato-Bold.ttf" = "bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b", "Lato-Italic.ttf" = "8c863f833b12bc8486671d26e3a58b13b0f9eaff1d6b10398e7c107a9b7ee05a", "Lato-BoldItalic.ttf" = "e2f9244fdcd20840f2480f91370cea885bf99230c49d153199fa64853ad74b69" }
+factors = { Regular = 0.926, Bold = 0.927, Italic = 0.927, BoldItalic = 0.929 }
+
+[[borrowed]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
+factors = { Regular = 0.885, Bold = 0.881, Italic = 0.881, BoldItalic = 0.876 }
+
+[[borrowed]]
+name = "Arimo"
+release = "googlefonts/arimo 22e482e2ce"
+folder = "bases/arimo-22e482e2ce"
+license = "bases/arimo-22e482e2ce/OFL.txt"
+pattern = "Arimo-{}.ttf"
+files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
+factors = { Regular = 0.872, Bold = 0.875, Italic = 0.876, BoldItalic = 0.880 }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-calibri.ttf"
+Bold = "windows-calibrib.ttf"
+Italic = "windows-calibrii.ttf"
+BoldItalic = "windows-calibriz.ttf"

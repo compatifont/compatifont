@@ -31,6 +31,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Arimo CF",
         #[cfg(feature = "tinos-cf")]
         "Tinos CF",
+        #[cfg(feature = "celeborn-cf")]
+        "Celeborn CF",
     ];
     assert_eq!(families, expected);
 }

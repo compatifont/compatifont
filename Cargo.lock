@@ -165,6 +165,10 @@ name = "compatifont-arimo-cf"
 version = "0.1.0"
 
 [[package]]
+name = "compatifont-celeborn-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-cli"
 version = "0.1.0"
 dependencies = [
@@ -186,6 +190,7 @@ version = "0.1.0"
 dependencies = [
  "compatifont",
  "compatifont-arimo-cf",
+ "compatifont-celeborn-cf",
  "compatifont-tinos-cf",
  "sha2",
 ]

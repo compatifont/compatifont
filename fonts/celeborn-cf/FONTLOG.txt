@@ -1,0 +1,43 @@
+FONTLOG for Celeborn CF
+=======================
+
+This file tells the history of Celeborn CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Celeborn CF is an open font that tracks the layout of Calibri: each glyph's advance, the line
+values and the kerning that a layout reads are Calibri's, and the outlines are its own. Its Latin,
+Cyrillic and Greek come from Carlito, with the glyphs that Carlito lacks from Lato and Noto Sans;
+its Hebrew comes from Arimo. It draws no Arabic yet. Each borrowed font is drawn at one size for
+each style. Each glyph keeps its base's outline and moves only sideways. The characters of
+Calibri that no base draws yet stay unmapped, so that a program draws them with another font,
+and its description lists them with the reasons. It is licensed under the SIL Open Font License
+1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-27 Hebrew from Arimo, and Calibri's spaces mapped; the Arabic waits for a faster build.
+2026-11-27 The first draft: the Latin, Cyrillic and Greek.
+
+Acknowledgements
+----------------
+
+Celeborn CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Lukasz Dziedzic
+D: Carlito, the base of the Latin, Cyrillic and Greek (google/fonts, ofl/carlito), made by tyPoland Lukasz Dziedzic
+D: Lato, the combining marks and the letters and signs that Carlito lacks, made by tyPoland Lukasz Dziedzic
+
+N: Adam Twardoch
+D: Lato
+
+N: Botio Nikoltchev
+D: Lato
+
+N: Monotype Design Team
+D: Noto Sans, the other Latin, Cyrillic and Greek (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+
+N: Steve Matteson
+D: Arimo, the Hebrew (googlefonts/arimo), made by Monotype Imaging Inc.

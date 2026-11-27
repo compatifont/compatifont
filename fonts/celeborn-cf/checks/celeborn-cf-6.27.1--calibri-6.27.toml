@@ -1,0 +1,514 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Celeborn CF"
+version = "6.27.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "CelebornCF-Bold.ttf"
+sha256 = "1ac0b90fbfe6d2dbf350bdd44de7fa9b9b2e952461d65f284fe944c65ecff680"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "CelebornCF-BoldItalic.ttf"
+sha256 = "232120584cb28db3c19274a017371e130e870f0cbe627915facd2d36bde1d72b"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "CelebornCF-Italic.ttf"
+sha256 = "0719899baa412a4714291441a9f4893c30c8eaa01ffdab8d1eaff2dc0a801daf"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "CelebornCF-Regular.ttf"
+sha256 = "b816af86e147ccdfd3c6125e2b3d804d11f53a9c883d68d993e4889b7cae9443"
+
+[matched]
+family_name = "Calibri"
+version = "6.27"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-calibrib.ttf"
+sha256 = "0a8296747536ead27d5f48f67e911cc3b207742b3f704e66995251d12fd422e5"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "windows-calibriz.ttf"
+sha256 = "760539bfedbe24e7853ca8a621d9cb1f3de52036c116e81aae36b33c4ab60a7c"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "windows-calibrii.ttf"
+sha256 = "7f150e9eabe5db3e1b0f9469dca5c96176bc2fbb306dc9d48b7029dc69c52763"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-calibri.ttf"
+sha256 = "57e93ff143572bcc092c1f56202d43ddc07bb119aa104c6d7af163470fb551f6"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "Arab"
+reason = "the Arabic step does not yet build a face of Calibri in reasonable time; the Arabic follows in a later draft"
+
+[[not_covered]]
+characters = "U+064B-U+0655"
+reason = "Arabic marks, which come with the Arabic"
+
+[[not_covered]]
+characters = "U+0670"
+reason = "an Arabic mark, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+0605"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+060C"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+061B"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+061F"
+reason = "Arabic punctuation, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+0640"
+reason = "the Arabic tatweel, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+06DD"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+08E2"
+reason = "an Arabic number sign, which comes with the Arabic"
+
+[[not_covered]]
+characters = "U+FD3E-U+FD3F"
+reason = "Arabic ornate parentheses, which come with the Arabic"
+
+[[not_covered]]
+characters = "Armn"
+reason = "no base of this font draws Armenian yet; Noto Sans Armenian is to give it"
+
+[[not_covered]]
+characters = "Geor"
+reason = "no base of this font draws Georgian yet; Noto Sans Georgian is to give it"
+
+[[not_covered]]
+characters = "U+10FB"
+reason = "the Georgian paragraph separator, which comes with the Georgian"
+
+[[not_covered]]
+characters = "Lisu"
+reason = "no base of this font draws Lisu yet; Noto Sans Lisu is to give it"
+
+[[not_covered]]
+characters = "U+05EF"
+reason = "Arimo, the base of the Hebrew, lacks this character"
+
+[[not_covered]]
+characters = "U+10783"
+reason = "no base of this font draws this modifier letter"
+
+[[not_covered]]
+characters = "U+1078E"
+reason = "no base of this font draws this modifier letter"
+
+[[not_covered]]
+characters = "U+107A5"
+reason = "no base of this font draws this modifier letter"
+
+[[not_covered]]
+characters = "U+1DF00-U+1DF04"
+reason = "no base of this font draws these letters"
+
+[[not_covered]]
+characters = "U+20C0-U+20C1"
+reason = "no base of this font draws these currency signs"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 10908
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hebr = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 10908
+differing = 10261
+largest_difference = 422
+
+[items."glyf.xMin".scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 10908
+differing = 10146
+largest_difference = 1764
+
+[items."glyf.yMin".scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 10908
+differing = 10609
+largest_difference = 764
+
+[items."glyf.xMax".scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 10908
+differing = 10798
+largest_difference = 1658
+
+[items."glyf.yMax".scripts]
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 12
+differing = 0
+
+[items.kern]
+result = "differs"
+compared = 104587
+differing = 1144
+largest_difference = 167
+
+[items.kern.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 3079050
+differing = 0
+
+[items."GPOS.kern".scripts]
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hebr = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.italicAngle"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 4
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 2708
+compared = 13616
+differing = 2708
+
+[items.cmap.scripts]
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 1346
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 392
+
+[items.cmap.scripts.Geor]
+result = "subset"
+missing = 692
+
+[items.cmap.scripts.Hebr]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 32
+
+[items.cmap.scripts.Lisu]
+result = "subset"
+missing = 192
+
+[items.cmap.scripts.Zinh]
+result = "subset"
+missing = 24
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 26
+
+[items.GSUB]
+result = "differs"
+compared = 10808818
+differing = 5592051
+largest_difference = 1217
+
+[items.GSUB.scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 10808818
+differing = 6044070
+largest_difference = 1575
+
+[items.GPOS.scripts]
+Bopo = "equal"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0
