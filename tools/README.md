@@ -6,6 +6,8 @@ The build and the checks of the open fonts. Run them from the repository's root.
   an outside layout engine (`measure`), rebuilds a draft from its record and fails on any byte
   difference (`check`), puts a draft into the fonts' crates (`import`) and checks the crates'
   sizes (`size`): `python3 -I -B tools/fonts.py build arimo-cf tinos-cf --draft N --office DIR`.
+- `readme_table.py`: the README's table of what each font's maker or a known list claims and what
+  the checks measured, from `fonts/` and `checks/`: `python3 -I -B tools/readme_table.py`.
 - `table_compare.py`: whether two faces have the same tables byte for byte, `head` without its
   checksum adjustment and the tables of `--except` left out:
   `python3 -I -B tools/table_compare.py OLD NEW --except name`.

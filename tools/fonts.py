@@ -16,8 +16,9 @@ went in, and puts a build into the fonts' crates.
 - `check --draft N --office DIR` takes the inputs of draft N's record out of Git, builds them
   again with the record's time, and fails when a file of the draft, its record or its list of
   SHA-256 values differs by one byte or is missing or new.
-- `import --draft N` copies each font's faces of draft N into its crate's folder `fonts`, which
-  Git ignores, with `files.rs`, the list that the crate compiles in.
+- `import --draft N` copies each font's faces of draft N into its crate's folder `fonts`, with
+  `files.rs`, the list that the crate compiles in; the folder is committed, so that a build from
+  a pinned commit has the faces, and each later draft replaces it in a commit of its own.
 - `size` prints the size of each font crate and fails above the 10 MiB of crates.io.
 
 `python3 -I -B tools/fonts.py build|measure|check|import|size ...` from the repository's root.

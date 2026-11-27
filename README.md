@@ -44,6 +44,29 @@ Sans, for example, has the advance widths of Arial for Latin letters, but its He
 its Cyrillic widths differ. A font can also ship its own description beside its files, as
 `compatifont.toml`. The full format is in [docs/SPEC.md](docs/SPEC.md).
 
+What the makers or known lists claim, and what the checks measured against the fonts installed
+with Microsoft Windows and Office:
+
+| Font | Replaces | Claimed | Measured advance widths |
+|---|---|---|---|
+| Arimo CF 7.06.1 | Arial 7.06 | no claim | equal in all 12,634 places |
+| Caladea 1.001 | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
+| Caladea 1.001 | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
+| Carlito 1.104 | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
+| Liberation Mono 2.1.5 | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
+| Liberation Sans 2.1.5 | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
+| Liberation Serif 2.1.5 | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
+| Nimbus Sans Narrow 1.00 | Arial Narrow 2.40 | no claim | differ in 937 of 2,620 places: Cyrillic, Greek, Latin, common signs |
+| P052 1.00 | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
+| P052 1.00 | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
+| Selawik 1.01 | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
+| Tinos CF 7.12.1 | Times New Roman 7.12 | no claim | equal in all 13,322 places |
+| URW Bookman 1.00 | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
+| URW Bookman 1.00 | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
+
+Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
+each item the result in each script. `tools/readme_table.py` writes this table from them.
+
 ## Install
 
 The command needs a Rust toolchain. From a clone of this repository:
