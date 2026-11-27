@@ -618,16 +618,21 @@ class Observations:
         # The marks inside a ligature: each mark alone, and the pairs of marks that a letter
         # does not take as it takes each of them alone; any other pair stands on a component
         # as its marks stand alone or stacked.
-        insides = [[mark] for mark in self.marks] + [list(pair) for pair in sorted(pairs)]
-        observe(
-            "ligature marks",
-            insides,
-            [
-                (components, before, codes, after, at)
-                for components, (before, codes, after) in self.ligature_codes.items()
-                for at in range(1, len(codes))
-            ],
-        )
+        # A ligature drawn with separate dots takes each mark alone: the pairs inside the many
+        # pairs of letters that such ligatures join would take most of the step's time.
+        singles = [[mark] for mark in self.marks]
+        insides = singles + [list(pair) for pair in sorted(pairs)]
+        for dotted, inside in ((False, insides), (True, singles)):
+            observe(
+                "ligature marks",
+                inside,
+                [
+                    (components, before, codes, after, at)
+                    for components, (before, codes, after) in self.ligature_codes.items()
+                    if isinstance(self.ligatures[components][0], tuple) == dotted
+                    for at in range(1, len(codes))
+                ],
+            )
         # A mark after a ligature's last component takes its place on the ligature's glyph, so
         # it is tried after the ligature alone and after one inside for each other glyph that
         # marks inside give the ligature at each of its places, not after every inside.
