@@ -5,7 +5,7 @@
 root = ["tools", "tools/build"]
 
 [src]
-include = ["tools/fonts.py", "tools/table_compare.py", "tools/readme_table.py", "tools/coverage_gap.py", "tools/letter_sizes.py", "tools/borrowed_scale.py", "tools/build/open_draft.py", "tools/build/borrowed_glyphs.py", "tools/build/outline_check.py", "tools/build/own_names.py", "tools/build/own_vdmx.py", "tools/build/build.py", "tools/build/unmapped.py", "tools/build/borrowed_sheet.py", "tools/tests"]
+include = ["tools/fonts.py", "tools/table_compare.py", "tools/readme_table.py", "tools/coverage_gap.py", "tools/letter_sizes.py", "tools/borrowed_scale.py", "tools/build/open_draft.py", "tools/build/borrowed_glyphs.py", "tools/build/outline_check.py", "tools/build/own_names.py", "tools/build/own_vdmx.py", "tools/build/build.py", "tools/build/ink_overlap.py", "tools/build/unmapped.py", "tools/build/borrowed_sheet.py", "tools/tests"]
 
 [terminal]
 error-on-warning = true

@@ -4,8 +4,9 @@ preview that is never shipped: the four faces of the base, each with the advance
 and kerning of the matching face of the target's Office font.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
-Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos (`--base
-tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes Calibri's.
+Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
+(`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
+Calibri's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
 names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...) and only

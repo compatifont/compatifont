@@ -11,6 +11,7 @@ dependencies = []
 dev = [
     "fonttools==4.69.1",
     "freetype-py==2.5.1",
+    "numpy==2.5.5",
     "pillow==13.0.0",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
@@ -25,10 +26,10 @@ package = false
 line-length = 100
 src = ["tools", "tools/build"]
 # The build scripts that moved here from another repository join the checks one group at a time;
-# the prefixes leave out those that have joined (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py and own_vdmx.py).
+# the prefixes leave out those that have joined (ink_overlap.py, open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py and own_vdmx.py).
 extend-exclude = [
     "tools/build/a*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
-    "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
+    "tools/build/g*", "tools/build/h*", "tools/build/ink_c*", "tools/build/k*", "tools/build/of*",
     "tools/build/own_c*", "tools/build/own_h*", "tools/build/own_l*", "tools/build/own_o*",
     "tools/build/s*", "tools/build/v*", "tools/sources",
 ]
@@ -54,7 +55,7 @@ addopts = "-q"
 source = ["tools"]
 omit = [
     "tools/build/a*", "tools/build/c*", "tools/build/d*", "tools/build/f*",
-    "tools/build/g*", "tools/build/h*", "tools/build/i*", "tools/build/k*", "tools/build/of*",
+    "tools/build/g*", "tools/build/h*", "tools/build/ink_c*", "tools/build/k*", "tools/build/of*",
     "tools/build/own_c*", "tools/build/own_h*", "tools/build/own_l*", "tools/build/own_o*",
     "tools/build/s*", "tools/build/v*", "tools/sources/*",
     "tools/tests/*",
