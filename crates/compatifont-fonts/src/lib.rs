@@ -42,7 +42,11 @@ impl FontFile {
 impl OpenFont {
     /// The font with `description`, `version` and `files`.
     #[must_use]
-    pub const fn new(description: &'static str, version: &'static str, files: Vec<FontFile>) -> Self {
+    pub const fn new(
+        description: &'static str,
+        version: &'static str,
+        files: Vec<FontFile>,
+    ) -> Self {
         Self {
             description,
             version,

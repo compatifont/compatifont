@@ -20,7 +20,11 @@ fn sha256(bytes: &[u8]) -> String {
 fn carries_the_open_fonts_whose_features_are_on() {
     let families: Vec<_> = OpenFont::all()
         .iter()
-        .map(|font| Description::from_toml(font.description).unwrap().family_name)
+        .map(|font| {
+            Description::from_toml(font.description)
+                .unwrap()
+                .family_name
+        })
         .collect();
     let expected: &[&str] = &[
         #[cfg(feature = "arimo-cf")]
