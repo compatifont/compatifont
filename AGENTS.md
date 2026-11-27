@@ -30,7 +30,7 @@ The open fonts (Arimo CF, Tinos CF) carry the layout of a closed font with outli
 Each has a recipe in `recipes/<font>/`, the device data that a layout engine measured beside it,
 a description in `fonts/<font>.toml` and a crate `crates/compatifont-<font>`; the crate
 `compatifont-fonts` bundles them, one feature per font. Onur moved them here on 2026-11-27: "we
-need to remove our branding of the fonts. and just name Arien like Arimo", "we could name it
+need to remove our branding of the fonts", "we could name it
 like Arimo CF for Compatifont", "collect all the fonts in one repo, and their provenance scripts
 as well. in the compatifont repo", "we will move all the fonts to compatifont package, including
 crate names as well", "ok good, do it like that".
