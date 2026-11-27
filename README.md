@@ -1,7 +1,7 @@
 # Compatifont
 
 <p align="center">
-  <img src="assets/cover.png" alt="compatifont: A toolkit and declarative format for figuring out how well a font can replace another font. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
+  <img src="docs/cover.png" alt="compatifont: A toolkit and declarative format for figuring out how well a font can replace another font. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
 </p>
 
 Compatifont is a toolkit and declarative format for figuring out how well a font can replace
@@ -21,8 +21,13 @@ outlines come from an open base; the section [Open fonts](#open-fonts) tells how
 <!-- readme_table.py: fonts -->
 | Font | Replaces | Base | License | State |
 |---|---|---|---|---|
-| [Arimo CF](fonts/arimo-cf.toml) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 15, not released |
-| [Tinos CF](fonts/tinos-cf.toml) | Times New Roman 7.12 | Tinos (googlefonts/tinos 4106aab86d) | OFL-1.1 | draft 15, not released |
+| [Arimo CF](fonts/arimo-cf/) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 16, not released |
+| [Tinos CF](fonts/tinos-cf/) | Times New Roman 7.12 | Tinos (googlefonts/tinos 4106aab86d) | OFL-1.1 | draft 16, not released |
+<!-- readme_table.py: end -->
+
+<!-- readme_table.py: covers -->
+<p align="center"><a href="fonts/arimo-cf/"><img src="fonts/arimo-cf/cover.svg" alt="Arimo CF, with the layout of Arial" width="880"></a></p>
+<p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ## Descriptions
@@ -63,7 +68,7 @@ with Microsoft Windows and Office:
 | Font | Replaces | Claimed | Measured advance widths |
 |---|---|---|---|
 | [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| [Arimo CF 7.06.1](fonts/arimo-cf.toml) | Arial 7.06 | no claim | equal in all 12,634 places |
+| [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 | no claim | equal in all 12,634 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
@@ -75,14 +80,16 @@ with Microsoft Windows and Office:
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
 | [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
 | [Tinos 1.340](https://github.com/googlefonts/tinos) | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| [Tinos CF 7.12.1](fonts/tinos-cf.toml) | Times New Roman 7.12 | no claim | equal in all 13,322 places |
+| [Tinos CF 7.12.1](fonts/tinos-cf/) | Times New Roman 7.12 | no claim | equal in all 13,322 places |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
 <!-- readme_table.py: end -->
 
 Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build
-changed. Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
-each item the result in each script. `python3 -I -B tools/readme_table.py --write` writes both tables of this README from them.
+changed. Each count adds up all subfamilies. The checks in each font's folder, such as
+[`fonts/carlito/checks/`](fonts/carlito/checks), give every item, and for
+each item the result in each script. `python3 -I -B tools/readme_table.py --write` writes both tables and the covers of this README
+from them.
 
 ## Install
 
@@ -95,13 +102,13 @@ cargo install --path crates/compatifont-cli
 ## Measuring a font
 
 `compatifont check` compares a described font with the font that it claims to replace, item by
-item, and writes the result as a check file. Run it in the folder that holds `fonts/` and
-`checks/`:
+item, and writes the result as a check file in the described font's folder. Run it in the folder
+that holds `fonts/`:
 
 ```sh
-compatifont check fonts/carlito.toml --family Calibri \
+compatifont check fonts/carlito/compatifont.toml --family Calibri \
   --described carlito/ --matched calibri.ttf calibrib.ttf calibrii.ttf calibriz.ttf \
-  --out checks/carlito-1.104--calibri-6.27.toml
+  --out fonts/carlito/checks/carlito-1.104--calibri-6.27.toml
 ```
 
 `--described` is the folder with the files of the described font, and `--matched` takes the files
@@ -112,7 +119,7 @@ outlines, so you can publish it even when the license of the matched font forbid
 font. `--tolerance` sets the largest difference, in units of the matched font's em, that still
 counts as equal within a tolerance.
 
-Two more commands check the descriptions themselves. `compatifont verify fonts/carlito.toml
+Two more commands check the descriptions themselves. `compatifont verify fonts/carlito/compatifont.toml
 carlito/` checks that the files in a folder have the names, version, weight, style and SHA-256
 that the description gives. `compatifont validate` reads every description and check in the
 repository, and it fails when an entry with basis `check` does not list exactly the results of its
@@ -140,7 +147,7 @@ compatifont = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>"
 ```
 
 ```rust
-let text = std::fs::read_to_string("fonts/carlito.toml")?;
+let text = std::fs::read_to_string("fonts/carlito/compatifont.toml")?;
 let descriptions = [compatifont::Description::from_toml(&text)?];
 if let Some(best) = compatifont::choose(&descriptions, "Calibri", None).first() {
     println!("{} replaces Calibri at level {:?}", best.description.family_name, best.level);
@@ -157,10 +164,9 @@ for other versions.
 
 This repository also makes open fonts that carry the layout of a closed font: Arimo CF has every
 value of Arial 7.06 that text layout reads, and Tinos CF every value of Times New Roman 7.12, with
-the outlines of Arimo and Tinos. Each has a recipe in [`recipes/`](recipes), its description in
-[`fonts/`](fonts) and its check in [`checks/`](checks). `tools/fonts.py` builds the drafts in
-[`drafts/`](drafts) from the recipes and records every input, so that the same command gives the
-same bytes ([tools/README.md](tools/README.md)). The fonts are not released yet.
+the outlines of Arimo and Tinos. Each lives in its own folder, which is also its crate, with its
+recipe, its faces, the record of its last build, its check, its credits and its license. The
+fonts are not released yet.
 
 The crate `compatifont-fonts` holds the fonts for a program, each behind its own feature:
 
@@ -172,7 +178,28 @@ compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<co
 Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`), which holds its
 description and, behind its feature `files`, its four faces.
 
+## Repository layout
+
+Everything of one font lives in `fonts/<font>/`, and a new font starts as a copy of an existing
+folder. [AGENTS.md](AGENTS.md) has the full tree, and `tools/tests/test_layout.py` keeps it.
+
+```text
+crates/          the format's crates and the command compatifont
+fonts/<font>/    compatifont.toml (the description) and checks/, for every font
+fonts/<font>-cf/ also recipe.toml, device/, files/ (the faces), BUILD.toml and SHA256SUMS
+                 (the record of the last build), OFL.txt, FONTLOG.txt, README.md, cover.svg,
+                 Cargo.toml and src/: the font's crate
+bases/<base>/    the base releases that the builds read, each with its OFL.txt
+tools/           the build (fonts.py, build/), the README's tables and the covers
+docs/            the format's specification
+```
+
+`python3 -I -B tools/fonts.py build FONT... --draft N --office DIR` builds fonts into their
+folders from committed inputs and records every input, and `tools/fonts.py check FONT... --office
+DIR` builds them again and fails on any byte ([tools/README.md](tools/README.md)).
+
 ## License
 
 The code is under the [MIT](LICENSE) license. The open fonts are under the SIL Open Font License
-1.1, in each font crate's `OFL.txt`, and their bases under the licenses of [`licenses/`](licenses).
+1.1, in each font's `OFL.txt`, and their bases under the license in each base's folder of
+[`bases/`](bases).

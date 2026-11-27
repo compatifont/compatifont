@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn the_commands_run_on_a_repository() {
         let root = folder("main");
-        std::fs::create_dir_all(root.join("fonts")).unwrap();
+        std::fs::create_dir_all(root.join("fonts/test-sans")).unwrap();
         let font = TestFont::default();
         let sha256 = font.write(&root);
         let description = font.description(&sha256)
@@ -195,7 +195,7 @@ mod tests {
                 "https://example.org",
                 "\"hmtx.advanceWidth\" = \"equal\"\n",
             );
-        let path = root.join("fonts/test-sans.toml");
+        let path = root.join("fonts/test-sans/compatifont.toml");
         std::fs::write(&path, description).unwrap();
         let root_text = root.to_string_lossy().into_owned();
         let path_text = path.to_string_lossy().into_owned();

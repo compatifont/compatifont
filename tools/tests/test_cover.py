@@ -52,10 +52,11 @@ def test_wraps_the_credit_at_spaces() -> None:
 
 
 def copy(tmp_path: Path) -> str:
-    for part in ("recipes/arimo-cf", "bases/arimo-22e482e2ce", "bases/mirza-1.0010g"):
-        shutil.copytree(os.path.join(ROOT, part), tmp_path / part)
     faces = cover.FACES.format(font="arimo-cf")
-    shutil.copytree(os.path.join(ROOT, faces), tmp_path / faces)
+    for part in (faces, "bases/arimo-22e482e2ce", "bases/mirza-1.0010g"):
+        shutil.copytree(os.path.join(ROOT, part), tmp_path / part)
+    recipe = os.path.join("fonts", "arimo-cf", "recipe.toml")
+    shutil.copyfile(os.path.join(ROOT, recipe), tmp_path / recipe)
     return str(tmp_path)
 
 

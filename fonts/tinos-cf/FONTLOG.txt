@@ -1,0 +1,38 @@
+FONTLOG for Tinos CF
+====================
+
+This file tells the history of Tinos CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Tinos CF is an open font with the layout of Times New Roman 7.12: each glyph's advance, the line
+values and the kerning that a layout reads are Times New Roman's, and the outlines are its own. It
+covers the scripts of its bases, and its Arabic follows Times New Roman's places with Mirza's outlines.
+Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs also move up or
+down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-27 The font moved into its own folder fonts/tinos-cf/, with its faces in files/ and the
+           record of its build beside them; the faces are byte-equal to draft 15's.
+2026-11-27 Draft 15: the first draft under the name Tinos CF, built in this repository from the
+           recipe that an earlier draft 14 used.
+
+Acknowledgements
+----------------
+
+Tinos CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Tinos, the base of the outlines outside Arabic (googlefonts/tinos 4106aab86d), made by Monotype Imaging Inc.
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the base of the Arabic outlines (google/fonts ofl/mirza 1.0010g)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering

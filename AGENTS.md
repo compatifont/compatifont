@@ -24,11 +24,40 @@
 - Write nothing about the owner except his name: no machines, local paths, accounts or private
   repository names.
 
+## Repository layout
+
+Everything of one font lives in `fonts/<font>/`; a new font starts by copying an existing folder
+(Onur, 2026-11-27: "make sure to document it so that it will be followed by future work"). The
+top level holds five folders and no others:
+
+```text
+crates/              the format's crates: compatifont, compatifont-cli, compatifont-fonts
+fonts/<font>/        one folder for every font, ours and others'
+  compatifont.toml   the font's description
+  checks/            the checks of the font against each closed font
+fonts/<font>-cf/     a font that this repository builds is also its own crate:
+  recipe.toml        what the build takes and does
+  device/            the device data that a layout engine measured
+  files/             the four faces of the last build
+  BUILD.toml         the record of the last build, with the draft's number
+  SHA256SUMS         the SHA-256 of each face
+  OFL.txt            the font's license
+  FONTLOG.txt        the font's history and the credits of its bases
+  README.md          the cover, what the font replaces, the credits and how to use it
+  cover.svg          the cover, drawn by tools/cover.py
+  Cargo.toml, src/   the crate compatifont-<font>, a member of the workspace
+bases/<base>/        each base release that a build reads, with its OFL.txt
+tools/               the build, the checks of the README and the other scripts, with their tests
+docs/                the format's specification and the notes
+```
+
+`tools/tests/test_layout.py` fails when a top-level folder other than these five appears, when a
+folder of `fonts/` lacks `compatifont.toml`, or when a font with a recipe lacks one of its files.
+
 ## Open fonts
 
 The open fonts (Arimo CF, Tinos CF) carry the layout of a closed font with outlines of their own.
-Each has a recipe in `recipes/<font>/`, the device data that a layout engine measured beside it,
-a description in `fonts/<font>.toml` and a crate `crates/compatifont-<font>`; the crate
+Each lives in its folder `fonts/<font>/`, which is its crate `compatifont-<font>`; the crate
 `compatifont-fonts` bundles them, one feature per font. Onur moved them here on 2026-11-27: "we
 need to remove our branding of the fonts", "we could name it
 like Arimo CF for Compatifont", "collect all the fonts in one repo, and their provenance scripts
@@ -38,7 +67,7 @@ crate names as well", "ok good, do it like that".
 - Never ship a closed font or a private test font: no font file that a vendor made, no face
   rebuilt from a closed font's documents and no other font of a test machine goes into this
   repository, a release, an issue or a pull request's text. The open fonts ship in their crates
-  from tagged releases only; their drafts are committed in `drafts/` and go to no public
+  from tagged releases only; their drafts are committed in their folders and go to no public
   repository or release before the owner's release decision.
 - Never scale or stretch an outline of an open font, not even by a little (Onur, 2026-11-26:
   "why do we change aspect ratio at all?"; drafts 3 to 7 fitted each outline to the closed
@@ -68,8 +97,8 @@ crate names as well", "ok good, do it like that".
   records"). A draft or a release comes only from `python3 tools/fonts.py build` run on committed
   inputs: the recipe, the generated data beside it (the device data and the measured moves per
   glyph), the base release, each closed face named by version and SHA-256, and the tools. The
-  draft's folder holds its build record with all of these, and `python3 tools/fonts.py check
-  --draft N` builds it again and fails unless the bytes are equal. Nobody edits a font file or a
+  font's folder holds the record of its last build with all of these, and `python3 tools/fonts.py
+  check FONT` builds it again and fails unless the bytes are equal. Nobody edits a font file or a
   generated data file by hand; the device data changes only through `python3 tools/fonts.py
   measure`, which names the layout engine's commit. The record names the closed faces and never
   holds their outlines or tables.
@@ -108,6 +137,6 @@ uvx slophammer-py@0.6.0 check .
   time.
 - Mutation tests are off: `slophammer.yml` keeps `mutation.enabled: false`. Do not add
   cargo-mutants to CI or run it.
-- After a change to a description, run `compatifont verify fonts/<file>.toml <folder of its
-  files>` against the published files.
+- After a change to a description, run `compatifont verify fonts/<font>/compatifont.toml <folder
+  of its files>` against the published files.
 - Tests build their fonts in memory (`src/testfont.rs`); no test reads a font file.

@@ -5,12 +5,14 @@ rust:
     cognitive_max: 8
   targets:
     - crates
+    - fonts
   exclude:
     - "target/**"
   dry:
     max_findings: 0
     paths:
       - crates
+      - fonts
     exclude:
       - "target/**"
     copied_blocks:
@@ -28,15 +30,15 @@ rust:
     - from: crates/compatifont-cli
       allow:
         - crates/compatifont
-    - from: crates/compatifont-arimo-cf
+    - from: fonts/arimo-cf
       allow: []
-    - from: crates/compatifont-tinos-cf
+    - from: fonts/tinos-cf
       allow: []
     - from: crates/compatifont-fonts
       allow:
         - crates/compatifont
-        - crates/compatifont-arimo-cf
-        - crates/compatifont-tinos-cf
+        - fonts/arimo-cf
+        - fonts/tinos-cf
 python:
   coverage:
     threshold: 85
