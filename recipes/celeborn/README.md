@@ -8,10 +8,10 @@ outline of an open base, at Calibri's advances, kerning, line values and mark po
 | Part | Base | License | Reserved font names |
 | --- | --- | --- | --- |
 | Latin, digits, punctuation | Carlito 1.104 (googlefonts/carlito 605c9f29dd) | SIL Open Font License 1.1 | "Carlito" |
-| Combining marks and the few letters and signs that Carlito lacks and Lato has | Lato 2.015, the design that Carlito takes Calibri's widths on, scaled by 0.920 | SIL Open Font License 1.1 | "Lato" |
+| Combining marks and the few letters and signs that Carlito lacks and Lato has | Lato 2.015, the design that Carlito takes Calibri's widths on, scaled by 0.926 to 0.929 | SIL Open Font License 1.1 | "Lato" |
 | Arabic | Noto Sans Arabic 2.013 | SIL Open Font License 1.1 | none |
 | Hebrew | Noto Sans Hebrew or Arimo's Hebrew, whichever fits Calibri's better | SIL Open Font License 1.1 | none |
-| The other Latin (IPA, phonetic extensions), Cyrillic and Greek | Noto Sans 2.015 (notofonts/latin-greek-cyrillic), scaled by 0.897 | SIL Open Font License 1.1 | none |
+| The other Latin (IPA, phonetic extensions), Cyrillic and Greek | Noto Sans 2.015 (notofonts/latin-greek-cyrillic), scaled by 0.876 to 0.885 | SIL Open Font License 1.1 | none |
 
 Celeborn uses none of the reserved names. Every base is under the same license, so the font
 stays one OFL font, with each base's copyright line kept and ours added. No glyph comes from a
@@ -50,12 +50,25 @@ and Lato's few letters and signs from Lato and the 426 other Latin, Cyrillic and
 points from Noto Sans, the humanist design nearer Carlito's, each at one factor on both axes
 for every glyph from it. Arimo gives none of these.
 
-The factor of a borrowed font is the mean of four ratios, Carlito's size over the borrowed
-font's: the cap height and the x-height, in Regular and in Bold. One factor serves all four
-faces, as the italics share the uprights' heights. Lato's ratios are 0.896 and 0.943 (Regular)
-and 0.897 and 0.945 (Bold), so its factor is 0.920; Noto Sans's are 0.899 and 0.891, 0.908 and
-0.888, factor 0.897. Scaled, Noto Sans's letters stand within 1.3 % of Carlito's cap height and
-x-height; Lato's within 2.7 %, as Carlito is not a uniform scale of Lato.
+The size target is Calibri's own glyphs, not Carlito's (the owner, 2026-11-27 11:55).
+`tools/borrowed_scale.py` gives each borrowed font one factor per style: the median, over the
+code points that the font gives Celeborn, of Calibri's ink height over the borrowed glyph's,
+both in em. With `--shared` it takes every code point that Calibri and the borrowed font both
+map instead. The quartiles show how far one factor fits.
+
+| Style | Noto Sans, its code points | Noto Sans, shared | Lato, its code points | Lato, shared | From Carlito's letters: Noto Sans, Lato |
+| --- | --- | --- | --- | --- | --- |
+| Regular | 0.885 (0.863 to 0.896, 442) | 0.886 | 1.499 (0.926 to 1.612, 49) | 0.926 (0.892 to 0.963, 2,140) | 0.897, 0.920 |
+| Bold | 0.881 (0.858 to 0.897) | 0.887 | 1.390 (0.977 to 1.524) | 0.927 | 0.897, 0.920 |
+| Italic | 0.881 (0.858 to 0.893) | 0.885 | 1.499 (0.937 to 1.612) | 0.927 | 0.897, 0.920 |
+| Bold Italic | 0.876 (0.854 to 0.893) | 0.887 | 1.390 (1.011 to 1.524) | 0.929 | 0.897, 0.920 |
+
+Noto Sans's code points give a tight factor. Lato's do not: 35 of its 49 are combining marks,
+whose ink height is the accent's design (Calibri's accents stand about 1.5 times as tall as
+Lato's flatter ones, from 1.27 to 2.86), not the font's size; its letters and signs among them
+sit at 0.76 to 0.92. A factor of 1.5 would draw each borrowed mark half again too wide as well.
+So Noto Sans takes the median of its own code points and Lato that of the code points it shares
+with Calibri, one factor per style, recorded in the recipe.
 
 ## What Calibri maps and Carlito does not
 

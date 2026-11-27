@@ -1,0 +1,41 @@
+"""Tests of tools/borrowed_scale.py on small faces built with fontTools."""
+
+from faces import face
+
+import borrowed_scale
+
+
+def tall(*heights: tuple[int, int]) -> dict[int, tuple[int, int, int, int]]:
+    """Each (code point, height) as a rectangle from the baseline to that height."""
+    return {code: (0, 100, 0, height) for code, height in heights}
+
+
+def test_gives_each_borrowed_face_the_median_of_its_own_characters(tmp_path, capsys):
+    office = tall((0x41, 700), (0x42, 600), (0x43, 900), (0x44, 300), (0x45, 400), (0x46, 500))
+    office_face = face(tmp_path / "office.ttf", 1000, {**office, 0x47: None})
+    main = face(tmp_path / "main.ttf", 1000, tall((0x41, 650)))
+    # B, C and D at heights whose ratios are 1.2, 0.9 and 1.5; it also maps E, which it gives.
+    first = face(tmp_path / "first.ttf", 2000, tall((0x42, 1000), (0x43, 2000), (0x44, 400)))
+    first_with_e = face(
+        tmp_path / "first-e.ttf",
+        2000,
+        tall((0x42, 1000), (0x43, 2000), (0x44, 400), (0x45, 800)),
+    )
+    # It maps D too, which the first face gives, F, and G, which has no ink in the Office face.
+    second = face(tmp_path / "second.ttf", 1000, tall((0x44, 300), (0x46, 400), (0x47, 100)))
+    borrowed_scale.main([office_face, main, first, second])
+    assert capsys.readouterr().out.splitlines() == [
+        "face\tgiven\twith ink\tfactor\tquartiles",
+        "first.ttf\t3\t3\t1.200\t0.900..1.500",
+        "second.ttf\t2\t1\t-\t-",
+    ]
+    borrowed_scale.main([office_face, main, first_with_e, second])
+    assert capsys.readouterr().out.splitlines()[1] == "first-e.ttf\t4\t4\t1.100\t0.925..1.425"
+    borrowed_scale.main([office_face, main, second, "--shared"])
+    assert capsys.readouterr().out.splitlines()[1] == "second.ttf\t3\t2\t1.125\t0.938..1.312"
+    borrowed_scale.main([office_face, main, first, second, "--each"])
+    assert capsys.readouterr().out.splitlines()[2:5] == [
+        "\tU+0042\t1.200",
+        "\tU+0043\t0.900",
+        "\tU+0044\t1.500",
+    ]

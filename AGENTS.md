@@ -47,10 +47,11 @@ crate names as well", "ok good, do it like that".
   needs another shape is drawn new. One exception for borrowed fonts: a glyph that a font takes
   from another open font than its main base (such as Celeborn's combining marks from Lato and its
   further Latin, Cyrillic and Greek from Noto Sans) is scaled by one uniform factor for that
-  borrowed font in that font, the same on both axes and for every glyph from it, recorded in the
-  recipe, so that the borrowed letters stand at the main base's size; nothing is scaled per glyph
-  (Onur, 2026-11-27 11:53, asked "May XI scale each borrowed font once, uniformly, to Carlito's
-  size?": "ok"). Three exceptions, all for Arabic:
+  borrowed font and style, the same on both axes and for every glyph from it, recorded in the
+  recipe and measured on the closed font's own glyphs (`tools/borrowed_scale.py`), so that the
+  borrowed letters stand at the closed font's size; nothing is scaled per glyph (Onur,
+  2026-11-27 11:53, asked "May XI scale each borrowed font once, uniformly, to Carlito's size?":
+  "ok"; at 11:55 he asked why the target was Carlito and not Calibri). Three exceptions, all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
     closed font's Arabic sits (Onur, 2026-11-26: "arabic -> yes");

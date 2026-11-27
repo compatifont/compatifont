@@ -17,10 +17,16 @@ The build and the checks of the open fonts. Run them from the repository's root.
   with each face's share of the first face's, to choose a base whose borrowed glyphs keep their
   size; measured Carlito, Noto Sans, Arimo and Lato for Celeborn's plan:
   `uv run python3 -I -B tools/letter_sizes.py FACE...`.
+- `borrowed_scale.py`: the one uniform factor of each borrowed font of an open font, per style:
+  the median of the Office glyph's ink height over the borrowed glyph's, over the code points
+  that the font gives (each code point that the Office face maps and the main base lacks goes to
+  the first borrowed face that maps it), or with `--shared` over every code point that both map;
+  `--each` lists each ratio; prints ratios only; measured Lato and Noto Sans against Calibri for
+  Celeborn: `uv run python3 -I -B tools/borrowed_scale.py OFFICE MAIN BORROWED... [--shared] [--each]`.
 - `requirements.txt`: the Python packages of the build, each at one version.
 - `sources/`: the free fonts that the bases come from, and their first comparison with the closed
   fonts ([sources/README.md](sources/README.md)).
-- `tests/`: the tests of `fonts.py`, `table_compare.py`, `coverage_gap.py` and `letter_sizes.py` (`uv run pytest`).
+- `tests/`: the tests of `fonts.py`, `table_compare.py`, `coverage_gap.py`, `letter_sizes.py` and `borrowed_scale.py` (`uv run pytest`).
 
 ## Build
 
