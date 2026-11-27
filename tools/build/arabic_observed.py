@@ -409,15 +409,14 @@ def letters_seen(shape, _, sequence):
             yield text, found
 
 
-def ligature_marks_seen(shape, marks, seed):
+def ligature_marks_seen(shape, insides, seed):
     components, before, codes, after, at = seed
     start = len(before)
-    for inside in [[mark] for mark in marks] + [
-        [first, second] for first in marks for second in marks
-    ]:
+    for inside in insides:
         end = start + len(codes) + len(inside)
         text = before + list(codes[:at]) + inside + list(codes[at:]) + after
-        yield components, text, start, end, at, look_ligature_marks(shape, text, start, end)
+        found = look_ligature_marks(shape, text, start, end)
+        yield components, text, start, end, at, tuple(inside), found
 
 
 def marks_seen(shape, marks, code):
@@ -436,25 +435,18 @@ def pairs_seen(shape, marks, code):
                 yield (found,)
 
 
-def context_pairs_seen(shape, context, code):
-    pairs, basic = context
-    for before, after in CONTEXTS:
-        if (before, after) == ([], []) and code in basic:
-            continue
-        for first, second in pairs:
-            found = look_marks(shape, before, code, [first, second], after)
-            if found is not None:
-                yield (found,)
+def context_pairs_seen(shape, pairs, seed):
+    before, code, after = seed
+    for first, second in pairs:
+        found = look_marks(shape, before, code, [first, second], after)
+        if found is not None:
+            yield (found,)
 
 
-def trailing_seen(shape, between, seed):
-    before, codes, after, mark, varied = seed
+def trailing_seen(shape, _, seed):
+    before, codes, after, mark, between = seed
     calls = [(before, codes, None, [mark], after)]
-    calls += [
-        (before, codes, (at, inside), [mark], after)
-        for at in (range(1, len(codes)) if varied else ())
-        for inside in between
-    ]
+    calls += [(before, codes, (at, list(inside)), [mark], after) for at, inside in between]
     for call in calls:
         found = look_trailing(shape, *call)
         if found is not None:
@@ -465,11 +457,11 @@ def trailing_seen(shape, between, seed):
 # name of the method of `Observations` that records them, and the seeds of one task.
 PHASES = {
     "letters": (letters_seen, "record_letters", 500),
-    "ligature marks": (ligature_marks_seen, "record_ligature_marks", 1),
+    "ligature marks": (ligature_marks_seen, "record_ligature_marks", 8),
     "marks": (marks_seen, "record_marks", 4),
     "pairs": (pairs_seen, "record_marks", 1),
     "context pairs": (context_pairs_seen, "record_marks", 1),
-    "trailing": (trailing_seen, "record_trailing", 4),
+    "trailing": (trailing_seen, "record_trailing", 64),
 }
 # The tasks that wait for their results at most, so that results do not pile up.
 AHEAD = 64
@@ -488,6 +480,7 @@ class Observations:
         self.not_skipping = set()
         self.ligature_mark_cases = []
         self.ligature_mark_texts = []
+        self.variant_insides = {}
         self.ligatures_otherwise = 0
         self.variants = collections.defaultdict(collections.Counter)
         self.variant_marks = collections.defaultdict(sets_by_index)
@@ -533,15 +526,6 @@ class Observations:
                     if grown not in tried
                 }
             )
-        observe(
-            "ligature marks",
-            self.marks,
-            [
-                (components, before, codes, after, at)
-                for components, (before, codes, after) in self.ligature_codes.items()
-                for at in range(1, len(codes))
-            ],
-        )
         presentation_marks = [
             code
             for code in self.letters
@@ -556,18 +540,36 @@ class Observations:
             or (len(glyphs) == 2 and self.stack_kind(glyphs) == "by letter")
             for pair in codes
         }
-        observe("context pairs", (sorted(pairs), set(basic)), self.letters)
-        between = [[mark] for mark in self.marks] + [list(pair) for pair in sorted(pairs)]
-        varied = {components for components, _, _ in self.variants}
+        observe("context pairs", sorted(pairs), self.base_forms(shape, basic))
+        # The marks inside a ligature: each mark alone, and the pairs of marks that a letter
+        # does not take as it takes each of them alone; any other pair stands on a component
+        # as its marks stand alone or stacked.
+        insides = [[mark] for mark in self.marks] + [list(pair) for pair in sorted(pairs)]
+        observe(
+            "ligature marks",
+            insides,
+            [
+                (components, before, codes, after, at)
+                for components, (before, codes, after) in self.ligature_codes.items()
+                for at in range(1, len(codes))
+            ],
+        )
+        # A mark after a ligature's last component takes its place on the ligature's glyph, so
+        # it is tried after the ligature alone and after one inside for each other glyph that
+        # marks inside give the ligature at each of its places, not after every inside.
+        between = collections.defaultdict(list)
+        for (components, at), by_glyph in self.variant_insides.items():
+            between[components] += [(at, inside) for inside in by_glyph.values()]
         observe(
             "trailing",
-            between,
+            None,
             [
-                (before, codes, after, mark, components in varied)
+                (before, codes, after, mark, between.get(components, []))
                 for components, (before, codes, after) in self.ligature_codes.items()
                 for mark in self.marks
             ],
         )
+        del self.variant_insides
         self.settle_stacks()
         # The cases that settle the stacks and the offsets on ligatures are not read again.
         del self.stack_cases, self.ligature_mark_cases
@@ -676,7 +678,7 @@ class Observations:
             self.kerning.setdefault(pair, change)
             self.kerning_texts.append(text)
 
-    def record_ligature_marks(self, components, text, start, end, at, found):
+    def record_ligature_marks(self, components, text, start, end, at, inside, found):
         """Records the marks after the ligature's component `at - 1`: a ligature that skips them
         (its glyph and the marks' offsets on the component), one whose components include them,
         or letters that stay apart."""
@@ -700,6 +702,7 @@ class Observations:
         else:
             key = (components, at, len(marks))
             self.variants[key][glyph] += 1
+            self.variant_insides.setdefault((components, at), {}).setdefault(glyph, inside)
             for index, mark in enumerate(marks):
                 self.variant_marks[key][index].add(mark[0])
             self.ligature_texts.setdefault(glyph, self.ligature_texts[plain])
@@ -726,6 +729,23 @@ class Observations:
             self.pair_codes[nominals].add(tuple(marks))
         for first, second in zip(placed, placed[1:]):
             self.stack_cases[(first[0], second[0])].append((base, first[3:5], second[3:5]))
+
+    def base_forms(self, shape, basic):
+        """One letter in one context (before, letter, after) for each glyph that a letter of the
+        face takes in a context, in the order of the letters and contexts, without the glyphs of
+        the basic letters alone, whose pairs of marks the phase "pairs" tried: marks stand on a
+        letter by its glyph, so a letter in a context that gives a glyph already tried adds
+        nothing."""
+        tried = {tuple(glyph[0] for glyph in shape([code])) for code in basic}
+        found = []
+        for code in self.letters:
+            for before, after in CONTEXTS:
+                glyphs = by_cluster(shape(before + [code] + after)).get(len(before), [])
+                key = tuple(glyph[0] for glyph in glyphs)
+                if key not in tried:
+                    tried.add(key)
+                    found.append((before, code, after))
+        return found
 
     def stack_kind(self, pair):
         """How the second mark of a stacked pair stands: where it stands alone on the letter
