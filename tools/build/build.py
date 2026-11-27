@@ -441,9 +441,10 @@ def outlines(font: Font) -> str:
         out = font.folder("3-arabic")
         # One face at a time: observing the Office face's Arabic takes more than 11 GB for one
         # face of Calibri, so two at once outgrow a job's memory on a shared machine.
+        marks = ("--marks", recipe["arabic"].get("marks", "measured"))
         build.each_step(
             "arabic_observed.py",
-            lambda face: (out, bases, font.office, "--why", face),
+            lambda face: (out, bases, font.office, "--why", *marks, face),
             faces(last),
             at_once=1,
             out=out,

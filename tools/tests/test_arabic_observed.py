@@ -194,3 +194,70 @@ def test_keeps_the_observations_of_an_office_face_in_the_cache(
     font["head"].fontRevision = 9.0
     font.save(other)
     assert arabic_observed.observation_key(str(other), CODES, nominal_of(MIRZA)) != kept[0].stem
+
+
+def without_context_and_kerning(font: Any) -> None:
+    """Leaves the context lookups of `mark` and the whole of `kern` out of the default language of
+    the script `arab` of `font`'s `GPOS`, which the borrowed marks do not copy."""
+    table = font["GPOS"].table
+    arab = next(r.Script for r in table.ScriptList.ScriptRecord if r.ScriptTag == "arab")
+    for index in arab.DefaultLangSys.FeatureIndex:
+        feature = table.FeatureList.FeatureRecord[index]
+        lookups = feature.Feature.LookupListIndex
+        if feature.FeatureTag == "kern":
+            lookups[:] = []
+        elif feature.FeatureTag == "mark":
+            lookups[:] = [i for i in lookups if table.LookupList.Lookup[i].LookupType in (4, 5, 6)]
+        feature.Feature.LookupCount = len(lookups)
+
+
+def test_borrowed_marks_stand_where_the_borrowed_face_places_them() -> None:
+    mirza: Any = TTFont(MIRZA)
+    font: Any = TTFont(MIRZA)
+    order = font.getGlyphOrder()
+    drawn = {name: ([(glyph, 0, 0)], 0, 0, []) for glyph, name in enumerate(order) if glyph}
+    lookups, counts = arabic_observed.borrowed_marks(font, mirza, 1, drawn, {})
+    assert lookups["mark"] and lookups["mkmk"]
+    assert counts["borrowed context lookups left out"] > 0
+    table = font["GPOS"].table
+    start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
+    arabic_observed.set_gpos(font, start, {}, {}, {}, {}, {}, (), None, borrowed=lookups)
+    without_context_and_kerning(mirza)
+    texts = [
+        [*before, letter, *marks, *after]
+        for letter in [*LETTERS, 0x0644, 0x0627]
+        for marks in [[]]
+        + [[mark] for mark in MARKS]
+        + [list(p) for p in itertools.permutations(MARKS, 2)]
+        for before, after in arabic_observed.CONTEXTS
+    ]
+    texts += [[0x0644, mark, 0x0627, other] for mark in MARKS for other in MARKS]
+    assert shaped(font, texts) == shaped(mirza, texts)
+
+
+def test_a_borrowed_anchor_moves_and_scales_with_its_glyph() -> None:
+    mirza: Any = TTFont(MIRZA)
+    font: Any = TTFont(MIRZA)
+    order = font.getGlyphOrder()
+    beh = font.getBestCmap()[0x0628]
+    fatha = font.getBestCmap()[0x064E]
+    drawn = {
+        beh: ([(order.index(beh), 7, 3)], 5, 40, []),
+        fatha: ([(order.index(fatha), 0, 0)], 0, -9, []),
+    }
+    lookups, _ = arabic_observed.borrowed_marks(font, mirza, 2, drawn, {})
+    base = lookups["mark"][0].SubTable[0].ExtSubTable
+    theirs = mirza["GPOS"].table.LookupList.Lookup[0].SubTable[0]
+    their_base = theirs.BaseArray.BaseRecord[theirs.BaseCoverage.glyphs.index(beh)]
+    their_mark = theirs.MarkArray.MarkRecord[theirs.MarkCoverage.glyphs.index(fatha)]
+    mark = base.MarkArray.MarkRecord[base.MarkCoverage.glyphs.index(fatha)]
+    assert (mark.MarkAnchor.XCoordinate, mark.MarkAnchor.YCoordinate) == (
+        2 * their_mark.MarkAnchor.XCoordinate - 9,
+        2 * their_mark.MarkAnchor.YCoordinate,
+    )
+    anchor = their_base.BaseAnchor[their_mark.Class]
+    ours = base.BaseArray.BaseRecord[base.BaseCoverage.glyphs.index(beh)].BaseAnchor[mark.Class]
+    assert (ours.XCoordinate, ours.YCoordinate) == (
+        2 * (anchor.XCoordinate + 7) + 40,
+        2 * (anchor.YCoordinate + 3 - 5),
+    )
