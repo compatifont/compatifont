@@ -18,7 +18,8 @@ went in, and puts a build into the fonts' crates.
   SHA-256 values differs by one byte or is missing or new.
 - `import --draft N` copies each font's faces of draft N into its crate's folder `fonts`, with
   `files.rs`, the list that the crate compiles in; the folder is committed, so that a build from
-  a pinned commit has the faces, and each later draft replaces it in a commit of its own.
+  a pinned commit has the faces, and each later draft replaces it in a commit of its own. It
+  then draws each font's cover `fonts/<font>/cover.svg` again with `tools/cover.py`.
 - `size` prints the size of each font crate and fails above the 10 MiB of crates.io.
 
 `python3 -I -B tools/fonts.py build|measure|check|import|size ...` from the repository's root.
@@ -46,6 +47,7 @@ PYTHON_COMMAND = [
     "--with-requirements", "tools/requirements.txt", "python3", "-I", "-B",
 ]  # fmt: skip
 SCRIPT = "tools/build/build.py"
+COVER = "tools/cover.py"
 INPUTS = ("bases", "licenses", "recipes", "tools/build", "tools/requirements.txt")
 RECORD_FILES = ("BUILD.toml", "SHA256SUMS")
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -243,6 +245,8 @@ def import_draft(arguments: argparse.Namespace) -> None:
     record = read_record(draft)
     for font in record["fonts"]:
         import_font(draft, font, record["files"])
+    keys = [os.path.basename(os.path.dirname(font["recipe"])) for font in record["fonts"]]
+    subprocess.run([*PYTHON_COMMAND, COVER, *keys], check=True)
 
 
 def version_of(path: str) -> str:

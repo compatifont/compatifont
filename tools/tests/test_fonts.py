@@ -59,6 +59,15 @@ STAND_IN = textwrap.dedent("""
     with open(os.path.join(out, "SHA256SUMS"), "w") as file:
         file.write("".join(f"{sha}  {name}\\n" for name, sha in sorted(files.items())))
 """)
+# A stand-in of tools/cover.py: a cover that names its font.
+COVER = textwrap.dedent("""
+    import os, sys
+
+    for font in sys.argv[1:]:
+        os.makedirs(os.path.join("fonts", font), exist_ok=True)
+        with open(os.path.join("fonts", font, "cover.svg"), "w") as file:
+            file.write(f"<svg>{font}</svg>\\n")
+""")
 MEASURE = ["measure", "test-cf", "--office", "office", "--xtask", "xtask", "--source", "S 1"]
 
 
@@ -79,6 +88,7 @@ def repository(tmp_path, monkeypatch):
         "licenses/Base-OFL.txt": "license",
         "recipes/test-cf/recipe.toml": 'font = "Test CF"\n',
         "tools/build/build.py": STAND_IN,
+        "tools/cover.py": COVER,
         "tools/requirements.txt": "",
     }
     for path, text in files.items():
@@ -188,6 +198,8 @@ def test_imports_a_draft_into_the_fonts_crate(repository, capsys):
     assert 'pub const VERSION: &str = "7.06.1";' in text
     assert text.count("include_bytes!") == 4
     assert "Test CF: 4 faces" in capsys.readouterr().out
+    with open("fonts/test-cf/cover.svg") as file:
+        assert file.read() == "<svg>test-cf</svg>\n"
 
 
 def test_refuses_to_import_a_face_that_differs_from_its_record(repository):
