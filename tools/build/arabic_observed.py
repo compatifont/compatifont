@@ -1322,7 +1322,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     # The two-letter ligatures whose base ink is wider than the Office ligature's: their letters
     # stay apart, at the ligature's advance, as the joined pairs below.
     apart = set()
-    too_wide = {}
+    wide_ligatures = {}
     unnamed = 0
     for components, (office_id, tag) in seen.ligatures.items():
         if isinstance(office_id, tuple):
@@ -1330,11 +1330,11 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         if not all(form_spellings(c) for c in components):
             unnamed += 1
             continue
-        if office_id not in too_wide:
+        if office_id not in wide_ligatures:
             text, start, end = seen.ligature_texts[office_id]
             shaped = noto_shaper.cluster(text, start, end - 1)
-            too_wide[office_id] = wider(shaped, office_id) > ROOM_LIMIT
-        if too_wide[office_id] and len(components) == 2:
+            wide_ligatures[office_id] = wider(shaped, office_id) > ROOM_LIMIT
+        if wide_ligatures[office_id] and len(components) == 2:
             apart.add(components)
             continue
         if office_id not in name_of:
