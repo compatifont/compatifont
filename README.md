@@ -162,9 +162,9 @@ for other versions.
 
 ## Open fonts
 
-This repository also makes open fonts that carry the layout of a closed font: Arimo CF has every
-value of Arial 7.06 that text layout reads, and Tinos CF every value of Times New Roman 7.12, with
-the outlines of Arimo and Tinos. Each lives in its own folder, which is also its crate, with its
+This repository also makes open fonts that track the layout of a closed font: Arimo CF has every
+value of Arial that text layout reads, and Tinos CF every value of Times New Roman, with the
+outlines of Arimo and Tinos. Each lives in its own folder, which is also its crate, with its
 recipe, its faces, the record of its last build, its check, its credits and its license. The
 fonts are not released yet.
 

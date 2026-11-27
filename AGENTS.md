@@ -23,6 +23,13 @@
   old forms.
 - Write nothing about the owner except his name: no machines, local paths, accounts or private
   repository names.
+- Prose never names a version, a draft number, a commit or a count that a new release or build
+  changes (Onur, 2026-11-27: "don't put versions like this. we just need to note that it is
+  tracking the layout. make that a universal rule. these kind of texts should not become outdated
+  with new releases"). Say what a font tracks, such as "Arimo CF tracks the layout of Arial", and
+  leave the exact versions to the data that holds them: `compatifont.toml`, `checks/`,
+  `BUILD.toml`, `bases/`, and the README tables that `tools/readme_table.py` writes from that data
+  and its test keeps equal to it. This holds for every README, cover, credit line and document.
 
 ## Repository layout
 
