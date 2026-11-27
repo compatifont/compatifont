@@ -68,7 +68,7 @@ mod tests {
 
     fn variant(family: &str, version: Option<&str>, items: &[(Item, ItemResult)]) -> Description {
         let mut description = carlito();
-        description.family_name = family.to_owned();
+        family.clone_into(&mut description.family_name);
         let entry = &mut description.compatible_with[0];
         entry.version = version.map(str::to_owned);
         entry.items = items.iter().copied().collect();
