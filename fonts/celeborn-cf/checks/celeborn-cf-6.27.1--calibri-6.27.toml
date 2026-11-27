@@ -9,22 +9,22 @@ version = "6.27.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CelebornCF-Bold.ttf"
-sha256 = "1ac0b90fbfe6d2dbf350bdd44de7fa9b9b2e952461d65f284fe944c65ecff680"
+sha256 = "45355baa335261814a21e8b6d2daa2c8b008e008ef5d707c3c9dfaa3e7958dba"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "CelebornCF-BoldItalic.ttf"
-sha256 = "232120584cb28db3c19274a017371e130e870f0cbe627915facd2d36bde1d72b"
+sha256 = "f83bf3a4475cf20b44b1a761f08e3cd5e33c5149ce7287e1354a62f0365fc11d"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "CelebornCF-Italic.ttf"
-sha256 = "0719899baa412a4714291441a9f4893c30c8eaa01ffdab8d1eaff2dc0a801daf"
+sha256 = "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CelebornCF-Regular.ttf"
-sha256 = "b816af86e147ccdfd3c6125e2b3d804d11f53a9c883d68d993e4889b7cae9443"
+sha256 = "402f0c5a3d8a304193e9294aa892378a15d48ac86ccfb78ae82be253de0a4258"
 
 [matched]
 family_name = "Calibri"
@@ -59,48 +59,92 @@ Regular = "Regular"
 [uncovered]
 
 [[not_covered]]
-characters = "Arab"
-reason = "the Arabic step does not yet build a face of Calibri in reasonable time; the Arabic follows in a later draft"
-
-[[not_covered]]
-characters = "U+064B-U+0655"
-reason = "Arabic marks, which come with the Arabic"
-
-[[not_covered]]
-characters = "U+0670"
-reason = "an Arabic mark, which comes with the Arabic"
-
-[[not_covered]]
 characters = "U+0605"
-reason = "an Arabic number sign, which comes with the Arabic"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+060C"
-reason = "Arabic punctuation, which comes with the Arabic"
+characters = "U+0609-U+060A"
+reason = "Mirza, the base of the Arabic, maps these characters to empty glyphs"
 
 [[not_covered]]
-characters = "U+061B"
-reason = "Arabic punctuation, which comes with the Arabic"
+characters = "U+060D"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+061F"
-reason = "Arabic punctuation, which comes with the Arabic"
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
 
 [[not_covered]]
-characters = "U+0640"
-reason = "the Arabic tatweel, which comes with the Arabic"
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+06DD"
-reason = "an Arabic number sign, which comes with the Arabic"
+characters = "U+061E"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+08E2"
-reason = "an Arabic number sign, which comes with the Arabic"
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+FD3E-U+FD3F"
-reason = "Arabic ornate parentheses, which come with the Arabic"
+characters = "U+066A"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[not_covered]]
+characters = "U+0674"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+06D4"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[not_covered]]
+characters = "U+06E5"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+FBC0"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+FDFA-U+FDFB"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+FE73"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
 characters = "Armn"
@@ -144,10 +188,11 @@ reason = "no base of this font draws these currency signs"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 10908
+compared = 12156
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
+Arab = "equal"
 Bopo = "equal"
 Copt = "equal"
 Cyrl = "equal"
@@ -159,11 +204,12 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 10908
-differing = 10261
-largest_difference = 422
+compared = 12156
+differing = 11346
+largest_difference = 867
 
 [items."glyf.xMin".scripts]
+Arab = "differs"
 Bopo = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -175,11 +221,12 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 10908
-differing = 10146
-largest_difference = 1764
+compared = 12156
+differing = 11393
+largest_difference = 1974
 
 [items."glyf.yMin".scripts]
+Arab = "differs"
 Bopo = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -191,11 +238,12 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 10908
-differing = 10609
-largest_difference = 764
+compared = 12156
+differing = 11772
+largest_difference = 867
 
 [items."glyf.xMax".scripts]
+Arab = "differs"
 Bopo = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -207,11 +255,12 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 10908
-differing = 10798
-largest_difference = 1658
+compared = 12156
+differing = 11982
+largest_difference = 1866
 
 [items."glyf.yMax".scripts]
+Arab = "differs"
 Bopo = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -249,11 +298,13 @@ Latn = "differs"
 Zyyy = "differs"
 
 [items."GPOS.kern"]
-result = "equal"
-compared = 3079050
-differing = 0
+result = "differs"
+compared = 3130282
+differing = 12575
+largest_difference = 3060
 
 [items."GPOS.kern".scripts]
+Arab = "differs"
 Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
@@ -419,19 +470,20 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 2708
+missing = 1460
 compared = 13616
-differing = 2708
+differing = 1460
 
 [items.cmap.scripts]
 Bopo = "equal"
 Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
+Zinh = "equal"
 
 [items.cmap.scripts.Arab]
 result = "subset"
-missing = 1346
+missing = 136
 
 [items.cmap.scripts.Armn]
 result = "subset"
@@ -453,21 +505,18 @@ missing = 32
 result = "subset"
 missing = 192
 
-[items.cmap.scripts.Zinh]
-result = "subset"
-missing = 24
-
 [items.cmap.scripts.Zyyy]
 result = "subset"
-missing = 26
+missing = 12
 
 [items.GSUB]
 result = "differs"
-compared = 10808818
-differing = 5592051
+compared = 38534960
+differing = 5932303
 largest_difference = 1217
 
 [items.GSUB.scripts]
+Arab = "differs"
 Bopo = "equal"
 Copt = "differs"
 Cyrl = "differs"
@@ -479,11 +528,12 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 10808818
-differing = 6044070
-largest_difference = 1575
+compared = 38534960
+differing = 29711313
+largest_difference = 5677
 
 [items.GPOS.scripts]
+Arab = "differs"
 Bopo = "equal"
 Copt = "differs"
 Cyrl = "differs"
