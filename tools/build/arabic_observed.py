@@ -549,6 +549,7 @@ class Observations:
         self.kerning_texts = []
         self.alternates = {}
         self.alternate_texts = {}
+        self.alternate_codes = set()
         self.nominal = nominal
         self.mark_sequences = {}
         self.mark_offsets = collections.defaultdict(collections.Counter)
@@ -602,6 +603,21 @@ class Observations:
                     if grown not in tried
                 }
             )
+        # An alternate is the glyph before of the next letter's context, which a text of three
+        # letters does not show: each such text of the basic letters whose letters take an
+        # alternate grows by one basic letter after it, once.
+        basic_set = set(basic)
+        grown = sorted(
+            {
+                (*codes, letter)
+                for codes in self.alternate_codes
+                if len(codes) == 3 and basic_set.issuperset(codes)
+                for letter in basic
+            }
+            - tried
+        )
+        observe("letters", None, grown)
+        del self.alternate_codes
         presentation_marks = [
             code
             for code in self.letters
@@ -753,6 +769,8 @@ class Observations:
                     )
             return
         changes, contexts = items
+        if contexts:
+            self.alternate_codes.add(tuple(code for code in text if code != TATWEEL))
         for pair, change in changes:
             self.kerning.setdefault(pair, change)
             self.kerning_texts.append(text)
@@ -2133,7 +2151,10 @@ def set_gpos(
     glyph_map = font.getReverseGlyphMap(rebuild=True)
     features = []
     pairs, singles, joined = kerning
-    kern = [position_lookup(otl.buildPairPosGlyphs(pairs, glyph_map))] if pairs else []
+    # The Office faces' kerning passes over marks, as their ligatures do.
+    kern = (
+        [position_lookup(otl.buildPairPosGlyphs(pairs, glyph_map), IGNORE_MARKS)] if pairs else []
+    )
     if joined:
         kern.append(position_lookup(otl.buildPairPosGlyphs(joined, glyph_map), IGNORE_MARKS))
     if singles:
