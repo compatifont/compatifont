@@ -1,0 +1,46 @@
+# The record of this draft: `python3 tools/fonts.py check --draft N` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build arimo-cf tinos-cf --draft 15 --epoch 1795701115"
+inputs = { "bases" = "9cc203e6c7c226376242773fe5ee0eadb9ac742f", "licenses" = "6c3b625300e21bb4edf9a2ac5de314527240c9fa", "recipes" = "402a853b60e7becd3a27f6ebc82f342309ab1dc4", "tools/build" = "cdb26730695bf68fcbc3ddeaa020fe3bd07e05c4", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795701115
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Arimo CF"
+recipe = "recipes/arimo-cf/recipe.toml"
+recipe_sha256 = "2fdaa1feb4b43cea5f2e329fd3c004e8e7ff01858d52f9a67ca2730438e5a550"
+base = { release = "googlefonts/arimo 22e482e2ce", files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" } }
+arabic = { release = "google/fonts ofl/mirza 1.0010g", files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" } }
+office = { Regular = { file = "windows-arial.ttf", version = "Version 7.06", sha256 = "b3658eadae55e682b5f69eb64c439c1ecc8f196c0bb8d4756d145d13bc86476a" }, Bold = { file = "windows-arialbd.ttf", version = "Version 7.06", sha256 = "e8f4e3baf6cc35fed6fcce3a540e8b39e8f6cda1d22a28f2ec8f526fef7a43f5" }, Italic = { file = "windows-ariali.ttf", version = "Version 7.06", sha256 = "86b32db9a06f9694e2a3760c42e5117bcdc5cc1255bb5186ca8ce0305e22f288" }, BoldItalic = { file = "windows-arialbi.ttf", version = "Version 7.06", sha256 = "267a411525980d648f10a7222a6ff1ebe4d4feeefbf9b3100cae2b5cfab5594a" } }
+
+[[fonts]]
+font = "Tinos CF"
+recipe = "recipes/tinos-cf/recipe.toml"
+recipe_sha256 = "52d0267ec5024392e16394a7c67acca368a75928eb287c42d3768fbbe12b5bf9"
+base = { release = "googlefonts/tinos 4106aab86d", files = { "Tinos-Regular.ttf" = "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", "Tinos-Bold.ttf" = "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", "Tinos-Italic.ttf" = "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", "Tinos-BoldItalic.ttf" = "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e" } }
+arabic = { release = "google/fonts ofl/mirza 1.0010g", files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" } }
+office = { Regular = { file = "windows-times.ttf", version = "Version 7.12", sha256 = "931c5de5c70401d9324d5014c123802b4fb753000360ceb2f56c589403cd58c5" }, Bold = { file = "windows-timesbd.ttf", version = "Version 7.12", sha256 = "54fbe2c70af7c85a97bed0573227e3ccc4b2486012e3ca2a40c6bc77065846f5" }, Italic = { file = "windows-timesi.ttf", version = "Version 7.12", sha256 = "e7f7a88b65188328aea58670f955022e23c712f55679524729da1e4e03c49d88" }, BoldItalic = { file = "windows-timesbi.ttf", version = "Version 7.12", sha256 = "3a29d114cb5229e8dbda5bef6c69be4a210a13b7277de4d66e9fc86963226f6c" } }
+
+[files]
+"ArimoCF-Bold.ttf" = "f4d4a00de54f7c0358ce3d60e683fb4c533d675fd65ee3946e627e1f29f627eb"
+"ArimoCF-BoldItalic.ttf" = "8aa3830029dd15f844b84274372f3c563f5d72498203166c5d18e325351fb8c6"
+"ArimoCF-Italic.ttf" = "8a52538e4e9668844b5dd0610ca9c9548cde83f2d994f5a90389c26ae1571ecc"
+"ArimoCF-Regular.ttf" = "a8b031a3bbfc2d6bb59850645e5a6e4c66fbb4f2de6335208d9f14e1296db21f"
+"TinosCF-Bold.ttf" = "7e468163b65344dbf1f934d781306d122f41d3f2b4e9009163515a505f23e3b9"
+"TinosCF-BoldItalic.ttf" = "1f759281a6cdcbce84a7ec9695d12d93fa6fc85dbcaca2958e90674282e50388"
+"TinosCF-Italic.ttf" = "2a0a68ddb51c405ccb285b5bb8077c6b296b7e0d7d7f6afe77f90a9132fb5788"
+"TinosCF-Regular.ttf" = "a3a8e4ba0234208cd85e7a9cf2e6a582f665bd6857ca319356b25e5fb3e1a6bd"
+"hamza/ArimoCF-Bold.tsv" = "a2dc8f741a805d32279512ca278ee92d24a96be3ab428aaa47ed08b8ec1b7cde"
+"hamza/ArimoCF-Regular.tsv" = "9f935b1820ba3879a112a977e6bd533ff4b2071b9df3f272a52d31b387fa18aa"
+"hamza/TinosCF-Bold.tsv" = "798ce49aa0c5c00e1d38c40e459bae06710d324201fe424cdf16c36c3bed68e3"
+"hamza/TinosCF-Regular.tsv" = "5417cfabe6b9cd098e0219e251b5bba50bdf8859de2012e5ca95490d2d59d7f8"
+"marks/ArimoCF-Bold.tsv" = "00bef74d4b42092ca3134a0d43cf7cec6930f1bc154f62b1eb3bc0b8fc652e37"
+"marks/ArimoCF-Regular.tsv" = "30091e601ea4a145aba811af07aafd64b63f29239961a469000e36365ab9cff6"
+"marks/TinosCF-Bold.tsv" = "20a016b3f7c1594a7164fdec57cac68e488e9305cfcc820ba2cf8854917743be"
+"marks/TinosCF-Regular.tsv" = "d366a235ed1290f80f1518c0fd4df5e85c0732f2774e0c61f5f759f53370aed6"
+"outlines/ArimoCF-Bold.tsv" = "be0b39b7a00f9b925926220ee477aa11750dc9f905feaa8b52552abfae6723d5"
+"outlines/ArimoCF-Regular.tsv" = "2bc4abb2a04027bdc6bf39f23b78258861249b6295b32e82a000405a38845453"
+"outlines/TinosCF-Bold.tsv" = "6e1194fc1746454babbcf9293b46dbcdb12ed93c080d2098c3ec744e44025da2"
+"outlines/TinosCF-Regular.tsv" = "7cd2b986b692c4724db7c667d7035b53b5b8c0d0141d8b812119e7d3ec231154"
