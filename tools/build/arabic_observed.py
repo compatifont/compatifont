@@ -296,7 +296,9 @@ def look_letters(shape, text):
     """What `text` shows of ligatures or kerning: ("ligatures", [(start, end, components, glyph,
     tag)]) for the characters that the shaper joins, else ("kerning", [((first, second), change)])
     for the neighbours whose advances or offsets kerning changes; None when the kerned shaping
-    has another count of glyphs."""
+    has another count of glyphs. Each glyph's change counts once, for the pair in which it comes
+    first in the text's order, and the last glyph's for the pair in which it comes second, so that
+    a glyph that kerning moves for its next neighbour is not taken as kerned after its last one."""
     full = shape(text)
     plain = shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)
     full_clusters, plain_clusters = by_cluster(full), by_cluster(plain)
@@ -325,10 +327,16 @@ def look_letters(shape, text):
         return None
     order = sorted(range(len(plain)), key=lambda i: plain[i][1])
     changes = []
-    for left, right in zip(order, order[1:]):
+    for index, (left, right) in enumerate(itertools.pairwise(order)):
         a, b = plain[left], plain[right]
         ka, kb = kerned[left], kerned[right]
-        change = (ka[2] - a[2], ka[3] - a[3], kb[2] - b[2], kb[3] - b[3])
+        last = index == len(order) - 2
+        change = (
+            ka[2] - a[2],
+            ka[3] - a[3],
+            kb[2] - b[2] if last else 0,
+            kb[3] - b[3] if last else 0,
+        )
         if any(change):
             changes.append(((a[0], b[0]), change))
     return "kerning", changes
