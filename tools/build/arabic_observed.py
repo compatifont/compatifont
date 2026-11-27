@@ -1696,6 +1696,12 @@ def set_gpos(
             if records[sequence]
         ]
         moving = position_lookup(glyph_rules(rules, glyph_map))
+        print(
+            f"rules that move marks: {len(rules)} sequences, {len(lookups_of)} moves, "
+            f"{len(moving.SubTable)} subtables in lookup {len(table.LookupList.Lookup)} and after",
+            file=sys.stderr,
+            flush=True,
+        )
         if features and features[-1][0] in ("mark", "mkmk"):
             features[-1][1].append(moving)
         else:
