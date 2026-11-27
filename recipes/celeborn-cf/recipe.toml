@@ -1,17 +1,18 @@
 # The recipe of Celeborn CF, the open font in the place of Calibri: what `python3 tools/fonts.py
 # build` makes it from. The build reads the Office faces from the Office font folder and records
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
-# device data that `python3 tools/fonts.py measure` takes from a layout engine. Draft 1 draws the
-# Latin, Cyrillic and Greek; the Arabic and the Hebrew follow (README.md).
+# device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
+# Cyrillic and Greek from Carlito, Lato and Noto Sans, the Hebrew from Arimo and the Arabic from
+# Mirza at Calibri's places (README.md).
 
 font = "Celeborn CF"
 office = "Calibri"
 office_version = "6.27"
 target = "word-win"
 
-# No Arabic step yet and no vertical moves: every glyph keeps its base's height.
-scripts = []
-moves = []
+# The Arabic step and its vertical moves, as for Arimo CF; every other glyph keeps its height.
+scripts = ["arabic"]
+moves = ["arabic-rise", "hamza-up", "marks"]
 
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
@@ -48,6 +49,24 @@ files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0
 factors = { Regular = 0.885, Bold = 0.881, Italic = 0.881, BoldItalic = 0.876 }
 
 # The Office face of each style, a file of the target's font folder.
+[arabic]
+name = "Mirza"
+release = "google/fonts ofl/mirza 1.0010g"
+folder = "bases/mirza-1.0010g"
+license = "licenses/Mirza-OFL.txt"
+files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" }
+regular = "Mirza-Regular.ttf"
+bold = "Mirza-Bold.ttf"
+
+[[borrowed]]
+name = "Arimo"
+release = "googlefonts/arimo 22e482e2ce"
+folder = "bases/arimo-22e482e2ce"
+license = "licenses/Arimo-OFL.txt"
+pattern = "Arimo-{}.ttf"
+files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
+factors = { Regular = 0.872, Bold = 0.875, Italic = 0.876, BoldItalic = 0.880 }
+
 [office_faces]
 Regular = "windows-calibri.ttf"
 Bold = "windows-calibrib.ttf"
