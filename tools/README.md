@@ -9,10 +9,14 @@ The build and the checks of the open fonts. Run them from the repository's root.
 - `table_compare.py`: whether two faces have the same tables byte for byte, `head` without its
   checksum adjustment and the tables of `--except` left out:
   `python3 -I -B tools/table_compare.py OLD NEW --except name`.
+- `coverage_gap.py`: the code points that an Office face maps and none of the given open faces
+  maps, by Unicode script (Common and Inherited by block); measured Calibri 6.27 against Carlito
+  1.104, Arimo and Noto Sans Arabic for Celeborn's plan:
+  `uv run python3 -I -B tools/coverage_gap.py OFFICE BASE...`.
 - `requirements.txt`: the Python packages of the build, each at one version.
 - `sources/`: the free fonts that the bases come from, and their first comparison with the closed
   fonts ([sources/README.md](sources/README.md)).
-- `tests/`: the tests of `fonts.py` and `table_compare.py` (`uv run pytest`).
+- `tests/`: the tests of `fonts.py`, `table_compare.py` and `coverage_gap.py` (`uv run pytest`).
 
 ## Build
 
