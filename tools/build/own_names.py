@@ -7,38 +7,67 @@ that a layout takes it as that face when its font choice lists the family as exa
 but the names and the `head` revision stays. Writes FAMILY-STYLE.ttf into OUT and prints each
 file's names and version.
 
-`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B tools/build/own_names.py OUT OFFICE FAMILY FACE...`
+`OWN` maps each Office family, in lower case, to the open family that takes its place, from the
+recipes beside the tools (`recipes/*/recipe.toml`, their `office` and `font`), so that a later
+step finds the Office face of a face that carries the open font's names.
+
+`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B
+tools/build/own_names.py OUT OFFICE FAMILY FACE...`
 """
+
+import glob
 import os
 import sys
+import tomllib
+from collections.abc import Sequence
+from typing import Any
 
 from fontTools.ttLib import TTFont
 
+# `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import open_draft  # noqa: E402
-import own_vdmx  # noqa: E402
+import open_draft
+import own_vdmx
 
 RELEASE = 1
+RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "recipes")
 
 
-def main(argv):
+def own_families(recipes: str = RECIPES) -> dict[str, str]:
+    """The open family of each Office family (in lower case, as `own_vdmx.names` gives it), from
+    the recipes in the folder `recipes`."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(recipes, "*", "recipe.toml"))):
+        with open(path, "rb") as file:
+            recipe = tomllib.load(file)
+        found[recipe["office"].lower()] = recipe["font"]
+    return found
+
+
+OWN = own_families()
+
+
+def main(argv: Sequence[str]) -> None:
     if len(argv) < 5:
         sys.exit(__doc__)
     out, office_dir, own, faces = argv[1], argv[2], argv[3], argv[4:]
     os.makedirs(out, exist_ok=True)
     office = own_vdmx.office_faces(office_dir)
     for path in faces:
-        font = TTFont(path)
+        font: Any = TTFont(path)
         family, style = own_vdmx.names(font)
         if (family, style) not in office:
-            sys.exit(f"{os.path.basename(path)}: no Office face of its family and style in {office_dir}")
+            sys.exit(
+                f"{os.path.basename(path)}: no Office face of its family and style in {office_dir}"
+            )
         style_name = font["name"].getDebugName(2).strip()
         postscript = f"{own.replace(' ', '')}-{style_name.replace(' ', '')}"
         open_draft.set_names(font, own, style_name, postscript, own)
         version = open_draft.office_version(office[(family, style)])
         open_draft.set_version(font, version, RELEASE, postscript)
         font.save(os.path.join(out, f"{postscript}.ttf"))
-        print(f"{os.path.basename(path)}: {own} {style_name}, {postscript}, {font['name'].getDebugName(5)}")
+        version_string = font["name"].getDebugName(5)
+        print(f"{os.path.basename(path)}: {own} {style_name}, {postscript}, {version_string}")
 
 
 if __name__ == "__main__":
