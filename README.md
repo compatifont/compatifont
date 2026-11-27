@@ -13,6 +13,18 @@ choose fonts.
 
 The format can still change before its first release.
 
+## Fonts in this repository
+
+This repository builds these open fonts, each with the layout of the font it replaces. Their
+outlines come from an open base; the section [Open fonts](#open-fonts) tells how they are built.
+
+<!-- readme_table.py: fonts -->
+| Font | Replaces | Base | License | State |
+|---|---|---|---|---|
+| [Arimo CF](fonts/arimo-cf.toml) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 15, not released |
+| [Tinos CF](fonts/tinos-cf.toml) | Times New Roman 7.12 | Tinos (googlefonts/tinos 4106aab86d) | OFL-1.1 | draft 15, not released |
+<!-- readme_table.py: end -->
+
 ## Descriptions
 
 A description is a TOML file for one font family. It gives the family's version and the SHA-256
@@ -47,28 +59,30 @@ its Cyrillic widths differ. A font can also ship its own description beside its 
 What the makers or known lists claim, and what the checks measured against the fonts installed
 with Microsoft Windows and Office:
 
+<!-- readme_table.py: widths -->
 | Font | Replaces | Claimed | Measured advance widths |
 |---|---|---|---|
-| Arimo 1.33 | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| Arimo CF 7.06.1 | Arial 7.06 | no claim | equal in all 12,634 places |
-| Caladea 1.001 | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
-| Caladea 1.001 | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
-| Carlito 1.104 | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
-| Liberation Mono 2.1.5 | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
-| Liberation Sans 2.1.5 | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
-| Liberation Serif 2.1.5 | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
-| Nimbus Sans Narrow 1.00 | Arial Narrow 2.40 | no claim | differ in 937 of 2,620 places: Cyrillic, Greek, Latin, common signs |
-| P052 1.00 | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
-| P052 1.00 | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
-| Selawik 1.01 | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
-| Tinos 1.340 | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| Tinos CF 7.12.1 | Times New Roman 7.12 | no claim | equal in all 13,322 places |
-| URW Bookman 1.00 | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
-| URW Bookman 1.00 | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
+| [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
+| [Arimo CF 7.06.1](fonts/arimo-cf.toml) | Arial 7.06 | no claim | equal in all 12,634 places |
+| [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
+| [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
+| [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
+| [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
+| [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
+| [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
+| [Nimbus Sans Narrow 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Arial Narrow 2.40 | no claim | differ in 937 of 2,620 places: Cyrillic, Greek, Latin, common signs |
+| [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
+| [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
+| [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
+| [Tinos 1.340](https://github.com/googlefonts/tinos) | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
+| [Tinos CF 7.12.1](fonts/tinos-cf.toml) | Times New Roman 7.12 | no claim | equal in all 13,322 places |
+| [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
+| [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
+<!-- readme_table.py: end -->
 
 Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build
 changed. Each count adds up all subfamilies. The checks in [`checks/`](checks) give every item, and for
-each item the result in each script. `tools/readme_table.py` writes this table from them.
+each item the result in each script. `python3 -I -B tools/readme_table.py --write` writes both tables of this README from them.
 
 ## Install
 
