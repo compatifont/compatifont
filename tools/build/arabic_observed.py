@@ -62,13 +62,20 @@ HarfBuzz shapes for the draft with the Office face's advances and offsets, by co
 With `--why`, the check also counts, per kind, the first field in which the draft's shaping differs,
 with up to three of the generated texts as code points.
 
+With `--marks borrowed`, the marks stand on the letters, ligatures and other marks as they stand in
+the borrowed face, ARABIC: the draft's `mark` and `mkmk` take the borrowed face's own attachments
+of marks (its default language of `arab`, without its context lookups), with the borrowed face's
+mark classes and lookup flags, and each anchor moved as the outline of the draft glyph drawn from
+its glyph moves; nothing is measured, no rule moves a mark, and the check leaves the texts of
+marks out. `--marks measured`, the default, places them as the Office face does, as above.
+
 With `--moves FILE`, the step writes the moves of marks that its first round of moves finds, before
 the rules that make them go into the face, to FILE, a pickle of {the draft's glyph names of a
 letter or ligature and its marks: {index of a mark: (x, y)}}, for a study of their form.
 
 ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 
-`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] [--moves FILE] FACE...`
+`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] [--marks borrowed|measured] [--moves FILE] FACE...`
 """
 
 import collections
@@ -853,7 +860,7 @@ def observed(office_path, codes, nominal, pool=None):
     return seen
 
 
-def build(path, noto_path, office_path, pool=None, moves_path=None):
+def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=False):
     font = TTFont(path)
     office = TTFont(office_path)
     office_order = office.getGlyphOrder()
@@ -1370,48 +1377,74 @@ def build(path, noto_path, office_path, pool=None, moves_path=None):
             )
     gpos = font["GPOS"].table
     start = (len(gpos.LookupList.Lookup), len(gpos.FeatureList.FeatureRecord))
-    base_anchors = dict(offsets)
-    stack_anchors = dict(stacked)
-    component_anchors = dict(on_components)
-    for _ in range(2):
-        set_gpos(
-            font,
-            start,
-            kerning,
-            base_anchors,
-            stack_anchors,
-            component_anchors,
-            components_of,
-            number_places,
-        )
-        measured, measured_stacked, measured_components = measure(font, seen, set(stacked), pool)
-        for key, want in on_components.items():
-            have = measured_components.get(key)
-            if have is not None:
-                component_anchors[key] = (
-                    component_anchors[key][0] + want[0] - have[0],
-                    component_anchors[key][1] + want[1] - have[1],
-                )
-        for key, want in offsets.items():
-            have = measured.get(key)
-            if have is not None:
-                base_anchors[key] = (
-                    base_anchors[key][0] + want[0] - have[0],
-                    base_anchors[key][1] + want[1] - have[1],
-                )
-        for key, want in stacked.items():
-            have = measured_stacked.get(key)
-            if have is not None:
-                stack_anchors[key] = (
-                    stack_anchors[key][0] + want[0] - have[0],
-                    stack_anchors[key][1] + want[1] - have[1],
-                )
-    moves = {}
-    for _ in range(2):
-        if moves and moves_path:
-            with open(moves_path, "wb") as file:
-                pickle.dump(moves, file, protocol=pickle.HIGHEST_PROTOCOL)
-            moves_path = None
+    borrowed_counts = {}
+    if borrowed:
+        drawn = {
+            (key if isinstance(key, str) else name_of[key]): entry
+            for key, entry in drawn_from.items()
+            if isinstance(key, str) or key in name_of
+        }
+        lookups, borrowed_counts = borrowed_marks(font, noto, scale, drawn, components_of)
+        set_gpos(font, start, kerning, {}, {}, {}, components_of, number_places, borrowed=lookups)
+        moves = {}
+    else:
+        base_anchors = dict(offsets)
+        stack_anchors = dict(stacked)
+        component_anchors = dict(on_components)
+        for _ in range(2):
+            set_gpos(
+                font,
+                start,
+                kerning,
+                base_anchors,
+                stack_anchors,
+                component_anchors,
+                components_of,
+                number_places,
+            )
+            measured, measured_stacked, measured_components = measure(
+                font, seen, set(stacked), pool
+            )
+            for key, want in on_components.items():
+                have = measured_components.get(key)
+                if have is not None:
+                    component_anchors[key] = (
+                        component_anchors[key][0] + want[0] - have[0],
+                        component_anchors[key][1] + want[1] - have[1],
+                    )
+            for key, want in offsets.items():
+                have = measured.get(key)
+                if have is not None:
+                    base_anchors[key] = (
+                        base_anchors[key][0] + want[0] - have[0],
+                        base_anchors[key][1] + want[1] - have[1],
+                    )
+            for key, want in stacked.items():
+                have = measured_stacked.get(key)
+                if have is not None:
+                    stack_anchors[key] = (
+                        stack_anchors[key][0] + want[0] - have[0],
+                        stack_anchors[key][1] + want[1] - have[1],
+                    )
+        moves = {}
+        for _ in range(2):
+            if moves and moves_path:
+                with open(moves_path, "wb") as file:
+                    pickle.dump(moves, file, protocol=pickle.HIGHEST_PROTOCOL)
+                moves_path = None
+            set_gpos(
+                font,
+                start,
+                kerning,
+                base_anchors,
+                stack_anchors,
+                component_anchors,
+                components_of,
+                number_places,
+                moves,
+            )
+            if not mark_moves(font, seen, office_path, moves, pool):
+                break
         set_gpos(
             font,
             start,
@@ -1423,19 +1456,6 @@ def build(path, noto_path, office_path, pool=None, moves_path=None):
             number_places,
             moves,
         )
-        if not mark_moves(font, seen, office_path, moves, pool):
-            break
-    set_gpos(
-        font,
-        start,
-        kerning,
-        base_anchors,
-        stack_anchors,
-        component_anchors,
-        components_of,
-        number_places,
-        moves,
-    )
     counts = {
         "glyphs": len(name_of),
         "forms drawn apart from the form whose Office glyph they share": sum(
@@ -1479,6 +1499,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None):
         "stacked pairs": len(stacked),
         "stacked pairs placed by letter": seen.stacked_by_letter,
         "mark sequences whose marks move after the attachments": len(moves),
+        **borrowed_counts,
     }
     named = lambda key: key if isinstance(key, str) else name_of.get(key)
     seen.ratios = {named(key): value for key, value in ratios.items() if named(key)}
@@ -1614,6 +1635,183 @@ def move_lookups(table, moved_marks, glyph_map):
     return {move: [lookup_of[step] for step in move_steps(move)] for move in moves}
 
 
+def borrowed_marks(font, noto, scale, drawn, components_of):
+    """The draft's `mark` and `mkmk` lookups made from the attachments of marks of the borrowed
+    face `noto` under the script `arab` in its default language, so that each mark stands on a
+    letter, a ligature or another mark as it stands in the borrowed face: each lookup of mark to
+    letter, to ligature and to mark with the borrowed face's mark classes and lookup flags, and
+    each anchor of a borrowed glyph moved as the draft's outline drawn from it moves (`drawn`:
+    {draft glyph: ([(borrowed glyph id, x, y)], lift, move, strokes)}, in the borrowed face's
+    units before `scale`). A draft glyph takes the anchors of the first of its borrowed glyphs
+    that the lookup covers: a mark of its first mark, a letter of its last letter (the first from
+    the left). A ligature of `components_of` whose borrowed glyphs are its letters, one glyph each,
+    takes their anchors as its components, its first letter from the right first. The marks of the
+    draft get the borrowed face's classes of marks for the lookup flags. Context lookups are left
+    out. Returns ({feature: [lookup]}, counts)."""
+    table = noto["GPOS"].table
+    order = noto.getGlyphOrder()
+    noto_gdef = noto["GDEF"].table
+    noto_classes = noto_gdef.GlyphClassDef.classDefs
+    attach = noto_gdef.MarkAttachClassDef.classDefs if noto_gdef.MarkAttachClassDef else {}
+    draft_classes = font["GDEF"].table.GlyphClassDef.classDefs
+    glyph_map = font.getReverseGlyphMap(rebuild=True)
+    default = next(
+        record.Script.DefaultLangSys
+        for record in table.ScriptList.ScriptRecord
+        if record.ScriptTag == "arab"
+    )
+    marks_of, letters_of = {}, {}
+    for name, (glyphs, lift, move, _) in drawn.items():
+        placed = [(order[glyph], x, y) for glyph, x, y in glyphs if glyph]
+        if draft_classes.get(name) == MARK:
+            marks_of[name] = ([p for p in placed if noto_classes.get(p[0]) == MARK], lift, move)
+        else:
+            letters_of[name] = ([p for p in placed if noto_classes.get(p[0]) != MARK], lift, move)
+
+    def moved(anchor, x, y, lift, move):
+        return otl.buildAnchor(
+            round(scale * (anchor.XCoordinate + x) + move),
+            round(scale * (anchor.YCoordinate + y - lift)),
+        )
+
+    def draft_marks(records):
+        """{draft mark: (class, anchor)} for the borrowed {glyph: (class, anchor)}."""
+        found = {}
+        for name, (sources, lift, move) in marks_of.items():
+            source = next((s for s in sources if s[0] in records), None)
+            if source is not None:
+                kind, anchor = records[source[0]]
+                found[name] = (kind, moved(anchor, source[1], source[2], lift, move))
+        return found
+
+    def anchors(row, x, y, lift, move, kinds):
+        return {
+            kinds[kind]: moved(anchor, x, y, lift, move)
+            for kind, anchor in enumerate(row)
+            if anchor is not None and kind in kinds
+        }
+
+    counts = collections.Counter()
+    lookups = {"mark": [], "mkmk": []}
+    gdef = font["GDEF"].table
+    if gdef.MarkAttachClassDef is None:
+        gdef.MarkAttachClassDef = ot.MarkAttachClassDef()
+        gdef.MarkAttachClassDef.classDefs = {}
+    for name, (sources, _, _) in marks_of.items():
+        kind = next((attach[s[0]] for s in sources if s[0] in attach), None)
+        if kind is not None:
+            gdef.MarkAttachClassDef.classDefs[name] = kind
+    for index in default.FeatureIndex:
+        record = table.FeatureList.FeatureRecord[index]
+        if record.FeatureTag not in lookups:
+            continue
+        for lookup_index in record.Feature.LookupListIndex:
+            lookup = table.LookupList.Lookup[lookup_index]
+            built, by_letters = [], []
+            for subtable in lookup.SubTable:
+                kind = lookup.LookupType
+                if kind == 9:
+                    kind, subtable = subtable.ExtensionLookupType, subtable.ExtSubTable
+                if kind not in (4, 5, 6):
+                    counts["borrowed context lookups left out"] += 1
+                    continue
+                if kind == 6:
+                    records = {
+                        glyph: (r.Class, r.MarkAnchor)
+                        for glyph, r in zip(
+                            subtable.Mark1Coverage.glyphs, subtable.Mark1Array.MarkRecord
+                        )
+                    }
+                    marks = draft_marks(records)
+                    kinds = {k: f"m{k}" for k in sorted({k for k, _ in marks.values()})}
+                    rows = {
+                        glyph: r.Mark2Anchor
+                        for glyph, r in zip(
+                            subtable.Mark2Coverage.glyphs, subtable.Mark2Array.Mark2Record
+                        )
+                    }
+                    stacking = otl.MarkMarkPosBuilder(font, None)
+                    stacking.lookupflag = lookup.LookupFlag
+                    stacking.extension = True
+                    for name, (sources, lift, move) in marks_of.items():
+                        source = next((s for s in sources if s[0] in rows), None)
+                        if source is not None:
+                            row = anchors(rows[source[0]], *source[1:], lift, move, kinds)
+                            if row:
+                                stacking.baseMarks[name] = row
+                    stacking.marks = {name: (kinds[k], a) for name, (k, a) in marks.items()}
+                    if stacking.marks and stacking.baseMarks:
+                        lookups[record.FeatureTag].append(stacking.build())
+                        counts["borrowed marks on marks"] += len(stacking.baseMarks)
+                    continue
+                records = {
+                    glyph: (r.Class, r.MarkAnchor)
+                    for glyph, r in zip(subtable.MarkCoverage.glyphs, subtable.MarkArray.MarkRecord)
+                }
+                marks = draft_marks(records)
+                kinds = {k: i for i, k in enumerate(sorted({k for k, _ in marks.values()}))}
+                marks = {name: (kinds[k], a) for name, (k, a) in marks.items()}
+                if not marks:
+                    continue
+                if kind == 4:
+                    rows = {
+                        glyph: r.BaseAnchor
+                        for glyph, r in zip(
+                            subtable.BaseCoverage.glyphs, subtable.BaseArray.BaseRecord
+                        )
+                    }
+                    bases, ligatures = {}, {}
+                    for name, (letters, lift, move) in letters_of.items():
+                        count = components_of.get(name, 1)
+                        if (
+                            count > 1
+                            and len(letters) == count
+                            and all(glyph in rows for glyph, _, _ in letters)
+                        ):
+                            ligatures[name] = [
+                                anchors(rows[glyph], x, y, lift, move, kinds)
+                                for glyph, x, y in reversed(letters)
+                            ]
+                            continue
+                        source = next((s for s in letters if s[0] in rows), None)
+                        if source is not None:
+                            row = anchors(rows[source[0]], *source[1:], lift, move, kinds)
+                            if row:
+                                bases[name] = row
+                                counts["ligatures placed on their last letter"] += count > 1
+                    if bases:
+                        built.append(otl.buildMarkBasePosSubtable(marks, bases, glyph_map))
+                        counts["borrowed letters with anchors"] += len(bases)
+                    if ligatures:
+                        by_letters.append(otl.buildMarkLigPosSubtable(marks, ligatures, glyph_map))
+                        counts["ligatures with the anchors of their letters"] += len(ligatures)
+                    continue
+                rows = {
+                    glyph: [c.LigatureAnchor for c in attached.ComponentRecord]
+                    for glyph, attached in zip(
+                        subtable.LigatureCoverage.glyphs, subtable.LigatureArray.LigatureAttach
+                    )
+                }
+                ligatures = {}
+                for name, (letters, lift, move) in letters_of.items():
+                    if len(letters) == 1 and letters[0][0] in rows:
+                        glyph, x, y = letters[0]
+                        ligatures[name] = [
+                            anchors(component, x, y, lift, move, kinds) for component in rows[glyph]
+                        ]
+                if ligatures:
+                    built.append(otl.buildMarkLigPosSubtable(marks, ligatures, glyph_map))
+                    counts["borrowed ligatures with anchors"] += len(ligatures)
+            if built:
+                lookups[record.FeatureTag].append(position_lookup(built, lookup.LookupFlag))
+            if by_letters:
+                lookups[record.FeatureTag].append(position_lookup(by_letters, lookup.LookupFlag))
+    counts["draft marks with a borrowed class for the lookup flags"] = len(
+        [name for name in marks_of if name in gdef.MarkAttachClassDef.classDefs]
+    )
+    return lookups, dict(counts)
+
+
 def set_gpos(
     font,
     start,
@@ -1624,13 +1822,16 @@ def set_gpos(
     components_of,
     number_places=(),
     moved_marks=None,
+    borrowed=None,
 ):
     """Points the script `arab` of the draft's `GPOS` at its own `kern`, `mark` and `mkmk`. The marks
     attach as on a letter, and those on a ligature's components before its last then again to the
     component, because HarfBuzz applies every lookup of a feature and the last attachment holds.
     The places of the glyphs after a number sign are context rules of `kern`, longest first, and
     the marks of `moved_marks` {(base or ligature, mark, ...): {index: (x, y)}} move by context rules,
-    longest first, after every attachment, because an attachment sets a mark's offset.
+    longest first, after every attachment, because an attachment sets a mark's offset. With
+    `borrowed` ({feature: [lookup]}, from `borrowed_marks`), the marks attach by those lookups
+    alone, and the anchors are not used.
     `start` is the counts of lookups and features before the first call; later calls replace what
     the last one added."""
     table = font["GPOS"].table
@@ -1657,6 +1858,12 @@ def set_gpos(
         kern.append(position_lookup(rules))
     if kern:
         features.append(("kern", kern))
+    if borrowed is not None:
+        features += [(tag, borrowed[tag]) for tag in ("mark", "mkmk") if borrowed[tag]]
+        keep = [record for record in table.ScriptList.ScriptRecord if record.ScriptTag != "arab"]
+        table.ScriptList.ScriptRecord = keep
+        arabic_forms.arab_script(table, features)
+        return
     marks = sorted({mark for _, mark in base_anchors} | {second for _, second in stack_anchors})
     classes = {mark: index for index, mark in enumerate(marks)}
     mark_lookups = []
@@ -1922,10 +2129,11 @@ def difference(theirs, ours):
     return None
 
 
-def check(office_path, draft_path, seen, why=False, pool=None):
+def check(office_path, draft_path, seen, why=False, pool=None, marks=True):
     """The observed texts that HarfBuzz shapes for the draft with the Office face's advances and
     offsets: {kind: (equal, texts)}, and with `why` per kind the count of each first difference and
-    up to three of its generated texts as code points."""
+    up to three of its generated texts as code points. Without `marks`, the texts of marks are left
+    out: their marks stand at the borrowed face's places, not the Office face's."""
     kinds = {
         "forms": [
             before + [code] + after for code in seen.letters for before, after in FORMS.values()
@@ -1933,9 +2141,10 @@ def check(office_path, draft_path, seen, why=False, pool=None):
         "ligatures": [text for text, _, _ in seen.ligature_texts.values()],
         "kerning": seen.kerning_texts,
         "number signs": seen.number_sign_texts,
-        "marks": seen.mark_texts,
-        "marks on ligatures": [text for text, _, _, _, _ in seen.ligature_mark_texts],
     }
+    if marks:
+        kinds["marks"] = seen.mark_texts
+        kinds["marks on ligatures"] = [text for text, _, _, _, _ in seen.ligature_mark_texts]
     result = {}
     for kind, texts in kinds.items():
         differences = collections.Counter()
@@ -2035,6 +2244,13 @@ def observe(arguments, pool):
     """The step for the arguments of `main`, with the worker processes of `pool`."""
     checking = "--check" in arguments or "--why" in arguments
     why = "--why" in arguments
+    borrowed = False
+    if "--marks" in arguments:
+        at = arguments.index("--marks")
+        if arguments[at + 1] not in ("borrowed", "measured"):
+            sys.exit(f"--marks takes borrowed or measured, not {arguments[at + 1]}")
+        borrowed = arguments[at + 1] == "borrowed"
+        arguments = arguments[:at] + arguments[at + 2 :]
     moves_path = None
     if "--moves" in arguments:
         at = arguments.index("--moves")
@@ -2058,7 +2274,7 @@ def observe(arguments, pool):
         regular, _, bold = arabic_base.partition(",")
         noto = bold if bold and "bold" in style else regular
         started = time.monotonic()
-        font, counts, seen = build(path, noto, office_face.path, pool, moves_path)
+        font, counts, seen = build(path, noto, office_face.path, pool, moves_path, borrowed)
         font.save(target)
         font = TTFont(target)
         counts["replaced glyphs emptied"] = empty_replaced(path, font)
@@ -2081,7 +2297,8 @@ def observe(arguments, pool):
                 file.write(f"{name}\t{parts}\t{lift}\t{move}\t{rectangles}\n")
         line = f"{os.path.basename(path)}: {counts}"
         if checking:
-            line += f"; as the Office face: {check(office_face.path, target, seen, why, pool)}"
+            found = check(office_face.path, target, seen, why, pool, marks=not borrowed)
+            line += f"; as the Office face: {found}"
         print(line, flush=True)
         print(
             f"{os.path.basename(path)}: {time.monotonic() - started:.0f} s",
