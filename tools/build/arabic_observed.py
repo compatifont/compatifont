@@ -79,7 +79,6 @@ ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 """
 
 import collections
-import types
 import contextlib
 import hashlib
 import inspect
@@ -1473,7 +1472,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ]
         if lookups:
             gsub.append((tag, lookups))
-    alternates = alternate_lookup(font, lookup_list, alternate_contexts, spellings, name_of)
+    alternates = alternate_lookup(glyph_ids, lookup_list, alternate_contexts, spellings, name_of)
     if alternates is not None:
         calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
         if calt is None:
@@ -1638,6 +1637,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         "ligatures that skip some marks only": len(seen.skipping & seen.not_skipping),
         "ligatures with marks otherwise": seen.ligatures_otherwise,
         "ligature variants with marks between": seen.variant_rules,
+        "contextual alternates": len(alternate_contexts),
+        "contexts of contextual alternates": seen.alternate_rules,
         "ligature variants with more than one result": sum(
             len(c) > 1 for c in seen.variants.values()
         ),
@@ -1676,20 +1677,23 @@ def context_rule(inputs, lookup_index, glyph_ids):
     return chained("sub", inputs, [(0, lookup_index)], glyph_ids)
 
 
-def chained(kind, inputs, records, glyph_ids):
+def chained(kind, inputs, records, glyph_ids, before=(), after=()):
     """A chained context substitution ("sub") or positioning ("pos") of format 3 whose input is
-    the glyph sets `inputs` and that applies each lookup of `records` [(sequence index, lookup
-    index)] in their order."""
+    the glyph sets `inputs`, with the glyph sets `before` (the nearest first) and `after` around
+    it, and that applies each lookup of `records` [(sequence index, lookup index)] in their
+    order."""
     rule = ot.ChainContextSubst() if kind == "sub" else ot.ChainContextPos()
     rule.Format = 3
-    rule.BacktrackCoverage, rule.LookAheadCoverage = [], []
+    rule.BacktrackCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in before]
+    rule.LookAheadCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in after]
     rule.InputCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in inputs]
     found = []
     for index, lookup_index in records:
         record = ot.SubstLookupRecord() if kind == "sub" else ot.PosLookupRecord()
         record.SequenceIndex, record.LookupListIndex = index, lookup_index
         found.append(record)
-    rule.BacktrackGlyphCount, rule.InputGlyphCount, rule.LookAheadGlyphCount = 0, len(inputs), 0
+    rule.BacktrackGlyphCount, rule.InputGlyphCount = len(before), len(inputs)
+    rule.LookAheadGlyphCount = len(after)
     if kind == "sub":
         rule.SubstLookupRecord, rule.SubstCount = found, len(found)
     else:
@@ -1975,20 +1979,16 @@ def borrowed_marks(font, noto, scale, drawn, components_of):
     return lookups, dict(counts)
 
 
-def alternate_lookup(font, lookup_list, contexts, spellings, name_of):
-    """The lookup of the contextual alternates, a chained context substitution with a glyph before
-    and after: for each Office glyph and its alternate, the contexts {(glyph before, glyph after)}
-    of `contexts`, grouped by the glyph after, each group a rule that applies a single
-    substitution of the glyph's spellings by the alternate's draft glyph, marks skipped; None
-    without one. Each single substitution goes to the end of `lookup_list`, before the chained
-    lookup. The font's glyph order is set first: the builder compiles its subtables to choose
-    their format. A context at the start or the end of a run has no rule: a rule without a glyph before
-    or after would also apply where one stands."""
-    if not contexts:
-        return None
-    font.setGlyphOrder(font.glyphOrder)
-    builder = otl.ChainContextSubstBuilder(font, None)
-    builder.lookupflag = IGNORE_MARKS
+def alternate_lookup(glyph_ids, lookup_list, contexts, spellings, name_of):
+    """The lookup of the contextual alternates, chained context substitutions of format 3 with a
+    glyph before and after, marks skipped, in extension subtables: for each Office glyph and its
+    alternate, the contexts {(glyph before, glyph after)} of `contexts`, grouped by the glyph
+    after and then by the same glyphs before, each group a rule that applies a single
+    substitution of the glyph's spellings by the alternate's draft glyph; None without one. Each
+    single substitution goes to the end of `lookup_list`, before the chained lookup. A context at
+    the start or the end of a run has no rule: a rule without a glyph before or after would also
+    apply where one stands."""
+    rules = []
     for (glyph, alternate), pairs in sorted(contexts.items()):
         lookup_list.Lookup.append(
             otl.buildLookup(
@@ -1996,7 +1996,7 @@ def alternate_lookup(font, lookup_list, contexts, spellings, name_of):
             )
         )
         lookup_list.LookupCount = len(lookup_list.Lookup)
-        nested = types.SimpleNamespace(lookup_index=len(lookup_list.Lookup) - 1)
+        index = len(lookup_list.Lookup) - 1
         befores_of = collections.defaultdict(set)
         for before, after in pairs:
             befores_of[after].update(spellings(before))
@@ -2004,12 +2004,12 @@ def alternate_lookup(font, lookup_list, contexts, spellings, name_of):
         for after, befores in befores_of.items():
             afters_of[frozenset(befores)].update(spellings(after))
         for befores, afters in sorted(afters_of.items(), key=lambda item: sorted(item[0])):
-            builder.rules.append(
-                otl.ChainContextualRule(
-                    [set(befores)], [set(spellings(glyph))], [set(afters)], [[nested]]
-                )
+            rules.append(
+                chained("sub", [spellings(glyph)], [(0, index)], glyph_ids, [befores], [afters])
             )
-    return builder.build()
+    if not rules:
+        return None
+    return otl.buildLookup(rules, IGNORE_MARKS, table="GSUB", extension=True)
 
 
 def common_places(font, office, common):
