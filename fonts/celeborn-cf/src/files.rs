@@ -17,21 +17,21 @@ pub const FILES: &[FontFile] = &[
     FontFile {
         name: "CelebornCF-Regular.ttf",
         bytes: include_bytes!("../files/CelebornCF-Regular.ttf"),
-        sha256: "b816af86e147ccdfd3c6125e2b3d804d11f53a9c883d68d993e4889b7cae9443",
+        sha256: "402f0c5a3d8a304193e9294aa892378a15d48ac86ccfb78ae82be253de0a4258",
     },
     FontFile {
         name: "CelebornCF-Bold.ttf",
         bytes: include_bytes!("../files/CelebornCF-Bold.ttf"),
-        sha256: "1ac0b90fbfe6d2dbf350bdd44de7fa9b9b2e952461d65f284fe944c65ecff680",
+        sha256: "45355baa335261814a21e8b6d2daa2c8b008e008ef5d707c3c9dfaa3e7958dba",
     },
     FontFile {
         name: "CelebornCF-Italic.ttf",
         bytes: include_bytes!("../files/CelebornCF-Italic.ttf"),
-        sha256: "0719899baa412a4714291441a9f4893c30c8eaa01ffdab8d1eaff2dc0a801daf",
+        sha256: "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764",
     },
     FontFile {
         name: "CelebornCF-BoldItalic.ttf",
         bytes: include_bytes!("../files/CelebornCF-BoldItalic.ttf"),
-        sha256: "232120584cb28db3c19274a017371e130e870f0cbe627915facd2d36bde1d72b",
+        sha256: "f83bf3a4475cf20b44b1a761f08e3cd5e33c5149ce7287e1354a62f0365fc11d",
     },
 ];
