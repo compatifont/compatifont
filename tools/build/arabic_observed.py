@@ -1296,7 +1296,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         character's; None for another."""
         if office_id in name_of:
             return every(name_of[office_id])
-        return [common_names[office_id]] if office_id in common_names else None
+        return common_names.get(office_id)
 
     alternate_contexts = collections.defaultdict(set)
     for (before, glyph, after), alternate in seen.alternates.items():
@@ -2062,8 +2062,9 @@ def alternate_lookup(glyph_ids, lookup_list, contexts, spellings, name_of):
 
 
 def common_places(font, office, common):
-    """The draft's glyphs of the common characters of an Arabic run: {Office glyph: draft glyph}
-    and the single places {draft glyph: (advance, x, y)} that give each the advance and place of
+    """The draft's glyphs of the common characters of an Arabic run: {Office glyph: [draft glyphs]}
+    (characters such as the space and the no-break space share an Office glyph) and the single
+    places {draft glyph: (advance, x, y)} that give each the advance and place of
     the Office face's glyph in the run, from `common` ({code: (Office glyph in the run, its own
     kerning change)}): the Office glyph's advance and ink centre over its glyph of the character
     outside the run, and its own kerning, on the draft's glyph of the character."""
@@ -2073,7 +2074,7 @@ def common_places(font, office, common):
     for code, (office_id, (advance, x, y)) in common.items():
         if code not in draft_cmap or code not in office_cmap:
             continue
-        names[office_id] = draft_cmap[code]
+        names.setdefault(office_id, []).append(draft_cmap[code])
         run, own = office_order[office_id], office_cmap[code]
         advance += advances[run][0] - advances[own][0]
         there, here = arabic_layout.office_box(office, run), arabic_layout.office_box(office, own)
