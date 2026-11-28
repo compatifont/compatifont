@@ -9,7 +9,7 @@ version = "6.95.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CurunirCF-Bold.ttf"
-sha256 = "df8f3e4f89bfb8253f4acf99d83192025b1b86f28d5d9633484e0ad5fda2e351"
+sha256 = "1246333c77cc8c9d85ec07eaa82df1fbe831631af4ad061a0f454f1dd842d5ec"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
@@ -24,7 +24,7 @@ sha256 = "9f440d5f8da57976c1b5c3d955e539b981df7d801bbe36a6730fa74f82edad71"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CurunirCF-Regular.ttf"
-sha256 = "c06912d35acbf0b21391d7db8b0ff55aa83766c5b3fea496de89cf6372e28097"
+sha256 = "a59ab2986afb182c85b336f2e31b1111fcdea39e528c23c588a762cd2f41f6d1"
 
 [matched]
 family_name = "Courier New"
@@ -59,24 +59,68 @@ Regular = "Regular"
 [uncovered]
 
 [[not_covered]]
-characters = "U+0600-U+06FF"
-reason = "no font that Curunír CF draws from maps these characters (Arabic)"
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+0750-U+077F"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Supplement)"
+characters = "U+0609-U+060A"
+reason = "Mirza, the base of the Arabic, maps these characters to empty glyphs"
 
 [[not_covered]]
-characters = "U+08A0-U+08B4"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Extended-A)"
+characters = "U+060D"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+061C-U+061E"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+066A"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+06D4"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[not_covered]]
+characters = "U+06E5"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
 
 [[not_covered]]
 characters = "U+08B6-U+08BD"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Extended-A)"
+reason = "Mirza, the base of the Arabic, lacks these characters"
 
 [[not_covered]]
-characters = "U+08D4-U+08FF"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Extended-A)"
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
 
 [[not_covered]]
 characters = "U+20C1"
@@ -87,143 +131,36 @@ characters = "U+F301"
 reason = "no font that Curunír CF draws from maps this character (Private Use Area)"
 
 [[not_covered]]
-characters = "U+FB50-U+FBC1"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FBD3-U+FBFF"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC08-U+FC09"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC0E"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC12"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC31-U+FC32"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC3F-U+FC44"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC4E-U+FC4F"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC58-U+FC59"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC5E-U+FC63"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC6A"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC6D-U+FC70"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC73-U+FC75"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC8E-U+FC8F"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC91"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC94"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC9C-U+FCA6"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCA8"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCAA"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCAC"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCB0"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCC9-U+FCD6"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCD8"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCDA-U+FCDD"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCF2-U+FCF4"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FD30"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FD3C-U+FD3F"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
+characters = "U+FBC0"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
 characters = "U+FD88"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
 characters = "U+FDF2"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
+reason = "Mirza's Bold face, the base of the Bold face's Arabic, lacks this character"
 
 [[not_covered]]
 characters = "U+FDF4"
-reason = "no font that Curunír CF draws from maps this character (Arabic Presentation Forms-A)"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [[not_covered]]
-characters = "U+FDFA-U+FDFC"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-A)"
+characters = "U+FDFA-U+FDFB"
+reason = "Mirza, the base of the Arabic, lacks these characters"
 
 [[not_covered]]
-characters = "U+FE70-U+FE74"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-B)"
-
-[[not_covered]]
-characters = "U+FE76-U+FEFC"
-reason = "no font that Curunír CF draws from maps these characters (Arabic Presentation Forms-B)"
+characters = "U+FE73"
+reason = "Mirza, the base of the Arabic, lacks this character"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 9680
+compared = 11055
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
+Arab = "equal"
 Armn = "equal"
 Copt = "equal"
 Cyrl = "equal"
@@ -235,11 +172,12 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 9680
-differing = 9531
-largest_difference = 609
+compared = 11055
+differing = 10546
+largest_difference = 1143
 
 [items."glyf.xMin".scripts]
+Arab = "differs"
 Armn = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -251,11 +189,12 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 9680
-differing = 7170
-largest_difference = 1435
+compared = 11055
+differing = 8506
+largest_difference = 2294
 
 [items."glyf.yMin".scripts]
+Arab = "differs"
 Armn = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -267,11 +206,12 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 9680
-differing = 9588
+compared = 11055
+differing = 10671
 largest_difference = 1241
 
 [items."glyf.xMax".scripts]
+Arab = "differs"
 Armn = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -283,11 +223,12 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 9680
-differing = 9507
-largest_difference = 718
+compared = 11055
+differing = 10804
+largest_difference = 1506
 
 [items."glyf.yMax".scripts]
+Arab = "differs"
 Armn = "differs"
 Copt = "differs"
 Cyrl = "differs"
@@ -463,9 +404,9 @@ compared = 4
 differing = 0
 
 [items."OS/2.ulCodePageRange"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
+differing = 0
 
 [items."post.italicAngle"]
 result = "equal"
@@ -479,9 +420,9 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 1524
+missing = 149
 compared = 11204
-differing = 1524
+differing = 149
 
 [items.cmap.scripts]
 Armn = "equal"
@@ -490,18 +431,15 @@ Cyrl = "equal"
 Grek = "equal"
 Hebr = "equal"
 Latn = "equal"
+Zinh = "equal"
 
 [items.cmap.scripts.Arab]
 result = "subset"
-missing = 1474
-
-[items.cmap.scripts.Zinh]
-result = "subset"
-missing = 24
+missing = 137
 
 [items.cmap.scripts.Zyyy]
 result = "subset"
-missing = 22
+missing = 8
 
 [items.cmap.scripts.Zzzz]
 result = "subset"
@@ -509,11 +447,12 @@ missing = 4
 
 [items.GSUB]
 result = "differs"
-compared = 8448588
-differing = 5174924
+compared = 18214988
+differing = 5252102
 largest_difference = 1229
 
 [items.GSUB.scripts]
+Arab = "differs"
 Armn = "equal"
 Copt = "equal"
 Cyrl = "equal"
@@ -525,11 +464,12 @@ Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 8448588
-differing = 5933232
-largest_difference = 1350
+compared = 18214988
+differing = 6120178
+largest_difference = 2570
 
 [items.GPOS.scripts]
+Arab = "differs"
 Armn = "equal"
 Copt = "equal"
 Cyrl = "equal"

@@ -7,12 +7,12 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "CurunirCF-Regular.ttf",
         include_bytes!("../files/CurunirCF-Regular.ttf"),
-        "c06912d35acbf0b21391d7db8b0ff55aa83766c5b3fea496de89cf6372e28097",
+        "a59ab2986afb182c85b336f2e31b1111fcdea39e528c23c588a762cd2f41f6d1",
     ),
     (
         "CurunirCF-Bold.ttf",
         include_bytes!("../files/CurunirCF-Bold.ttf"),
-        "df8f3e4f89bfb8253f4acf99d83192025b1b86f28d5d9633484e0ad5fda2e351",
+        "1246333c77cc8c9d85ec07eaa82df1fbe831631af4ad061a0f454f1dd842d5ec",
     ),
     (
         "CurunirCF-Italic.ttf",
