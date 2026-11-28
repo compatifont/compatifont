@@ -22,7 +22,10 @@ of the base folder BASE is written to OUT as FAMILY-STYLE.ttf:
   slant goes with the outlines: `post.italicAngle` becomes the angle whose tangent is FACTOR times
   its own, and the run and offset of the caret FACTOR times their own. A component that is turned
   or slanted, or placed by its points rather than by an offset, would change its shape under the
-  squeeze, and the step fails on it.
+  squeeze, and the step fails on it. With --unsqueezed, the glyph of each listed character (such
+  as U+2500) keeps its outline and advance, as the closed font keeps the other closed font's glyph
+  for that character; a squeezed composite that uses a kept glyph is written out as one outline
+  and squeezed, so that the kept glyph stays whole.
 
 With --slant, for a base that lacks the italic styles of its Office font (AGENTS.md, the exception
 for a base without italic styles), each STYLE is then written as the face of the style UPRIGHT
@@ -37,13 +40,14 @@ Prints each file with its units per em before and after, its count of converted 
 glyphs.
 
 `uv run -q --with fonttools python3 -I -B tools/build/base_faces.py OUT BASE FAMILY [--squeeze
-FACTOR] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]`
+FACTOR [--unsqueezed U+XXXX,...]] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]`
 """
 
 import math
 import os
 import sys
-from collections.abc import Sequence
+from array import array
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from fontTools.misc.roundTools import otRound
@@ -53,8 +57,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
-from fontTools.ttLib.tables import otTables
-from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.ttLib.tables import otTables, ttProgram
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -123,28 +127,74 @@ def empty_gdef() -> Any:  # noqa: ANN401 - a fontTools table
     return table
 
 
-def squeeze(font: Any, factor: float) -> None:  # noqa: ANN401 - a fontTools face
+def kept_glyphs(font: Any, characters: Iterable[int]) -> set[str]:  # noqa: ANN401 - a fontTools face
+    """The glyphs of `characters` in `font`, each a glyph with contours of its own."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    kept = set()
+    for code in characters:
+        if code not in cmap:
+            sys.exit(f"U+{code:04X}: kept unsqueezed, but the base does not map it")
+        if glyf[cmap[code]].isComposite():
+            sys.exit(f"U+{code:04X}: kept unsqueezed, but its glyph {cmap[code]} is a composite")
+        kept.add(cmap[code])
+    return kept
+
+
+def uses(glyf: Any, name: str, kept: set[str]) -> bool:  # noqa: ANN401 - a fontTools table
+    """Whether the glyph `name` is a composite with one of `kept` among its components, at any
+    depth."""
+    glyph = glyf[name]
+    return glyph.isComposite() and any(
+        part.glyphName in kept or uses(glyf, part.glyphName, kept) for part in glyph.components
+    )
+
+
+def written_out(glyph: Any, glyf: Any) -> Glyph:  # noqa: ANN401 - fontTools glyphs
+    """The composite `glyph` as one glyph of the points of its components, in place."""
+    coordinates, ends, flags = glyph.getCoordinates(glyf)
+    simple = Glyph()
+    simple.numberOfContours = len(ends)
+    simple.coordinates = GlyphCoordinates(coordinates)
+    simple.endPtsOfContours = list(ends)
+    simple.flags = array("B", [flag & 1 for flag in flags])
+    simple.program = ttProgram.Program()
+    simple.program.fromBytecode(b"")
+    return simple
+
+
+def squeeze_glyph(name: str, glyph: Any, factor: float) -> None:  # noqa: ANN401 - a fontTools glyph
+    """Each x coordinate of the outline of `glyph`, or each x offset of its components, times
+    `factor`, rounded."""
+    if glyph.isComposite():
+        for component in glyph.components:
+            turned = getattr(component, "transform", ((1, 0), (0, 1)))
+            if turned[0][1] or turned[1][0] or not hasattr(component, "x"):
+                sys.exit(f"{name}: the component {component.glyphName} is turned or slanted")
+            component.x = otRound(component.x * factor)
+    elif glyph.numberOfContours > 0:
+        glyph.coordinates = GlyphCoordinates(
+            [(otRound(x * factor), y) for x, y in glyph.coordinates]
+        )
+
+
+def squeeze(font: Any, factor: float, characters: Iterable[int] = ()) -> None:  # noqa: ANN401
     """Every x coordinate of the outlines of `font`, each component's x offset and each advance
     times `factor`, rounded, with each left side bearing the outline's new left edge, and the
-    slant of `post` and the caret of `hhea` squeezed with them."""
+    slant of `post` and the caret of `hhea` squeezed with them; the glyphs of `characters` keep
+    their outlines and advances, and a composite that uses one is written out first."""
     glyf, hmtx = font["glyf"], font["hmtx"].metrics
     order = font.getGlyphOrder()
+    kept = kept_glyphs(font, characters)
     for name in order:
-        glyph = glyf[name]
-        if glyph.isComposite():
-            for component in glyph.components:
-                turned = getattr(component, "transform", ((1, 0), (0, 1)))
-                if turned[0][1] or turned[1][0] or not hasattr(component, "x"):
-                    sys.exit(f"{name}: the component {component.glyphName} is turned or slanted")
-                component.x = otRound(component.x * factor)
-        elif glyph.numberOfContours > 0:
-            glyph.coordinates = GlyphCoordinates(
-                [(otRound(x * factor), y) for x, y in glyph.coordinates]
-            )
+        if name not in kept and uses(glyf, name, kept):
+            glyf[name] = written_out(glyf[name], glyf)
+    for name in order:
+        if name not in kept:
+            squeeze_glyph(name, glyf[name], factor)
     for name in order:
         glyph = glyf[name]
         glyph.recalcBounds(glyf)
-        advance = otRound(hmtx[name][0] * factor)
+        advance = hmtx[name][0] if name in kept else otRound(hmtx[name][0] * factor)
         hmtx[name] = (advance, glyph.xMin if glyph.numberOfContours else 0)
     post, hhea = font["post"], font["hhea"]
     post.italicAngle = math.degrees(math.atan(factor * math.tan(math.radians(post.italicAngle))))
@@ -152,9 +202,12 @@ def squeeze(font: Any, factor: float) -> None:  # noqa: ANN401 - a fontTools fac
     hhea.caretOffset = otRound(hhea.caretOffset * factor)
 
 
-def prepared(path: str, out: str, factor: float | None = None) -> str:
+def prepared(
+    path: str, out: str, factor: float | None = None, characters: Sequence[int] = ()
+) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines, with
-    `factor` squeezed across; returns its line of the output."""
+    `factor` squeezed across but for the glyphs of `characters`; returns its line of the
+    output."""
     font: Any = TTFont(path)
     units = font["head"].unitsPerEm
     if units != UPEM:
@@ -163,10 +216,28 @@ def prepared(path: str, out: str, factor: float | None = None) -> str:
     if "GDEF" not in font:
         font["GDEF"] = empty_gdef()
     if factor is not None:
-        squeeze(font, factor)
+        squeeze(font, factor, characters)
     font.save(out)
     line = f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
-    return line if factor is None else f"{line}\tsqueezed to {factor} across"
+    if factor is None:
+        return line
+    kept = f", {len(characters)} characters kept" if characters else ""
+    return f"{line}\tsqueezed to {factor} across{kept}"
+
+
+def options(pairs: list[str]) -> tuple[float | None, list[int], list[str]]:
+    """The factor of --squeeze, the characters of --unsqueezed and the pairs after them."""
+    if pairs[0] != "--squeeze":
+        return None, [], pairs
+    if len(pairs) < 3:
+        sys.exit(__doc__)
+    factor, pairs = float(pairs[1]), pairs[2:]
+    if pairs[0] != "--unsqueezed":
+        return factor, [], pairs
+    if len(pairs) < 3:
+        sys.exit(__doc__)
+    characters = [int(code.removeprefix("U+"), 16) for code in pairs[1].split(",")]
+    return factor, characters, pairs[2:]
 
 
 def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
@@ -225,12 +296,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments, slants = arguments[:at], arguments[at + 1 :]
     if len(arguments) < 4:
         sys.exit(__doc__)
-    out, base, family, pairs = arguments[0], arguments[1], arguments[2], arguments[3:]
-    factor = None
-    if pairs[0] == "--squeeze":
-        if len(pairs) < 3:
-            sys.exit(__doc__)
-        factor, pairs = float(pairs[1]), pairs[2:]
+    out, base, family = arguments[0], arguments[1], arguments[2]
+    factor, characters, pairs = options(arguments[3:])
     os.makedirs(out, exist_ok=True)
     written = set()
     for pair in pairs:
@@ -238,7 +305,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if style not in STYLES or not name:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         path = os.path.join(out, f"{family}-{style}.ttf")
-        print(prepared(os.path.join(base, name), path, factor))
+        print(prepared(os.path.join(base, name), path, factor, characters))
         written.add(style)
     if slants is not None:
         write_slanted(out, family, written, slants)

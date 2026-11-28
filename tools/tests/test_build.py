@@ -328,6 +328,17 @@ def test_squeezes_the_base_in_step_0_and_needs_its_styles_for_that(
         "0.82",
         "Regular=Base-R.ttf",
     )
+    kept = dict(base, unsqueezed=["U+00B0", "U+2500"])
+    third = str(tmp_path / "third")
+    font = build.prepared(str(tmp_path / "recipe.toml"), recipe(base=kept), inputs, third, 1, None)
+    build.outlines(font)
+    step_0 = [command for command in steps.commands if command[4] == font.folder("0-base")]
+    assert step_0[0][7:11] == ("--squeeze", "0.82", "--unsqueezed", "U+00B0,U+2500")
+    del kept["squeeze"]
+    fourth = str(tmp_path / "fourth")
+    font = build.prepared(str(tmp_path / "recipe.toml"), recipe(base=kept), inputs, fourth, 1, None)
+    with pytest.raises(SystemExit, match="kept unsqueezed need a squeeze"):
+        build.outlines(font)
     del base["styles"]
     other = str(tmp_path / "other")
     font = build.prepared(str(tmp_path / "recipe.toml"), recipe(base=base), inputs, other, 1, None)
