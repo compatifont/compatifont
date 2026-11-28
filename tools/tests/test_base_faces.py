@@ -98,6 +98,9 @@ def test_writes_the_italic_styles_as_the_upright_faces_slanted(tmp_path: Path, c
     assert list(glyph.coordinates) == [(100, 0), (1100, 1000), (1300, 1000), (300, 0)]
     assert font["hmtx"]["u0041"] == (1024, 100)
     assert font["hmtx"]["u0020"] == (1024, 0)
+    # The face declares its slant: the angle, and a caret that leans as its glyphs do.
+    assert font["post"].italicAngle == -45
+    assert (font["hhea"].caretSlopeRise, font["hhea"].caretSlopeRun) == (2048, 2048)
     upright: Any = TTFont(out / "Base-Regular.ttf")
     assert list(upright["glyf"]["u0041"].coordinates)[1] == (100, 1000)
 

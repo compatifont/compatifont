@@ -18,9 +18,10 @@ BoldItalic), the file FILE of the base folder BASE is written to OUT as FAMILY-S
 With --slant, for a base that lacks the italic styles of its Office font (AGENTS.md, the exception
 for a base without italic styles), each STYLE is then written as the face of the style UPRIGHT
 written above, slanted to the right by DEGREES: each glyph, components decomposed, with each point
-(x, y) at (x + y tan DEGREES, y), rounded, and its left side bearing its new left edge; the
-advances and every other table stay. `outline_check.py --slant` checks a draft against the upright
-base in the same way.
+(x, y) at (x + y tan DEGREES, y), rounded, and its left side bearing its new left edge, and the
+face's angle as its own: `post.italicAngle` -DEGREES and the caret of `hhea` at DEGREES (a rise of
+the units per em and a run of the rise times tan DEGREES, rounded); the advances and every other
+value stay. `outline_check.py --slant` checks a draft against the upright base in the same way.
 
 Prints each file with its units per em before and after and its count of converted glyphs, and
 each slanted file with its upright file, the angle and its count of glyphs.
@@ -146,6 +147,10 @@ def slanted(path: str, out: str, degrees: float) -> str:
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         hmtx[name] = (hmtx[name][0], glyph.xMin if glyph.numberOfContours else 0)
+    font["post"].italicAngle = -degrees
+    hhea = font["hhea"]
+    hhea.caretSlopeRise = font["head"].unitsPerEm
+    hhea.caretSlopeRun = round(hhea.caretSlopeRise * slant(degrees)[2])
     font.save(out)
     upright, name = os.path.basename(path), os.path.basename(out)
     return f"{name}\t{upright} slanted by {degrees:g} degrees\t{len(drawn)} glyphs"
