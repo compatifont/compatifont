@@ -135,3 +135,48 @@ another source would make them fit. They stay, since their advance is Courier Ne
 The description lists the 924 characters that the draft leaves unmapped, in 64 entries, with their
 reasons: the Arabic, the Armenian and the symbols that neither base maps, and in the italic faces
 the characters that only Noto Sans Mono's upright faces draw.
+
+## Gaps filled from more open fonts
+
+The watch gave lane C the gaps of the open fonts outside Arabic on 2026-11-28, from the owner:
+best effort from OFL bases, with one uniform factor per borrowed font and style. Outside Arabic,
+the second draft leaves 102 characters of each upright face unmapped and 166 of each italic face:
+the Armenian, five Latin ligatures, the baht sign, U+20C1 and U+F301 in every face, and in the
+italics the 64 Greek, Cyrillic and Latin characters that Noto Sans Mono draws in upright faces
+only. Lane B does the Arabic.
+
+The owner allowed on 2026-11-28 that the italic faces take the glyphs of a font with upright faces
+only slanted by the font's one recorded angle ("ok yes"). Cousine has italic faces, so the angle is
+Courier New's own: `tools/slant_angle.py` fits its Regular to its Italic and its Bold to its Bold
+Italic best at 12 degrees, and Courier New declares 12. The third draft takes, after Noto Sans
+Mono, which the italics now take slanted:
+
+| Borrowed font | Gives | Factor by style |
+| --- | --- | --- |
+| Noto Sans Armenian | the 94 Armenian letters, punctuation, ligatures and the dram sign, slanted in the italics | 0.816, and 0.843 in the bold faces, over the 94 |
+| Noto Sans | the Latin ligatures U+FB00 and U+FB03 to U+FB06 | 0.817, 0.839, 0.817, 0.836, over every character that both map |
+| Gelasio | the baht sign U+0E3F | 0.818, 0.850, 0.825, 0.842, over every character that both map |
+
+Noto Sans gives five characters, and over them `tools/borrowed_scale.py` measures 0.801 and 0.828
+in the upright faces but 0.610 and 0.630 in the italics, where Noto Sans's italic f descends below
+the baseline and Courier New's does not. That is a difference of design, so its factor is the
+median over every character that Courier New and Noto Sans both map (`--shared`), as for Gelasio,
+which gives one. No open font among the bases maps U+20C1, and U+F301 is a character of the
+Private Use Area, whose meaning only Courier New defines; both stay unmapped.
+
+Each borrowed glyph keeps Courier New's advance of 1,229 units. Noto Sans Armenian and Noto Sans
+are proportional: at their factors 12 of the 94 Armenian glyphs, the five Armenian ligatures among
+them, and 3 of the five Latin ligatures have ink wider than that advance.
+
+## Prediction of the third draft
+
+Written before the third draft is built:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `cmap` against Courier New | missing 1,524 characters over the four faces, against 2,052: the Arabic and U+20C1 and U+F301 in each face | another count |
+| the description's `not_covered` | the Arabic entries, U+20C1 and U+F301 | another character left |
+| every other item | the second draft's result | another result |
+| the level | "widths" | another level |
+| `outline_check.py` | every glyph passes, Noto Sans Mono's and Noto Sans Armenian's against their faces of step 2a, slanted in the italics | any glyph fails |
+| the borrowed sheets | the Armenian at Courier New's height and slant, at least 47 of the 94 glyphs within 150 units of Courier New's ink box on every side; the 12 wide Armenian glyphs and 3 Latin ligatures reach past the advance | fewer than 47, or a glyph visibly off Courier New's height or slant |
