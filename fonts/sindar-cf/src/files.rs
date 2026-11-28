@@ -1,0 +1,17 @@
+/// The version of the build.
+pub const VERSION: &str = "5.71.1";
+
+/// The files of the build, one for each face: the file's name in the crate's folder, its
+/// bytes and their SHA-256 in lowercase hexadecimal.
+pub const FILES: &[(&str, &[u8], &str)] = &[
+    (
+        "SindarCF-Regular.ttf",
+        include_bytes!("../files/SindarCF-Regular.ttf"),
+        "5a2c24aa8f40742750d4c13b74448fc6a3e0d4efa6186d87b093acd2701137e9",
+    ),
+    (
+        "SindarCF-Bold.ttf",
+        include_bytes!("../files/SindarCF-Bold.ttf"),
+        "9c41327e334fc0d6eddd4dae11f5fea712c3988431edf9a1f6b499ffa760976a",
+    ),
+];
