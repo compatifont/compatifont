@@ -218,3 +218,22 @@ Times New Roman has the same Arabic lookups as Arial, so Tinos CF follows Arimo 
 
 The prediction fails if a count falls outside its range, if a sample of another kind differs, or
 if an item other than the Arabic shaping changes its result.
+
+### Result for Tinos CF draft 18
+
+The prediction failed in one clause: 2,088 Arabic shaping samples differ, from 360,032, inside the
+range, of the two kinds that it named, but `post.italicAngle` changed from "differs" to "equal".
+
+- 1,312 are U+0674 with two marks, and 776 hold shadda in lam, lam and heh or heh goal after alef,
+  with equal glyphs and shadda 100 to 200 units off, as in Arimo CF.
+- `post.italicAngle` is equal because `2ecf88c` gave the drafts the Office face's italic angle
+  after draft 17 was built. The prediction missed this tool change, as draft 20's missed the code
+  pages of Arimo CF.
+- `sign_marks.py`: no text differs in either upright face, with one, two or three digits.
+- `GSUB` and `GPOS` differ in fewer samples, `GPOS.kern` stays equal, and every other item keeps its
+  result. The device data differ only in the face digests of their headers.
+- `outline_check.py` passes on all four faces of both fonts.
+- `tools/build/mark_sheet.py` with Times New Roman or Arial, the new draft and the draft of `main`,
+  Regular and Bold, was looked at: lam, lam and heh join as in the Office face with marks after
+  either lam, with alef or another letter before them and with heh goal, and the number signs take
+  the small digits after a mark. The Office faces draw those small digits larger than Mirza's.
