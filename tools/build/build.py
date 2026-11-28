@@ -24,7 +24,11 @@ the recipes build at the same time:
    bearing; with `[[borrowed]]` fonts in the recipe, `borrowed_glyphs.py`: each glyph that is
    still empty where the Office glyph has an outline drawn from the first borrowed font that has
    the character, at the font's factor for the style (a font whose factor for a style is "none",
-   since it has no face of that style, gives that style nothing);
+   since it has no face of that style, gives that style nothing); a borrowed font with `styles`
+   (the file of each upright style) and `slanted` (each italic style's upright style), which lacks
+   the italic styles of the Office font, gets its faces from `base_faces.py` first, the italic ones
+   as the upright faces slanted by the font's one slant: its base's `slant`, or for a font whose
+   base has italic faces the recipe's own `slant`;
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
    base at the Office face's places, raised by one amount per face, one face at a time;
 4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves
@@ -558,13 +562,51 @@ def outlines(font: Font) -> str:
     return last
 
 
+def font_slant(recipe: Recipe) -> float:
+    """The font's one slant in degrees, of the italic faces that the build slants: the base's
+    `slant`, or for a base with italic faces the recipe's own; fails when it has none or both."""
+    found = [value for value in (recipe["base"].get("slant"), recipe.get("slant")) if value]
+    if len(found) != 1:
+        raise SystemExit(f"{recipe['font']}: a slanted borrowed font needs one `slant`")
+    return float(found[0])
+
+
+def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
+    """The file of a borrowed font's faces with `{}` for the style: the font's own, or for a font
+    with `slanted` styles the faces that `slanted_borrowed` writes."""
+    if "slanted" in entry:
+        family = entry["name"].replace(" ", "")
+        return os.path.join(font.folder(f"2a-{family}"), f"{family}-{{}}.ttf")
+    return os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
+
+
+def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
+    """Step 2a for a borrowed font without the Office font's italic styles: its upright faces,
+    and its italic styles as them slanted by the font's one slant (`base_faces.py --slant`)."""
+    family = entry["name"].replace(" ", "")
+    out = font.folder(f"2a-{family}")
+    pairs = [f"{style}={upright}" for style, upright in entry["slanted"].items()]
+    font.build.step(
+        "base_faces.py",
+        out,
+        font.inputs.folders[entry["name"]],
+        family,
+        *(f"{style}={name}" for style, name in entry["styles"].items()),
+        "--slant",
+        str(font_slant(font.recipe)),
+        *pairs,
+        out=out,
+    )
+
+
 def borrowed(font: Font, last: str) -> str:
     """Step 2b: the glyphs that the recipe's borrowed fonts give."""
     options: list[str] = []
     for entry in font.recipe["borrowed"]:
+        if "slanted" in entry:
+            slanted_borrowed(font, entry)
         factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
-        pattern = os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
-        options += ["--font", entry["name"], pattern, factors]
+        options += ["--font", entry["name"], borrowed_pattern(font, entry), factors]
     out = font.folder("2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",
@@ -727,7 +769,7 @@ def math(font: Font, last: str) -> str:
     font's factor for the style, after the device tables, as the added glyphs."""
     name = font.recipe["math"]["font"]
     entry = next(entry for entry in font.recipe["borrowed"] if entry["name"] == name)
-    folder = font.inputs.folders[name]
+    pattern = borrowed_pattern(font, entry)
     out = font.folder("14c-math")
     font.build.each_step(
         "math_table.py",
@@ -737,7 +779,7 @@ def math(font: Font, last: str) -> str:
             face,
             "--font",
             name,
-            os.path.join(folder, entry["pattern"].format(style_of(face))),
+            pattern.format(style_of(face)),
             str(entry["factors"][style_of(face)]),
         ),
         faces(last),

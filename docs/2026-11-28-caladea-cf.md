@@ -114,3 +114,51 @@ The second draft borrows 1,794, 1,725, 1,724 and 1,724 glyphs from Noto Serif. T
 that it leaves unmapped, 2,420 of the Regular and 160 or 161 of each other face, are listed with
 their reasons in its description: Armenian, the Coptic letters of the Greek block, combining marks
 for symbols, and symbols, most of them mathematical, that neither base maps.
+
+## Gaps filled from more open fonts
+
+The watch gave lane C the gaps of the open fonts outside Arabic on 2026-11-28, from the owner:
+best effort from OFL bases, with one uniform factor per borrowed font and style. Caladea CF's gaps
+were Armenian in every face, and in the Regular the mathematical symbols and letters that Cambria
+shares with Cambria Math. `tools/coverage_gap.py` against the faces of the second draft, with the
+open fonts that compatifont already carries, found a font for nearly every one:
+
+| Borrowed font | Gives | Faces |
+| --- | --- | --- |
+| Tinos | the Coptic of the Greek block, box drawing, geometric shapes | its four faces |
+| STIX Two Math | the mathematical symbols and letters; in the other faces the circled numbers | its one face, in every style |
+| Noto Serif Armenian | Armenian | Regular and Bold, slanted in the italics |
+| Noto Sans Math, Noto Sans Symbols 2 | a few signs of the Regular | their one face |
+| Gelasio | the baht sign | its four faces |
+| Noto Sans Mono | a block element, and the reversed C in the italics | Regular and Bold, slanted in the italics |
+
+Cambria's italics slant their Armenian, and Noto Serif Armenian has upright faces only. The owner
+allowed on 2026-11-28 that the italic faces take such borrowed letters slanted by the font's one
+angle ("ok yes", relayed by the watch). Caladea's italics are drawn as italics, so the angle is
+Cambria's own, as for Comic Relief CF and Sindar CF: `tools/slant_angle.py` fits Cambria's Regular
+slanted to its Italic best at 9.5 degrees, over all their characters and over the Armenian alone.
+The build slants the borrowed upright faces with `base_faces.py --slant`, the step that slants a
+base without italics.
+
+The factors, each the median of Cambria's ink height over the font's (`tools/borrowed_scale.py`,
+the fonts in the order of the recipe), have narrow quartiles for STIX Two Math in the Regular (1.002,
+0.907 to 1.020) and Noto Serif Armenian (0.928 in every face). STIX Two Math's factor in the other
+faces, 1.461, comes from the circled numbers alone, which Cambria draws larger than STIX Two Math.
+Gelasio and Noto Sans Mono give one or two characters a face, too few for a median; their factors
+are the medians over every character that Cambria and the font both map (`--shared`).
+
+The 4 tortoise shell brackets (U+3014 to U+3017) of the Regular stay unmapped: no open font that
+compatifont carries maps them, and the fonts that do are CJK fonts of many megabytes.
+
+## Prediction of the third draft and its check
+
+Written before the third draft is built:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `cmap` against the Regular | subset, missing 5: the four tortoise shell brackets and U+FE00 | another count |
+| `cmap` against the other three faces | equal | any character missing |
+| `hmtx.advanceWidth`, `kern`, the line values and the other values | as in the second draft | another result |
+| the level of each check | "widths" | another level |
+| `outline_check.py` | every glyph passes, the borrowed glyphs against their fonts' faces after step 0 or 2a | any glyph fails |
+| the sheets | the Armenian at Cambria's size, slanted in the italics; the math signs at the size of the Latin | a glyph visibly off its Office glyph's box or slant |
