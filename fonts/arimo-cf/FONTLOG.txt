@@ -15,6 +15,9 @@ down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OF
 ChangeLog
 ---------
 
+2026-11-28 Lam with each alef is one glyph again, as in Arial, also where Mirza's lam-alef
+           with its hamza or maddah is wider than Arial's. The 11 lam-alef pairs shape to
+           Arial's count of glyphs again, and the Arabic kerning pairs equal Arial's.
 2026-11-28 The Arabic built again with the build tools that Celeborn CF's Arabic changed:
            Arial's contextual alternates, its kerning beside spaces and punctuation, and
            Arabic letters placed closer to Arial's ink. Against Arial, 80 more Arabic
