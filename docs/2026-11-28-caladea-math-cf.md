@@ -118,6 +118,11 @@ before the results below were counted:
 - 23 of Cambria Math's dotless math letters (`dtls`) are glyphs without a character, which the
   first build left out. `math_table.py` now takes STIX Two Math's dotless form of the same letter.
 
+After Gelasio CF and Sindar CF joined the main branch, the draft was built again on it, so that
+its record names the main branch's build steps and bases. Predicted before that build: the face
+and its lists are equal byte for byte to the draft before, and only the record's inputs change,
+as the new steps (`places = "closer"` and Gelasio's and Selawik's bases) do not reach this recipe.
+
 The results against the prediction:
 
 - P1 holds. The level is `widths`; the `kern` table, `gasp` and every `hhea`, `OS/2` and `post`
