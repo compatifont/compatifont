@@ -199,6 +199,16 @@ compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<co
 Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf` and so on), which
 holds its description and, behind its feature `files`, its faces.
 
+## Fonts to be done
+
+No open font with the widths of these closed fonts has been found yet, so they have no open font
+here. Each stays TBD until an open base with its widths turns up.
+
+| Closed font | State |
+|---|---|
+| Verdana | TBD. DejaVu Sans looks closest, but most of its Latin widths differ from Verdana's. |
+| Calibri Light | TBD. Carlito, the base of Celeborn CF, has no light face. |
+
 ## Repository layout
 
 `fonts/` holds only the fonts that this repository publishes, each with everything of it in
