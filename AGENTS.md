@@ -121,6 +121,16 @@ crate names as well", "ok good, do it like that".
   conversion to the rules as an exception?"; Onur: "Yeah, do all those"). The outline check
   compares each glyph with the base's face after this step.
 
+  One exception for a closed font that is another closed font squeezed across: step 0 of the
+  build (`tools/build/base_faces.py --squeeze`) multiplies every x coordinate of the base's
+  outlines, each component's x offset and each advance by one factor for the whole font, recorded
+  in the recipe and rounded to a unit; nothing else of a glyph changes and nothing moves up or
+  down. It holds for Arimo Narrow CF at 0.82, as Arial Narrow is Arial at 0.82 across (its
+  advances and ink widths are Arial's times 0.820 in all four faces, its heights Arial's); the
+  watch asked on 2026-11-28 "May lane G build Arimo Narrow CF this way, with the 82% squeeze as a
+  recorded exception?", and Onur answered "yes it can". The outline check compares each glyph
+  with the base's face after this step.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
