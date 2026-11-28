@@ -88,3 +88,56 @@ lack:
 The prediction fails if the level falls below "widths", if a count falls outside its range, if a
 pair of lam and an alef differs, or if an item other than `cmap`, the Arabic shaping and the glyph
 boxes changes its result.
+
+### Result
+
+Every predicted item held but one: `OS/2.ulCodePageRange` changed its result, from "differs" to
+"equal".
+
+| Item, against Courier New 6.95 | Draft 3 | Draft 4 |
+| --- | ---: | ---: |
+| Arabic characters mapped, Regular and Bold (of 758 each) | none | 688 and 687 |
+| `cmap`, characters missing over the four faces | 1,524 | 149 |
+| Arabic shaping samples that differ (`--list Arab`) | none listed | 186,946 |
+| `GSUB`, differing samples | 5,174,924 of 8,448,588 | 5,252,102 of 18,214,988 |
+| `GPOS`, differing samples | 5,933,232 of 8,448,588 | 6,120,178 of 18,214,988 |
+| `GPOS.kern` | equal | equal |
+| Glyph boxes compared | 9,680 | 11,055 |
+| `OS/2.ulCodePageRange` | differs | equal |
+
+- `OS/2.ulCodePageRange`: the tools of `main` take the Office face's second code page range
+  (`open_draft.py`, from Tinos CF's work), which draft 3 predates. The bits that draft 3 lacked
+  in the Regular and Bold faces, 19 and 29 of the second range, are the Arabic code pages 864 and
+  708. The prediction missed this tool change.
+- Each face maps every Arabic character that Mirza draws. The 70 characters that the Regular face
+  lacks and the 71 of the Bold face are the ones that Mirza lacks or draws with an empty glyph;
+  Mirza's Bold face lacks U+FDF2 as well. The description lists them as not covered.
+- The 186,946 samples are 93,473 in each face; 153,026 of them are four characters long. 186,932
+  hold a mark. The other 14 are, in each face, the five presentation forms of shadda with a vowel
+  (U+FC5E to U+FC62), which Courier New sets as marks without an advance and the draft gives a cell,
+  and runs of two and three high hamzas (U+0674), which shape to another count of glyphs. No pair of
+  lam and an alef differs. The marks stand where the step's measured moves put them, and the
+  differences left are for the work on the vowel marks.
+- `GPOS.kern` compares no pair: neither Courier New nor the draft kerns its Arabic.
+- Every other item keeps its result, and the level stays "widths". The Italic and Bold Italic faces
+  equal draft 3's byte for byte, and so does their device data but for the commit of the `xtask`
+  that measured it.
+- `outline_check.py` passes on all four faces. In each of the Regular and Bold faces, 1,596 glyphs
+  are Mirza's at the face's one rise (50 units in the Regular, 68 in the Bold) and their places, 40
+  and 39 with the hamza moved up, and 46 vowel marks moved up or down onto Courier New's mark ink;
+  eight of those moves are large (from 1,490 to 1,549 units down), as Courier New draws those marks
+  of U+08E4 to U+08F5 low and lifts them by `GPOS`.
+- These were looked at: `arabic_view.py` with Courier New and draft 4, Regular and Bold, one above
+  the other; the first page of the glyph sheet of each face, the sheets of the hamzas and the vowel
+  marks; and the cover, which now sets Arabic and credits Mirza. Each form is Mirza's glyph at
+  Courier New's cell, joined by its strokes. Mirza's strokes are darker than Courier New's thin
+  Arabic, and its wide isolated and final forms, such as seen and sad, reach further into the space
+  after them than Courier New's, without touching the next letter in the sheets.
+- The widest glyphs have ink over one and a half of Courier New's cells: the number signs U+0600 to
+  U+0604, which span the digits after them; 17 two-letter ligatures of the presentation forms in the
+  Regular face and 36 in the Bold, such as jeem with meem (U+FCA8), which take Mirza's ligature and
+  reach up to about one cell into the character after them; the final forms of sad and dad in both
+  faces; and in the Bold face also the isolated forms of sad, dad and three letters drawn from them
+  (U+069D, U+069E, U+06FB). They keep Courier New's advances, so the layout does not change; a
+  narrower drawing of them is left for later.
+- `tools/fonts.py check curunir-cf` rebuilds the 16 files equal from the record.
