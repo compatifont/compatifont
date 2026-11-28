@@ -139,6 +139,7 @@ FACE_VALUES = {
         "ySuperscriptYOffset",
         "panose",
         "ulCodePageRange1",
+        "ulCodePageRange2",
     ),
     "post": ("underlinePosition", "underlineThickness"),
     "head": ("macStyle",),
