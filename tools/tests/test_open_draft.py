@@ -192,6 +192,24 @@ def test_shares_the_glyph_of_the_office_font_also_for_a_character_that_the_face_
     assert 0x1D400 not in cmap
 
 
+APTOS = ("Aptos", "Aptos-Bold", "Aptos-Italic", "Aptos-BoldItalic")
+
+
+def test_keeps_the_base_gpos_and_takes_the_kern_table_for_intos(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Intos", APTOS, GPOS)
+    for style in STYLES:
+        path = base / f"Intos-{style}.ttf"
+        with_kerning(path, {}, "languagesystem DFLT dflt;\nfeature kern { pos A V -77; } kern;\n")
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--base", "intos"], write=lambda _: None
+    )
+    font: Any = TTFont(tmp_path / "out" / "IntosCFDraft1-Italic.ttf")
+    # The base's own pair, at the draft's em of 2048 from the base's 1000.
+    assert kerned(font) == {"DFLT/dflt": [("A", "V", "-158")]}
+    assert font["kern"].kernTables[0].kernTable == {("A", "V"): -90}
+    assert font["name"].getDebugName(1) == "Intos CF"
+
+
 def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:
     features = "languagesystem DFLT dflt;\nfeature kern { pos g6 g6 -5; } kern;\n"
     base, office = faces(tmp_path, "Carlito", CALIBRI, features)

@@ -1,0 +1,29 @@
+# The recipe of Intos CF, the open font in the place of Aptos: what `python3 tools/fonts.py build`
+# makes it from. The build reads the Office faces from the Office font folder and records them by
+# version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the device
+# data that `python3 tools/fonts.py measure` takes from a layout engine. It draws every glyph from
+# Intos, whose own `GSUB` and `GPOS` already hold Aptos's kerning and mark places, at Aptos's
+# advances and values, with Aptos's `kern` table pairs (README.md).
+
+font = "Intos CF"
+office = "Aptos"
+office_version = "2.01"
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Intos"
+release = "muglug/intos fef9315c14"
+folder = "bases/intos-fef9315c14"
+license = "bases/intos-fef9315c14/OFL.txt"
+files = { "Intos-Regular.ttf" = "4de204b6414d30f9f49b9375dc9b71ccea1683e55ac37de6c8d541abbc760eea", "Intos-Bold.ttf" = "8afd148fff67d6426d0d6906d4c6232886aedc81a7832544806e6c93c44340ab", "Intos-Italic.ttf" = "8ca602e312af876190610b0416fdfc67f58ee38bcf9e01ce2f0fcc1094d8fbe4", "Intos-BoldItalic.ttf" = "dec13afb35718df39f5a422d7ecb2f69bd719c9ae3196508c17021a428578a11" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "cloud-Aptos-30153066857.ttf"
+Bold = "cloud-Aptos-32483553004.ttf"
+Italic = "cloud-Aptos-26395700251.ttf"
+BoldItalic = "cloud-Aptos-26205970649.ttf"
