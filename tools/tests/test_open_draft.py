@@ -338,7 +338,8 @@ def test_takes_the_older_os2_version_of_the_office_face(tmp_path: Path) -> None:
     os2: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")["OS/2"]
     assert os2.version == 1
     assert not hasattr(os2, "sxHeight")
-    assert os2.usWinAscent == TTFont(office / "windows-arial-regular.ttf")["OS/2"].usWinAscent
+    theirs: Any = TTFont(office / "windows-arial-regular.ttf")["OS/2"]
+    assert os2.usWinAscent == theirs.usWinAscent
 
 
 def test_keeps_its_os2_version_beside_an_office_face_of_version_2(tmp_path: Path) -> None:
