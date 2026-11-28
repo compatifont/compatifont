@@ -632,6 +632,8 @@ The equation sample's lines, the rows of their ink (Cambria Math, draft 3, draft
 
 Predicted before the local checks of the pull request: all 22 pass, `pytest` with a coverage of at
 least 94%, and `fonts.py check` gives the face and the record equal, rebuilt from the record.
+This holds: all 22 pass, `pytest` with 262 tests at 94.31%, `cargo llvm-cov` at 96.14% of lines,
+and `fonts.py check` gives 8 files equal.
 
 ## Gaps
 
