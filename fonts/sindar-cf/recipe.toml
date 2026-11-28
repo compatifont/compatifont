@@ -87,30 +87,6 @@ styles = { Regular = "NotoSansArmenian-Regular.ttf", Bold = "NotoSansArmenian-Bo
 slanted = { Italic = "Regular", BoldItalic = "Bold" }
 factors = { Regular = 0.983, Bold = 0.984, Italic = 0.984, BoldItalic = 0.984 }
 
-# the Nuskhuri U+2D00 to U+2D25 in the italic styles, upright, as Segoe UI's italic faces draw
-# them: the Regular's glyph for the Italic and the Bold's for the Bold Italic, at the factors
-# that `borrowed_scale.py` measures over them; before Noto Sans Georgian, whose slanted glyphs
-# the other characters of the italic styles take
-[[borrowed]]
-name = "Noto Sans Georgian Regular"
-release = "notofonts/georgian NotoSansGeorgian-v2.005"
-folder = "bases/noto-sans-georgian-2.005"
-license = "bases/noto-sans-georgian-2.005/OFL.txt"
-pattern = "NotoSansGeorgian-Regular.ttf"
-files = { "NotoSansGeorgian-Regular.ttf" = "f4b229b126859725b75031dd8c051335d20c85e4eb6d525af28f3e83e471baa4" }
-factors = { Regular = "none", Bold = "none", Italic = 0.977, BoldItalic = "none" }
-characters = ["U+2D00", "U+2D01", "U+2D02", "U+2D03", "U+2D04", "U+2D05", "U+2D06", "U+2D07", "U+2D08", "U+2D09", "U+2D0A", "U+2D0B", "U+2D0C", "U+2D0D", "U+2D0E", "U+2D0F", "U+2D10", "U+2D11", "U+2D12", "U+2D13", "U+2D14", "U+2D15", "U+2D16", "U+2D17", "U+2D18", "U+2D19", "U+2D1A", "U+2D1B", "U+2D1C", "U+2D1D", "U+2D1E", "U+2D1F", "U+2D20", "U+2D21", "U+2D22", "U+2D23", "U+2D24", "U+2D25"]
-
-[[borrowed]]
-name = "Noto Sans Georgian Bold"
-release = "notofonts/georgian NotoSansGeorgian-v2.005"
-folder = "bases/noto-sans-georgian-2.005"
-license = "bases/noto-sans-georgian-2.005/OFL.txt"
-pattern = "NotoSansGeorgian-Bold.ttf"
-files = { "NotoSansGeorgian-Bold.ttf" = "517722454bbe6587ada79a0509db8c9b292b6a40b025eebe69c151a6508efc7e" }
-factors = { Regular = "none", Bold = "none", Italic = "none", BoldItalic = 0.992 }
-characters = ["U+2D00", "U+2D01", "U+2D02", "U+2D03", "U+2D04", "U+2D05", "U+2D06", "U+2D07", "U+2D08", "U+2D09", "U+2D0A", "U+2D0B", "U+2D0C", "U+2D0D", "U+2D0E", "U+2D0F", "U+2D10", "U+2D11", "U+2D12", "U+2D13", "U+2D14", "U+2D15", "U+2D16", "U+2D17", "U+2D18", "U+2D19", "U+2D1A", "U+2D1B", "U+2D1C", "U+2D1D", "U+2D1E", "U+2D1F", "U+2D20", "U+2D21", "U+2D22", "U+2D23", "U+2D24", "U+2D25"]
-
 # the Georgian
 [[borrowed]]
 name = "Noto Sans Georgian"
