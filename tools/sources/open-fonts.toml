@@ -342,3 +342,17 @@ files = [
   { file = "NotoSansHebrew-Bold.ttf", member = "NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Bold.ttf", sha256 = "dfdb3056de1f4542b888c77a1a8a750548a802e271479f56e52152423b64dde8", office = "windows-calibrib.ttf" },
   { file = "OFL.txt", member = "OFL.txt", sha256 = "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47" },
 ]
+
+[[release]]
+id = "noto-serif-armenian-2.008"
+family = "Noto Serif Armenian"
+version = "2.008"
+folder = "noto-serif-armenian/2.008"
+source = "the release NotoSerifArmenian-v2.008 of notofonts/armenian on GitHub, the unhinted static faces, upright only; the source of Caladea CF's Armenian"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/armenian/releases/download/NotoSerifArmenian-v2.008/NotoSerifArmenian-v2.008.zip", sha256 = "b21c198a4c76ae598a304decefb3b5c2a4c2d4c3ae226728eff359185f291c6f" }
+files = [
+  { file = "NotoSerifArmenian-Regular.ttf", member = "NotoSerifArmenian/unhinted/ttf/NotoSerifArmenian-Regular.ttf", sha256 = "0389b99b254cbf69b983d8a275a2f3097bc4625a795af45dd6a22a2789e1037c", office = "windows-cambria.ttc#0" },
+  { file = "NotoSerifArmenian-Bold.ttf", member = "NotoSerifArmenian/unhinted/ttf/NotoSerifArmenian-Bold.ttf", sha256 = "77bdd84e02f617a0bd22aaae88458d5afd536bc3f8ab4bbe05b89fe6c86cb160", office = "windows-cambriab.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "0468358b316f69f405b55cadf8a8314e16e3610b8feaad96772bd5d968112d02" },
+]

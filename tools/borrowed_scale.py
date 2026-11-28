@@ -6,7 +6,8 @@ glyph's, both in em, of the code points whose glyphs have ink in both. Prints fo
 face the code points that it gives, how many have ink in both, the factor and the quartiles of
 the ratios, which show how far one factor fits them all; never a size of the Office face. With
 `--range FROM-TO,...` (hexadecimal) only the code points of those ranges count, and with
-`--axis width` the ratios are of the ink widths.
+`--axis width` the ratios are of the ink widths. Each face is a file, or a face of a collection
+as `FILE#N`, as in a recipe.
 
 `uv run python3 -I -B tools/borrowed_scale.py OFFICE MAIN BORROWED... [--shared] [--range R]
 [--axis height|width] [--each]`
@@ -15,18 +16,22 @@ the ratios, which show how far one factor fits them all; never a size of the Off
 import argparse
 import os
 import statistics
+import sys
 from collections.abc import Sequence
 from typing import Any
 
 from fontTools.pens.boundsPen import BoundsPen
-from fontTools.ttLib import TTFont
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from face_file import open_face
 
 
 class Face:
     """A face's character map and the ink heights of its glyphs in em."""
 
     def __init__(self, path: str) -> None:
-        self.font = TTFont(path, lazy=True)
+        self.font = open_face(path, lazy=True)
         self.cmap: dict[int, str] = self.font.getBestCmap() or {}
         head: Any = self.font["head"]
         self.em: int = head.unitsPerEm

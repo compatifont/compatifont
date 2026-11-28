@@ -16,6 +16,12 @@ target = "word-win"
 # rather than taking an empty glyph.
 missing = "unmapped"
 
+# The font's one slant in degrees, by which the italic faces take the upright glyphs of the
+# borrowed fonts that have no italic faces (`slanted` below): Cambria's own slant, the angle at
+# which its Regular slanted fits its Italic best, over all their characters and over the Armenian
+# alone (`tools/slant_angle.py`), as for Comic Relief CF and Sindar CF (AGENTS.md).
+slant = 9.5
+
 # Caladea's first fonts, whose advances are Cambria's: CFF outlines at 1000 units per em, which
 # the build writes as TrueType outlines at 2048 units per em before its other steps
 # (`tools/build/base_faces.py`). `styles` names the file of each style.
@@ -38,6 +44,80 @@ license = "bases/noto-serif-2.015/OFL.txt"
 pattern = "NotoSerif-{}.ttf"
 files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" }
 factors = { Regular = 0.929, Bold = 0.931, Italic = 0.928, BoldItalic = 0.931 }
+
+# The fonts after Noto Serif give what it lacks, each glyph from the first that draws it, each
+# font at its one factor per style measured in this order (`tools/borrowed_scale.py`): Tinos the
+# Coptic of the Greek block, box drawing and geometric shapes; STIX Two Math, whose one face every
+# style takes, the mathematical symbols and letters of the Regular and the circled numbers of the
+# other faces; Noto Serif Armenian the Armenian, its upright faces slanted by `slant` in the
+# italics; Noto Sans Math and Noto Sans Symbols 2 a few signs more; Gelasio the baht sign and
+# Noto Sans Mono a block element and, in the italics, the reversed C. Gelasio and Noto Sans Mono
+# give one or two characters a face, too few for a median, so their factors are the medians over
+# every character that Cambria and the font both map (`borrowed_scale.py --shared`).
+[[borrowed]]
+name = "Tinos"
+release = "googlefonts/tinos 4106aab86d"
+folder = "bases/tinos-4106aab86d"
+license = "bases/tinos-4106aab86d/OFL.txt"
+pattern = "Tinos-{}.ttf"
+files = { "Tinos-Regular.ttf" = "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", "Tinos-Bold.ttf" = "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", "Tinos-Italic.ttf" = "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", "Tinos-BoldItalic.ttf" = "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e" }
+factors = { Regular = 1.011, Bold = 1.036, Italic = 1.013, BoldItalic = 1.036 }
+
+[[borrowed]]
+name = "STIX Two Math"
+release = "stipub/stixfonts v2.13 (37308d4458)"
+folder = "bases/stix-two-math-2.13"
+license = "bases/stix-two-math-2.13/OFL.txt"
+pattern = "STIXTwoMath-Regular.ttf"
+files = { "STIXTwoMath-Regular.ttf" = "2e0331951fd61efb60e4247db7e1b6b7f516f224987d6290c1d45437809a0977" }
+factors = { Regular = 1.002, Bold = 1.461, Italic = 1.461, BoldItalic = 1.461 }
+
+[[borrowed]]
+name = "Noto Serif Armenian"
+release = "notofonts/armenian NotoSerifArmenian-v2.008"
+folder = "bases/noto-serif-armenian-2.008"
+license = "bases/noto-serif-armenian-2.008/OFL.txt"
+files = { "NotoSerifArmenian-Regular.ttf" = "0389b99b254cbf69b983d8a275a2f3097bc4625a795af45dd6a22a2789e1037c", "NotoSerifArmenian-Bold.ttf" = "77bdd84e02f617a0bd22aaae88458d5afd536bc3f8ab4bbe05b89fe6c86cb160" }
+styles = { Regular = "NotoSerifArmenian-Regular.ttf", Bold = "NotoSerifArmenian-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.928, Bold = 0.928, Italic = 0.928, BoldItalic = 0.928 }
+
+[[borrowed]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-Regular.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+factors = { Regular = 0.887, Bold = "none", Italic = "none", BoldItalic = "none" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.026, Bold = "none", Italic = "none", BoldItalic = "none" }
+
+[[borrowed]]
+name = "Gelasio"
+release = "SorkinType/Gelasio 7ab20e7e5c"
+folder = "bases/gelasio-7ab20e7e5c"
+license = "bases/gelasio-7ab20e7e5c/OFL.txt"
+pattern = "Gelasio-{}.ttf"
+files = { "Gelasio-Regular.ttf" = "48c797fbe0e07c48a18cb962e7bdfa23f19618327dddf54093265328dc9eb39d", "Gelasio-Bold.ttf" = "e0ef3addf1acf35f5c6aef2be00d0a2c01363bf70a5950e16650976051a0c462", "Gelasio-Italic.ttf" = "1d8bda4ff258bb8251eae4f7d7500c8d97d084136192bb264bc2305168765d1b", "Gelasio-BoldItalic.ttf" = "aa87e21b46aef3dcb50a68dc6e1946f0c0a9819d067e4be6a98a6daa8f5b3c16" }
+factors = { Regular = 0.923, Bold = 0.924, Italic = 0.930, BoldItalic = 0.927 }
+
+[[borrowed]]
+name = "Noto Sans Mono"
+release = "notofonts/latin-greek-cyrillic NotoSansMono-v2.014"
+folder = "bases/noto-sans-mono-2.014"
+license = "bases/noto-sans-mono-2.014/OFL.txt"
+files = { "NotoSansMono-Regular.ttf" = "87f8ce0522a6c99b743ee5fc75b4073cfdd575639119672828b7b9944b65b4f4", "NotoSansMono-Bold.ttf" = "1100772b2f79c102402a1011df5e2226517d0f40ac553a25fb12fdbad8c11b85" }
+styles = { Regular = "NotoSansMono-Regular.ttf", Bold = "NotoSansMono-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.930, Bold = 0.929, Italic = 0.927, BoldItalic = 0.929 }
 
 # The Office face of each style, a file of the target's font folder, or a face of a collection as
 # FILE#N.

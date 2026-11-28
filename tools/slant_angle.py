@@ -13,13 +13,19 @@ median; prints no outline and no other value of the faces.
 
 import argparse
 import math
+import os
 import statistics
+import sys
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from borrowed_scale import ranges
+from face_file import open_face
 
 # The largest difference, in units of the em, that the output counts as a fit.
 CLOSE = 2
@@ -44,12 +50,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--from", dest="low", type=float, default=0)
     parser.add_argument("--to", dest="high", type=float, default=15)
     parser.add_argument("--step", type=float, default=0.5)
+    parser.add_argument("--range", help="only the code points of FROM-TO,... in hexadecimal")
     arguments = parser.parse_args(argv)
-    upright, italic = TTFont(arguments.upright), TTFont(arguments.italic)
+    upright, italic = open_face(arguments.upright), open_face(arguments.italic)
     upright_glyphs, italic_glyphs = upright.getGlyphSet(), italic.getGlyphSet()
     upright_map, italic_map = upright.getBestCmap() or {}, italic.getBestCmap() or {}
+    shared = set(upright_map) & set(italic_map)
+    if arguments.range:
+        shared &= ranges(arguments.range)
     pairs = []
-    for code in sorted(set(upright_map) & set(italic_map)):
+    for code in sorted(shared):
         theirs = width(italic_glyphs, italic_map[code])
         if theirs is not None and width(upright_glyphs, upright_map[code]) is not None:
             pairs.append((upright_map[code], theirs))

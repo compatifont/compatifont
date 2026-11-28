@@ -1,24 +1,30 @@
 """coverage_gap.py OFFICE BASE...: the code points that the face OFFICE maps and no face BASE
 maps, counted by Unicode script, the largest group first, with the first and last code point of
 each group. The scripts Common and Inherited, which hold punctuation, symbols and marks of every
-script, are split by Unicode block. Reads character maps only.
+script, are split by Unicode block. Each face is a file, or a face of a collection as `FILE#N`, as
+in a recipe. Reads character maps only.
 
 `uv run python3 -I -B tools/coverage_gap.py OFFICE BASE...`
 """
 
 import argparse
+import os
+import sys
 from collections.abc import Iterable, Sequence
 
 from fontTools import unicodedata
-from fontTools.ttLib import TTFont
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from face_file import open_face
 
 # The scripts whose code points are grouped by block, as they serve many scripts.
 SHARED = {"Zyyy", "Zinh"}
 
 
-def mapped(path: str) -> set[int]:
-    """The code points that the face at `path` maps in its best character map."""
-    return set(TTFont(path, lazy=True).getBestCmap() or {})
+def mapped(spec: str) -> set[int]:
+    """The code points that the face `spec` maps in its best character map."""
+    return set(open_face(spec, lazy=True).getBestCmap() or {})
 
 
 def missing(office: set[int], bases: Iterable[set[int]]) -> set[int]:
