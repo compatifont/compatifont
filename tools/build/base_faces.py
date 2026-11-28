@@ -34,7 +34,10 @@ written above, slanted to the right by DEGREES: each glyph, components decompose
 (x, y) at (x + y tan DEGREES, y), rounded, and its left side bearing its new left edge, and the
 face's angle as its own: `post.italicAngle` -DEGREES and the caret of `hhea` at DEGREES (a rise of
 the units per em and a run of the rise times tan DEGREES, rounded); the advances and every other
-value stay. `outline_check.py --slant` checks a draft against the upright base in the same way.
+value stay. A STYLE may be its own UPRIGHT, for a borrowed font whose letters the Office font
+draws slanted in its upright faces too: that face is slanted in place, after every other STYLE
+took it upright. `outline_check.py --slant` checks a draft against the upright base in the same
+way.
 
 Prints each file with its units per em before and after, its count of converted glyphs and, with
 --squeeze, the factor, and each slanted file with its upright file, the angle and its count of
@@ -44,6 +47,7 @@ glyphs.
 FACTOR [--unsqueezed STYLE=U+XXXX,...]...] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]`
 """
 
+import io
 import math
 import os
 import sys
@@ -252,9 +256,10 @@ def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
 
 
 def slanted(path: str, out: str, degrees: float) -> str:
-    """The face at `path` written to `out` with each glyph slanted to the right by `degrees`;
-    returns its line of the output."""
-    font: Any = TTFont(path)
+    """The face at `path` written to `out`, which may be `path` itself, with each glyph slanted
+    to the right by `degrees`; returns its line of the output."""
+    with open(path, "rb") as file:
+        font: Any = TTFont(io.BytesIO(file.read()))
     glyphs = font.getGlyphSet()
     drawn = {}
     for name in font.getGlyphOrder():
@@ -278,20 +283,26 @@ def slanted(path: str, out: str, degrees: float) -> str:
 
 
 def write_slanted(out: str, family: str, written: set[str], arguments: Sequence[str]) -> None:
-    """The styles of `--slant DEGREES STYLE=UPRIGHT...`, each from a style in `written`."""
+    """The styles of `--slant DEGREES STYLE=UPRIGHT...`, each from a style in `written`, a style
+    that is its own UPRIGHT last, so that the others take it upright."""
     if len(arguments) < 2:
         sys.exit("--slant needs DEGREES and at least one STYLE=UPRIGHT")
     try:
         degrees = float(arguments[0])
     except ValueError:
         sys.exit(f"--slant {arguments[0]}: not a number of degrees")
+    pairs: list[tuple[str, str]] = []
     for pair in arguments[1:]:
         style, _, upright = pair.partition("=")
-        if style not in STYLES or style in written or upright not in written:
-            sys.exit(f"{pair}: not STYLE=UPRIGHT, UPRIGHT a style written above, STYLE another")
-        face = os.path.join(out, f"{family}-{{}}.ttf")
-        print(slanted(face.format(upright), face.format(style), degrees))
+        own = style == upright
+        named = style in (slanted_style for slanted_style, _ in pairs)
+        if style not in STYLES or named or upright not in written or (style in written) != own:
+            sys.exit(f"{pair}: not STYLE=UPRIGHT, UPRIGHT a style written above")
+        pairs.append((style, upright))
         written.add(style)
+    face = os.path.join(out, f"{family}-{{}}.ttf")
+    for style, upright in sorted(pairs, key=lambda pair: pair[0] == pair[1]):
+        print(slanted(face.format(upright), face.format(style), degrees))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
