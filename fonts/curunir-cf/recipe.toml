@@ -3,13 +3,24 @@
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
 # device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
 # Greek, Cyrillic and Hebrew from Cousine and the further Latin, Cyrillic and Greek of the upright
-# faces from Noto Sans Mono, and the characters that both lack from Noto Sans Armenian, Noto Sans
-# and Gelasio, at Courier New's places (README.md).
+# faces from Noto Sans Mono, the characters that both lack from Noto Sans Armenian, Noto Sans and
+# Gelasio, and the Arabic of the Regular and Bold faces from Mirza, at Courier New's places
+# (README.md).
 
 font = "Curunír CF"
 office = "Courier New"
 office_version = "6.95"
 target = "word-win"
+
+# The steps that run besides the ones of every font: "arabic" draws the Arabic from the Arabic
+# base and gives it the Office face's places. Courier New's italic faces have no Arabic.
+scripts = ["arabic"]
+
+# The vertical moves that the outline rule allows this font, beside the sideways moves of every
+# glyph: "arabic-rise" (one rise of the Arabic glyphs per face), "hamza-up" (the hamza of the
+# letters with hamza above, up to the Office hamza's top), "marks" (the Arabic vowel marks,
+# maddah and the hamza marks, up or down onto the Office marks' ink).
+moves = ["arabic-rise", "hamza-up", "marks"]
 
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
@@ -31,6 +42,18 @@ release = "googlefonts/cousine c0fbdb4384"
 folder = "bases/cousine-c0fbdb4384"
 license = "bases/cousine-c0fbdb4384/OFL.txt"
 files = { "Cousine-Regular.ttf" = "5a57f0184000371cb22fe3fcea4c500354cab1a69efaf7beaf3e6eca6ecfefea", "Cousine-Bold.ttf" = "331215ec6445f41e98d8971251bb6237e722907f4101faae990583accfe79545", "Cousine-Italic.ttf" = "afb869eee8643d09915c3286edb61dad66278ceb1511c79b474ce21548421bcd", "Cousine-BoldItalic.ttf" = "7f804549c941ceaac0a9635389ed09c4bbc86e4bfe37589191dacd1b5b0e26a5" }
+
+# The base of the Arabic, a Naskh like Courier New's Arabic. Its letters take Courier New's
+# widths, forms and joining; most of the isolated and final forms that are wider than Courier New's
+# cell reach into the space after them, as on a typewriter.
+[arabic]
+name = "Mirza"
+release = "google/fonts ofl/mirza 1.0010g"
+folder = "bases/mirza-1.0010g"
+license = "bases/mirza-1.0010g/OFL.txt"
+files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" }
+regular = "Mirza-Regular.ttf"
+bold = "Mirza-Bold.ttf"
 
 # The fonts that give the glyphs that the base lacks, in order: each glyph comes from the first
 # that draws its character, scaled on both axes by the font's one factor for the style, the median
