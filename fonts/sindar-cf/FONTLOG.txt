@@ -30,8 +30,10 @@ ChangeLog
            UI's italic advances, kerning and line values, with the signs that Selawik lacks from
            the same fonts.
 2026-11-28 The Armenian, Georgian, Hebrew, Lisu and Coptic letters and the digits and currency
-           signs of 18 other scripts from the Noto font made for each script; the italic faces
-           draw the arrows and signs of Noto Sans Symbols at the size of the upright faces.
+           signs of 18 other scripts from the Noto font made for each script, the digits that
+           Noto draws wider than Segoe UI at the size of their ink widths; the italic faces
+           draw the arrows and signs of Noto Sans Symbols at the size of the upright faces,
+           and the som sign from Noto Sans slanted.
 
 Acknowledgements
 ----------------
