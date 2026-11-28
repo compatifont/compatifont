@@ -6,6 +6,7 @@ from faces import Box, face, with_one_point
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
+import base_faces
 import borrowed_glyphs
 import outline_check
 
@@ -49,6 +50,31 @@ def test_passes_a_move_across_and_fails_a_move_up(tmp_path: Path) -> None:
         "fails: u0042",
         "fails: u0044",
     ]
+
+
+def test_slants_the_base_for_a_face_that_the_build_slants(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    (tmp_path / "out").mkdir()
+    slanted = str(tmp_path / "out" / "slanted.ttf")
+    base_faces.slanted(base, slanted, 9)
+    draft = tmp_path / "draft.ttf"
+    face(draft, EM, BASE)
+    font: Any = TTFont(slanted)
+    moved: Any = TTFont(draft)
+    for name in ("u0041", "u0042"):
+        glyph = font["glyf"][name]
+        glyph.coordinates.translate((30, 0))
+        moved["glyf"][name] = glyph
+    moved.save(draft)
+    # A of the base at 9 degrees, moved across: 1400 units high, it leans 222 units right.
+    assert list(moved["glyf"]["u0041"].coordinates)[1] == (352, 1400)
+    assert checked([str(draft), base, "--slant", "9"]) == (
+        0,
+        ["{'empty passes': 2, 'from the base passes': 2} Arabic rise 0"],
+    )
+    code, lines = checked([str(draft), base, "--slant", "10"])
+    assert (code, lines[1:]) == (1, ["fails: u0041", "fails: u0042"])
+    assert checked([str(draft), base])[0] == 1
 
 
 def test_passes_a_contour_of_one_point_that_the_base_has_too(tmp_path: Path) -> None:

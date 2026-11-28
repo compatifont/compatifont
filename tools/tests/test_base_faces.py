@@ -79,3 +79,46 @@ def test_refuses_a_pair_that_is_not_style_and_file(tmp_path: Path, pair: str) ->
 def test_needs_a_pair() -> None:
     with pytest.raises(SystemExit):
         base_faces.main(["out", "base", "Base"])
+
+
+def test_writes_the_italic_styles_as_the_upright_faces_slanted(tmp_path: Path, capsys: Any) -> None:
+    (tmp_path / "base").mkdir()
+    face(tmp_path / "base" / "up.ttf", 2048, {0x41: (100, 300, 0, 1000), 0x20: None})
+    out = tmp_path / "out"
+    pairs = ["Regular=up.ttf", "--slant", "45", "Italic=Regular", "BoldItalic=Regular"]
+    assert base_faces.main([str(out), str(tmp_path / "base"), "Base", *pairs]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1:] == [
+        "Base-Italic.ttf\tBase-Regular.ttf slanted by 45 degrees\t3 glyphs",
+        "Base-BoldItalic.ttf\tBase-Regular.ttf slanted by 45 degrees\t3 glyphs",
+    ]
+    font: Any = TTFont(out / "Base-Italic.ttf")
+    glyph = font["glyf"]["u0041"]
+    # Each point moves right by its height: the top edge from 100..300 to 1100..1300.
+    assert list(glyph.coordinates) == [(100, 0), (1100, 1000), (1300, 1000), (300, 0)]
+    assert font["hmtx"]["u0041"] == (1024, 100)
+    assert font["hmtx"]["u0020"] == (1024, 0)
+    upright: Any = TTFont(out / "Base-Regular.ttf")
+    assert list(upright["glyf"]["u0041"].coordinates)[1] == (100, 1000)
+
+
+@pytest.mark.parametrize(
+    "slant",
+    [
+        ["--slant"],
+        ["--slant", "9"],
+        ["--slant", "steep", "Italic=Regular"],
+        ["--slant", "9", "Italic=Bold"],
+        ["--slant", "9", "Regular=Regular"],
+        ["--slant", "9", "Oblique=Regular"],
+    ],
+)
+def test_refuses_a_slant_without_an_angle_and_a_written_upright_style(
+    tmp_path: Path, slant: list[str]
+) -> None:
+    (tmp_path / "base").mkdir()
+    face(tmp_path / "base" / "up.ttf", 2048, {0x41: (100, 300, 0, 1000)})
+    with pytest.raises(SystemExit):
+        base_faces.main(
+            [str(tmp_path / "out"), str(tmp_path / "base"), "B", "Regular=up.ttf", *slant]
+        )

@@ -5,7 +5,9 @@ named list of glyphs drawn new.
 - Each glyph of DRAFT whose name BASE has (Arimo, Tinos or Carlito, the same style, the same
   units per em) must have the base glyph's contours, components decomposed, each point moved by
   one and the same x and not at all in y; a glyph without contours passes (an empty glyph has no
-  shape to keep).
+  shape to keep). With `--slant DEGREES`, for an italic face that the build slants from its
+  upright base (`base_faces.py --slant`), the base glyph's contours are first slanted to the right
+  by DEGREES, each point rounded, as that step slants them.
 - Each glyph that OUTLINES (FACE.outlines.tsv of `arabic_observed.py`) lists must be NOTO's glyphs
   at their x and y, less the lift, in the draft's units (one scale for both sides, the units per
   em of the draft over Noto's), moved by the listed x, followed by exactly the listed joining
@@ -31,9 +33,9 @@ named list of glyphs drawn new.
 
 Prints the counts and each failing glyph's name, and exits 1 when any glyph fails.
 
-`uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--noto NOTO --outlines
-OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE FACTOR...]
-[--copies COPIES...] [--drawn-new DRAWN_NEW]`
+`uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--slant DEGREES] [--noto
+NOTO --outlines OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE
+FACTOR...] [--copies COPIES...] [--drawn-new DRAWN_NEW]`
 """
 
 import argparse
@@ -51,6 +53,7 @@ from fontTools.ttLib import TTFont
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
 
 # A contour as its points (x, y, on curve), and a glyph as its contours.
@@ -191,8 +194,10 @@ class Check:
         noto: TTFont | None,
         lists: Lists,
         fonts: dict[str, tuple[TTFont, str]],
+        degrees: float = 0,
     ) -> None:
         self.draft, self.base, self.noto, self.lists, self.fonts = draft, base, noto, lists, fonts
+        self.slant = slant(degrees) if degrees else IDENTITY
         self.scale = units_per_em(draft) / units_per_em(noto) if noto else 1
         self.base_names = set(base.getGlyphOrder())
         self.noto_names = set(noto.getGlyphOrder()) if noto else set()
@@ -254,7 +259,7 @@ class Check:
         if not ours:
             return "empty", True
         if name in self.base_names:
-            return "from the base", moved_only(ours, contours(self.base, name))
+            return "from the base", moved_only(ours, contours(self.base, name, self.slant))
         if self.noto is not None and self.noto_name(name) in self.noto_names:
             noto = contours(self.noto, self.noto_name(name), (self.scale, 0, 0, self.scale, 0, 0))
             return "Noto's by name", moved_only(ours, noto)
@@ -265,6 +270,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="outline_check.py")
     parser.add_argument("draft")
     parser.add_argument("base")
+    parser.add_argument("--slant", type=float, default=0, metavar="DEGREES")
     for flag in ("--noto", "--outlines", "--hamza", "--marks", "--drawn-new"):
         parser.add_argument(flag)
     parser.add_argument("--borrowed", action="append", default=[])
@@ -283,7 +289,7 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     noto = TTFont(arguments.noto) if arguments.noto else None
     fonts = {name: (TTFont(path), factor) for name, path, factor in arguments.font}
     lists = lists_of(arguments)
-    check = Check(draft, base, noto, lists, fonts)
+    check = Check(draft, base, noto, lists, fonts, arguments.slant)
     counts: collections.Counter[tuple[str, bool]] = collections.Counter()
     failing = []
     for name in draft.getGlyphOrder():
