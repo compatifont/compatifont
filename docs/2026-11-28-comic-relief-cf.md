@@ -149,3 +149,14 @@ it, and the moves put the slanted slash there. Three differences remain:
   four faces (the median of their bottom edges), as borrowed glyphs only move sideways; its
   superscript digits sit 13 to 32 units higher.
 - The tops of Noto Sans's seven currency signs lie about 90 to 116 units below Comic Sans MS's.
+
+## The second draft again, on the current main branch
+
+While this font was built, Caladea Math CF joined the main branch, with new build steps and a new
+base, so the draft is built again on it, with the same draft number and time, and its record then
+names the main branch's trees. Predicted before that build: the four faces, `src/files.rs`,
+`SHA256SUMS` and the cover are equal to the draft before byte for byte, and only the record's
+inputs change: the trees of `bases` and `tools/build`, and the recipe and device data of Caladea
+Math CF, which every record lists. None of the new steps reaches this recipe: the `MATH` step runs
+only for a recipe with `[math]`, and the format 12 `cmap` subtable only for an Office font that maps
+a character beyond U+FFFF, which Comic Sans MS does not (its highest is U+FB17).
