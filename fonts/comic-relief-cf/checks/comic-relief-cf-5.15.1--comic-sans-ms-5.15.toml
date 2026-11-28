@@ -1,0 +1,392 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Comic Relief CF"
+version = "5.15.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "ComicReliefCF-Bold.ttf"
+sha256 = "99d518ce12c584ed084cc2ce8c398cc0a8dd7231bbb16e040c91fc49de8bf10d"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "ComicReliefCF-BoldItalic.ttf"
+sha256 = "e9df497f52cf09b3e335658d0ddde0f73eaa93b8c0ebad8388119daece05ebff"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "ComicReliefCF-Italic.ttf"
+sha256 = "a636195ee6be0a281f64dc78d49208c5e558f36a6cf19964b0eb9c0b257b14ee"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "ComicReliefCF-Regular.ttf"
+sha256 = "aaac2b112902777afcb40f3092c672b34e8fbdc706a73d2e575963b00cb8150c"
+
+[matched]
+family_name = "Comic Sans MS"
+version = "5.15"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-comicbd.ttf"
+sha256 = "128fdcfdfdd358e1624c15dd1f84a4d0689e59afcdefb81f8105efb2253b9c00"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "windows-comicz.ttf"
+sha256 = "36eb300a76582b7d39f3d34834ce1255f0b9b2830fb2e81485c4b85a5ff7f03b"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "windows-comici.ttf"
+sha256 = "872cdefea79e25ff1a8a814109593c23ed66ba46f5bb843815d49e1ab4e0be3c"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-comic.ttf"
+sha256 = "fc7fbc3fb456a363f1f719b0ec62ae093c78124bb6da046006ae7e217a6b8575"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+0531-U+0556"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0559-U+055F"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0561-U+0587"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0589-U+058F"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+FB13-U+FB17"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Alphabetic Presentation Forms)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 2436
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 2436
+differing = 2290
+largest_difference = 237
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 2436
+differing = 2309
+largest_difference = 516
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 2436
+differing = 2376
+largest_difference = 730
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 2436
+differing = 2362
+largest_difference = 545
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "equal"
+compared = 58464
+differing = 0
+
+[items.hdmx.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.LTSH]
+result = "equal"
+compared = 2436
+differing = 0
+
+[items.LTSH.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.gasp]
+result = "equal"
+compared = 12
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 32
+differing = 0
+
+[items."GPOS.kern".scripts]
+Latn = "equal"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 1240
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.italicAngle"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 1
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 384
+compared = 2820
+differing = 384
+
+[items.cmap.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 384
+
+[items.GSUB]
+result = "equal"
+compared = 340564
+differing = 0
+
+[items.GSUB.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "equal"
+compared = 340564
+differing = 0
+
+[items.GPOS.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

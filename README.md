@@ -34,6 +34,7 @@ built.
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 | [Gelasio CF](fonts/gelasio-cf/) | Georgia | [Gelasio](https://github.com/SorkinType/Gelasio) | OFL-1.1 |
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
+| [Comic Relief CF](fonts/comic-relief-cf/) | Comic Sans MS | [Comic Relief](https://github.com/loudifier/Comic-Relief) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
@@ -48,6 +49,7 @@ built.
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <p align="center"><a href="fonts/gelasio-cf/"><img src="fonts/gelasio-cf/cover.svg" alt="Gelasio CF, with the layout of Georgia" width="880"></a></p>
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
+<p align="center"><a href="fonts/comic-relief-cf/"><img src="fonts/comic-relief-cf/cover.svg" alt="Comic Relief CF, with the layout of Comic Sans MS" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ## Descriptions
@@ -97,6 +99,7 @@ with Microsoft Windows and Office:
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
 | [Comic Relief 1.300](https://github.com/loudifier/Comic-Relief) | Comic Sans MS 5.15 | equal widths | differ in 12 of 1,166 places: Cyrillic, Greek, Latin, common signs |
+| [Comic Relief CF 5.15.1](fonts/comic-relief-cf/) | Comic Sans MS 5.15 | no claim | equal in all 2,436 places |
 | [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 | no claim | equal in all 9,152 places |
 | [Gelasio 1.008](https://github.com/SorkinType/Gelasio) | Georgia 5.59 | equal widths | differ in 103 of 1,796 places: Greek, Latin, combining marks, common signs |
