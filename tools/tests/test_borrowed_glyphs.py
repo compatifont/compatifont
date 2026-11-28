@@ -242,3 +242,11 @@ def test_draws_a_cff_fonts_curves_as_quadratic_curves(tmp_path: Path) -> None:
     assert (left, bottom, right) == (20, 0, 840)
     assert abs(top - 537.5 * 2.048) <= 1
     assert any(not flag & 1 for flag in glyph.flags)
+
+
+def test_centers_a_curved_glyph_by_its_ink_and_not_by_its_points(tmp_path: Path) -> None:
+    glyph: Any = borrowed_glyphs.scaled(TTFont(cff_face(tmp_path / "Curves-Regular.otf")), "A", 1)
+    office = TTFont(face(tmp_path / "office.ttf", 1000, {0x41: (10, 410, 100, 637)}))
+    # The ink runs from 0 up to the curve's peak, 537.5, its middle 268.75; the points reach 550.
+    # The Office ink's middle is 368.5: a move of about 100 up, where the points would give 94.
+    assert abs(borrowed_glyphs.risen(glyph, office, 0x41) - 100) <= 1

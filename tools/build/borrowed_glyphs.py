@@ -146,12 +146,15 @@ def placed(glyph: Any, office: TTFont, code: int, centered: bool) -> tuple[int, 
 
 
 def risen(glyph: Any, office: TTFont, code: int) -> int:  # noqa: ANN401 - a fontTools glyph
-    """The move up of `glyph` that puts the middle of its ink on the middle of the Office glyph's
-    ink, 0 without ink."""
+    """The move up of the simple glyph `glyph` that puts the middle of its ink (its curves'
+    extremes, not its points') on the middle of the Office glyph's ink, 0 without ink."""
     box = office_ink(office, code)
-    if box is None or glyph.numberOfContours <= 0:
+    pen = BoundsPen(None)
+    if glyph.numberOfContours > 0:
+        glyph.draw(pen, None)
+    if box is None or pen.bounds is None:
         return 0
-    return round((box[1] + box[3]) / 2 - (glyph.yMin + glyph.yMax) / 2)
+    return round((box[1] + box[3]) / 2 - (pen.bounds[1] + pen.bounds[3]) / 2)
 
 
 def office_ink(office: TTFont, code: int) -> tuple[float, float, float, float] | None:
