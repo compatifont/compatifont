@@ -9,22 +9,22 @@ version = "7.06.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "ArimoCF-Bold.ttf"
-sha256 = "94b56dd433ae6d3db181bbe8bfd00be65230f6c4ffa9170fc3974282eafbd2a8"
+sha256 = "f351e36fdcc34a496d7fe762d8dbd2a01ef7ef504495895b805998dc99784b7d"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "ArimoCF-BoldItalic.ttf"
-sha256 = "3f92391168d37f916dc8112270a723fb9946edeb73cf33d9c348c46ed00ff9fc"
+sha256 = "f382fbd1273e57df98e5d9ef085f984e0f42e301e40b0afba6413d317585da78"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "ArimoCF-Italic.ttf"
-sha256 = "9443427c29ddf631cea01a4324269890a9a8a9b1a4a7b24360e7398944c6f408"
+sha256 = "50f86cf0016308343d9ff9d9fa651dfd62a0e001699c12ac2927cec0fca87392"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoCF-Regular.ttf"
-sha256 = "67d77e437f01f4ee875675fa0bd4246b6d22e6f259ee913c1fd89d1b7b9572cf"
+sha256 = "324b53de88d0b0d75fc27b5b47fc99387eb6b09d1bc28ca2489ebf56e173f2e0"
 
 [matched]
 family_name = "Arial"
@@ -356,9 +356,9 @@ compared = 4
 differing = 0
 
 [items."OS/2.ulCodePageRange"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
+differing = 0
 
 [items."post.italicAngle"]
 result = "equal"
@@ -395,11 +395,11 @@ extra = 8
 [items.GSUB]
 result = "differs"
 compared = 16309854
-differing = 5528568
+differing = 5169848
 largest_difference = 1217
 
 [items.GSUB.scripts]
-Arab = "differs"
+Arab = "equal"
 Armn = "equal"
 Bopo = "equal"
 Copt = "equal"
@@ -414,7 +414,7 @@ Zzzz = "equal"
 [items.GPOS]
 result = "differs"
 compared = 16309854
-differing = 6206556
+differing = 5848612
 largest_difference = 2410
 
 [items.GPOS.scripts]
