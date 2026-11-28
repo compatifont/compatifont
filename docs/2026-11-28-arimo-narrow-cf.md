@@ -58,3 +58,20 @@ Written before the step is coded and the draft is built:
   each glyph with contours is the base's, moved by one x.
 - P3. `fonts.py check` rebuilds the draft byte for byte.
 - P4. On the cover, the letters stand as narrow as Arial Narrow's, with Arimo's heights.
+
+## Changes after the prediction
+
+The first two builds stopped, and each fault changed the plan before any result was counted:
+
+- Arial Narrow's `OS/2` table is of version 1, without `sxHeight`, `sCapHeight` and the fields
+  after them, and `open_draft.py` failed to copy them. A draft now takes its Office face's `OS/2`
+  version when that version is older than 2, so that it lacks the same fields. No other font's
+  Office face has such a version.
+- Arial Narrow has no `GSUB`, `GPOS` or `GDEF`, and `office_values.py` corrects kerning and mark
+  places against the Office face's `GPOS`. A draft now drops each of the three tables that its
+  Office face lacks, and lays out by its `kern` table alone, as Arial Narrow does; for such a
+  font, the new step `plain_values.py` gives the Office face's `gasp`, `VDMX` and `LTSH` values
+  in the place of `office_values.py`. No other font's Office face lacks one of the three.
+
+So the part of P1 about `GSUB` and `GPOS` no longer holds as written: the draft has neither,
+as Arial Narrow has neither. The device data were measured again on the new draft.
