@@ -115,6 +115,7 @@ LISTS = (
     ("added", "1-merged", ".ttf.added.tsv"),
     ("math", "14c-math", ".ttf.math.tsv"),
     ("copies", "14c-math", ".ttf.copies.tsv"),
+    ("assembled", "14c-math", ".ttf.assembled.tsv"),
     ("math-gaps", "14c-math", ".ttf.math-gaps.tsv"),
 )
 # The parts of a recipe whose files the build checks and records, with one table each or a list.

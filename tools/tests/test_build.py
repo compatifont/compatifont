@@ -69,7 +69,7 @@ class Steps:
                 os.makedirs(argument)
                 Path(argument, "Test-Regular.ttf").write_text("face")
                 ends = ("outlines", "borrowed", "hamza", "marks", "added", "math", "copies")
-                for end in (*ends, "math-gaps"):
+                for end in (*ends, "assembled", "math-gaps"):
                     Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
 
     def scripts(self) -> list[str]:
@@ -302,6 +302,7 @@ def test_makes_the_math_table_last_from_the_borrowed_font_that_it_names(
         "borrowed/Test-Regular.tsv",
         "math/Test-Regular.tsv",
         "copies/Test-Regular.tsv",
+        "assembled/Test-Regular.tsv",
         "math-gaps/Test-Regular.tsv",
     ]
 
