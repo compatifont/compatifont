@@ -1,6 +1,8 @@
 """Tests of tools/borrowed_scale.py on small faces built with fontTools."""
 
 from faces import face
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.ttCollection import TTCollection
 
 import borrowed_scale
 
@@ -50,3 +52,16 @@ def test_measures_the_ranges_and_the_axis_that_it_is_given(tmp_path, capsys):
     assert capsys.readouterr().out.splitlines()[1].startswith("first.ttf\t2\t2\t1.050\t")
     borrowed_scale.main([office_face, main, first, "--range", "44,42-43", "--axis", "width"])
     assert capsys.readouterr().out.splitlines()[1] == "first.ttf\t3\t3\t2.000\t2.000..2.000"
+
+
+def test_reads_a_face_of_a_collection(tmp_path, capsys):
+    office = face(tmp_path / "office.ttf", 1000, tall((0x42, 600), (0x43, 900)))
+    other = face(tmp_path / "other.ttf", 1000, tall((0x42, 100), (0x43, 100)))
+    collection = TTCollection()
+    collection.fonts = [TTFont(other), TTFont(office)]
+    collection.save(tmp_path / "office.ttc")
+    main = face(tmp_path / "main.ttf", 1000, tall((0x41, 650)))
+    borrowed = face(tmp_path / "borrowed.ttf", 1000, tall((0x42, 500), (0x43, 1000)))
+    borrowed_scale.main([f"{tmp_path / 'office.ttc'}#1", main, borrowed])
+    # The second face's ratios, 1.2 and 0.9, not the first's.
+    assert capsys.readouterr().out.splitlines()[1] == "borrowed.ttf\t2\t2\t1.050\t0.825..1.275"

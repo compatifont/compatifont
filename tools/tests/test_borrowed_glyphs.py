@@ -140,3 +140,42 @@ def test_takes_no_factor_for_a_style_without_a_face_but_needs_one_for_the_face(
 def test_needs_the_style_in_the_file_name(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="no style"):
         borrowed_glyphs.style_of(str(tmp_path / "Draft.ttf"))
+
+
+def test_replaces_the_listed_characters_with_the_named_font_centered_on_the_office_ink(
+    tmp_path: Path, capsys: Any
+) -> None:
+    draft, office, folder = fonts(tmp_path)
+    face(tmp_path / "Signs-Bold.ttf", 1000, {0x41: (100, 300, 0, 500), 0x400: (0, 400, 0, 700)})
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft,
+            "--font",
+            "Letters",
+            f"{folder}/Letters-{{}}.ttf",
+            "0.9,0.8,0.9,0.9",
+            "--font",
+            "Signs",
+            f"{folder}/Signs-{{}}.ttf",
+            "1,1,1,1",
+            "--replace",
+            "Signs",
+            "U+0041,U+0400",
+        ]
+    )
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 2 from Signs, 1 from Letters\n"
+    listed = (tmp_path / "out" / "Draft-Bold.ttf.borrowed.tsv").read_text().splitlines()
+    # A, which the draft draws, and U+0400, which Letters draws first, both from Signs at 2048 /
+    # 1000 = 2.048: A's ink from 205 to 614 across, its center 409.5, moved 40 to the center of the
+    # Office ink from 0 to 900, 450.
+    assert listed == [
+        "u0041\t0041\tSigns\tu0041\t1.0\t40",
+        "u0301\t0301\tLetters\tu0301\t0.8\t0",
+        "u0400\t0400\tSigns\tu0400\t1.0\t40",
+    ]
+    font: Any = TTFont(tmp_path / "out" / "Draft-Bold.ttf")
+    letter = font["glyf"]["u0041"]
+    assert (letter.xMin, letter.xMax, letter.yMin, letter.yMax) == (245, 654, 0, 1024)
+    assert font["hmtx"]["u0041"] == (1024, 245)

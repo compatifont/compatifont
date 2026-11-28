@@ -1,0 +1,259 @@
+"""math_ink.py OFFICE FACE --limit L --along A --font NAME FILE FACTOR [--signs U+XXXX,...]
+[--each]: checks the sizes of the math signs and variants of a face with a `MATH` table, such as
+Caladea Math CF, against the Office face's, by the ink of each glyph, in em.
+
+- A sign is a math symbol (Unicode category Sm) whose Office glyph is in a coverage of the Office
+  `MATH` table, or a character of `--signs`, that both faces map with ink. Its ink width and its
+  ink height each over the Office glyph's must be within L of 1.
+- A slot is a variant record of an Office construction (of a glyph that grows taller or wider) of
+  a character that FACE maps, with FACE's record of the same size in its construction of that
+  character. Its ink length along the axis over the Office glyph's must be within A of 1, and its
+  length across within L.
+- A sign or a slot that misses a limit (or a slot that FACE lacks) fails only when the borrowed
+  font FILE (NAME, at its one factor FACTOR) could meet the limits: with its glyph of the
+  character for a sign; for a slot, with a glyph of its construction of the character (or its
+  glyph of the character without one), or with its assembly when its parts are within L across.
+  Else it is a gap: the build, which scales each borrowed glyph by that one factor only, cannot
+  meet it.
+
+Prints a line of each failing slot and sign and each gap (with `--each` of every one) with its
+ratios and the counts that pass, fail and are gaps with the largest share off of those that are
+no gaps, never a size of the Office face; exits with 1 when one fails. OFFICE may be FILE#N, the
+N-th face of a collection, counted from 0.
+
+`uv run python3 -I -B tools/build/math_ink.py OFFICE FACE --limit L --along A --font NAME FILE
+FACTOR [--signs U+XXXX,...] [--each]`
+"""
+
+import argparse
+import collections
+import sys
+import unicodedata
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from face_file import open_face
+
+AXES = ("Vert", "Horiz")
+Box = tuple[float, float, float, float]
+
+
+class Face:
+    """A face's character map, `MATH` constructions and the ink boxes of its glyphs in em, at a
+    factor."""
+
+    def __init__(self, font: TTFont, factor: float = 1.0) -> None:
+        self.font, self.glyphs = font, font.getGlyphSet()
+        self.cmap: dict[int, str] = font.getBestCmap() or {}
+        head: Any = font["head"]
+        self.scale = factor / head.unitsPerEm
+        self.math = font["MATH"].table if "MATH" in font else None
+
+    def ink(self, name: str) -> Box | None:
+        """The ink box of the glyph `name` in em, components drawn, or None without ink."""
+        if name not in self.glyphs:
+            return None
+        pen = BoundsPen(self.glyphs)
+        self.glyphs[name].draw(pen)
+        if pen.bounds is None:
+            return None
+        left, bottom, right, top = pen.bounds
+        return left * self.scale, bottom * self.scale, right * self.scale, top * self.scale
+
+    def constructions(self, axis: str) -> dict[str, Any]:
+        """Each glyph that grows along `axis` with its construction."""
+        variants = getattr(self.math, "MathVariants", None)
+        coverage = getattr(variants, f"{axis}GlyphCoverage", None)
+        if coverage is None:
+            return {}
+        built = getattr(variants, f"{axis}GlyphConstruction")
+        return dict(zip(coverage.glyphs, built, strict=True))
+
+    def covered(self) -> set[str]:
+        """The glyphs of each coverage of the `MATH` table."""
+        if self.math is None:
+            return set()
+        info, variants = self.math.MathGlyphInfo, self.math.MathVariants
+        coverages = [
+            getattr(info.MathItalicsCorrectionInfo, "Coverage", None),
+            getattr(info.MathTopAccentAttachment, "TopAccentCoverage", None),
+            info.ExtendedShapeCoverage,
+            getattr(info.MathKernInfo, "MathKernCoverage", None),
+            getattr(variants, "VertGlyphCoverage", None),
+            getattr(variants, "HorizGlyphCoverage", None),
+        ]
+        return {name for coverage in coverages if coverage is not None for name in coverage.glyphs}
+
+
+def length(box: Box, axis: str) -> float:
+    """The length of `box` along `axis`: its height for Vert, its width for Horiz."""
+    return box[3] - box[1] if axis == "Vert" else box[2] - box[0]
+
+
+def across(axis: str) -> str:
+    return "Horiz" if axis == "Vert" else "Vert"
+
+
+@dataclass
+class Result:
+    """The judgement of a sign or a slot: its label, its two ratios by name, and its verdict."""
+
+    label: str
+    ratios: tuple[tuple[str, float], tuple[str, float]]
+    verdict: str
+
+    def line(self) -> str:
+        shown = "\t".join(f"{name} {value:.3f}" for name, value in self.ratios)
+        return f"{self.label}\t{shown}\t{self.verdict}"
+
+
+class Check:
+    """The signs and slots of FACE against the Office face's, with the borrowed font's sizes."""
+
+    def __init__(
+        self, office: Face, face: Face, borrowed: Face, limits: tuple[float, float]
+    ) -> None:
+        self.office, self.face, self.borrowed = office, face, borrowed
+        self.limit, self.along = limits
+
+    def sign_codes(self, extra: set[int]) -> list[int]:
+        """The math symbols of the Office `MATH` coverages and the characters of `extra`."""
+        covered = self.office.covered()
+        found = {
+            code
+            for code, name in self.office.cmap.items()
+            if name in covered and unicodedata.category(chr(code)) == "Sm"
+        }
+        return sorted(found | extra)
+
+    def fits(self, ratios: tuple[float, float], along: float) -> bool:
+        """Whether `ratios` (along an axis and across it) are within `along` and the limit."""
+        return abs(ratios[0] - 1) <= along and abs(ratios[1] - 1) <= self.limit
+
+    def signs(self, extra: set[int]) -> Iterator[Result]:
+        for code in self.sign_codes(extra):
+            if code not in self.office.cmap or code not in self.face.cmap:
+                continue
+            theirs, ours = (
+                self.office.ink(self.office.cmap[code]),
+                self.face.ink(self.face.cmap[code]),
+            )
+            if theirs is None or ours is None:
+                continue
+            height, width = ratios(ours, theirs, "Vert")
+            borrowed = self.borrowed.ink(self.borrowed.cmap.get(code, ""))
+            can = borrowed is not None and self.fits(ratios(borrowed, theirs, "Vert"), self.limit)
+            verdict = verdict_of(self.fits((height, width), self.limit), can)
+            yield Result(f"sign U+{code:04X}", (("width", width), ("height", height)), verdict)
+
+    def borrowed_reaches(self, code: int, axis: str, theirs: Box) -> bool:
+        """Whether the borrowed font has a glyph for `code` within the limits of the Office ink
+        `theirs`, or parts that are within the limit across it."""
+        name = self.borrowed.cmap.get(code, "")
+        construction = self.borrowed.constructions(axis).get(name)
+        records = getattr(construction, "MathGlyphVariantRecord", [])
+        boxes = [self.borrowed.ink(glyph) for glyph in [r.VariantGlyph for r in records] or [name]]
+        if any(
+            box is not None and self.fits(ratios(box, theirs, axis), self.along) for box in boxes
+        ):
+            return True
+        assembly = getattr(construction, "GlyphAssembly", None)
+        if assembly is None:
+            return False
+        parts = [self.borrowed.ink(part.glyph) for part in assembly.PartRecords]
+        side = max(length(box, across(axis)) for box in parts if box is not None)
+        return abs(side / length(theirs, across(axis)) - 1) <= self.limit
+
+    def slots(self) -> Iterator[Result]:
+        reverse = {name: code for code, name in sorted(self.office.cmap.items(), reverse=True)}
+        for axis in AXES:
+            ours = self.face.constructions(axis)
+            for office, construction in self.office.constructions(axis).items():
+                code = reverse.get(office)
+                if code is None or code not in self.face.cmap:
+                    continue
+                records = getattr(ours.get(self.face.cmap[code]), "MathGlyphVariantRecord", [])
+                for number, record in enumerate(construction.MathGlyphVariantRecord):
+                    label = f"slot U+{code:04X} {axis} {number}"
+                    mine = next(
+                        (r for r in records if r.AdvanceMeasurement == record.AdvanceMeasurement),
+                        None,
+                    )
+                    yield self.slot(label, (code, axis), record.VariantGlyph, mine)
+
+    def slot(self, label: str, where: tuple[int, str], office: str, mine: Any) -> Result:  # noqa: ANN401 - a fontTools record
+        code, axis = where
+        theirs = self.office.ink(office)
+        ours = self.face.ink(mine.VariantGlyph) if mine is not None else None
+        if theirs is None:
+            return Result(label, (("along", 1.0), ("across", 1.0)), "passes")
+        found = ratios(ours, theirs, axis) if ours is not None else (0.0, 0.0)
+        verdict = verdict_of(
+            self.fits(found, self.along), self.borrowed_reaches(code, axis, theirs)
+        )
+        return Result(label, (("along", found[0]), ("across", found[1])), verdict)
+
+
+def ratios(ours: Box, theirs: Box, axis: str) -> tuple[float, float]:
+    """The lengths of `ours` over those of `theirs`, along `axis` and across it."""
+    return tuple(length(ours, way) / length(theirs, way) for way in (axis, across(axis)))  # type: ignore[return-value]
+
+
+def verdict_of(fits: bool, can: bool) -> str:
+    """Passes when it fits; else fails when the borrowed font could fit, and is a gap when not."""
+    return "passes" if fits else "fails" if can else "gap"
+
+
+def codes_of(text: str) -> set[int]:
+    """The characters of U+XXXX,..."""
+    return {int(code.removeprefix("U+"), 16) for code in text.split(",") if code}
+
+
+def summary(kind: str, names: tuple[str, str], results: Sequence[Result]) -> str:
+    """The counts of `results` by verdict and the largest share off of each ratio of those that
+    are no gaps."""
+    counts = collections.Counter(result.verdict for result in results)
+    judged = [result for result in results if result.verdict != "gap"]
+    offs = [
+        f"{name} {max((abs(r.ratios[index][1] - 1) for r in judged), default=0):.3f}"
+        for index, name in enumerate(names)
+    ]
+    return (
+        f"{kind}: {counts['passes']} pass, {counts['fails']} fail, {counts['gap']} gaps;"
+        f" largest off: {', '.join(offs)}"
+    )
+
+
+def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print) -> None:
+    parser = argparse.ArgumentParser(prog="math_ink.py")
+    parser.add_argument("office")
+    parser.add_argument("face")
+    parser.add_argument("--limit", type=float, required=True)
+    parser.add_argument("--along", type=float, required=True)
+    parser.add_argument("--font", nargs=3, required=True, metavar=("NAME", "FILE", "FACTOR"))
+    parser.add_argument("--signs", default="")
+    parser.add_argument("--each", action="store_true")
+    arguments = parser.parse_args(argv)
+    office, face = Face(open_face(arguments.office)), Face(TTFont(arguments.face))
+    if office.math is None or face.math is None:
+        sys.exit("both faces need a MATH table")
+    _, file, factor = arguments.font
+    borrowed = Face(TTFont(file), float(factor))
+    check = Check(office, face, borrowed, (arguments.limit, arguments.along))
+    signs = list(check.signs(codes_of(arguments.signs)))
+    slots = list(check.slots())
+    for result in [*signs, *slots]:
+        if arguments.each or result.verdict != "passes":
+            write(result.line())
+    write(summary("signs", ("width", "height"), signs))
+    write(summary("slots", ("along", "across"), slots))
+    sys.exit(1 if any(r.verdict == "fails" for r in [*signs, *slots]) else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -189,7 +190,7 @@ def built(tmp_path: Path) -> tuple[Any, list[str]]:
     out = tmp_path / "out" / "Draft-Regular.ttf"
     lists = [
         (tmp_path / "out" / f"Draft-Regular.ttf.{end}.tsv").read_text()
-        for end in ("math", "copies", "math-gaps")
+        for end in ("math", "copies", "math-gaps", "assembled")
     ]
     return TTFont(out), lists
 
@@ -197,8 +198,10 @@ def built(tmp_path: Path) -> tuple[Any, list[str]]:
 def test_takes_the_office_numbers_with_the_borrowed_variants_and_parts(
     tmp_path: Path, capsys: Any
 ) -> None:
-    face, (listed, _, gaps) = built(tmp_path)
-    assert capsys.readouterr().out == "Draft-Regular.ttf: 7 from Borrowed, 3 copied forms, 3 gaps\n"
+    face, (listed, _, gaps, assembled) = built(tmp_path)
+    assert capsys.readouterr().out == (
+        "Draft-Regular.ttf: 10 from Borrowed, 3 copied forms, 1 assembled variants, 4 gaps\n"
+    )
     table = face["MATH"].table
     assert table.MathConstants.AxisHeight.Value == 585
     assert table.MathConstants.ScriptPercentScaleDown == 70
@@ -211,15 +214,30 @@ def test_takes_the_office_numbers_with_the_borrowed_variants_and_parts(
         ("u0028.v1", 2400),
         ("u0028.v2", 3000),
     ]
+    # At 0.5 * 2048 / 1000 = 1.024 the borrowed variants stand 1024, 1536 and 2970 tall: b.v3
+    # stands in for 3000, and none is within 15% of 2400, which the borrowed parts make: the
+    # bottom, five extenders, the middle and the top, 2611.2 in all, at seven even overlaps of
+    # 30.17, from -700 to 1700 as the Office variant, centered across on its ink at 400.
+    assert assembled.splitlines() == [
+        "u0028.v1\tu0028.v1.p@246,-188\tu0028.v1.p.2@246,-218\tu0028.v1.p.2@246,8"
+        "\tu0028.v1.p.2@246,233\tu0028.v1.p.2@246,459\tu0028.v1.p.2@246,685"
+        "\tu0028.v1.p.3@246,911\tu0028.v1.p.4@246,1188"
+    ]
+    glyph = face["glyf"]["u0028.v1"]
+    glyph.recalcBounds(face["glyf"])
+    assert (glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax) == (297, -700, 502, 1700)
     assert [(p.glyph, p.PartFlags, p.FullAdvance) for p in paren.GlyphAssembly.PartRecords] == [
         ("u0028.vp0", 0, 1000),
         ("u0028.vp1", EXTENDER, 500),
         ("u0028.vp2", 0, 1000),
     ]
-    # At 0.5 * 2048 / 1000 = 1.024, b.v3 (2970) is nearest both 2400 and 3000; each new glyph
-    # is centered on its Office glyph's ink: (100 + 700) / 2 - (51 + 563) / 2 = 93.
+    # Each new variant and part is centered on its Office glyph's ink; the parts of an assembled
+    # variant stay at their own place and move with it.
     assert listed.splitlines() == [
-        "u0028.v1\t-\tBorrowed\tb.v3\t0.5\t93",
+        "u0028.v1.p\t-\tBorrowed\tb.bot\t0.5\t0",
+        "u0028.v1.p.2\t-\tBorrowed\tb.ext\t0.5\t0",
+        "u0028.v1.p.3\t-\tBorrowed\tb.mid\t0.5\t0",
+        "u0028.v1.p.4\t-\tBorrowed\tb.top\t0.5\t0",
         "u0028.v2\t-\tBorrowed\tb.v3\t0.5\t193",
         "u0028.vp0\t-\tBorrowed\tb.bot\t0.5\t146",
         "u0028.vp1\t-\tBorrowed\tb.ext\t0.5\t98",
@@ -227,11 +245,15 @@ def test_takes_the_office_numbers_with_the_borrowed_variants_and_parts(
         "u0302.h1\t-\tBorrowed\tbh.v1\t0.5\t220",
         "u1D456.dtls1\t-\tBorrowed\tbmi.dtls\t0.5\t122",
     ]
-    assert face["hmtx"].metrics["u0028.v1"] == (1024, 144)
+    assert face["hmtx"].metrics["u0028.v1"] == (1024, 297)
+    assert face["hmtx"].metrics["u0028.v1.p"] == (512, 51)
     assert variants.HorizGlyphCoverage.glyphs == ["u0302"]
     assert variants.HorizGlyphConstruction[0].GlyphAssembly is None
+    # The borrowed hat's wider variant, 461 wide, is not within 15% of 900, and there are no parts.
+    assert face["glyf"]["u0302.h1"].xMax - face["glyf"]["u0302.h1"].xMin == 461
     assert gaps.splitlines() == [
         "U+2044\tVert construction: the borrowed font or the face lacks it",
+        "U+0302\tHoriz variant of 900: no borrowed glyph or parts of its size",
         "U+0302\tHoriz assembly: the borrowed font has no parts in its places",
         "U+1D457\tdtls: a form without a glyph of its own",
     ]
@@ -250,7 +272,7 @@ def test_keeps_the_glyph_values_of_the_glyphs_that_the_face_has(tmp_path: Path) 
 
 
 def test_copies_the_script_forms_and_takes_the_borrowed_dotless_forms(tmp_path: Path) -> None:
-    face, (listed, copies, _) = built(tmp_path)
+    face, (listed, copies, _, _) = built(tmp_path)
     # The Office forms' left sides are 50 and 100 more than the i's.
     assert copies.splitlines() == [
         "u0069.ssty1\tu0069\t50",
@@ -296,6 +318,8 @@ def test_the_outline_check_passes_the_borrowed_glyphs_and_the_copies(
                 str(out / "Draft-Regular.ttf.math.tsv"),
                 "--copies",
                 str(out / "Draft-Regular.ttf.copies.tsv"),
+                "--assembled",
+                str(out / "Draft-Regular.ttf.assembled.tsv"),
                 "--font",
                 "Borrowed",
                 str(tmp_path / "Borrowed-Regular.ttf"),
@@ -307,6 +331,7 @@ def test_the_outline_check_passes_the_borrowed_glyphs_and_the_copies(
     summary = capsys.readouterr().out
     assert "fails" not in summary
     assert "'a copy of a glyph passes': 3" in summary
+    assert "'assembled from borrowed parts passes': 1" in summary
 
 
 def test_refuses_a_face_with_a_gsub_of_its_own(tmp_path: Path) -> None:
@@ -335,3 +360,24 @@ def test_reads_no_forms_from_a_font_without_gsub(tmp_path: Path) -> None:
     assert math_table.office_scripts(plain) == []
     assert math_table.substitutions(object()) == []
     assert math_table.feature_text(["DFLT"], {"ssty": []}) == ""
+
+
+def test_matches_as_many_variants_as_are_near_and_then_the_nearest() -> None:
+    # Both within 15%: b to 2400 (4% off) and a to 3000 (1% off), each once.
+    assert math_table.matching([(1, 2400), (2, 3000)], [("a", 2970), ("b", 2500)]) == {
+        1: "b",
+        2: "a",
+    }
+    # One option for two slots goes to the slot that it is nearer: 1100, 4.5% off, not 1000.
+    assert math_table.matching([(1, 1000), (2, 1100)], [("x", 1050)]) == {2: "x"}
+    assert math_table.matching([(1, 1000)], [("far", 1200)]) == {}
+
+
+def test_lays_parts_without_extenders_once() -> None:
+    first = {"FullAdvance": 100, "StartConnectorLength": 0, "EndConnectorLength": 40}
+    then = {"FullAdvance": 100, "StartConnectorLength": 40, "EndConnectorLength": 0}
+    parts = [SimpleNamespace(PartFlags=0, **first), SimpleNamespace(PartFlags=0, **then)]
+    # Without an extender the parts cannot reach 500: they overlap by the least, 10.
+    assert [at for _, at in math_table.laid(parts, 500, 10, 1.0)] == [0.0, 90.0]
+    # At 150 they would overlap evenly by 50, but overlap at most by their connectors' 40.
+    assert [at for _, at in math_table.laid(parts, 150, 10, 1.0)] == [0.0, 60.0]
