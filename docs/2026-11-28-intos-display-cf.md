@@ -95,3 +95,39 @@ with Intos CF's draft 1 as the expected result. The results (2026-11-28,
   (40) empty glyphs.
 - The Bold borrowed sheet and the cover show each borrowed glyph as its character, in its style
   and at Aptos Display's height.
+
+## Gaps filled from more open fonts
+
+The watch gave lane C the gaps of the open fonts outside Arabic on 2026-11-28, from the owner:
+best effort from OFL bases, with one uniform factor per borrowed font and style. The 21
+characters of each face that no base of draft 1 draws come from six more fonts, after the fonts
+of draft 1 in the recipe's order:
+
+| Borrowed font | Gives | Factor by style |
+| --- | --- | --- |
+| Arimo | the 14 Coptic letters of the Greek block (U+03E2 to U+03EF) and the box-drawing line U+2502 | 0.946 and 0.937 (Bold), over the 15 |
+| Noto Sans Armenian | the dram sign U+058F | 0.888 to 0.901, over 5 shared characters |
+| Noto Sans Bengali | the rupee signs U+09F2 and U+09F3 | 0.991 to 0.992, over 14 |
+| Noto Sans Gujarati | the rupee sign U+0AF1 | 0.935 to 0.937, over 5 |
+| Noto Sans Tamil | the rupee sign U+0BF9 | 0.888 to 0.897, over 60 |
+| Noto Sans Khmer | the riel sign U+17DB | 0.916 to 0.954, over 24 |
+
+`tools/borrowed_scale.py` measures each factor; the Noto Sans fonts give one or two characters,
+so their factors are medians over every character that Aptos Display and the font both map
+(`--shared`). The five Noto Sans fonts have upright faces only, so the italics take their glyphs
+slanted by the recipe's `slant` of 12 degrees, by the owner's extension of the slant exception
+(2026-11-28, "ok yes"): `tools/slant_angle.py` fits Aptos Display's Regular to its Italic at 11.5 to
+12 degrees, and Aptos Display declares 12.
+
+## Prediction of draft 2
+
+Written before draft 2 is built:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `cmap` against Aptos Display | equal in each face, against 63 missing characters (3 times 21) | any character missing |
+| the description's `not_covered` | empty, so it goes | a character left |
+| every other item | draft 1's result; the counts of the items that compare glyph by glyph or character by character grow with the new characters | another result |
+| the level | "widths" | another level |
+| `outline_check.py` | every glyph passes, the Noto Sans fonts' glyphs against their slanted faces of step 2a in the italics | any glyph fails |
+| the borrowed sheets | the Coptic and the currency signs within about 150 units of Aptos Display's ink box on every side; the box-drawing line U+2502 stops about 300 units below the top of Aptos Display's, which spans the whole line, as Arimo's line at its factor spans −587 to 1,763 units against −553 to 2,068 | a Coptic letter or currency sign visibly off Aptos Display's box, or a line that reaches Aptos Display's top |
