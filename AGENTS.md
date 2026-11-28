@@ -97,9 +97,9 @@ crate names as well", "ok good, do it like that".
   the borrowed math font also draws the math signs whose closed outline is not the closed text
   font's, in place of the base's text signs; a variant that the borrowed math font has no glyph of
   its size for is its own parts (`MATH` assembly parts) placed end to end, unscaled beyond the
-  factor, to the closed variant's size (Onur, 2026-11-28, "yes" to the watch's fix of Caladea
-  Math CF after "the sum signs have different sizes and things shift around"). Three exceptions,
-  all for Arabic:
+  factor, to the closed variant's size and on its ink (Onur, 2026-11-28, "yes" to the watch's fix
+  of Caladea Math CF after "the sum signs have different sizes and things shift around"). Three
+  exceptions, all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
     closed font's Arabic sits (Onur, 2026-11-26: "arabic -> yes");
