@@ -428,6 +428,17 @@ def test_refuses_a_release_with_the_office_names(tmp_path: Path) -> None:
         )
 
 
+def test_takes_the_italic_angle_of_the_office_face(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        font: Any = TTFont(path, lazy=False)
+        font["post"].italicAngle = -9.75
+        font.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert draft["post"].italicAngle == -9.75
+
+
 def test_takes_both_code_page_ranges_of_the_office_face(tmp_path: Path) -> None:
     base, office = faces(tmp_path, "Arimo", ARIAL)
     for path in office.glob("*.ttf"):
