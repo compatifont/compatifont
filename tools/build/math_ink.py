@@ -9,12 +9,13 @@ Caladea Math CF, against the Office face's, by the ink of each glyph, in em.
   a character that FACE maps, with FACE's record of the same size in its construction of that
   character. Its ink length along the axis over the Office glyph's must be within A of 1, and its
   length across within L.
+- The base slot of a construction (the Office glyph of the character itself) is FACE's glyph of
+  the character, also where FACE has no construction of it.
 - A sign or a slot that misses a limit (or a slot that FACE lacks) fails only when the borrowed
   font FILE (NAME, at its one factor FACTOR) could meet the limits: with its glyph of the
-  character for a sign; for a slot, with a glyph of its construction of the character (or its
-  glyph of the character without one), or with its assembly when its parts are within L across.
-  Else it is a gap: the build, which scales each borrowed glyph by that one factor only, cannot
-  meet it.
+  character for a sign and a base slot; for a larger slot, with a glyph of its construction of
+  the character, or with its assembly when its parts are within L across. Else it is a gap: the
+  build, which scales each borrowed glyph by that one factor only, cannot meet it.
 
 Prints a line of each failing slot and sign and each gap (with `--each` of every one) with its
 ratios and the counts that pass, fail and are gaps with the largest share off of those that are
@@ -151,18 +152,22 @@ class Check:
             verdict = verdict_of(self.fits((height, width), self.limit), can)
             yield Result(f"sign U+{code:04X}", (("width", width), ("height", height)), verdict)
 
-    def borrowed_reaches(self, code: int, axis: str, theirs: Box) -> bool:
-        """Whether the borrowed font has a glyph for `code` within the limits of the Office ink
-        `theirs`, or parts that are within the limit across it."""
+    def borrowed_reaches(self, code: int, axis: str, theirs: Box, base: bool) -> bool:
+        """Whether the borrowed font could fill the slot of the Office ink `theirs`: for the base
+        slot with its glyph of `code`; for another with a glyph of its construction of `code`
+        within the limits, or with parts that are within the limit across."""
         name = self.borrowed.cmap.get(code, "")
         construction = self.borrowed.constructions(axis).get(name)
-        records = getattr(construction, "MathGlyphVariantRecord", [])
-        boxes = [self.borrowed.ink(glyph) for glyph in [r.VariantGlyph for r in records] or [name]]
+        if base or construction is None:
+            glyphs = [name] if base else []
+        else:
+            glyphs = [record.VariantGlyph for record in construction.MathGlyphVariantRecord]
+        boxes = [self.borrowed.ink(glyph) for glyph in glyphs]
         if any(
             box is not None and self.fits(ratios(box, theirs, axis), self.along) for box in boxes
         ):
             return True
-        assembly = getattr(construction, "GlyphAssembly", None)
+        assembly = None if base else getattr(construction, "GlyphAssembly", None)
         if assembly is None:
             return False
         parts = [self.borrowed.ink(part.glyph) for part in assembly.PartRecords]
@@ -179,23 +184,33 @@ class Check:
                     continue
                 records = getattr(ours.get(self.face.cmap[code]), "MathGlyphVariantRecord", [])
                 for number, record in enumerate(construction.MathGlyphVariantRecord):
-                    label = f"slot U+{code:04X} {axis} {number}"
                     mine = next(
-                        (r for r in records if r.AdvanceMeasurement == record.AdvanceMeasurement),
+                        (
+                            r.VariantGlyph
+                            for r in records
+                            if r.AdvanceMeasurement == record.AdvanceMeasurement
+                        ),
                         None,
                     )
-                    yield self.slot(label, (code, axis), record.VariantGlyph, mine)
+                    base = record.VariantGlyph == office
+                    if base and mine is None:
+                        mine = self.face.cmap[code]
+                    label = f"slot U+{code:04X} {axis} {number}"
+                    yield self.slot(label, (code, axis, base), record.VariantGlyph, mine)
 
-    def slot(self, label: str, where: tuple[int, str], office: str, mine: Any) -> Result:  # noqa: ANN401 - a fontTools record
-        code, axis = where
+    def slot(
+        self, label: str, where: tuple[int, str, bool], office: str, mine: str | None
+    ) -> Result:
+        """The slot of the Office glyph `office` with FACE's glyph `mine`: the base slot (the
+        glyph of the character itself) or a larger one."""
+        code, axis, base = where
         theirs = self.office.ink(office)
-        ours = self.face.ink(mine.VariantGlyph) if mine is not None else None
+        ours = self.face.ink(mine) if mine is not None else None
         if theirs is None:
             return Result(label, (("along", 1.0), ("across", 1.0)), "passes")
         found = ratios(ours, theirs, axis) if ours is not None else (0.0, 0.0)
-        verdict = verdict_of(
-            self.fits(found, self.along), self.borrowed_reaches(code, axis, theirs)
-        )
+        can = self.borrowed_reaches(code, axis, theirs, base)
+        verdict = verdict_of(self.fits(found, self.along), can)
         return Result(label, (("along", found[0]), ("across", found[1])), verdict)
 
 
