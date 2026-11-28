@@ -1,0 +1,35 @@
+FONTLOG for Caladea CF
+======================
+
+This file tells the history of Caladea CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Caladea CF is an open font that tracks the layout of Cambria: each glyph's advance, the line
+values and the kerning that a layout reads are Cambria's, and the outlines are its own. Its Latin
+comes from Caladea, with the Latin, Cyrillic and Greek that Caladea lacks from Noto Serif, drawn
+at one size for each style. Caladea's outlines take 2048 units per em and TrueType curves, with
+their shapes kept. Each glyph keeps its base's outline and moves only sideways. The characters of
+Cambria that no base draws stay unmapped, so that a program draws them with another font. It is
+licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin from Caladea, and the Latin, Cyrillic and Greek that
+           Caladea lacks from Noto Serif.
+
+Acknowledgements
+----------------
+
+Caladea CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Carolina Giovagnoli
+D: Caladea, the base of the Latin (huertatipografica/Caladea), designed with Andres Torresi
+
+N: Andres Torresi
+D: Caladea
+
+N: Monotype Design Team
+D: Noto Serif, the Latin, Cyrillic and Greek that Caladea lacks (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
