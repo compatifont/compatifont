@@ -427,6 +427,69 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
     )
 
 
+def test_slants_a_borrowed_font_without_italics_by_the_fonts_one_slant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    upright = {
+        "name": "Serif Script",
+        "release": "script 1",
+        "folder": "bases/script",
+        "files": {},
+        "styles": {"Regular": "Script-Regular.ttf", "Bold": "Script-Bold.ttf"},
+        "slanted": {"Italic": "Regular", "BoldItalic": "Bold"},
+        "factors": {"Regular": 0.9, "Bold": 0.9, "Italic": 0.9, "BoldItalic": 0.9},
+    }
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    inputs = build.Inputs(
+        {"base": "b", "Serif Script": "bases/script"},
+        {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
+    )
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"),
+        recipe(borrowed=[upright], slant=9.5),
+        inputs,
+        str(tmp_path / "work"),
+        1,
+        None,
+    )
+    Path(tmp_path / "last").mkdir()
+    Path(tmp_path / "last" / "Test-Bold.ttf").write_text("face")
+    build.borrowed(font, str(tmp_path / "last"))
+    slanted, glyphs = steps.commands
+    assert os.path.basename(slanted[3]) == "base_faces.py"
+    out = font.folder("2a-SerifScript")
+    assert slanted[4:] == (
+        out,
+        "bases/script",
+        "SerifScript",
+        "Regular=Script-Regular.ttf",
+        "Bold=Script-Bold.ttf",
+        "--slant",
+        "9.5",
+        "Italic=Regular",
+        "BoldItalic=Bold",
+    )
+    pattern = os.path.join(out, "SerifScript-{}.ttf")
+    assert glyphs[-4:] == ("--font", "Serif Script", pattern, "0.9,0.9,0.9,0.9")
+
+
+@pytest.mark.parametrize(
+    ("base", "own", "found"),
+    [({"slant": 12.0}, None, 12.0), ({}, 9.5, 9.5), ({"slant": 12.0}, 9.5, None), ({}, None, None)],
+)
+def test_takes_the_one_slant_of_the_base_or_of_the_recipe(
+    base: dict[str, float], own: float | None, found: float | None
+) -> None:
+    font = recipe(base={**recipe()["base"], **base}, **({"slant": own} if own else {}))
+    if found is None:
+        with pytest.raises(SystemExit, match="needs one `slant`"):
+            build.font_slant(font)
+    else:
+        assert build.font_slant(font) == found
+
+
 @pytest.mark.parametrize(
     ("tables", "measured"),
     [
@@ -720,4 +783,4 @@ def test_reads_an_office_face_of_a_collection_and_a_version_per_style(tmp_path: 
     assert TTFont(single)["name"].getDebugName(5) == "Version 6.99"
     link = build.office_file(str(office / "office.ttf"), str(folder))
     assert os.path.realpath(link) == str(office / "office.ttf")
-    assert build.office_face("office.ttf") == ("office.ttf", -1)
+    assert build.face_spec("office.ttf") == ("office.ttf", -1)
