@@ -474,6 +474,9 @@ Draft 3, built with the device data measured on its own face:
   58 pixels tall against Cambria Math's 61 (0.95; draft 2: 0.66) and the displayed ∫ 40 against 43
   (0.93; draft 2: 0.64). The middle of = sits 1.5 and 2.0 pixels above the middle of the fraction
   bar in the first two lines, against 1.5 and 2.0 with Cambria Math and 0 and 0.5 with draft 2.
+- Predicted before the local checks of the pull request: all 22 pass, `pytest` with a coverage of
+  at least 94%, and `fonts.py check` gives the face and the record equal, rebuilt from the record
+  (P19).
 
 The display slots, the ink of draft 3's glyph over Cambria Math's (along / across), and draft 2's:
 
