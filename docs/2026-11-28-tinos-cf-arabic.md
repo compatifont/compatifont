@@ -77,14 +77,16 @@ Every predicted item held but one: `glyf.xMax` differs in 10 more places, not fe
 | `OS/2.ulCodePageRange` | differs | equal |
 
 - The 80 samples that left the list are 40 in each face; no sample joined it, and no lam-alef pair
-  differs. The draft-16 list less these 80 is Arimo CF's draft-19 list but for the 1,379 samples
-  in which the two closed fonts' Arabic differs.
+  differs. They are the 80 samples that Arimo CF's draft 18 fixed. The plan above was wrong to say
+  that the lists of the two fonts differ in 1,379 samples: those lines differ only in their sizes.
+  By face and sample, draft 16's list is Arimo CF's draft-17 list, and draft 17's list is Arimo
+  CF's draft-19 list.
 - `glyf.xMax`: the borrowed letters now keep Times New Roman's ink edge on their free side. A final
   form joins on its right, so its free side is the left: 174 more glyphs match `xMin`, while 120
   final and other forms lose the `xMax` that they matched, as their joining side takes the rest
   of Mirza's width, and 110 others gain it. In all, 164 fewer glyph box edges differ. Arimo CF's
-  `glyf.xMax` fell under the same tools because Arial's and Times New Roman's ink differs in these
-  forms; the prediction did not allow for that.
+  `glyf.xMax` fell under the same tools; the prediction took that over without a measure of its
+  own.
 - The Italic and Bold Italic faces are equal to draft 16's byte for byte; their device data too.
   The Regular and Bold faces' device data equal draft 16's but for `hdmx`, which lists widths by
   glyph. `post.italicAngle` still differs in the italic faces.
