@@ -141,6 +141,9 @@ FACE_VALUES = {
     "post": ("underlinePosition", "underlineThickness"),
     "head": ("macStyle",),
 }
+# The first `OS/2` version with every field of the later ones; an older version lacks `sxHeight`,
+# `sCapHeight` and the fields after them.
+OS2_FIELDS_COMPLETE = 2
 # The vertical metrics tables, which a face keeps only when its Office face has them.
 VERTICAL = ("vhea", "vmtx")
 # The lookup types of pair positioning in `GPOS`, alone and inside an extension.
@@ -366,10 +369,16 @@ def fill(font: TTFont, office: TTFont) -> int:
 
 def set_face_values(font: TTFont, office: TTFont) -> None:
     """The Office font's values of every field of `hhea`, `OS/2`, `post` and `head` that a layout
-    engine reads."""
+    engine reads, and its `OS/2` version when that version lacks fields of the face's (before
+    version 2), so that the face lacks them too: Arial Narrow's `OS/2` is of version 1, without
+    `sxHeight` and `sCapHeight`."""
+    ours, theirs = table(font, "OS/2"), table(office, "OS/2")
+    if theirs.version < min(ours.version, OS2_FIELDS_COMPLETE):
+        ours.version = theirs.version
     for tag, fields in FACE_VALUES.items():
         for field in fields:
-            setattr(table(font, tag), field, getattr(table(office, tag), field))
+            if hasattr(table(office, tag), field):
+                setattr(table(font, tag), field, getattr(table(office, tag), field))
 
 
 def share(font: TTFont, office: TTFont) -> int:

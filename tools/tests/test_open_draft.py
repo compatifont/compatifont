@@ -328,6 +328,30 @@ def test_finds_arial_narrow_by_its_files_in_capitals_for_arimo_narrow(tmp_path: 
     assert font["name"].getDebugName(1) == "Arimo Narrow CF"
 
 
+def test_takes_the_older_os2_version_of_the_office_face(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        older: Any = TTFont(path, lazy=False)
+        older["OS/2"].version = 1
+        older.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    os2: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")["OS/2"]
+    assert os2.version == 1
+    assert not hasattr(os2, "sxHeight")
+    assert os2.usWinAscent == TTFont(office / "windows-arial-regular.ttf")["OS/2"].usWinAscent
+
+
+def test_keeps_its_os2_version_beside_an_office_face_of_version_2(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        older: Any = TTFont(path, lazy=False)
+        older["OS/2"].version = 2
+        older.save(path)
+    assert TTFont(base / "Arimo-Regular.ttf")["OS/2"].version == 3
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    assert TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")["OS/2"].version == 3
+
+
 def test_names_a_release_by_the_office_version(tmp_path: Path) -> None:
     base, office = faces(tmp_path, "Arimo", ARIAL)
     open_draft.main(
