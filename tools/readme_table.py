@@ -51,6 +51,7 @@ ORDER = (
     "intos-cf",
     "intos-display-cf",
     "curunir-cf",
+    "gelasio-cf",
 )
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")

@@ -25,6 +25,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "calibri": "Celeborn CF",
         "cambria": "Caladea CF",
         "courier new": "Curunír CF",
+        "georgia": "Gelasio CF",
         "times new roman": "Tinos CF",
     }
 

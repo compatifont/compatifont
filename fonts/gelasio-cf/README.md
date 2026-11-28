@@ -1,0 +1,46 @@
+# Gelasio CF
+
+<p align="center"><img src="cover.svg" alt="Gelasio CF" width="880"></p>
+
+Gelasio CF is an open font that tracks the layout of Georgia. Its outlines are its own, from
+Gelasio and Noto Serif, and every value of Georgia that a layout reads, such as each glyph's
+advance, the kerning and the line values, is Georgia's, so that a document set in Georgia breaks
+its lines and pages in the same places with Gelasio CF. Its checks in [`checks/`](checks) name the
+versions of Georgia that it matches, and its description lists what it does not map.
+
+## Credits
+
+Gelasio CF is drawn from:
+
+- Gelasio, designed by Eben Sorkin (SorkinType/Gelasio), for the Latin;
+- Noto Serif, designed by the Monotype Design Team and made by Monotype Imaging Inc.
+  (notofonts/latin-greek-cyrillic), for the Cyrillic, Greek and further Latin that Gelasio lacks.
+
+Noto Serif is drawn at one size for each style, so that its letters stand as tall as Georgia's.
+Gelasio CF uses none of its bases' reserved font names; they reserve none.
+[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+
+## Use
+
+The four faces are in [`files/`](files): `GelasioCF-Regular.ttf`, `GelasioCF-Bold.ttf`,
+`GelasioCF-Italic.ttf` and `GelasioCF-BoldItalic.ttf`. A Rust program compiles them in with the
+crate `compatifont-fonts` and its feature `gelasio-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["gelasio-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build gelasio-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the bases, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check gelasio-cf --office DIR` builds it again from that record and
+fails unless every byte is equal. The design notes are in
+[`docs/2026-11-28-gelasio-cf.md`](../../docs/2026-11-28-gelasio-cf.md).
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).
