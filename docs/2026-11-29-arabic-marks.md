@@ -363,3 +363,25 @@ in all of them. So:
   (46,414) stay.
 
 The other clauses stand.
+
+### Result, work in progress
+
+The work was parked on 2026-11-29 before the rebuild checks, the sheets, the descriptions and the
+pull request. The checks against the Office families gave:
+
+- Arimo CF draft 24 and Tinos CF draft 19: 776 Arabic shaping samples differ in each, from 2,088;
+  no sample of U+0674 with two marks differs, and the 776 with shadda in lam, lam and heh after
+  alef stay. The prediction held.
+- Sindar CF draft 12: 2,890, from 4,102. The prediction failed: its range began at 3,900. The 1,212
+  samples of lam, lam and heh with three marks after the second lam went too, because Segoe UI
+  draws shadda with superscript alef as one glyph and stacks the third mark on it.
+- Curunír CF draft 6: 46,932, from 156,690, the count of the revised prediction. No sample of marks
+  without a letter whose glyphs equal Courier New's differs, nor of U+0674 with two marks whose
+  glyphs equal Courier New's.
+- No font has a sample that differs and did not differ on `main`. `GSUB` keeps its count in each
+  font, and `GPOS` differs in fewer samples. Every other item keeps its result. `sign_marks.py`
+  gives the counts of `main`.
+- `outline_check.py` passes on all four faces of each font.
+
+Left: the rebuild check of each font (`tools/fonts.py check`), looking at the mark sheets, the
+descriptions, checks and FONTLOG lines of the four fonts, the local CI and the pull request.
