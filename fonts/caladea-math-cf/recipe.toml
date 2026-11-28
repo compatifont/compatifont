@@ -72,12 +72,65 @@ replaces = [
     "U+2264", "U+2265",
 ]
 files = { "STIXTwoMath-Regular.ttf" = "2e0331951fd61efb60e4247db7e1b6b7f516f224987d6290c1d45437809a0977" }
+# Each of the 72 math signs (the 65 above and the 7 delimiters) moves up or down by one measured
+# amount for its glyph, so that the middle of its ink lands on the middle of Cambria Math's ink of
+# the same sign: on Cambria Math's math axis for the signs that it centers there, as + − = ± and
+# the arrows, where STIX Two Math's axis at 0.950 is lower; the shape stays (the exception of
+# `AGENTS.md`, Onur's "yes" of 2026-11-28).
+centered = [
+    "U+0028", "U+0029", "U+002B", "U+003C", "U+003D", "U+003E", "U+005B", "U+005D",
+    "U+007B", "U+007C", "U+007D", "U+00AC", "U+00B1", "U+00D7", "U+00F7", "U+2016",
+    "U+2044", "U+2140", "U+2190", "U+2191", "U+2192", "U+2193", "U+2194", "U+21A6",
+    "U+21D2", "U+21D4", "U+2206", "U+220F", "U+2210", "U+2211", "U+2212", "U+2215",
+    "U+221A", "U+2223", "U+2225", "U+222B", "U+222C", "U+222D", "U+222E", "U+222F",
+    "U+2230", "U+2231", "U+2232", "U+2233", "U+2248", "U+2260", "U+2264", "U+2265",
+    "U+22C0", "U+22C1", "U+22C2", "U+22C3", "U+23DC", "U+23DD", "U+23DE", "U+23DF",
+    "U+23E0", "U+2906", "U+2907", "U+2A00", "U+2A01", "U+2A02", "U+2A03", "U+2A04",
+    "U+2A05", "U+2A06", "U+2A07", "U+2A08", "U+2A09", "U+1D6C1", "U+1D6FB", "U+1D715",
+]
+
+# KpMath and Asana Math give only the display variants of n-ary operators (`[math]`'s `display`),
+# where STIX Two Math has no glyph of the size of Cambria Math's: of 25 math fonts' faces measured
+# at each font's own factor, they are the only fonts under the SIL Open Font License whose glyphs
+# are within 15% of those display variants' heights and 25% of their widths. Each comes in at one
+# factor, measured as STIX Two Math's (the same command and CODES): KpMath 0.949 on 62 signs
+# (quartiles 0.825 and 1.023), Asana Math 0.937 on 65 (0.816 and 1.013). KpMath has `CFF `
+# outlines, drawn as quadratic curves within one unit; Asana Math is the TrueType face 1 of the
+# collection that its package gives.
+[[borrowed]]
+name = "KpMath"
+release = "CTAN kpfonts-otf 0.75, KpMath-Regular.otf"
+folder = "bases/kpmath-0.75"
+license = "bases/kpmath-0.75/OFL.txt"
+pattern = "KpMath-{}.otf"
+factors = { Regular = 0.949 }
+files = { "KpMath-Regular.otf" = "1be11ac5a97463440faa838657176fff369f5f1abb7ba8c9f3b08143a679aead" }
+
+[[borrowed]]
+name = "Asana Math"
+release = "CTAN Asana-Math 000.962, ASANA.TTC face 1, version 000.958"
+folder = "bases/asana-math-0.962"
+license = "bases/asana-math-0.962/OFL.txt"
+pattern = "ASANA.TTC#1"
+factors = { Regular = 0.937 }
+files = { "ASANA.TTC" = "4fbd6ebb4d289bb761488fb5ec835cfa6201e383d89b878cc08aa605649f46a6" }
 
 # Cambria Math's `MATH` table as dimensions: its constants, italic corrections, top accent places,
 # math kerns and the sizes of its variants and parts, never an outline; the variants and parts
 # that the base lacks come from this borrowed font, at its factor (`tools/build/math_table.py`).
 [math]
 font = "STIX Two Math"
+# The display variant of each n-ary operator (the first Cambria Math variant at least
+# `DisplayOperatorMinHeight` tall, which a display draws) comes from the first of these fonts
+# with a glyph of the operator within 15% of its height and 25% of its width, where STIX Two
+# Math has none (`tools/build/math_table.py --display`).
+display = ["KpMath", "Asana Math"]
+operators = [
+    "U+220F", "U+2210", "U+2211", "U+222B", "U+222C", "U+222D", "U+222E", "U+222F",
+    "U+2230", "U+2231", "U+2232", "U+2233", "U+22C0", "U+22C1", "U+22C2", "U+22C3",
+    "U+2A00", "U+2A01", "U+2A02", "U+2A03", "U+2A04", "U+2A05", "U+2A06", "U+2A07",
+    "U+2A08", "U+2A09",
+]
 
 # The Office face, a face of the collection with Cambria's Regular.
 [office_faces]
