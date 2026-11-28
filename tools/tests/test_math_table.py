@@ -389,69 +389,133 @@ def test_lays_parts_without_extenders_once() -> None:
     assert math_table.shortest(parts, 10, 1.0) == 160.0
 
 
-def display_font(tmp_path: Path, least: int) -> str:
-    """A display font with a parenthesis variant 2300 tall in its 1000 units per em, after the
-    Office face's `DisplayOperatorMinHeight` is set to `least`."""
-    office_font: Any = TTFont(tmp_path / "office.ttf")
-    office_font["MATH"].table.MathConstants.DisplayOperatorMinHeight = least
-    office_font.save(tmp_path / "office.ttf")
-    found = font(
-        tmp_path / "Display-Regular.ttf",
-        1000,
-        {0x28: (50, 250, -200, 700)},
-        {"d.v1": (0, 600, -1100, 1200)},
-    )
-    buildMathTable(
-        found,
-        constants={"AxisHeight": 250},
-        vertGlyphVariants={"u0028": [("u0028", 900), ("d.v1", 2300)]},
-    )
-    found.save(tmp_path / "Display-Regular.ttf")
-    return str(tmp_path / "Display-Regular.ttf")
+def nary_font(tmp_path: Path, name: str, base: Box, variant: Box) -> str:
+    """An n-ary font `name` of 2048 units per em with a parenthesis `base` and a variant."""
+    path = tmp_path / f"{name}-Regular.ttf"
+    found = font(path, 2048, {0x28: base}, {"n.v1": variant})
+    sizes = [("u0028", base[3] - base[2]), ("n.v1", variant[3] - variant[2])]
+    buildMathTable(found, constants={"AxisHeight": 585}, vertGlyphVariants={"u0028": sizes})
+    found.save(path)
+    return str(path)
 
 
-def with_display(tmp_path: Path, least: int) -> list[str]:
-    """The math list of the fixture's face built again with the display font, the parenthesis an
-    n-ary operator and the display variant the first at least `least` tall."""
+def wide(tmp_path: Path) -> str:
+    """An n-ary font whose variant at the Office display height, 660 wide, has a stroke 1.078 of
+    the Office variant's (600 wide), and whose parenthesis has the Office one's size."""
+    return nary_font(tmp_path, "Wide", (0, 400, -300, 1500), (0, 660, -600, 1800))
+
+
+def close(tmp_path: Path) -> str:
+    """An n-ary font whose variant has the Office variant's size and stroke."""
+    return nary_font(tmp_path, "Close", (0, 400, -300, 1500), (0, 600, -500, 1900))
+
+
+def with_nary(
+    tmp_path: Path, fonts: list[tuple[str, str]], weight: str
+) -> tuple[list[str], list[str], Any]:
+    """The n-ary list, the gaps and the face of the fixture's face built again with the n-ary
+    `fonts`, the parenthesis an n-ary operator whose display variant is the Office one 2400
+    tall."""
     built(tmp_path)
-    shown = display_font(tmp_path, least)
+    office_font: Any = TTFont(tmp_path / "office.ttf")
+    office_font["MATH"].table.MathConstants.DisplayOperatorMinHeight = 2400
+    office_font.save(tmp_path / "office.ttf")
+    options = [item for name, path in fonts for item in ("--nary", name, path)]
     math_table.main(
         [
-            str(tmp_path / "shown"),
+            str(tmp_path / "nary"),
             str(tmp_path / "office.ttf"),
             str(tmp_path / "Draft-Regular.ttf"),
             "--font",
             "Borrowed",
             str(tmp_path / "Borrowed-Regular.ttf"),
             "0.5",
-            "--display",
-            "Display",
-            shown,
-            "0.5",
+            *options,
+            "--weight",
+            weight,
             "--operators",
             "U+0028",
         ]
     )
-    return (tmp_path / "shown" / "Draft-Regular.ttf.math.tsv").read_text().splitlines()
+    out = tmp_path / "nary" / "Draft-Regular.ttf"
+    lists = [Path(f"{out}.{end}.tsv").read_text().splitlines() for end in ("nary", "math-gaps")]
+    return lists[0], lists[1], TTFont(out)
 
 
-def test_takes_the_display_variant_of_an_operator_from_a_display_font_that_fits(
+def test_draws_an_operator_from_the_first_font_within_the_stroke_limit_at_the_office_height(
     tmp_path: Path, capsys: Any
 ) -> None:
-    listed = with_display(tmp_path, 2400)
-    # The display variant is the Office variant 2400 tall, 600 wide, which the borrowed font
-    # assembles; the display font's variant, 2355 tall and 614 wide at 1.024, is within 15% and
-    # 25%, and is centered across on the Office ink at 400.
-    assert listed[0] == "u0028.v1\t-\tDisplay\td.v1\t0.5\t93"
-    assert capsys.readouterr().out.splitlines()[-1] == (
-        "Draft-Regular.ttf: 1 from Display, 6 from Borrowed, 3 copied forms,"
-        " 0 assembled variants, 4 gaps"
+    listed, gaps, face = with_nary(
+        tmp_path, [("Wide", wide(tmp_path)), ("Close", close(tmp_path))], "0.1"
     )
+    # Both glyphs come from the first font within 10% of the stroke, the display variant though
+    # the second is nearer; each at the factor that gives the Office height (1.0 here), moved
+    # across onto the Office middle and down onto the Office bottom.
+    assert listed == [
+        "u0028\tU+0028\tWide\tu0028\t1.000000\t100\t-100",
+        "u0028.v1\tU+0028\tWide\tn.v1\t1.000000\t70\t-100",
+    ]
+    assert not any("stroke" in line for line in gaps)
+    glyph = face["glyf"]["u0028.v1"]
+    assert (glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax) == (70, -700, 730, 1700)
+    assert face["hmtx"]["u0028"] == (1024, 100)
+    assert "2 from Wide" in capsys.readouterr().out
+    font(tmp_path / "base.ttf", 2048, {0x69: (90, 290, 0, 1000)})
+    (tmp_path / "new.txt").write_text("u0131\nu0302\nu2044\nu1D456\nu1D457\n")
+    out = tmp_path / "nary"
+    with pytest.raises(SystemExit, match="0"):
+        outline_check.main(
+            [
+                str(out / "Draft-Regular.ttf"),
+                str(tmp_path / "base.ttf"),
+                "--borrowed",
+                str(out / "Draft-Regular.ttf.math.tsv"),
+                "--nary",
+                str(out / "Draft-Regular.ttf.nary.tsv"),
+                "--copies",
+                str(out / "Draft-Regular.ttf.copies.tsv"),
+                "--assembled",
+                str(out / "Draft-Regular.ttf.assembled.tsv"),
+                "--font",
+                "Borrowed",
+                str(tmp_path / "Borrowed-Regular.ttf"),
+                "0.5",
+                "--font",
+                "Wide",
+                str(tmp_path / "Wide-Regular.ttf"),
+                "-",
+                "--drawn-new",
+                str(tmp_path / "new.txt"),
+            ]
+        )
+    assert "'an n-ary glyph from Wide passes': 2" in capsys.readouterr().out
 
 
-def test_keeps_the_borrowed_variant_where_no_display_glyph_fits(tmp_path: Path) -> None:
-    # The display variant is the one 3000 tall and 800 wide; the display font's glyphs are 921 and
-    # 2355 tall, beyond 15%, so the borrowed b.v3 stays.
-    listed = with_display(tmp_path, 3000)
-    assert "u0028.v2\t-\tBorrowed\tb.v3\t0.5\t193" in listed
-    assert not any("\tDisplay\t" in line for line in listed)
+def test_takes_a_later_font_when_the_first_is_beyond_the_stroke_limit(tmp_path: Path) -> None:
+    fonts = [("Wide", wide(tmp_path)), ("Close", close(tmp_path))]
+    listed, _, _ = with_nary(tmp_path, fonts, "0.05")
+    assert listed[1] == "u0028.v1\tU+0028\tClose\tn.v1\t1.000000\t100\t-200"
+
+
+def test_takes_the_nearest_stroke_beyond_the_limit_as_a_gap(tmp_path: Path) -> None:
+    listed, gaps, _ = with_nary(tmp_path, [("Wide", wide(tmp_path))], "0.05")
+    assert listed[1].startswith("u0028.v1\tU+0028\tWide\tn.v1\t")
+    assert "U+0028\tthe n-ary glyph for p.v1 beyond the stroke limit" in gaps
+
+
+def test_scales_a_glyph_to_the_office_height_by_a_factor_of_its_own(tmp_path: Path) -> None:
+    # The font's own parenthesis, 900 of its 1000 units tall (1843 of the face's 2048), takes the
+    # factor 2400 / 1843 so that it is as tall as the Office variant; its variant, 0.52 as wide
+    # at that height, is beyond 25% across.
+    path = tmp_path / "Small-Regular.ttf"
+    found = font(path, 1000, {0x28: (0, 200, -150, 750)}, {"n.v1": (0, 300, -1100, 1200)})
+    buildMathTable(
+        found,
+        constants={"AxisHeight": 250},
+        vertGlyphVariants={"u0028": [("u0028", 900), ("n.v1", 2300)]},
+    )
+    found.save(path)
+    listed, _, face = with_nary(tmp_path, [("Small", str(path))], "1.0")
+    assert listed[1].split("\t")[2:5] == ["Small", "u0028", f"{2400 / 1843:.6f}"]
+    glyph = face["glyf"]["u0028.v1"]
+    assert (glyph.yMin, glyph.yMax) == (-700, 1700)

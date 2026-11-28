@@ -26,8 +26,15 @@ named list of glyphs drawn new.
   the font's, each point rounded (a font with `CFF ` outlines drawn as `borrowed_glyphs.py` draws
   it), and moved by one x, and for a line with a seventh field moved up by that amount: a math
   sign centered on the Office sign's ink (`borrowed_glyphs.py --center`). FILE may be FILE#N, the
-  N-th face of a collection. A listed glyph without contours that no character maps to passes: a
-  later step emptied it, as the Arabic step empties the Arabic that it replaced.
+  N-th face of a collection, and FACTOR `-` for a font without one factor, whose glyphs only an
+  NARY list may name. A listed glyph without contours that no character maps to passes: a later
+  step emptied it, as the Arabic step empties the Arabic that it replaced.
+- Each glyph that an NARY list (FACE.nary.tsv of `math_table.py`: name, character, font, the
+  font's glyph, factor, move across, move up) names must be the listed glyph of the `--font`
+  font scaled on both axes by the listed factor, its own, times the draft's units per em over the
+  font's, each point rounded, moved by one x and up by the listed amount: the glyph of an n-ary
+  operator that a layout draws, as tall as the Office glyph. The line goes before a BORROWED line
+  of the same glyph, which it redraws.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Each glyph that a COPIES list (FACE.copies.tsv of `math_table.py`: name, the glyph that it
@@ -42,7 +49,8 @@ Prints the counts and each failing glyph's name, and exits 1 when any glyph fail
 
 `uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--slant DEGREES] [--noto
 NOTO --outlines OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE
-FACTOR...] [--copies COPIES...] [--assembled ASSEMBLED...] [--drawn-new DRAWN_NEW]`
+FACTOR...] [--nary NARY...] [--copies COPIES...] [--assembled ASSEMBLED...] [--drawn-new
+DRAWN_NEW]`
 """
 
 import argparse
@@ -168,6 +176,7 @@ class Lists:
     hamza: dict[str, tuple[set[int], int]] = field(default_factory=dict)
     marks: dict[str, int] = field(default_factory=dict)
     borrowed: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
+    nary: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
     copies: dict[str, str] = field(default_factory=dict)
     assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
@@ -198,6 +207,10 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         row for path in arguments.borrowed for row in rows(path)
     ):
         found.borrowed[name] = (font, glyph, factor, int(rise[0]) if rise else 0)
+    for name, _, font, glyph, factor, _, rise in (
+        row for path in arguments.nary for row in rows(path)
+    ):
+        found.nary[name] = (font, glyph, factor, int(rise))
     found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
     found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
@@ -259,6 +272,8 @@ class Check:
         if font_name not in self.fonts:
             return "borrowed from a font without --font", False
         font, recorded = self.fonts[font_name]
+        if recorded == "-":
+            return "borrowed from a font without one factor", False
         scale = float(recorded) * units_per_em(self.draft) / units_per_em(font)
         expected = [
             [(x, y + rise, flag) for x, y, flag in contour]
@@ -267,12 +282,27 @@ class Check:
         kind = f"borrowed from {font_name}{', moved up or down' if rise else ''}"
         return kind, factor == recorded and moved_only(ours, expected)
 
+    def nary(self, name: str, ours: Contours) -> tuple[str, bool]:
+        """The judgement of a glyph that the list of n-ary glyphs names."""
+        font_name, glyph, factor, rise = self.lists.nary[name]
+        if font_name not in self.fonts:
+            return "an n-ary glyph from a font without --font", False
+        font = self.fonts[font_name][0]
+        scale = float(factor) * units_per_em(self.draft) / units_per_em(font)
+        expected = [
+            [(x, y + rise, flag) for x, y, flag in contour]
+            for contour in of_glyph(scaled(font, glyph, scale))
+        ]
+        return f"an n-ary glyph from {font_name}", moved_only(ours, expected)
+
     def judge(self, name: str) -> tuple[str, bool]:
         ours = drawn(self.draft, name)
         if name in self.lists.listed:
             return self.from_noto(name, ours)
         if name in self.lists.hamza or name in self.lists.marks:
             return "moved outside OUTLINES, or both a hamza and a vowel mark", False
+        if name in self.lists.nary:
+            return self.nary(name, ours)
         if name in self.lists.borrowed:
             if not ours and name not in self.mapped:
                 return "borrowed, then emptied", True
@@ -310,6 +340,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     for flag in ("--noto", "--outlines", "--hamza", "--marks", "--drawn-new"):
         parser.add_argument(flag)
     parser.add_argument("--borrowed", action="append", default=[])
+    parser.add_argument("--nary", action="append", default=[])
     parser.add_argument("--copies", action="append", default=[])
     parser.add_argument("--assembled", action="append", default=[])
     parser.add_argument(

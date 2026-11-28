@@ -832,7 +832,7 @@ def test_reads_an_office_face_of_a_collection_and_a_version_per_style(tmp_path: 
     assert build.face_spec("office.ttf") == ("office.ttf", -1)
 
 
-def test_takes_display_variants_from_the_display_fonts_and_no_other_glyph(
+def test_takes_n_ary_glyphs_from_the_n_ary_fonts_and_no_other_glyph(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def entry(name: str, pattern: str, **more: Any) -> dict[str, Any]:
@@ -849,6 +849,7 @@ def test_takes_display_variants_from_the_display_fonts_and_no_other_glyph(
 
     signs = entry("Signs", "Signs-{}.ttf", centered=["U+002B"])
     shown = entry("Shown", "Shown.ttc#1")
+    del shown["factors"]
     steps = Steps(tmp_path / "work")
     monkeypatch.setattr(build.Build, "run", steps)
     office_faces(tmp_path / "office", ())
@@ -856,7 +857,12 @@ def test_takes_display_variants_from_the_display_fonts_and_no_other_glyph(
         {"base": "b", "Signs": "bases/signs", "Shown": "bases/shown"},
         {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
     )
-    math = {"font": "Signs", "display": ["Shown"], "operators": ["U+2211", "U+222B"]}
+    math = {
+        "font": "Signs",
+        "nary": ["Signs", "Shown"],
+        "weight": 0.1,
+        "operators": ["U+2211", "U+222B"],
+    }
     font = build.prepared(
         str(tmp_path / "recipe.toml"),
         recipe(borrowed=[signs, shown], math=math),
@@ -883,10 +889,14 @@ def test_takes_display_variants_from_the_display_fonts_and_no_other_glyph(
         "Signs",
         "bases/signs/Signs-Bold.ttf",
         "0.9",
-        "--display",
+        "--nary",
+        "Signs",
+        "bases/signs/Signs-Bold.ttf",
+        "--nary",
         "Shown",
         "bases/shown/Shown.ttc#1",
-        "0.9",
+        "--weight",
+        "0.1",
         "--operators",
         "U+2211,U+222B",
     )

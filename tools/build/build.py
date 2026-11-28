@@ -33,8 +33,8 @@ the recipes build at the same time:
    letters that the Office font draws slanted in its upright faces too, takes that angle, and its
    `slanted` may name an upright style as its own upright style, which slants that face too; an
    entry's `replaces` characters take its glyphs where the base draws them too, and its
-   `centered` characters are centered on the Office glyph's ink, across and up or down; a font
-   that `[math]` names in `display` gives none here;
+   `centered` characters are centered on the Office glyph's ink, across and up or down; an entry
+   without `factors` (a font that only `[math]` names in `nary`) gives none here;
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
    base at the Office face's places, raised by one amount per face, one face at a time;
 4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves
@@ -56,8 +56,9 @@ the recipes build at the same time:
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
    has the faces' units per em), after the device steps, so that their measured data stay valid;
    with `[math]` in the recipe, `math_table.py`: the Office face's `MATH` table as dimensions, its
-   variants and parts that the base lacks from the borrowed font that `[math]` names (and the
-   display variants of its n-ary `operators` from its `display` fonts), and its script forms,
+   variants and parts that the base lacks from the borrowed font that `[math]` names (and the two
+   glyphs that a layout draws of each of its n-ary `operators` from its `nary` fonts, each at a
+   factor of its own within its stroke limit `weight`), and its script forms,
    flattened accents and dotless forms in a `GSUB`, after the device steps too;
 7. `own_names.py`: the font's own names, last, so that a change of names runs no other step again.
 
@@ -614,12 +615,11 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
 def borrowed(font: Font, last: str) -> str:
     """Step 2b: the glyphs that the recipe's borrowed fonts give, each of an entry with
     `characters` only those, those of the characters that an entry `replaces`, and its
-    `centered` characters centered on the Office glyph's ink, across and up or down. The fonts
-    that `[math]` names in `display` give no glyph here."""
+    `centered` characters centered on the Office glyph's ink, across and up or down. An entry
+    without `factors`, a font that only gives n-ary glyphs, gives no glyph here."""
     options: list[str] = []
-    shown = font.recipe.get("math", {}).get("display", [])
     for entry in font.recipe["borrowed"]:
-        if entry["name"] in shown:
+        if "factors" not in entry:
             continue
         if "slanted" in entry:
             slanted_borrowed(font, entry)
@@ -796,8 +796,9 @@ def added(font: Font, last: str) -> str:
 def math(font: Font, last: str) -> str:
     """Step 6c: the `MATH` table, its glyphs and the forms' `GSUB` from the Office face, with the
     glyphs that the base lacks from the borrowed font that the recipe's `[math]` names, at that
-    font's factor for the style, after the device tables, as the added glyphs; and the display
-    variants of its n-ary `operators` from its `display` fonts, in their order."""
+    font's factor for the style, after the device tables, as the added glyphs; and the glyphs
+    of its n-ary `operators` from its `nary` fonts, in their order, within the stroke limit
+    `weight`."""
     table = font.recipe["math"]
     entries = {entry["name"]: entry for entry in font.recipe["borrowed"]}
 
@@ -809,8 +810,10 @@ def math(font: Font, last: str) -> str:
     def arguments(face: str) -> list[str]:
         style = style_of(face)
         found = [out, font.office_of[style], face, *option("--font", table["font"], style)]
-        for name in table.get("display", []):
-            found += option("--display", name, style)
+        for name in table.get("nary", []):
+            found += ["--nary", name, borrowed_pattern(font, entries[name]).format(style)]
+        if table.get("nary"):
+            found += ["--weight", str(table["weight"])]
         if table.get("operators"):
             found += ["--operators", ",".join(table["operators"])]
         return found

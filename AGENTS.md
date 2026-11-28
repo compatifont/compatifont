@@ -99,17 +99,25 @@ crate names as well", "ok good, do it like that".
   place of the base's text signs; a variant that the borrowed math font has no glyph of
   its size for is its own parts (`MATH` assembly parts) placed end to end, unscaled beyond the
   factor, to the closed variant's size and on its ink (Onur, 2026-11-28, "yes" to the watch's fix
-  of Caladea Math CF after "the sum signs have different sizes and things shift around"). The
-  display variant of an n-ary operator, which a display draws, may come from another open math
-  font, at that font's own one factor measured in the same way, where the borrowed math font has
-  no glyph of its size: the first of the recipe's display fonts with a glyph within the limits
-  of `tools/build/math_ink.py`, and nothing else from those fonts (Onur, 2026-11-28, "yes" to
-  "G looks for another open math font, such as Libertinus Math or one of the TeX Gyre math
-  fonts, that has a ∑ and a ∫ of the right size. These come in at that font's own single factor,
-  so the current rule allows it."). One exception for math signs: each math sign that a math
-  font borrows moves up or down by one measured amount for its glyph, so that the middle of its
-  ink lands on the middle of the closed font's ink of the same sign, which for the signs that the
-  closed font centers on its math axis is that axis; the outline keeps its shape (Onur,
+  of Caladea Math CF after "the sum signs have different sizes and things shift around"). One
+  exception for the large n-ary operators (∑ ∏ ∐ ⋃ ⋂ ⋀ ⋁ ⨀ to ⨉ and the integrals, as the
+  recipe lists them), and only for the glyphs of them that a layout draws, the operator's own
+  glyph and its display variant: each is a glyph of an open math font scaled by one uniform
+  factor of its own, the same on both axes, so that the box of its points is exactly as tall as
+  the closed font's glyph of the same slot, and set on that box; its font and glyph are the first
+  of the recipe's `nary` fonts whose glyph at that size has strokes within the recipe's `weight`
+  of the closed glyph's and is within the width limit of `tools/build/math_ink.py` (Onur,
+  2026-11-28, after "i still see some shift ... vertically, in Equations example" and "also
+  summation sign seems a bit too bold", "y" to the watch's "Fix I recommend: let each large
+  display sign (∑, ∏, ∫ and the others) get its own scale factor, the same in width and height so
+  the shape does not stretch, that makes it exactly as tall as Cambria Math's sign. G then takes
+  each sign from the open font whose strokes, at that size, are closest to Cambria Math's
+  thickness. That makes every equation line exactly as tall as in Word, so nothing below moves,
+  and it gives a lighter ∑. This is the second factor that I asked about before, now limited to
+  the large display signs. Should G do it?"). One exception for math signs: each math sign that
+  a math font borrows moves up or down by one measured amount for its glyph, so that the middle
+  of its ink lands on the middle of the closed font's ink of the same sign, which for the signs
+  that the closed font centers on its math axis is that axis; the outline keeps its shape (Onur,
   2026-11-28, "yes" to "You allow G to move the borrowed signs up to Cambria Math's middle line.
   That is a move with no change of shape, like the Arabic moves you allowed."). Three
   exceptions, all for Arabic:
@@ -155,9 +163,9 @@ crate names as well", "ok good, do it like that".
   conversion to the rules as an exception?"; Onur: "Yeah, do all those"). The outline check
   compares each glyph with the base's face after this step. It holds too for a borrowed font with
   CFF outlines, whose glyphs `tools/build/borrowed_glyphs.py` draws as quadratic curves within one
-  unit after the factor, and the outline check in the same way: KpMath, a display font of
-  Caladea Math CF (Onur's "yes" of 2026-11-28 to the search of the open math fonts, which named
-  the TeX Gyre math fonts, whose outlines are CFF only).
+  unit after the factor, and the outline check in the same way: KpMath, Garamond-Math and
+  XCharter Math, n-ary fonts of Caladea Math CF (Onur's "yes" of 2026-11-28 to the search of the
+  open math fonts, which named the TeX Gyre math fonts, whose outlines are CFF only).
 
   One exception for a closed font that is another closed font squeezed across: step 0 of the
   build (`tools/build/base_faces.py --squeeze`) multiplies every x coordinate of the base's

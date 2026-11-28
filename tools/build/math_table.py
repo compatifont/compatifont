@@ -1,5 +1,5 @@
-"""math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--display NAME FILE FACTOR...]
-[--operators U+XXXX,...]: the `MATH` table of an open face in the
+"""math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--nary NAME FILE... --weight W
+--operators U+XXXX,...]: the `MATH` table of an open face in the
 place of a math font, such as Caladea Math CF in the place of Cambria Math, with the glyphs that
 the table needs. The table holds the Office face OFFICE's numbers as dimensions, never one of its
 outlines:
@@ -19,12 +19,16 @@ outlines:
   size, and a gap. A part is the borrowed part in the same place:
   the first, the last, an extender or one between. Each has the Office glyph's advance, its ink
   centered across on the Office glyph's ink, and an assembled variant along the axis too.
-- for each n-ary operator of `--operators`, the display variant (the first Office variant at least
-  `DisplayOperatorMinHeight` tall, which a display draws) from the first `--display` font, in
-  their order, that has a glyph of the operator, its own or a variant, within NEAR of its size
-  and WIDE across, the nearest of those, at that font's one factor, centered across on the Office
-  glyph's ink; where the borrowed font's own variant is within those limits, or no display font
-  has one, the variant stays as above.
+- for each n-ary operator of `--operators`, the two glyphs that a layout draws of it: its own
+  glyph, in a line, and the display variant (the first Office variant at least
+  `DisplayOperatorMinHeight` tall), in a display. Each is a glyph of the operator, its own or a
+  variant, of one of the `--nary` fonts, scaled by one factor of its own (written with six
+  decimals) so that the box of its points is as tall as the Office glyph's to one unit, and moved
+  so that its box sits on the Office glyph's box, its bottom on the Office bottom and its middle
+  across on the Office middle. Of the glyphs within WIDE across, it is the one whose stroke (twice
+  its area over the length of its outline, after the factor) is nearest the Office glyph's, of
+  the first `--nary` font, in their order, with one within W of it; where no font has one within
+  W, the nearest of all, and a gap. The operator's own glyph is redrawn in place.
 
 With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
 (`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
@@ -33,15 +37,17 @@ change of left side, at the Office form's advance, and a dotless form that FACE 
 borrowed font's dotless form of the same character, as a variant is.
 
 OUT gets the face, FACE.math.tsv (each borrowed glyph, in the list format of
-`borrowed_glyphs.py`: name, -, font, the font's glyph, factor, move), FACE.copies.tsv (each
-copied form: name, the glyph that it draws, move), FACE.assembled.tsv (each assembled variant:
+`borrowed_glyphs.py`: name, -, font, the font's glyph, factor, move), FACE.nary.tsv (each n-ary
+glyph: name, character, font, the font's glyph, its factor, move across, move up),
+FACE.copies.tsv (each copied form: name, the glyph that it draws, move), FACE.assembled.tsv (each
+assembled variant:
 name, then each part's glyph and offsets as GLYPH@X,Y) and FACE.math-gaps.tsv (what of the
 Office table and forms the face does not get, and why).
 
 FILE may be FILE#N, the N-th face of a collection.
 
-`uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--display
-NAME FILE FACTOR...] [--operators U+XXXX,...]`
+`uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--nary
+NAME FILE... --weight W --operators U+XXXX,...]`
 """
 
 import argparse
@@ -50,11 +56,14 @@ import copy
 import itertools
 import os
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from math import log
 from typing import Any
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.perimeterPen import PerimeterPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import otTables
@@ -80,6 +89,10 @@ Box = tuple[float, float, float, float]
 # its glyph and its ink's lengths along and across.
 Slot = tuple[int, float, float]
 Option = tuple[str, float, float]
+# A glyph that may draw an n-ary operator: its font's place in the order, how far its stroke is
+# from the Office glyph's (as a logarithm and as a share), the font, the font's glyph, the factor
+# and the glyph scaled by it.
+Candidate = tuple[int, float, float, Borrowed, str, str, Any]
 
 
 def off(their: float, size: float) -> float:
@@ -263,6 +276,20 @@ def matched(parts: Sequence[Any], index: int, theirs: Sequence[Any]) -> Any:  # 
     return between[len(between) // 2] if between else next(iter(extenders), None)
 
 
+def stroke(draw: Callable[[Any], None], glyph_set: Any = None) -> float:  # noqa: ANN401
+    """The mean width of the strokes that `draw` draws: twice the area of the ink over the length
+    of the outline, in the units that it draws in."""
+    area, perimeter = AreaPen(glyph_set), PerimeterPen(glyph_set)
+    draw(area)
+    draw(perimeter)
+    return 2 * abs(area.value) / perimeter.value if perimeter.value else 0.0
+
+
+def ratio_across(box: Box, height: float, width: float) -> float:
+    """The width of `box` scaled to `height` tall, over `width`."""
+    return extent(box, "Horiz") / extent(box, "Vert") * height / width if box[3] > box[1] else 0.0
+
+
 def their_variants(font: TTFont, name: str) -> list[str]:
     """The vertical variants of the glyph `name` in the `MATH` table of `font`, but the glyph."""
     variants = font["MATH"].table.MathVariants if "MATH" in font else None
@@ -282,10 +309,10 @@ class Math:
         office: TTFont,
         borrowed: Borrowed,
         factor: str,
-        display: tuple[Sequence[tuple[Borrowed, str]], frozenset[int]] = ((), frozenset()),
+        nary: tuple[Sequence[Borrowed], float, frozenset[int]] = ((), 0.0, frozenset()),
     ) -> None:
         self.face, self.office, self.borrowed, self.factor = face, office, borrowed, factor
-        self.display, self.operators = display
+        self.nary, self.weight, self.operators = nary
         self.least = office["MATH"].table.MathConstants.DisplayOperatorMinHeight
         self.scale = borrowed.factor * units_per_em(face) / units_per_em(borrowed.font)
         self.order = list(face.getGlyphOrder())
@@ -304,6 +331,8 @@ class Math:
         self.assembled: list[str] = []
         self.parts: dict[str, str] = {}
         self.gaps: list[str] = []
+        self.nary_lines: list[str] = []
+        self.redrawn: set[str] = set()
 
     def ours(self, office: str) -> list[str]:
         """FACE's glyphs for the Office glyph `office`: those of its characters, or the one made."""
@@ -327,14 +356,11 @@ class Math:
         self.face["hmtx"].metrics[name] = (advance, side)
         return name
 
-    def take(
-        self, office: str, their: str, hint: str, source: tuple[Borrowed, str] | None = None
-    ) -> str:
-        """The borrowed glyph `their` for the Office glyph `office`, centered on its ink: of the
-        borrowed font, or of the display font `source` with its factor as recorded."""
+    def take(self, office: str, their: str, hint: str) -> str:
+        """The borrowed glyph `their` for the Office glyph `office`, centered on its ink."""
         if office in self.made:
             return self.made[office]
-        font, factor = source or (self.borrowed, self.factor)
+        font, factor = self.borrowed, self.factor
         glyph = scaled(font.font, their, self.scale_of(font))
         glyph.recalcBounds(self.face["glyf"])
         box, move = ink(self.office_set, office), 0
@@ -360,38 +386,87 @@ class Math:
             None,
         )
 
-    def shown(
-        self,
-        code: int,
-        record: Any,  # noqa: ANN401 - a fontTools table
-        pick: str | None,
-    ) -> tuple[tuple[Borrowed, str], str] | None:
-        """The display font and its glyph for the display variant `record` of the operator
-        `code`, when the borrowed font's `pick` is not within NEAR along and WIDE across: of the
-        first display font with glyphs of `code` within both, the nearest."""
-        size = float(record.AdvanceMeasurement)
-        side = extent(ink(self.office_set, record.VariantGlyph), "Horiz")
-
-        def offs(font: Borrowed, glyph: str) -> tuple[float, float]:
-            box = ink(font.font.getGlyphSet(), glyph)
-            scale = self.scale_of(font)
-            return off(extent(box, "Vert") * scale, size), off(extent(box, "Horiz") * scale, side)
-
-        def within(found: tuple[float, float]) -> bool:
-            return found[0] <= NEAR and found[1] <= WIDE
-
-        if pick is not None and within(offs(self.borrowed, pick)):
+    def fitted(self, font: Borrowed, their: str, height: int) -> tuple[str, Any] | None:
+        """The glyph `their` of `font` scaled by one factor of its own, written with six decimals,
+        so that the box of its points is `height` tall, to one unit when no factor gives it
+        exactly; and that factor. None for a glyph without ink."""
+        glyf = self.face["glyf"]
+        unit = scaled(font.font, their, units_per_em(self.face) / units_per_em(font.font))
+        if unit.numberOfContours <= 0:
             return None
-        for source in self.display:
-            font = source[0]
+        unit.recalcBounds(glyf)
+        if unit.yMax <= unit.yMin:
+            return None
+        factor, best = height / (unit.yMax - unit.yMin), None
+        for _ in range(6):
+            text = f"{factor:.6f}"
+            glyph = scaled(
+                font.font, their, float(text) * units_per_em(self.face) / units_per_em(font.font)
+            )
+            glyph.recalcBounds(glyf)
+            got = glyph.yMax - glyph.yMin
+            if best is None or abs(got - height) < abs(best[2] - height):
+                best = (text, glyph, got)
+            if got == height:
+                break
+            factor *= height / got
+        return (best[0], best[1]) if best is not None else None
+
+    def candidates(self, code: int, office: str, target: Any) -> list[Candidate]:  # noqa: ANN401
+        """Each glyph of the operator `code` of each `--nary` font, scaled to the height of the
+        Office glyph `office`, whose glyph `target` has its point box, and within WIDE across."""
+        height, width = target.yMax - target.yMin, target.xMax - target.xMin
+        weight = stroke(self.office_set[office].draw, self.office_set)
+        found = []
+        for order, font in enumerate(self.nary):
             name = (font.font.getBestCmap() or {}).get(code)
-            if name is None:
-                continue
-            glyphs = [name, *their_variants(font.font, name)]
-            fitting = [(sum(offs(font, g)), g) for g in glyphs if within(offs(font, g))]
-            if fitting:
-                return source, min(fitting)[1]
-        return None
+            for their in [name, *their_variants(font.font, name)] if name else []:
+                box = ink(font.font.getGlyphSet(), their)
+                # A glyph far outside WIDE across at the height is left out before it is scaled.
+                if box is None or abs(ratio_across(box, height, width) - 1) > 2 * WIDE:
+                    continue
+                fit = self.fitted(font, their, height)
+                if fit is None or abs((fit[1].xMax - fit[1].xMin) / width - 1) > WIDE:
+                    continue
+                glyph = fit[1]
+                share = stroke(lambda pen, g=glyph: g.draw(pen, self.face["glyf"])) / weight
+                found.append((order, abs(log(share)), share, font, their, fit[0], glyph))
+        return found
+
+    def weighed(self, code: int, office: str, ours: str | None, hint: str) -> str | None:
+        """The n-ary glyph of the operator `code` for the Office glyph `office`: FACE's glyph
+        `ours` redrawn in place, or a new glyph like `hint`; None when no `--nary` font has a
+        glyph of the operator within WIDE across."""
+        glyf: Any = self.office["glyf"]
+        target = glyf[office]
+        target.recalcBounds(glyf)
+        found = self.candidates(code, office, target)
+        if not found:
+            self.gaps.append(f"U+{code:04X}\tno n-ary glyph within the limit across for {office}")
+            return None
+        within = [item for item in found if abs(item[2] - 1) <= self.weight]
+        if within:
+            pick = min(within, key=lambda item: item[:2])
+        else:
+            pick = min(found, key=lambda item: item[1])
+            self.gaps.append(f"U+{code:04X}\tthe n-ary glyph for {office} beyond the stroke limit")
+        _, _, _, font, their, factor, glyph = pick
+        move = round((target.xMin + target.xMax) / 2 - (glyph.xMin + glyph.xMax) / 2)
+        rise = target.yMin - glyph.yMin
+        glyph.coordinates.translate((move, rise))
+        name = self.add(hint, glyph, office) if ours is None else self.redraw(ours, glyph)
+        self.nary_lines.append(
+            f"{name}\tU+{code:04X}\t{font.name}\t{their}\t{factor}\t{move}\t{rise}"
+        )
+        return name
+
+    def redraw(self, name: str, glyph: Any) -> str:  # noqa: ANN401 - a fontTools glyph
+        """FACE's glyph `name` drawn as `glyph`, at its advance."""
+        self.face["glyf"].glyphs[name] = glyph
+        glyph.recalcBounds(self.face["glyf"])
+        advance = self.face["hmtx"].metrics[name][0]
+        self.face["hmtx"].metrics[name] = (advance, glyph.xMin)
+        return name
 
     def copied(self, office: str, source: str, ours: str, hint: str) -> str:
         """The form `office` of the Office glyph `source` as FACE's glyph `ours`, moved."""
@@ -417,22 +492,23 @@ class Math:
         variants = getattr(self.office_variants, f"{axis}GlyphConstruction")[
             self.index(axis, office)
         ]
-        picks = self.picks(variants.MathGlyphVariantRecord, office, theirs, axis, their_base)
         records_of = variants.MathGlyphVariantRecord
-        displayed = self.display_slot(office, records_of) if axis == "Vert" else None
+        code = self.code.get(office)
+        operator = axis == "Vert" and self.nary and code in self.operators
+        displayed = self.display_slot(office, records_of) if operator else None
+        picks = self.picks(records_of, office, theirs, axis, their_base, displayed)
         records = []
         for number, record in enumerate(records_of):
             hint = f"{base}.{axis[0].lower()}{number}"
-            display = (
-                self.shown(self.code[office], record, picks.get(number))
-                if number == displayed and record.VariantGlyph != office
-                else None
-            )
+            glyph = None
             if record.VariantGlyph == office:
                 glyph = base
-            elif display is not None and not self.ours(record.VariantGlyph):
-                glyph = self.take(record.VariantGlyph, display[1], hint, display[0])
-            else:
+                if operator and code is not None and base not in self.redrawn:
+                    self.redrawn.add(base)
+                    self.weighed(code, office, base, hint)
+            elif number == displayed and code is not None and not self.ours(record.VariantGlyph):
+                glyph = self.weighed(code, record.VariantGlyph, None, hint)
+            if glyph is None:
                 glyph = self.slot(record, picks.get(number), (office, theirs, axis), hint)
             if glyph is not None:
                 found: Any = otTables.MathGlyphVariantRecord()
@@ -453,9 +529,11 @@ class Math:
         theirs: Any,  # noqa: ANN401 - a fontTools table
         axis: str,
         their_base: str,
+        skipped: int | None = None,
     ) -> dict[int, str]:
         """The borrowed variant that stands in for each Office variant that FACE lacks, by the size
-        of its ink along the axis and then across."""
+        of its ink along the axis and then across; none for the variant `skipped`, which an n-ary
+        glyph draws."""
         slots = [
             (
                 number,
@@ -463,7 +541,9 @@ class Math:
                 extent(ink(self.office_set, record.VariantGlyph), across(axis)),
             )
             for number, record in enumerate(records)
-            if record.VariantGlyph != office and not self.ours(record.VariantGlyph)
+            if record.VariantGlyph != office
+            and not self.ours(record.VariantGlyph)
+            and number != skipped
         ]
         options = [
             (glyph, self.size(glyph, axis), self.size(glyph, across(axis)))
@@ -738,28 +818,27 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("office")
     parser.add_argument("face")
     parser.add_argument("--font", nargs=3, required=True, metavar=("NAME", "FILE", "FACTOR"))
-    parser.add_argument(
-        "--display", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
-    )
+    parser.add_argument("--nary", nargs=2, action="append", default=[], metavar=("NAME", "FILE"))
+    parser.add_argument("--weight", type=float, default=0.0)
     parser.add_argument("--operators", default="")
     arguments = parser.parse_args(argv)
     name, path, factor = arguments.font
     face = TTFont(arguments.face)
     borrowed = Borrowed(name, open_face(path), float(factor))
-    display = [
-        (Borrowed(shown, open_face(file), float(value)), value)
-        for shown, file, value in arguments.display
-    ]
+    nary = [Borrowed(shown, open_face(file), 1.0) for shown, file in arguments.nary]
     operators = frozenset(
         int(code.removeprefix("U+"), 16) for code in arguments.operators.split(",") if code
     )
-    math = Math(face, open_face(arguments.office), borrowed, factor, (display, operators))
+    math = Math(
+        face, open_face(arguments.office), borrowed, factor, (nary, arguments.weight, operators)
+    )
     math.build()
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
     face.save(target)
     lists = (
         ("math", math.listed),
+        ("nary", math.nary_lines),
         ("copies", math.copies),
         ("assembled", math.assembled),
         ("math-gaps", math.gaps),
@@ -767,7 +846,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     for end, lines in lists:
         with open(f"{target}.{end}.tsv", "w") as file:
             file.write("".join(line + "\n" for line in lines))
-    fonts = collections.Counter(line.split("\t")[2] for line in math.listed)
+    fonts = collections.Counter(line.split("\t")[2] for line in [*math.listed, *math.nary_lines])
     print(
         f"{os.path.basename(target)}: "
         + ", ".join(f"{count} from {font}" for font, count in fonts.items())

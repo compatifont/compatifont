@@ -506,6 +506,92 @@ The display slots, the ink of draft 3's glyph over Cambria Math's (along / acros
 The middles of the signs, off Cambria Math's sign in em: + − = → −0.040 on draft 2, 0.000 now;
 ± −0.020; ¬ 0.084; ∑ 0.009; ( 0.014; all 0.000 on draft 3.
 
+## Draft 4: the n-ary operators at Cambria Math's height
+
+On the comparison page, the owner wrote on 2026-11-28: "btw i still see some shift in [the
+comparison page] vertically, in Equations example", and "also summation sign seems a bit too
+bold". The watch measured the equation sample: the quadratic formula's line matches, but the ∑
+line is 5 pixels shorter than with Cambria Math (its bottom at 218 against 223) and the ∫ line 4
+pixels shorter, so the det and sin lines below sit 10 pixels high. Onur answered "y" to the
+watch's "Fix I recommend: let each large display sign (∑, ∏, ∫ and the others) get its own scale
+factor, the same in width and height so the shape does not stretch, that makes it exactly as tall
+as Cambria Math's sign. G then takes each sign from the open font whose strokes, at that size, are
+closest to Cambria Math's thickness. That makes every equation line exactly as tall as in Word, so
+nothing below moves, and it gives a lighter ∑. This is the second factor that I asked about
+before, now limited to the large display signs. Should G do it?". `AGENTS.md` records the
+exception.
+
+### Measured
+
+- F-Office's math layout takes an operator's height from the box of its glyph's points, control
+  points too (the `glyf` box), not from its `MATH` sizes: it centers a large operator on the math
+  axis by that box and sets its limits on the box's top and bottom. A display draws the display
+  variant, a line the operator's own glyph. So each of these two glyphs of the 26 operators, 52 in
+  all, must have the bottom and the top of Cambria Math's box of the same slot, within one unit.
+- The stroke of a glyph is measured as twice its area over the length of its outline, which is
+  the mean width of its strokes, after the glyph is scaled to Cambria Math's height. Draft 3's
+  displayed ∑ (Asana Math's) has strokes about 1.5 times Cambria Math's at that height; that is
+  the bold ∑ that the owner saw.
+- The fonts measured are the math fonts under the SIL Open Font License with serifs, as Cambria
+  Math has: STIX Two Math, XITS Math, KpMath (Light, Regular, Semibold, Bold), Garamond-Math,
+  XCharter Math (Regular, Bold), Erewhon Math (Regular, Bold), Concrete Math and Asana Math. Each
+  glyph of each operator, its own and its variants, is scaled to each of the 52 heights.
+- Width: Cambria Math's displayed ∑ is 2,510 units wide in an advance of 2,715, so a glyph much
+  wider than Cambria Math's runs into the summand. A glyph more than 25% wider or narrower than
+  Cambria Math's at its height (the check's L) is left out, by its point box.
+- To take few fonts, each glyph comes from the first font in the recipe's order with a glyph
+  within 10% of Cambria Math's stroke (the recipe's `weight`), and of that font the glyph nearest
+  in stroke. Where no glyph is within 10%, the nearest in stroke is taken and listed as a gap.
+  The order puts the fonts with the most glyphs within 10% first: STIX Two Math, KpMath, KpMath
+  Semibold, KpMath Bold, Garamond-Math, XCharter Math, XCharter Math Bold. XITS Math, Erewhon Math
+  and Concrete Math are not needed, and Asana Math no longer gives a glyph.
+- This takes 16 glyphs from STIX Two Math, 10 from KpMath, 10 from KpMath Semibold, 5 from KpMath
+  Bold, 5 from Garamond-Math, 4 from XCharter Math and 2 from XCharter Math Bold. Two are beyond
+  10%: the displayed ∑ (Garamond-Math's, strokes 0.870 of Cambria Math's, 1.212 as wide; KpMath's
+  displayed ∑ has 0.965 but is 1.29 as wide) and the own glyph of ∱ (XCharter Math's, 0.870).
+
+### Plan
+
+1. `math_table.py --nary` draws the 52 glyphs: each the chosen glyph scaled on both axes by its
+   own factor, written with six decimals, so that its box is as tall as Cambria Math's, centered
+   across on Cambria Math's box and moved up onto its bottom. It lists each in `FACE.nary.tsv`
+   (the font, the glyph, the factor and the two moves); the operator's own glyph replaces the
+   one of step 2b in place.
+2. `outline_check.py --nary` checks each of them as that glyph at its listed factor and moves.
+3. `math_ink.py --nary --weight 0.1` checks each of the 52: the bottom and the top of its box
+   within one unit of Cambria Math's, and its stroke within 10%. A stroke beyond 10% fails where
+   a `--nary` font's glyph would be within it and within 25% across, and is a gap otherwise. The
+   26 operators leave the middles rows, as their own rows replace them.
+4. The recipe drops `display` and Asana Math, and adds KpMath's Semibold and Bold, Garamond-Math
+   (CTAN 2022-01-03) and XCharter Math's Regular and Bold (CTAN 0.77) as `nary` fonts, without
+   one factor; their outlines are CFF, drawn as quadratic curves within one unit.
+
+### Prediction for draft 4
+
+Limits, committed before the build: the box of each n-ary glyph within 1 unit of Cambria Math's
+at the bottom and the top; its stroke within 0.10 of Cambria Math's; 0.25 across; the other limits
+as for draft 3.
+
+- P20. `math_ink.py` on draft 3 with the new arguments exits 1: all 52 n-ary glyphs fail by the
+  box.
+- P21. `math_ink.py` on draft 4 exits 0. The n-ary rows: 50 pass, 0 fail, 2 gaps (the displayed ∑
+  and the own glyph of ∱); bottom 0 and top at most 1 unit off, the stroke at most 0.130 off
+  (the gaps). The signs: 0 fail and at most 21 gaps. The middles: 46 pass, the largest off below
+  0.0005 em. The slots: 0 fail.
+- P22. `outline_check.py` passes all 5,479 glyphs: the 52 n-ary glyphs (16 from STIX Two Math, 10
+  from KpMath, 10 from KpMath Semibold, 5 from KpMath Bold, 5 from Garamond-Math, 4 from XCharter
+  Math, 2 from XCharter Math Bold), 46 signs moved up or down from STIX Two Math, and none from
+  Asana Math.
+- P23. Step 2b gives the same face as for draft 3, so the device data of draft 3 stay valid and
+  the build passes with them unchanged.
+- P24. The check against Cambria Math 6.99 gives the same items as for draft 3; only the counts of
+  differing ink boxes change.
+- P25. On the comparison page's equation sample, each line below the ∑ and the ∫ lines has the
+  same ink rows as with Cambria Math (0 pixels off), and the ∑ and ∫ lines' own top and bottom
+  rows are within 1 pixel of Cambria Math's (the ink lies inside the point box, which alone is
+  equal).
+- P26. Rebuilt from its record, the face is equal byte for byte.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
