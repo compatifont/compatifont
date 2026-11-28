@@ -3,9 +3,10 @@ builds the open fonts of the recipes into the draft folder OUT, the steps of `to
 build`, which calls it.
 
 For each recipe (fonts/<font>/recipe.toml) it checks the SHA-256 of each file of the base, the
-Arabic base, the borrowed fonts and the fonts of added characters and the version of each Office face (the files of the recipe's
-`office_faces` in OFFICE, the target's font folder), and runs the same ordered steps on its four
-faces, each step's output in its own folder of WORK; the recipes build at the same time:
+Arabic base, the borrowed fonts and the fonts of added characters and the version of each Office
+face (the files of the recipe's `office_faces` in OFFICE, the target's font folder), and runs the
+same ordered steps on its four faces, each step's output in its own folder of WORK; the recipes
+build at the same time:
 
 1. `open_draft.py --as-office --fill --share`: the base without its hinting, with the Office
    face's advances, kerning and face values and an empty glyph for each character that the base
@@ -46,12 +47,13 @@ same bytes as one without it.
 The steps see a folder of WORK that holds only the recipe's Office faces. Every step runs with
 PYTHONHASHSEED=0 and SOURCE_DATE_EPOCH=EPOCH, so that the same inputs give the same bytes. OUT
 gets the faces, SHA256SUMS, `outlines/` (what each Arabic glyph is drawn from), `borrowed/` (what
-each borrowed glyph is drawn from), `added/` (what each added glyph is drawn from), `hamza/` and `marks/` (the glyphs that the moves moved, for
-faces with one), and BUILD.toml, the record: the command COMMAND, the Git object of each input
-(INPUTS, PATH=HASH,...: the tree of each folder and the blob of each file that the build reads
-from the repository, which a squash or a rebase keeps), EPOCH, the Python and package versions,
-each recipe with its SHA-256, its base, Arabic base and borrowed fonts' files, each Office face by
-file, version and SHA-256, and each file of OUT with its SHA-256. The record names the Office
+each borrowed glyph is drawn from), `added/` (what each added glyph is drawn from), `hamza/` and
+`marks/` (the glyphs that the moves moved, for faces with one), and BUILD.toml, the record: the
+command COMMAND, the Git object of each input (INPUTS, PATH=HASH,...: the tree of each folder and
+the blob of each file that the build reads from the repository, which a squash or a rebase keeps),
+EPOCH, the Python and package versions, each recipe with its SHA-256, its base, Arabic base,
+borrowed fonts' and added characters' fonts' files, each Office face by file, version and
+SHA-256, and each file of OUT with its SHA-256. The record names the Office
 faces only; nothing of them goes into OUT but the values that the steps copy into the faces.
 
 `uv run -q --no-project --python 3.14.7 --with-requirements tools/requirements.txt python3 -I -B

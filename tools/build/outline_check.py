@@ -18,10 +18,10 @@ named list of glyphs drawn new.
   and must be a glyph of OUTLINES.
 - Each glyph that a BORROWED list (FACE.borrowed.tsv of `borrowed_glyphs.py`, or FACE.added.tsv
   of `added_glyphs.py` with the factor 1.0: name, character, font, the font's glyph, factor, move;
-  `--borrowed` may be given more than once) lists must be the listed glyph of the font that a `--font NAME
-  FILE FACTOR` option names, scaled on both axes by that one recorded FACTOR (the factor of every
-  glyph from the font, never one of its own) times the draft's units per em over the font's,
-  each point rounded, and moved by one x.
+  `--borrowed` may be given more than once) lists must be the listed glyph of the font that a
+  `--font NAME FILE FACTOR` option names, scaled on both axes by that one recorded FACTOR (the
+  factor of every glyph from the font, never one of its own) times the draft's units per em over
+  the font's, each point rounded, and moved by one x.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Any other glyph with contours fails, unless DRAWN_NEW (a file of glyph names, one per line)
