@@ -32,7 +32,8 @@ the recipes build at the same time:
 5. `ink_overlap.py apply`, twice: each glyph outside Arabic moved sideways to its best overlap with
    the Office glyph; with `places = "base"` in the recipe, then `base_places.py`: each glyph whose
    advance is its base glyph's back at the base glyph's place, for a base of another design than
-   the Office font's, whose ink the moves toward the Office ink would take out of its advance;
+   the Office font's, whose ink the moves toward the Office ink would take out of its advance; with
+   `places = "closer"`, only each such glyph whose ink covers the Office glyph's better there;
 6. with "hamza-up" in the recipe's moves, `hamza_move.py`; with "marks", `vowel_marks.py`;
    with `[[added]]` fonts in the recipe, `added_glyphs.py`: the characters of each that the
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
@@ -652,9 +653,12 @@ def finished(font: Font, last: str) -> str:
             out=target,
         )
         last = target
-    if font.recipe.get("places") == "base":
+    places = font.recipe.get("places")
+    if places in ("base", "closer"):
         out = font.folder("12b-places")
-        build.step("base_places.py", out, base_faces(font), *faces(last), out=out)
+        office = [font.office_of[style_of(face)] for face in faces(last)]
+        options = ("--office", *office) if places == "closer" else ()
+        build.step("base_places.py", out, base_faces(font), *faces(last), *options, out=out)
         last = out
     for move, step, script in (
         ("hamza-up", "13-hamza", "hamza_move.py"),
