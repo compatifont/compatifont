@@ -281,6 +281,45 @@ P8 for the delimiters is now: the base slots of ( ) [ ] { } pass, and their larg
 draft 1 (the braces' largest is a gap). The other predictions stand. Of the slots, I expect none to
 fail and between 120 and 160 gaps.
 
+### The first build of draft 2
+
+Built with the epoch of draft 1 after a new measure, which found no device rows (P10's first
+part holds). `math_ink.py` with the arguments above exits 1:
+
+- P7 holds. Of the 65 signs, 45 pass, none fails, and the 20 predicted are gaps. + is 0.94 and
+  0.91 of Cambria Math's width and height, − 0.94 and 0.99, = 0.91 and 0.97, ± 0.94 and 0.76, ∑
+  1.20 and 1.08; the largest share off of the signs that pass is 0.24.
+- P8 fails. Of 354 slots, 193 pass, 19 fail and 142 are gaps. The parentheses' and braces' slots
+  pass, but for a gap in the largest or second largest of each. The causes of the 19:
+  - ∫'s slot 1 is 1.91 of Cambria Math's height and √'s 1.79: they are STIX Two Math's parts
+    assembled, but its shortest assembly of these signs is far longer than the slot. A fault of
+    the build: it now assembles only where the parts' shortest assembly is at most 15% longer
+    than the slot, and else takes the nearest variant and lists a gap.
+  - ⟦ ⟧ ⟪ ⟫ (one slot each) are 1.28 and 1.31 as wide as Cambria Math's: of two STIX Two Math
+    variants within 15% of the height, the build took the one nearest in height, and the other has
+    Cambria Math's width. The build now takes, of the variants within 15% of the height, those
+    nearest in height and width together ("the STIX glyph whose ink size is closest").
+  - ∑ ∏ ∐ (slot 1) are 1.31 and 1.35 as wide: STIX Two Math's display glyph, its only variant
+    beyond the base glyph, which is in slot 0. The check counted the base glyph as a stand-in,
+    which the order rules out ("no glyph twice in one construction unless STIX has no other"). A
+    fault of the check, fixed.
+  - √ (slots 2 to 5) is 1.40 to 1.46 as wide: the check took the widest of STIX Two Math's parts
+    as the width of their assembly, which is the union of the parts. A fault of the check, fixed.
+  - ⏞ ⏟ (three slots each) are 0.73 as tall: the check counted STIX Two Math's parts as a stand-in
+    for slots that a variant of their size fills, which the order puts first. A fault of the
+    check, fixed: the parts count only where no variant is within 15% along.
+
+The limits stay L = 0.25 and A = 0.15.
+
+### Prediction for draft 2 again
+
+Written before draft 2 is built again with these fixes (the same epoch; the math step runs after
+the device steps, so the device data stay):
+
+- P8b. `math_ink.py` exits 0: no slot fails, and the signs are as in P7. ∫'s and √'s slot 1 hold a
+  STIX Two Math variant, not an assembly, and are gaps or pass.
+- P9 to P12 stand.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it

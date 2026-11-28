@@ -77,6 +77,9 @@ def test_fails_a_sign_above_the_limit_that_the_borrowed_font_could_fill(tmp_path
     assert lines[-2] == "signs: 1 pass, 1 fail, 0 gaps; largest off: width 0.400, height 8.000"
     # Its base slot, 0.6 as wide, is a gap: the borrowed hat is 0.512 as wide, beyond 0.15.
     assert "slot U+0302 Horiz 0\talong 0.600\tacross 9.000\tgap" in lines
+    # The assembled parenthesis is 0.342 as wide, beyond 0.5; no borrowed variant is within 0.15
+    # of its height, and the borrowed parts, which reach it, are as narrow: a gap.
+    assert "slot U+0028 Vert 1\talong 1.000\tacross 0.342\tgap" in lines
 
 
 def test_reads_the_office_face_of_a_collection(tmp_path: Path) -> None:
