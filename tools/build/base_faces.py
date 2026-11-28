@@ -11,8 +11,9 @@ base folder BASE is written to OUT as FAMILY-STYLE.ttf:
   turned clockwise as TrueType draws them, and each left side bearing the outline's left edge, as
   a CFF renderer places it (a TrueType renderer places the outline by the side bearing, which a
   CFF face may hold otherwise); the glyph names stay, stored as `post` format 2;
-- a face without a `GDEF` table takes an empty one (version 1.2, no glyph classes and no mark
-  glyph sets), to which the later steps add their mark glyph sets.
+- a face without a `GDEF` table takes an empty one (version 1.2, an empty glyph class definition
+  and no mark glyph sets), to which the later steps add the Office face's classes and their mark
+  glyph sets.
 
 Prints each file with its units per em before and after and its count of converted glyphs.
 
@@ -85,8 +86,10 @@ def empty_gdef() -> Any:  # noqa: ANN401 - a fontTools table
     """A `GDEF` table of version 1.2 with nothing in it."""
     gdef: Any = otTables.GDEF()
     gdef.Version = 0x00010002
-    for field in ("GlyphClassDef", "AttachList", "LigCaretList", "MarkAttachClassDef"):
+    for field in ("AttachList", "LigCaretList", "MarkAttachClassDef"):
         setattr(gdef, field, None)
+    gdef.GlyphClassDef = otTables.GlyphClassDef()
+    gdef.GlyphClassDef.classDefs = {}
     gdef.MarkGlyphSetsDef = otTables.MarkGlyphSetsDef()
     gdef.MarkGlyphSetsDef.MarkSetTableFormat = 1
     gdef.MarkGlyphSetsDef.Coverage = []
