@@ -10,7 +10,7 @@ full_name = "Gelasio CF Regular"
 post_script_name = "GelasioCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "08d9e2a36408a55b0869f5253db751d946337a1b745c9914c867d05bcf3912b1"
+sha256 = "bafea24f8680420101c0352d309795e2c10961a3460e1ca5cf4e813821a60f5b"
 
 [[fonts]]
 filename = "GelasioCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Gelasio CF Bold"
 post_script_name = "GelasioCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "5f7dbbd1bfe43dee8a3a5e48d375b11cc5d326a6f643c29396c2e85b0c58638c"
+sha256 = "acbf33dff5387c6fedd212267644b4b9c722a64d0185a540d31d74962b288c66"
 
 [[fonts]]
 filename = "GelasioCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Gelasio CF Italic"
 post_script_name = "GelasioCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "a89ee0916a51cd3b3185de08a64600f700cc0e0866968c56cb99de7e7decc234"
+sha256 = "6a8f9a607bee04f8948ae5005d05cc9d015e05fb1f771f0498ad5dfebea00857"
 
 [[fonts]]
 filename = "GelasioCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Gelasio CF Bold Italic"
 post_script_name = "GelasioCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "a87c740d5058822bebdd314ffc2f7d902634dacc15634df2bd04a97dda0c73c0"
+sha256 = "89b69c1324fd0d4c4b17c65dc36a73066fa9a6776a50f41cc22c21fb6d2db327"
 [[compatible_with]]
 family_name = "Georgia"
 version = "5.59"
@@ -87,54 +87,10 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "differs"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 48 }
+"cmap" = "equal"
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
-
-[[compatible_with.not_covered]]
-characters = "U+2500"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+2502"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+250C"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+2510"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+2514"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+2518"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[compatible_with.not_covered]]
-characters = "U+25A1"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[compatible_with.not_covered]]
-characters = "U+25AA-U+25AB"
-reason = "neither Gelasio nor Noto Serif maps these characters (Geometric Shapes)"
-
-[[compatible_with.not_covered]]
-characters = "U+25CF"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[compatible_with.not_covered]]
-characters = "U+25E6"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[compatible_with.not_covered]]
-characters = "U+266A"
-reason = "neither Gelasio nor Noto Serif maps this character (Miscellaneous Symbols)"

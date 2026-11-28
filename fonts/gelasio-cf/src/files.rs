@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "GelasioCF-Regular.ttf",
         include_bytes!("../files/GelasioCF-Regular.ttf"),
-        "08d9e2a36408a55b0869f5253db751d946337a1b745c9914c867d05bcf3912b1",
+        "bafea24f8680420101c0352d309795e2c10961a3460e1ca5cf4e813821a60f5b",
     ),
     (
         "GelasioCF-Bold.ttf",
         include_bytes!("../files/GelasioCF-Bold.ttf"),
-        "5f7dbbd1bfe43dee8a3a5e48d375b11cc5d326a6f643c29396c2e85b0c58638c",
+        "acbf33dff5387c6fedd212267644b4b9c722a64d0185a540d31d74962b288c66",
     ),
     (
         "GelasioCF-Italic.ttf",
         include_bytes!("../files/GelasioCF-Italic.ttf"),
-        "a89ee0916a51cd3b3185de08a64600f700cc0e0866968c56cb99de7e7decc234",
+        "6a8f9a607bee04f8948ae5005d05cc9d015e05fb1f771f0498ad5dfebea00857",
     ),
     (
         "GelasioCF-BoldItalic.ttf",
         include_bytes!("../files/GelasioCF-BoldItalic.ttf"),
-        "a87c740d5058822bebdd314ffc2f7d902634dacc15634df2bd04a97dda0c73c0",
+        "89b69c1324fd0d4c4b17c65dc36a73066fa9a6776a50f41cc22c21fb6d2db327",
     ),
 ];

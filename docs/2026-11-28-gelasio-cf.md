@@ -134,3 +134,34 @@ Written before the third draft is built:
 | the level | "widths" | another level |
 | `outline_check.py` | every glyph passes, Tinos's twelve at 1.011 moved by one x | any glyph fails |
 | the borrowed sheets | the box-drawing lines reach the edges of Georgia's cells, so that boxes join; the shapes and the note at Georgia's height | a line short of its cell's edge, or a glyph visibly off Georgia's box |
+
+## Result of the third draft
+
+The third draft was built on 2026-11-28 with the device data measured by F-Office's `xtask` at
+907bf33c6c. Two rows of the prediction failed: the counts of the check, and two glyphs of the
+sheets.
+
+- **Held:** `cmap` is equal in each face, so every character of Georgia is mapped and the
+  description lists nothing as not covered. The level stays "widths".
+- **Held:** the outline check passes in all four faces: each glyph from Gelasio only moved
+  sideways, each of the 156 or 157 glyphs from Noto Serif at its style's factor, and each of the
+  twelve from Tinos at 1.011, moved by one x.
+- **Failed, in the counts only:** every item that compares glyph by glyph or character by
+  character now compares the twelve new characters of each face too, so its count rose: 2,430 to
+  2,478 places for `hmtx.advanceWidth` and `LTSH`, 68,039 to 69,383 for `hdmx`, and 459,958 to
+  460,006 shaping samples for `GSUB` and `GPOS`. Each of these items keeps its result: equal, but
+  `GSUB` and `GPOS`, which differ as before. The prediction should have said that the counts grow
+  with the mapped characters.
+- **Held:** the borrowed sheets of the Regular and the Bold Italic show the six box-drawing lines
+  across the full cell: the horizontal line runs from −23 to 1,464 units in the cell of 1,451,
+  and the vertical line from −628 to 1,885, past Georgia's own −621 and 1,864, so that boxes
+  join. The black circle, the white bullet and the two small squares stand within 60 units of
+  Georgia's ink box.
+- **Failed:** two glyphs stand visibly off Georgia's box. Tinos's white square (U+25A1) is 1,239
+  units wide against Georgia's 944, so that it runs 148 units past its advance into the next
+  cell, and Tinos's eighth note (U+266A) is 638 units wide against 950. Tinos draws the square
+  larger and the note smaller than Georgia does, in proportion to its box drawing. No open font
+  of `bases/` draws both near Georgia's size at one factor: over Georgia's ink height, the
+  square's ratio and the note's differ by 0.21 to 0.48 in each (Tinos and Arimo 0.771 and 1.246,
+  Intos 0.701 and 0.958, STIX Two Math 0.549 and 0.807). A font borrowed for one glyph at its own
+  factor would scale glyph by glyph under another name, so both stay from Tinos.
