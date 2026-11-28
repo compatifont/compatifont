@@ -43,15 +43,23 @@ The causes, in the order of the work:
 
 `tools/build/arabic_observed.py`, each rule with a test that fails without it:
 
-- `combined_places`: a ligature whose variants with marks give one Office glyph after whichever
-  component the marks stand also takes that glyph, by a context rule, for marks at two or more of
-  those places at once, with each count of marks seen at each place. A place where the marks keep
-  the letters apart, such as after alef, takes no rule, as before.
+- `marks_anywhere`: a ligature whose variants with marks give one Office glyph after each
+  component where marks were seen joins, in the draft, by a ligature lookup that skips marks,
+  after its plain ligature lookups. Draft 20 had context rules for marks at several places at
+  once in its place (`combined_places`); its result below shows why they were not enough.
+- A place where marks alone keep the letters apart, such as after alef before lam, lam and heh,
+  is allowed when the letters after it, or before it, are a ligature of their own: that ligature
+  joins first, so the lookup that skips marks finds the letters no longer there. A new phase of
+  observations (`look_apart`) shapes each mark at such a place with marks at a place of the
+  variant. The Office face must draw the letters as the variant then, and the offsets of the
+  marks on it give the variant's anchors for that component.
 - `skips_marks`: a number sign's rule skips marks when the Office face gives its digits the same
   glyphs with each mark after the sign, and the first mark before each digit. The places of the
   digits stay with a rule that does not skip marks, as in the Office faces.
 
-## Arimo CF draft 20 and Tinos CF draft 18
+## Arimo CF draft 20
+
+Tinos CF waited for Arimo CF's result, so the prediction's Tinos CF draft 18 was not built.
 
 ### Prediction, each against its Office font beside its draft on main
 
@@ -71,3 +79,47 @@ The causes, in the order of the work:
 
 The prediction fails if a count falls outside its range, if a sample of lam, lam and heh with
 marks at two places still differs, or if an item other than the Arabic shaping changes its result.
+
+### Result
+
+The prediction failed.
+
+- Arabic shaping samples that differ: 71,232, beyond the range. 69,920 of them are alef, a mark,
+  then lam, lam and heh or heh goal with a mark after one lam: Arial draws all four letters as the
+  variant of the four, with the mark after alef on it, and the draft keeps alef apart. Draft 19
+  draws them as draft 20 does; the check samples them now because the draft's new context rules
+  give it new contexts to sample. Arial keeps alef apart only when no mark stands after a lam: lam,
+  lam and heh then join first, by the plain ligature. A lookup that skips marks after the plain one
+  does the same, and the context rules of draft 20 do not.
+- None of the samples of lam, lam and heh with marks at two places, or of alef or feh before them
+  with marks after both lams, differs. The 1,312 samples of U+0674 with two marks still differ.
+- `sign_marks.py`: 11,400 texts with one digit still differ in each upright face. The step's shaper
+  gives each character its own cluster, and `skips_marks` looked for the mark's glyph in the sign's
+  cluster, so no rule skipped marks. Its test face put the mark in the sign's cluster; it now
+  gives each character its own, as the step's shaper does, and fails without the fix.
+- `OS/2.ulCodePageRange` changed from "differs" to "equal": draft 19 was built before #42 gave the
+  drafts the Office face's code pages. The prediction missed this tool change.
+- The device data differ only in the face digests of their headers, and every other item keeps
+  its result.
+
+## Arimo CF draft 21 and Tinos CF draft 18
+
+### Prediction, each against its Office font beside its draft on main
+
+- Arabic shaping samples that differ (`--list Arab`): at most 2,000 in each font. No sample of
+  lam, lam and heh or heh goal, alone or after alef, feh or U+06A7, differs, wherever its marks
+  stand. The samples of U+0674 with two marks still differ, from 1,000 to 1,500.
+- `sign_marks.py`, in each upright face: no text with one digit differs; with two or with three
+  digits, at most 3,800 differ.
+- `GSUB` and `GPOS` still differ, in fewer samples; `GPOS.kern` stays equal. In Arimo CF,
+  `OS/2.ulCodePageRange` becomes equal, as in draft 20. Every other item keeps its result, and the
+  italic faces change in no item.
+- The device data, measured again, differ from the old only in the face digests of their headers.
+- `outline_check.py` passes on all four faces of each font, and `tools/fonts.py check` rebuilds
+  each font equal from its record.
+- `mark_sheet.py` shows lam, lam and heh with a mark after each lam as one shape, with alef before
+  it and without, and alef with a mark before them as part of that shape.
+
+The prediction fails if a count falls outside its range, if a sample of lam, lam and heh with
+marks differs, or if an item other than the Arabic shaping and Arimo CF's code pages changes its
+result.

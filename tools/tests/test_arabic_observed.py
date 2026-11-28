@@ -4,6 +4,7 @@ import collections
 import itertools
 import multiprocessing
 import tempfile
+import types
 from pathlib import Path
 from typing import Any
 
@@ -616,22 +617,83 @@ def test_keeps_both_glyphs_of_one_shape_that_the_base_splits_in_two(tmp_path: Pa
     assert not arabic_observed.split_shape(mirza, plain_beside_tatweel(mirza), text, 0)
 
 
-def test_combines_the_places_of_marks_where_a_ligatures_variants_agree() -> None:
-    lam_lam_heh, lam_alef = (LAM, LAM, HEH), (LAM, ALEF)
+def test_joins_a_ligature_whatever_marks_stand_between_its_letters_where_its_variants_agree() -> (
+    None
+):
+    lam_lam_heh, alef_lam_lam_heh, lam_alef = (LAM, LAM, HEH), (ALEF, LAM, LAM, HEH), (LAM, ALEF)
     variants: Any = collections.defaultdict(collections.Counter)
-    # Lam, lam and heh take one glyph for one mark after either lam, and for two after the second.
+    # Lam, lam and heh take one glyph for marks after either lam, alef before them another.
     variants[(lam_lam_heh, 1, 1)][20] += 3
-    variants[(lam_lam_heh, 2, 1)][20] += 3
     variants[(lam_lam_heh, 2, 2)][20] += 1
-    # Lam with alef has marks at one place only, so it has nothing to combine.
-    variants[(lam_alef, 1, 1)][21] += 1
-    assert arabic_observed.combined_places(variants) == [
-        (lam_lam_heh, [(1, 1), (2, 1)]),
-        (lam_lam_heh, [(1, 1), (2, 2)]),
-    ]
-    # Another glyph at another place leaves the places apart.
-    variants[(lam_lam_heh, 1, 1)] = collections.Counter({22: 1})
-    assert arabic_observed.combined_places(variants) == []
+    variants[(alef_lam_lam_heh, 2, 1)][21] += 1
+    variants[(alef_lam_lam_heh, 3, 1)][21] += 1
+    # Lam with alef takes a glyph for a mark after lam that it skips otherwise.
+    variants[(lam_alef, 1, 1)][22] += 1
+    seen: Any = types.SimpleNamespace(
+        variants=variants,
+        skipping={lam_alef},
+        ligatures={
+            lam_lam_heh: (10, "liga"),
+            alef_lam_lam_heh: (11, "liga"),
+            lam_alef: (12, "rlig"),
+        },
+        # A mark after alef alone keeps it apart, as lam, lam and heh join first; with a mark after
+        # a lam too, the four letters take their variant.
+        apart_places={(alef_lam_lam_heh, 1)},
+        apart_glyphs={(alef_lam_lam_heh, 1): {21}},
+    )
+    assert arabic_observed.marks_anywhere(seen) == {lam_lam_heh: 20, alef_lam_lam_heh: 21}
+    # Letters apart there also with a mark after a lam, or with no ligature after alef to explain
+    # them, keep the four letters out.
+    seen.apart_glyphs = {(alef_lam_lam_heh, 1): {21, None}}
+    assert arabic_observed.marks_anywhere(seen) == {lam_lam_heh: 20}
+    seen.apart_glyphs = {(alef_lam_lam_heh, 1): {21}}
+    del seen.ligatures[lam_lam_heh]
+    seen.ligatures[lam_lam_heh] = ((10, 13), "liga")
+    assert arabic_observed.marks_anywhere(seen) == {}
+    # Another glyph at another place leaves a ligature out.
+    seen.ligatures[lam_lam_heh] = (10, "liga")
+    variants[(lam_lam_heh, 2, 1)][23] += 5
+    assert arabic_observed.marks_anywhere(seen) == {alef_lam_lam_heh: 21}
+
+
+def test_sees_marks_where_a_ligatures_letters_stay_apart_with_marks_at_another_place() -> None:
+    word, mark, other, joined = [ALEF, LAM, LAM, HEH], 0x0610, 0x064E, 30
+
+    def shape(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
+        """A face that joins alef, lam, lam and heh as one glyph when a mark follows the first lam,
+        and places each mark 7 units up; other letters are their code points, in the visual
+        order."""
+        letters = [code for code in text if code not in (mark, other)]
+        after_lam = text[text.index(LAM) + 1 :][:1] if LAM in text else []
+        inside = after_lam in ([mark], [other])
+        glyphs: list[tuple[int, ...]] = []
+        for at, code in enumerate(text):
+            if code in (mark, other):
+                glyphs.append((code, at, 0, 0, 7))
+            elif not (letters == word and inside):
+                glyphs.append((code, at, 1000, 0, 0))
+            elif at == 0:
+                glyphs.append((joined, 0, 3000, 0, 0))
+        return glyphs[::-1]
+
+    found = arabic_observed.look_apart(shape, [], word, [], 1, [mark], (2, [other]))
+    assert found is not None
+    text, start, end, first, stop, glyph, placed = found
+    assert (text, start, end, first, stop, glyph) == (
+        [ALEF, mark, LAM, other, LAM, HEH],
+        0,
+        6,
+        1,
+        2,
+        joined,
+    )
+    assert placed == [(mark, 1, 0, 0, 7)]
+    # The marks after the second lam come after those of the other place in the text.
+    found = arabic_observed.look_apart(shape, [], word, [], 3, [mark], (2, [other]))
+    assert found is not None and found[:5] == ([ALEF, LAM, other, LAM, mark, HEH], 0, 6, 4, 5)
+    # Without a mark after the first lam, the letters stay apart.
+    assert arabic_observed.look_apart(shape, [], word, [], 1, [mark], (3, [other])) is None
 
 
 def test_sees_whether_a_number_signs_digits_take_their_forms_with_a_mark_after_the_sign() -> None:
@@ -640,17 +702,14 @@ def test_sees_whether_a_number_signs_digits_take_their_forms_with_a_mark_after_t
 
     def shaper(skipping: set[int]) -> Any:
         """A face that draws each digit after the sign small (its glyph 1 or 2), and each other
-        character as its code point, in the visual order; a mark of `skipping` between the sign and
-        the digit joins the sign's cluster and leaves the digit small."""
+        character as its code point, one cluster for each, in the visual order, as the step's
+        shaper gives them; a mark of `skipping` between the sign and the digit leaves the digit
+        small."""
 
         def shape(text: list[int]) -> list[tuple[int, ...]]:
-            glyphs, cluster = [], 0
+            glyphs: list[tuple[int, ...]] = []
             for at, code in enumerate(text):
                 before = [c for c in text[:at] if c not in skipping]
-                if code in skipping and before[-1:] == [sign]:
-                    glyphs.append((code, cluster, 0, 0, 0))
-                    continue
-                cluster = at
                 drawn = small[code] if code in small and before[-1:] in ([sign], [code]) else code
                 glyphs.append((drawn, at, 0, 0, 0))
             return glyphs[::-1]
