@@ -22,8 +22,9 @@ Cambria-Bold, ...) and only reads. For each face:
   cap height, the strikeout, the subscript and superscript sizes and offsets, PANOSE, the first
   code page range, the underline and `macStyle`;
 - with --share, each character that the Office font maps to the glyph of another character (such
-  as the no-break space and the space) maps to the face's glyph of the lowest of them, so that it
-  takes the same kerning pairs;
+  as the no-break space and the space, or the hyphens U+2010 and U+2011 and the hyphen-minus) maps
+  to the face's glyph of the lowest of them that the face maps, also when the face lacks it, so
+  that it takes the same outline and kerning pairs;
 - the kerning becomes the Office font's `kern` table pairs whose two characters the face maps, as
   a `kern` table, and the `GPOS` (the base's goes) either the `kern` feature of those pairs
   (Arimo, Tinos) or, for a base whose Office font kerns most pairs only in `GPOS` (Carlito), the
@@ -302,21 +303,26 @@ def set_face_values(font: TTFont, office: TTFont) -> None:
 
 def share(font: TTFont, office: TTFont) -> int:
     """Each character that the Office font maps to the glyph of another character mapped to this
-    face's glyph of the lowest such character; returns the characters moved."""
+    face's glyph of the lowest such character that the face maps, also when the face lacks it;
+    returns the characters moved."""
     cmap, office_cmap = best_cmap(font), best_cmap(office)
     first: dict[str, int] = {}
     for code in sorted(office_cmap):
-        first.setdefault(office_cmap[code], code)
+        if code in cmap:
+            first.setdefault(office_cmap[code], code)
     moved = {}
     for code, name in office_cmap.items():
-        lowest = first[name]
-        if lowest != code and lowest in cmap and code in cmap and cmap[code] != cmap[lowest]:
+        lowest = first.get(name, code)
+        if lowest != code and cmap.get(code) != cmap[lowest]:
             moved[code] = cmap[lowest]
-    for subtable in table(font, "cmap").tables:
-        if subtable.isUnicode():
-            subtable.cmap.update(
-                {code: name for code, name in moved.items() if code in subtable.cmap}
-            )
+    unicode = [subtable for subtable in table(font, "cmap").tables if subtable.isUnicode()]
+    wide = {id(subtable) for subtable in unicode if subtable.format in (12, 13)}
+    if not wide:
+        moved = {code: name for code, name in moved.items() if code <= 0xFFFF}
+    for subtable in unicode:
+        subtable.cmap.update(
+            {code: name for code, name in moved.items() if id(subtable) in wide or code <= 0xFFFF}
+        )
     return len(moved)
 
 

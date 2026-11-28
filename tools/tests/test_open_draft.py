@@ -170,6 +170,28 @@ def test_takes_the_office_gpos_pair_lookups_for_carlito(tmp_path: Path, capsys: 
     assert font["OS/2"].sCapHeight == 1400
 
 
+def test_shares_the_glyph_of_the_office_font_also_for_a_character_that_the_face_lacks(
+    tmp_path: Path,
+) -> None:
+    built(
+        tmp_path / "face.ttf", {"hyphen": (600, 0x2D), "nbsp": (500, 0xA0), "A": (1200, 0x41)}, "F"
+    )
+    built(tmp_path / "office.ttf", {"hyphen": (680, 0x2D), "A": (1300, 0x41)}, "O")
+    office: Any = TTFont(tmp_path / "office.ttf")
+    for subtable in office["cmap"].tables:
+        subtable.cmap.update({0xA0: "A", 0x2010: "hyphen", 0x2011: "hyphen", 0x1D400: "A"})
+    font: Any = TTFont(tmp_path / "face.ttf")
+    assert open_draft.share(font, office) == 3
+    cmap = font.getBestCmap()
+    assert [cmap[code] for code in (0x2D, 0x2010, 0x2011, 0xA0)] == [
+        "hyphen",
+        "hyphen",
+        "hyphen",
+        "A",
+    ]
+    assert 0x1D400 not in cmap
+
+
 def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:
     features = "languagesystem DFLT dflt;\nfeature kern { pos g6 g6 -5; } kern;\n"
     base, office = faces(tmp_path, "Carlito", CALIBRI, features)
