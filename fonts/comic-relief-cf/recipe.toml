@@ -2,8 +2,8 @@
 # tools/fonts.py build` makes it from. The build reads the Office faces from the Office font folder
 # and records them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it
 # holds the device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws
-# the Latin, Greek and Cyrillic from Comic Relief and the signs that Comic Relief lacks from Noto
-# Sans at Comic Sans MS's places (README.md).
+# the Latin, Greek and Cyrillic from Comic Relief, the signs that Comic Relief lacks from Noto Sans
+# and Arimo, and the Armenian from Noto Sans Armenian, at Comic Sans MS's places (README.md).
 
 font = "Comic Relief CF"
 office = "Comic Sans MS"
@@ -33,10 +33,47 @@ styles = { Regular = "ComicRelief-Regular.ttf", Bold = "ComicRelief-Bold.ttf" }
 slant = 9.0
 slanted = { Italic = "Regular", BoldItalic = "Bold" }
 
-# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
-# character, scaled on both axes by its one factor for the style, the median of Comic Sans MS's ink
-# height over the font's over the characters that it gives (`tools/borrowed_scale.py`). Its own
-# italic faces give the italic styles.
+# Comic Sans MS keeps its box-drawing characters upright in its italic faces, so that their lines
+# join from row to row: the Italic takes them from Comic Relief's Regular and the Bold Italic from
+# its Bold, unslanted, at the base's own size, in place of the slanted glyphs of step 0.
+[[borrowed]]
+name = "Comic Relief Regular"
+release = "loudifier/Comic-Relief v1.300"
+folder = "bases/comic-relief-1.300"
+license = "bases/comic-relief-1.300/OFL.txt"
+pattern = "ComicRelief-Regular.ttf"
+files = { "ComicRelief-Regular.ttf" = "be384e0328ee9623a4d39676314d7b99df81cd7320932e6adcfc4f821f13e98e" }
+factors = { Regular = "none", Bold = "none", Italic = 1.0, BoldItalic = "none" }
+characters = ["U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518"]
+replaces = ["U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518"]
+
+[[borrowed]]
+name = "Comic Relief Bold"
+release = "loudifier/Comic-Relief v1.300"
+folder = "bases/comic-relief-1.300"
+license = "bases/comic-relief-1.300/OFL.txt"
+pattern = "ComicRelief-Bold.ttf"
+files = { "ComicRelief-Bold.ttf" = "6d2160d7eb68523cc26afe77d295a1b8cc104112cdf931fb0eb5cbac4cea3ed9" }
+factors = { Regular = "none", Bold = "none", Italic = "none", BoldItalic = 1.0 }
+characters = ["U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518"]
+replaces = ["U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518"]
+
+# The currency signs U+20B8 to U+20BE, at Arimo's own factors, which `borrowed_scale.py --fit`
+# measures over these signs: at Noto Sans's factors their tops sat about 100 units low.
+[[borrowed]]
+name = "Arimo"
+release = "googlefonts/arimo 22e482e2ce"
+folder = "bases/arimo-22e482e2ce"
+license = "bases/arimo-22e482e2ce/OFL.txt"
+pattern = "Arimo-{}.ttf"
+files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
+factors = { Regular = 1.1, Bold = 1.06, Italic = 1.1, BoldItalic = 1.005 }
+characters = ["U+20B8", "U+20B9", "U+20BA", "U+20BB", "U+20BC", "U+20BD", "U+20BE"]
+
+# The other signs that the base lacks: each glyph comes from Noto Sans, scaled on both axes by its
+# one factor for the style, the median of Comic Sans MS's ink height over Noto Sans's over the
+# characters that it gives (`tools/borrowed_scale.py`). Its own italic faces give the italic
+# styles.
 [[borrowed]]
 name = "Noto Sans"
 release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
@@ -44,7 +81,20 @@ folder = "bases/noto-sans-2.015"
 license = "bases/noto-sans-2.015/OFL.txt"
 pattern = "NotoSans-{}.ttf"
 files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
-factors = { Regular = 0.984, Bold = 0.984, Italic = 0.993, BoldItalic = 0.989 }
+factors = { Regular = 0.963, Bold = 0.98, Italic = 0.969, BoldItalic = 0.984 }
+
+# The Armenian, after Noto Sans, which keeps U+2010: the italic styles take Noto Sans Armenian's
+# upright faces slanted by the base's one slant, at the factors of the ink widths, which
+# `borrowed_scale.py --fit` measures over the Armenian.
+[[borrowed]]
+name = "Noto Sans Armenian"
+release = "notofonts/armenian NotoSansArmenian-v2.008"
+folder = "bases/noto-sans-armenian-2.008"
+license = "bases/noto-sans-armenian-2.008/OFL.txt"
+files = { "NotoSansArmenian-Regular.ttf" = "73bde9f3c63aa5ed39236e8a2837224605210a98b54d65724676c0119fcaa24c", "NotoSansArmenian-Bold.ttf" = "1dd206046cd3f41efddec93359a8d6590e5e2d5fcb036b9025725b560cefe6c6" }
+styles = { Regular = "NotoSansArmenian-Regular.ttf", Bold = "NotoSansArmenian-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 1.046, Bold = 1.01, Italic = 1.031, BoldItalic = 0.997 }
 
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
