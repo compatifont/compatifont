@@ -17,14 +17,22 @@ With `--replace NAME U+XXXX,...`, the font NAME also draws the listed characters
 has glyphs of its own, such as Caladea Math CF's math signs from STIX Two Math: each such glyph
 takes that font's outline at its factor, centered across on the Office glyph's ink. With `--only
 NAME U+XXXX,...`, the font NAME draws the listed characters only, such as the digits of Noto
-Sans NKo without its Arabic signs; the next font draws the others.
+Sans NKo without its Arabic signs; the next font draws the others. With `--center NAME
+U+XXXX,...`, the glyph that the font NAME gives each listed character is centered on the Office
+glyph's ink across and also up or down, by one move of its own outline (Caladea Math CF's math
+signs, whose middles then sit where Cambria Math's do, on its math axis for most).
+
+A font with `CFF ` outlines gives each cubic curve as quadratic curves within one unit of the face
+(fontTools' `cu2qu`, the outer contours turned clockwise), as step 0 does for a base.
 
 Writes the face to OUT under its file name and FACE.borrowed.tsv beside it, one line per glyph:
 the glyph's name, its character, the font's name, the font's glyph, the factor and the move
-across, which `outline_check.py --borrowed` checks. Prints per font the count of glyphs.
+across, and for a centered glyph the move up, which `outline_check.py --borrowed` checks. Prints
+per font the count of glyphs.
 
 `uv run -q --with fonttools python3 -I -B borrowed_glyphs.py OUT OFFICE FACE --font Lato
 FOLDER/Lato-{}.ttf 0.926,0.927,0.927,0.929 --font ... [--replace NAME U+XXXX,...] [--only NAME
+U+XXXX,...] [--center NAME
 U+XXXX,...]`
 """
 
@@ -37,12 +45,18 @@ from dataclasses import dataclass
 from typing import Any
 
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
+
+
+# The largest distance in units of the face between a borrowed cubic curve and the quadratic
+# curves that draw it, as in step 0 (`base_faces.py`).
+CURVE_ERROR = 1.0
 
 
 @dataclass(frozen=True)
@@ -54,6 +68,7 @@ class Borrowed:
     factor: float
     replaces: frozenset[int] = frozenset()
     only: frozenset[int] | None = None
+    centered: frozenset[int] = frozenset()
 
     def draws(self, code: int) -> bool:
         """Whether the font draws `code`: it has ink, and the font's `only` lists it."""
@@ -73,12 +88,14 @@ def style_of(path: str) -> str:
 
 def scaled(font: TTFont, name: str, scale: float) -> Any:  # noqa: ANN401 - a fontTools glyph
     """The glyph `name` of `font`, components decomposed, scaled by `scale` on both axes about
-    its origin, each point rounded to a whole unit."""
+    its origin, each point rounded to a whole unit; from a font with `CFF ` outlines, each cubic
+    curve as quadratic curves within one unit after the scaling."""
     glyph_set = font.getGlyphSet()
     recording = DecomposingRecordingPen(glyph_set)
     glyph_set[name].draw(recording)
     pen = TTGlyphPen(None)
-    recording.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+    target: Any = Cu2QuPen(pen, CURVE_ERROR, reverse_direction=True) if "CFF " in font else pen
+    recording.replay(TransformPen(target, (scale, 0, 0, scale, 0, 0)))
     glyph: Any = pen.glyph()
     if glyph.numberOfContours > 0:
         glyph.coordinates.toInt()
@@ -123,11 +140,25 @@ def placed(glyph: Any, office: TTFont, code: int, centered: bool) -> tuple[int, 
     side = office["hmtx"].metrics[other][1]
     if not centered:
         return side - glyph.xMin, side
-    pen = BoundsPen(office.getGlyphSet())
-    office.getGlyphSet()[other].draw(pen)
-    left, _, right, _ = pen.bounds or (side, 0, side, 0)
+    left, _, right, _ = office_ink(office, code) or (side, 0, side, 0)
     move = round((left + right) / 2 - (glyph.xMin + glyph.xMax) / 2)
     return move, glyph.xMin + move
+
+
+def risen(glyph: Any, office: TTFont, code: int) -> int:  # noqa: ANN401 - a fontTools glyph
+    """The move up of `glyph` that puts the middle of its ink on the middle of the Office glyph's
+    ink, 0 without ink."""
+    box = office_ink(office, code)
+    if box is None or glyph.numberOfContours <= 0:
+        return 0
+    return round((box[1] + box[3]) / 2 - (glyph.yMin + glyph.yMax) / 2)
+
+
+def office_ink(office: TTFont, code: int) -> tuple[float, float, float, float] | None:
+    """The ink box of the Office glyph of `code`, or None without ink."""
+    pen = BoundsPen(office.getGlyphSet())
+    office.getGlyphSet()[(office.getBestCmap() or {})[code]].draw(pen)
+    return pen.bounds
 
 
 def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]:
@@ -144,12 +175,15 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
         their = (source.font.getBestCmap() or {})[code]
         glyph = scaled(source.font, their, source.factor * em / units_per_em(source.font))
         glyph.recalcBounds(glyf)
-        move, side = placed(glyph, office, code, code in source.replaces)
-        glyph.coordinates.translate((move, 0))
+        centered = code in source.centered
+        move, side = placed(glyph, office, code, centered or code in source.replaces)
+        rise = risen(glyph, office, code) if centered else 0
+        glyph.coordinates.translate((move, rise))
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         hmtx.metrics[name] = (hmtx.metrics[name][0], side)
-        lines.append(f"{name}\t{code:04X}\t{source.name}\t{their}\t{source.factor}\t{move}")
+        line = f"{name}\t{code:04X}\t{source.name}\t{their}\t{source.factor}\t{move}"
+        lines.append(f"{line}\t{rise}" if centered else line)
     return lines
 
 
@@ -176,9 +210,10 @@ def fonts_of(
     style: str,
     replaces: Mapping[str, frozenset[int]] = {},
     only: Mapping[str, frozenset[int]] = {},
+    centered: Mapping[str, frozenset[int]] = {},
 ) -> list[Borrowed]:
     """The borrowed fonts of the `--font` options for `style`, each with the characters that
-    `replaces` gives it and the only characters that `only` lets it draw."""
+    `replaces` and `centered` give it and the only characters that `only` lets it draw."""
     found = []
     for name, pattern, factors in options:
         values = factors.split(",")
@@ -189,8 +224,10 @@ def fonts_of(
             raise SystemExit(f"{name}: no factor for {style}")
         if value != "none":
             font = TTFont(pattern.format(style))
-            drawn = replaces.get(name, frozenset())
-            found.append(Borrowed(name, font, float(value), drawn, only.get(name)))
+            drawn, empty = replaces.get(name, frozenset()), frozenset()
+            found.append(
+                Borrowed(name, font, float(value), drawn, only.get(name), centered.get(name, empty))
+            )
     return found
 
 
@@ -202,17 +239,17 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "PATTERN", "FACTORS")
     )
-    parser.add_argument(
-        "--replace", nargs=2, action="append", default=[], metavar=("NAME", "CODES")
-    )
-    parser.add_argument("--only", nargs=2, action="append", default=[], metavar=("NAME", "CODES"))
+    for flag in ("--replace", "--only", "--center"):
+        parser.add_argument(flag, nargs=2, action="append", default=[], metavar=("NAME", "CODES"))
     arguments = parser.parse_args(argv)
     face, office = TTFont(arguments.face), TTFont(arguments.office)
-    replaces, only = listed(arguments.replace), listed(arguments.only)
+    replaces, only, centered = (
+        listed(pairs) for pairs in (arguments.replace, arguments.only, arguments.center)
+    )
     named = {name for name, _, _ in arguments.font}
     if set(only) - named:
         raise SystemExit(f"--only {', '.join(sorted(set(only) - named))}: no such --font")
-    fonts = fonts_of(arguments.font, style_of(arguments.face), replaces, only)
+    fonts = fonts_of(arguments.font, style_of(arguments.face), replaces, only, centered)
     lines = borrow(face, office, fonts)
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))

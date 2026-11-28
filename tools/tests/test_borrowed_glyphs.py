@@ -2,7 +2,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from faces import face
+from faces import cff_face, face
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 import borrowed_glyphs
@@ -194,3 +195,50 @@ def test_replaces_the_listed_characters_with_the_named_font_centered_on_the_offi
     letter = font["glyf"]["u0041"]
     assert (letter.xMin, letter.xMax, letter.yMin, letter.yMax) == (245, 654, 0, 1024)
     assert font["hmtx"]["u0041"] == (1024, 245)
+
+
+def test_centers_the_listed_characters_up_or_down_on_the_office_ink(
+    tmp_path: Path, capsys: Any
+) -> None:
+    draft, office, folder = fonts(tmp_path)
+    face(tmp_path / "Signs-Bold.ttf", 1000, {0x41: (100, 300, 0, 500), 0x400: (0, 400, 0, 700)})
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft,
+            "--font",
+            "Signs",
+            f"{folder}/Signs-{{}}.ttf",
+            "1,1,1,1",
+            "--replace",
+            "Signs",
+            "U+0041,U+0400",
+            "--center",
+            "Signs",
+            "U+0041",
+        ]
+    )
+    capsys.readouterr()
+    listed = (tmp_path / "out" / "Draft-Bold.ttf.borrowed.tsv").read_text().splitlines()
+    # A's ink at 2.048 from 0 to 1024 up, its middle 512, moved up 188 to the middle of the Office
+    # ink from 0 to 1400, 700; U+0400, not listed for --center, stays at its height.
+    assert listed[0] == "u0041\t0041\tSigns\tu0041\t1.0\t40\t188"
+    assert listed[-1] == "u0400\t0400\tSigns\tu0400\t1.0\t40"
+    font: Any = TTFont(tmp_path / "out" / "Draft-Bold.ttf")
+    letter = font["glyf"]["u0041"]
+    assert (letter.xMin, letter.xMax, letter.yMin, letter.yMax) == (245, 654, 188, 1212)
+
+
+def test_draws_a_cff_fonts_curves_as_quadratic_curves(tmp_path: Path) -> None:
+    font = TTFont(cff_face(tmp_path / "Curves-Regular.otf"))
+    glyph: Any = borrowed_glyphs.scaled(font, "A", 2.048)
+    pen = BoundsPen(None)
+    glyph.draw(pen, None)
+    assert pen.bounds is not None
+    left, bottom, right, top = pen.bounds
+    # The box from 10 to 410 across and up to 500, with a curve that peaks at 537.5, times 2.048;
+    # the quadratic curves within one unit of the cubic one.
+    assert (left, bottom, right) == (20, 0, 840)
+    assert abs(top - 537.5 * 2.048) <= 1
+    assert any(not flag & 1 for flag in glyph.flags)

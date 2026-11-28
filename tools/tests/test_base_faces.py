@@ -2,39 +2,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from faces import face
-from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.t2CharStringPen import T2CharStringPen
+from faces import cff_face, face
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 import base_faces
-
-
-def cff_face(path: Path) -> str:
-    """A CFF face of 1000 units per em: an A whose side bearing, 2, is off its left edge, 10."""
-    builder = FontBuilder(1000, isTTF=False)
-    builder.setupGlyphOrder([".notdef", "A"])
-    builder.setupCharacterMap({0x41: "A"})
-    strings = {}
-    for name, box in ((".notdef", None), ("A", (10, 0, 410, 500))):
-        pen = T2CharStringPen(500, None)
-        if box:
-            x0, y0, x1, y1 = box
-            pen.moveTo((x0, y0))
-            pen.lineTo((x0, y1))
-            pen.curveTo((x0 + 100, y1 + 50), (x1 - 100, y1 + 50), (x1, y1))
-            pen.lineTo((x1, y0))
-            pen.closePath()
-        strings[name] = pen.getCharString()
-    builder.setupCFF("Base-Regular", {"FullName": "Base Regular"}, strings, {})
-    builder.setupHorizontalMetrics({".notdef": (500, 0), "A": (500, 2)})
-    builder.setupHorizontalHeader(ascent=800, descent=-200)
-    builder.setupNameTable({"familyName": "Base", "styleName": "Regular"})
-    builder.setupOS2()
-    builder.setupPost()
-    builder.save(str(path))
-    return str(path)
 
 
 def test_writes_a_cff_face_as_a_truetype_face_of_2048_units_per_em(tmp_path: Path) -> None:

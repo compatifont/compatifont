@@ -29,7 +29,9 @@ the recipes build at the same time:
    (the file of each upright style) and `slanted` (each italic style's upright style), which lacks
    the italic styles of the Office font, gets its faces from `base_faces.py` first, the italic ones
    as the upright faces slanted by the font's one slant: its base's `slant`, or for a font whose
-   base has italic faces the recipe's own `slant`;
+   base has italic faces the recipe's own `slant`; an entry's `replaces` characters take its
+   glyphs where the base draws them too, and its `centered` characters are centered on the Office
+   glyph's ink, across and up or down; a font that `[math]` names in `display` gives none here;
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
    base at the Office face's places, raised by one amount per face, one face at a time;
 4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves
@@ -51,8 +53,9 @@ the recipes build at the same time:
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
    has the faces' units per em), after the device steps, so that their measured data stay valid;
    with `[math]` in the recipe, `math_table.py`: the Office face's `MATH` table as dimensions, its
-   variants and parts that the base lacks from the borrowed font that `[math]` names, and its
-   script forms, flattened accents and dotless forms in a `GSUB`, after the device steps too;
+   variants and parts that the base lacks from the borrowed font that `[math]` names (and the
+   display variants of its n-ary `operators` from its `display` fonts), and its script forms,
+   flattened accents and dotless forms in a `GSUB`, after the device steps too;
 7. `own_names.py`: the font's own names, last, so that a change of names runs no other step again.
 
 The device widths of step 4 come from the recipe's folder `device`, which holds for each face the
@@ -606,9 +609,14 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
 
 def borrowed(font: Font, last: str) -> str:
     """Step 2b: the glyphs that the recipe's borrowed fonts give, each of an entry with
-    `characters` only those, and those of the characters that an entry `replaces`."""
+    `characters` only those, those of the characters that an entry `replaces`, and its
+    `centered` characters centered on the Office glyph's ink, across and up or down. The fonts
+    that `[math]` names in `display` give no glyph here."""
     options: list[str] = []
+    shown = font.recipe.get("math", {}).get("display", [])
     for entry in font.recipe["borrowed"]:
+        if entry["name"] in shown:
+            continue
         if "slanted" in entry:
             slanted_borrowed(font, entry)
         factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
@@ -617,6 +625,8 @@ def borrowed(font: Font, last: str) -> str:
             options += ["--replace", entry["name"], ",".join(entry["replaces"])]
         if entry.get("characters"):
             options += ["--only", entry["name"], ",".join(entry["characters"])]
+        if entry.get("centered"):
+            options += ["--center", entry["name"], ",".join(entry["centered"])]
     out = font.folder("2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",
@@ -782,25 +792,27 @@ def added(font: Font, last: str) -> str:
 def math(font: Font, last: str) -> str:
     """Step 6c: the `MATH` table, its glyphs and the forms' `GSUB` from the Office face, with the
     glyphs that the base lacks from the borrowed font that the recipe's `[math]` names, at that
-    font's factor for the style, after the device tables, as the added glyphs."""
-    name = font.recipe["math"]["font"]
-    entry = next(entry for entry in font.recipe["borrowed"] if entry["name"] == name)
-    pattern = borrowed_pattern(font, entry)
+    font's factor for the style, after the device tables, as the added glyphs; and the display
+    variants of its n-ary `operators` from its `display` fonts, in their order."""
+    table = font.recipe["math"]
+    entries = {entry["name"]: entry for entry in font.recipe["borrowed"]}
+
+    def option(flag: str, name: str, style: str) -> list[str]:
+        entry = entries[name]
+        pattern = borrowed_pattern(font, entry)
+        return [flag, name, pattern.format(style), str(entry["factors"][style])]
+
+    def arguments(face: str) -> list[str]:
+        style = style_of(face)
+        found = [out, font.office_of[style], face, *option("--font", table["font"], style)]
+        for name in table.get("display", []):
+            found += option("--display", name, style)
+        if table.get("operators"):
+            found += ["--operators", ",".join(table["operators"])]
+        return found
+
     out = font.folder("14c-math")
-    font.build.each_step(
-        "math_table.py",
-        lambda face: (
-            out,
-            font.office_of[style_of(face)],
-            face,
-            "--font",
-            name,
-            pattern.format(style_of(face)),
-            str(entry["factors"][style_of(face)]),
-        ),
-        faces(last),
-        out=out,
-    )
+    font.build.each_step("math_table.py", arguments, faces(last), out=out)
     return out
 
 

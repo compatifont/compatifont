@@ -815,3 +815,63 @@ def test_reads_an_office_face_of_a_collection_and_a_version_per_style(tmp_path: 
     link = build.office_file(str(office / "office.ttf"), str(folder))
     assert os.path.realpath(link) == str(office / "office.ttf")
     assert build.face_spec("office.ttf") == ("office.ttf", -1)
+
+
+def test_takes_display_variants_from_the_display_fonts_and_no_other_glyph(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def entry(name: str, pattern: str, **more: Any) -> dict[str, Any]:
+        factors = {"Regular": 0.9, "Bold": 0.9, "Italic": 0.9, "BoldItalic": 0.9}
+        folder = f"bases/{name.lower()}"
+        return (
+            {"name": name, "release": "1", "folder": folder, "pattern": pattern}
+            | {
+                "files": {},
+                "factors": factors,
+            }
+            | more
+        )
+
+    signs = entry("Signs", "Signs-{}.ttf", centered=["U+002B"])
+    shown = entry("Shown", "Shown.ttc#1")
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    inputs = build.Inputs(
+        {"base": "b", "Signs": "bases/signs", "Shown": "bases/shown"},
+        {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
+    )
+    math = {"font": "Signs", "display": ["Shown"], "operators": ["U+2211", "U+222B"]}
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"),
+        recipe(borrowed=[signs, shown], math=math),
+        inputs,
+        str(tmp_path / "work"),
+        1,
+        None,
+    )
+    Path(tmp_path / "last").mkdir()
+    Path(tmp_path / "last" / "Test-Bold.ttf").write_text("face")
+    build.borrowed(font, str(tmp_path / "last"))
+    assert steps.commands[0][7:] == (
+        "--font",
+        "Signs",
+        "bases/signs/Signs-{}.ttf",
+        "0.9,0.9,0.9,0.9",
+        "--center",
+        "Signs",
+        "U+002B",
+    )
+    build.math(font, str(tmp_path / "last"))
+    assert steps.commands[1][7:] == (
+        "--font",
+        "Signs",
+        "bases/signs/Signs-Bold.ttf",
+        "0.9",
+        "--display",
+        "Shown",
+        "bases/shown/Shown.ttc#1",
+        "0.9",
+        "--operators",
+        "U+2211,U+222B",
+    )
