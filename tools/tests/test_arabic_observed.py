@@ -292,3 +292,109 @@ def test_a_required_ligature_stays_one_glyph_when_the_base_is_wider() -> None:
     assert not arabic_observed.kept_apart(beh_meem, "liga", False)
     # A ligature of three letters stays one glyph.
     assert not arabic_observed.kept_apart((0x0644, 0x0644, 0x0647), "liga", True)
+
+
+HEH, DAL, ALEF, REH, WAW, SPACE, PERIOD, EXCLAM = (
+    0x647,
+    0x62F,
+    0x627,
+    0x631,
+    0x648,
+    0x20,
+    0x2E,
+    0x21,
+)
+
+
+def with_alternates(path: Path) -> tuple[Any, dict[str, int]]:
+    """Mirza with the alternates of `alternate_lookup` added to its `calt` under `arab`, saved to
+    `path`: Mirza's initial heh takes one alternate at the start of a run, which a run shows
+    beside a space or a period too, and another after alef, and keeps its glyph after dal; its
+    isolated heh after alef takes a third at the end of a run, also before a space or an
+    exclamation mark, and keeps its glyph before a period. The glyph ids are Mirza's, and the
+    alternates are the nominal glyphs of jeem, hah and khah."""
+    font: Any = TTFont(MIRZA)
+    order, cmap = font.getGlyphOrder(), font.getBestCmap()
+    initial, isolated, alef, dal, final_dal, period = (
+        font.getGlyphID(name)
+        for name in ("uniFEEB", "uni0647", "uni0627", "uni062F", "uniFEAA", "period")
+    )
+    ids = {
+        name: font.getGlyphID(cmap[code])
+        for name, code in (("start", 0x062C), ("after alef", 0x062D), ("end", 0x062E))
+    }
+    contexts = {
+        (initial, ids["start"]): {(None, final_dal)},
+        (initial, ids["after alef"]): {(alef, final_dal)},
+        (isolated, ids["end"]): {(alef, None)},
+    }
+    kept = [(dal, initial, final_dal), (alef, isolated, period), (dal, isolated, period)]
+    table = font["GSUB"].table
+    lookup = arabic_observed.alternate_lookup(
+        {name: index for index, name in enumerate(order)},
+        table.LookupList,
+        contexts,
+        kept,
+        lambda glyph: [order[glyph]],
+        {glyph: order[glyph] for glyph in ids.values()},
+    )
+    table.LookupList.Lookup.append(lookup)
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+    arab = next(r.Script for r in table.ScriptList.ScriptRecord if r.ScriptTag == "arab")
+    calt = next(
+        table.FeatureList.FeatureRecord[index].Feature
+        for index in arab.DefaultLangSys.FeatureIndex
+        if table.FeatureList.FeatureRecord[index].FeatureTag == "calt"
+    )
+    calt.LookupListIndex.append(len(table.LookupList.Lookup) - 1)
+    calt.LookupCount = len(calt.LookupListIndex)
+    font.save(path)
+    return font, ids
+
+
+def test_an_alternate_at_a_runs_edge_applies_where_no_seen_context_keeps_the_glyph(
+    tmp_path: Path,
+) -> None:
+    _, ids = with_alternates(tmp_path / "alternates.ttf")
+    shape = arabic_observed.Shaper(str(tmp_path / "alternates.ttf"))
+    plain = arabic_observed.Shaper(str(MIRZA))
+
+    def glyph(shaper: Any, text: list[int], at: int) -> int:
+        return next(found[0] for found in shaper(text) if found[1] == at)
+
+    expected = {
+        (HEH, DAL): ("start", 0),
+        (SPACE, HEH, DAL): ("start", 1),
+        (PERIOD, HEH, DAL): ("start", 1),
+        (REH, HEH, DAL): ("start", 1),
+        (WAW, HEH, DAL): ("start", 1),
+        (ALEF, HEH, DAL): ("after alef", 1),
+        (DAL, HEH, DAL): (None, 1),
+        (ALEF, HEH): ("end", 1),
+        (ALEF, HEH, SPACE): ("end", 1),
+        (ALEF, HEH, EXCLAM): ("end", 1),
+        (ALEF, HEH, PERIOD): (None, 1),
+        (DAL, HEH, PERIOD): (None, 1),
+        (DAL, HEH): (None, 1),
+    }
+    for text, (alternate, at) in expected.items():
+        mirza = glyph(plain, list(text), at)
+        assert glyph(shape, list(text), at) == (mirza if alternate is None else ids[alternate])
+
+
+def test_sees_alternates_at_a_texts_edges_and_the_contexts_that_keep_a_glyph(
+    tmp_path: Path,
+) -> None:
+    font, ids = with_alternates(tmp_path / "alternates.ttf")
+    shape = arabic_observed.Shaper(str(tmp_path / "alternates.ttf"))
+    initial, isolated, alef, dal, final_dal = (
+        font.getGlyphID(name) for name in ("uniFEEB", "uni0647", "uni0627", "uni062F", "uniFEAA")
+    )
+    found = arabic_observed.look_letters(shape, [HEH, DAL])
+    assert found is not None and found[0] == "kerning"
+    assert ((None, initial, final_dal), ids["start"], 0) in found[1][1]
+    found = arabic_observed.look_letters(shape, [ALEF, HEH])
+    assert found is not None and ((alef, isolated, None), ids["end"], 1) in found[1][1]
+    found = arabic_observed.look_letters(shape, [DAL, HEH, DAL])
+    assert found is not None and (dal, initial, final_dal) in found[1][2]
+    assert not found[1][1]
