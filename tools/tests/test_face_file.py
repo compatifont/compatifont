@@ -1,6 +1,7 @@
 """Tests of tools/build/face_file.py on small faces built with fontTools."""
 
 from pathlib import Path
+from typing import Any
 
 from faces import face
 from fontTools.ttLib import TTCollection, TTFont
@@ -20,7 +21,8 @@ def test_opens_a_file_or_a_face_of_a_collection(tmp_path: Path) -> None:
     collection = TTCollection()
     collection.fonts = [TTFont(first), TTFont(second)]
     collection.save(tmp_path / "pair.ttc")
-    assert face_file.open_face(first)["head"].unitsPerEm == 1000
-    opened = face_file.open_face(f"{tmp_path / 'pair.ttc'}#1", lazy=True)
+    single: Any = face_file.open_face(first)
+    assert single["head"].unitsPerEm == 1000
+    opened: Any = face_file.open_face(f"{tmp_path / 'pair.ttc'}#1", lazy=True)
     assert opened["head"].unitsPerEm == 2048
-    assert set(opened.getBestCmap()) == {0x42}
+    assert set(opened.getBestCmap() or {}) == {0x42}
