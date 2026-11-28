@@ -285,7 +285,8 @@ The prediction held in every count.
   since the samples of the number signs differed only in their glyphs.
 - Curunír CF draft 5: 156,690 samples differ, from 186,946. No sample of lam, lam and heh with
   marks differs, with alef and alef before them too. The rest are marks without a letter (155,434)
-  and U+0674 with or without marks (1,256). Every sample that differs differed on `main` too.
+  U+0674 with or without marks (1,246), and the presentation forms of shadda with another mark
+  (U+FC5E to U+FC62, 10). Every sample that differs differed on `main` too.
   `GSUB` and `GPOS` differ in 30,256 fewer samples each.
 - `sign_marks.py`: Sindar CF, no text with one or two digits differs, and with three digits 5,700
   of 15,200, fewer than the 6,935 whose text without the mark differs already; Curunír CF, none.
