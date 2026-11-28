@@ -3,7 +3,7 @@
 <p align="center"><img src="cover.svg" alt="Caladea CF" width="880"></p>
 
 Caladea CF is an open font that tracks the layout of Cambria. Its outlines are its own, from
-Caladea and Noto Serif, and every value of Cambria that a layout reads, such as each glyph's
+Caladea and the open fonts below, and every value of Cambria that a layout reads, such as each glyph's
 advance, the line values and the kerning, is Cambria's, so that a document set in Cambria breaks
 its lines and pages in the same places with Caladea CF. Its checks in [`checks/`](checks) name the
 versions of Cambria that it matches, and its description lists what it does not map.
@@ -15,10 +15,28 @@ Caladea CF is drawn from:
 - Caladea, designed by Carolina Giovagnoli and Andres Torresi (huertatipografica/Caladea), for the
   Latin;
 - Noto Serif, designed by the Monotype Design Team and made by Monotype Imaging Inc.
-  (notofonts/latin-greek-cyrillic), for the Latin, Cyrillic and Greek that Caladea lacks.
+  (notofonts/latin-greek-cyrillic), for the Latin, Cyrillic and Greek that Caladea lacks;
+- Tinos, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/tinos), for
+  the Coptic, box-drawing lines and shapes;
+- STIX Two Math, of the STIX Fonts Project, designed by Ross Mills, John Hudson and Paul Hanslow
+  of Tiro Typeworks, with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math
+  letters derived from Source Sans, designed by Paul Hunt (stipub/stixfonts), for the math
+  letters, operators, arrows and other signs, and the circled numbers. STIX Fonts and STIX Two are
+  trademarks of the Institute of Electrical and Electronics Engineers, Inc.;
+- Noto Serif Armenian, designed by the Monotype Design Team and made by Monotype Imaging Inc.
+  (notofonts/armenian), for the Armenian;
+- Noto Sans Math, designed by the Monotype Design Team, Delve Withrington and Jeff Kellem, and
+  made by Monotype Imaging Inc. and Delve Fonts LLC (notofonts/math), and Noto Sans Symbols 2,
+  designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/symbols), for
+  the signs that STIX Two Math lacks;
+- Gelasio, designed by Eben Sorkin (SorkinType/Gelasio), and Noto Sans Mono, designed by the
+  Monotype Design Team and made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic), for a
+  currency sign, a block element and a letter that no font above draws.
 
-Noto Serif is drawn at one size for each style, so that its letters stand as tall as Cambria's.
-Caladea CF uses none of its bases' reserved font names; they reserve none.
+Each character takes the glyph of the first of these fonts that draws it. Each is drawn at one
+size for each style, so that its glyphs stand as tall as Cambria's. Noto Serif Armenian and Noto
+Sans Mono have upright faces only; the italics take their glyphs slanted by Cambria's own slant,
+as Cambria slants its Armenian. Caladea CF uses none of its bases' reserved font names.
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
 ## Use

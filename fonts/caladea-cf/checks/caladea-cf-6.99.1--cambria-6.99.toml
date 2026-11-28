@@ -9,7 +9,7 @@ version = "6.99.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CaladeaCF-Regular.ttf"
-sha256 = "45eb9fe521d9c7520cc4087a2423c580d1856536daa37eb3b75222045ddfe22a"
+sha256 = "c74857c67e190ee5cbcb74e8caa63a41bf7c333b2c3afb44b13345e300a0334b"
 
 [matched]
 family_name = "Cambria"
@@ -26,372 +26,22 @@ Regular = "Regular"
 [uncovered]
 
 [[not_covered]]
-characters = "U+03E2-U+03EF"
-reason = "neither Caladea nor Noto Serif maps these characters (Greek and Coptic)"
-
-[[not_covered]]
-characters = "U+0531-U+0556"
-reason = "neither Caladea nor Noto Serif maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0559-U+055F"
-reason = "neither Caladea nor Noto Serif maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0561-U+0587"
-reason = "neither Caladea nor Noto Serif maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0589-U+058A"
-reason = "neither Caladea nor Noto Serif maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+058D-U+058F"
-reason = "neither Caladea nor Noto Serif maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0E3F"
-reason = "neither Caladea nor Noto Serif maps this character (Thai)"
-
-[[not_covered]]
-characters = "U+2061-U+2063"
-reason = "neither Caladea nor Noto Serif draws an outline for these characters (General Punctuation)"
-
-[[not_covered]]
-characters = "U+20D0-U+20DF"
-reason = "neither Caladea nor Noto Serif maps these characters (Combining Diacritical Marks for Symbols)"
-
-[[not_covered]]
-characters = "U+20E1"
-reason = "neither Caladea nor Noto Serif maps this character (Combining Diacritical Marks for Symbols)"
-
-[[not_covered]]
-characters = "U+20E5-U+20E6"
-reason = "neither Caladea nor Noto Serif maps these characters (Combining Diacritical Marks for Symbols)"
-
-[[not_covered]]
-characters = "U+20E8-U+20EA"
-reason = "neither Caladea nor Noto Serif maps these characters (Combining Diacritical Marks for Symbols)"
-
-[[not_covered]]
-characters = "U+2183"
-reason = "neither Caladea nor Noto Serif draws an outline for this character (Number Forms)"
-
-[[not_covered]]
-characters = "U+2196-U+21A7"
-reason = "neither Caladea nor Noto Serif maps these characters (Arrows)"
-
-[[not_covered]]
-characters = "U+21A9-U+21FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Arrows)"
-
-[[not_covered]]
-characters = "U+2200-U+2201"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2203-U+2205"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2207-U+220E"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2210"
-reason = "neither Caladea nor Noto Serif maps this character (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2213-U+2214"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2216-U+2218"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+221B-U+221D"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2220-U+2228"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+222A"
-reason = "neither Caladea nor Noto Serif maps this character (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+222C-U+2247"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2249-U+225F"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2262-U+2263"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2266-U+22FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2300-U+2301"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+2303-U+230F"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+2311-U+231F"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+2322-U+232A"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+2330-U+23CF"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+23DC-U+23E0"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Technical)"
-
-[[not_covered]]
-characters = "U+2460-U+2473"
-reason = "neither Caladea nor Noto Serif maps these characters (Enclosed Alphanumerics)"
-
-[[not_covered]]
-characters = "U+24EA-U+24F4"
-reason = "neither Caladea nor Noto Serif maps these characters (Enclosed Alphanumerics)"
-
-[[not_covered]]
-characters = "U+24FF"
-reason = "neither Caladea nor Noto Serif maps this character (Enclosed Alphanumerics)"
-
-[[not_covered]]
-characters = "U+2500"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2502"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+250C"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2510"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2514"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2518"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+251C"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2524"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+252C"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2534"
-reason = "neither Caladea nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2581"
-reason = "neither Caladea nor Noto Serif maps this character (Block Elements)"
-
-[[not_covered]]
-characters = "U+2588"
-reason = "neither Caladea nor Noto Serif maps this character (Block Elements)"
-
-[[not_covered]]
-characters = "U+2592"
-reason = "neither Caladea nor Noto Serif maps this character (Block Elements)"
-
-[[not_covered]]
-characters = "U+25A0-U+25CB"
-reason = "neither Caladea nor Noto Serif maps these characters (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+25CD-U+25FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+2660-U+2663"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Symbols)"
-
-[[not_covered]]
-characters = "U+2666"
-reason = "neither Caladea nor Noto Serif maps this character (Miscellaneous Symbols)"
-
-[[not_covered]]
-characters = "U+2720"
-reason = "neither Caladea nor Noto Serif maps this character (Dingbats)"
-
-[[not_covered]]
-characters = "U+2776-U+277F"
-reason = "neither Caladea nor Noto Serif maps these characters (Dingbats)"
-
-[[not_covered]]
-characters = "U+27C0-U+27EF"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Mathematical Symbols-A)"
-
-[[not_covered]]
-characters = "U+27F0-U+27FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Supplemental Arrows-A)"
-
-[[not_covered]]
-characters = "U+2900-U+297F"
-reason = "neither Caladea nor Noto Serif maps these characters (Supplemental Arrows-B)"
-
-[[not_covered]]
-characters = "U+2980-U+29FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Mathematical Symbols-B)"
-
-[[not_covered]]
-characters = "U+2A00-U+2AFF"
-reason = "neither Caladea nor Noto Serif maps these characters (Supplemental Mathematical Operators)"
-
-[[not_covered]]
-characters = "U+2B04"
-reason = "neither Caladea nor Noto Serif maps this character (Miscellaneous Symbols and Arrows)"
-
-[[not_covered]]
-characters = "U+2B06-U+2B07"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Symbols and Arrows)"
-
-[[not_covered]]
-characters = "U+2B0C-U+2B0D"
-reason = "neither Caladea nor Noto Serif maps these characters (Miscellaneous Symbols and Arrows)"
-
-[[not_covered]]
-characters = "U+2B1A"
-reason = "neither Caladea nor Noto Serif maps this character (Miscellaneous Symbols and Arrows)"
-
-[[not_covered]]
 characters = "U+3014-U+3017"
-reason = "neither Caladea nor Noto Serif maps these characters (CJK Symbols and Punctuation)"
-
-[[not_covered]]
-characters = "U+FB13-U+FB17"
-reason = "neither Caladea nor Noto Serif maps these characters (Alphabetic Presentation Forms)"
+reason = "no font that Caladea CF draws from maps these characters (CJK Symbols and Punctuation)"
 
 [[not_covered]]
 characters = "U+FE00"
-reason = "neither Caladea nor Noto Serif draws an outline for this character (Variation Selectors)"
-
-[[not_covered]]
-characters = "U+1D400-U+1D454"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D456-U+1D49C"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D49E-U+1D49F"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4A2"
-reason = "neither Caladea nor Noto Serif maps this character (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4A5-U+1D4A6"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4A9-U+1D4AC"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4AE-U+1D4B9"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4BB"
-reason = "neither Caladea nor Noto Serif maps this character (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4BD-U+1D4C0"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4C2-U+1D4C3"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D4C5-U+1D505"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D507-U+1D50A"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D50D-U+1D514"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D516-U+1D51C"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D51E-U+1D539"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D53B-U+1D53E"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D540-U+1D544"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D546"
-reason = "neither Caladea nor Noto Serif maps this character (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D54A-U+1D550"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D552-U+1D6A5"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D6A8-U+1D7CB"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
-
-[[not_covered]]
-characters = "U+1D7CE-U+1D7FF"
-reason = "neither Caladea nor Noto Serif maps these characters (Mathematical Alphanumeric Symbols)"
+reason = "no font that Caladea CF draws from draws an outline for this character (Variation Selectors)"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 2229
+compared = 4644
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
+Armn = "equal"
 Bopo = "equal"
+Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
@@ -400,12 +50,14 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 2229
-differing = 2106
-largest_difference = 375
+compared = 4644
+differing = 4293
+largest_difference = 422
 
 [items."glyf.xMin".scripts]
+Armn = "differs"
 Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -414,12 +66,14 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 2229
-differing = 1717
+compared = 4644
+differing = 3674
 largest_difference = 1048
 
 [items."glyf.yMin".scripts]
+Armn = "differs"
 Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -428,12 +82,14 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 2229
-differing = 2163
-largest_difference = 972
+compared = 4644
+differing = 4530
+largest_difference = 1489
 
 [items."glyf.xMax".scripts]
+Armn = "differs"
 Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -442,12 +98,14 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 2229
-differing = 2174
-largest_difference = 1340
+compared = 4644
+differing = 4560
+largest_difference = 2122
 
 [items."glyf.yMax".scripts]
+Armn = "differs"
 Bopo = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -482,11 +140,12 @@ Zyyy = "equal"
 
 [items."GPOS.kern"]
 result = "differs"
-compared = 639441
+compared = 639506
 differing = 230
 largest_difference = 280
 
 [items."GPOS.kern".scripts]
+Armn = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "differs"
@@ -649,40 +308,36 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 2420
+missing = 5
 compared = 4649
-differing = 2420
+differing = 5
 
 [items.cmap.scripts]
+Armn = "equal"
 Bopo = "equal"
+Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
 
-[items.cmap.scripts.Armn]
-result = "subset"
-missing = 94
-
-[items.cmap.scripts.Copt]
-result = "subset"
-missing = 14
-
 [items.cmap.scripts.Zinh]
 result = "subset"
-missing = 23
+missing = 1
 
 [items.cmap.scripts.Zyyy]
 result = "subset"
-missing = 2289
+missing = 4
 
 [items.GSUB]
 result = "differs"
-compared = 457164
-differing = 268961
+compared = 469078
+differing = 268984
 largest_difference = 645
 
 [items.GSUB.scripts]
+Armn = "equal"
 Bopo = "equal"
+Copt = "equal"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -691,12 +346,14 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 457164
-differing = 302112
+compared = 469078
+differing = 302241
 largest_difference = 1148
 
 [items.GPOS.scripts]
+Armn = "equal"
 Bopo = "equal"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
