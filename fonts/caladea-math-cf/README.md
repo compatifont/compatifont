@@ -28,7 +28,11 @@ Caladea Math CF is drawn from:
   of Tiro Typeworks, with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math
   letters derived from Source Sans, designed by Paul Hunt (stipub/stixfonts), for the math
   letters, operators, arrows and growing signs that Caladea lacks. STIX Fonts and STIX Two are
-  trademarks of the Institute of Electrical and Electronics Engineers, Inc.
+  trademarks of the Institute of Electrical and Electronics Engineers, Inc.;
+- KpMath, Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts (CTAN
+  kpfonts-otf), for the displayed integrals;
+- Asana Math, designed by Apostolos Syropoulos, with prior portions by Young Ryu and Claudio
+  Beccari (CTAN Asana-Math), for the displayed ∑ ∏ ∐ ⋃ ⨉.
 
 Noto Serif, STIX Two Math, KpMath and Asana Math are each drawn at one size, so that their signs stand as tall as
 Cambria Math's. Caladea Math CF uses none of its bases' reserved font names.
