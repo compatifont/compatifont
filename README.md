@@ -108,9 +108,9 @@ with Microsoft Windows and Office:
 | [Gelasio 1.008](https://github.com/SorkinType/Gelasio) | Georgia 5.59 | equal widths | differ in 103 of 1,796 places: Greek, Latin, combining marks, common signs |
 | [Gelasio CF 5.59.1](fonts/gelasio-cf/) | Georgia 5.59 | no claim | equal in all 2,478 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |
-| [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 | no claim | equal in all 4,260 places |
+| [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 | no claim | equal in all 4,344 places |
 | [Intos Display 1.000](https://github.com/muglug/intos) | Aptos Display 2.01 | equal widths | equal in all 2,961 places |
-| [Intos Display CF 2.01.1](fonts/intos-display-cf/) | Aptos Display 2.01 | no claim | equal in all 3,195 places |
+| [Intos Display CF 2.01.1](fonts/intos-display-cf/) | Aptos Display 2.01 | no claim | equal in all 3,258 places |
 | [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
 | [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |

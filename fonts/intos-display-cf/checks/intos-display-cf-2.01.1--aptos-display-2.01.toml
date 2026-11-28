@@ -9,17 +9,17 @@ version = "2.01.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "IntosDisplayCF-Bold.ttf"
-sha256 = "b19b2d1d75d0e3e788231745eebd2949e1722715960e458882e21dce12ea2dfa"
+sha256 = "8d33ad67d974255ddd99073ee0688d00f63a27a4b06e1c649dddbe2095a75af8"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "IntosDisplayCF-Italic.ttf"
-sha256 = "d9ec37e7d36d9406777acb9fcc2b01ac019cc8f5d9fa3f79000660cb88fab92e"
+sha256 = "c003595a747db48a0b85752a611e4550734f4a8e0f1deb93f316427b5bd86ac6"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "IntosDisplayCF-Regular.ttf"
-sha256 = "2b67d39d3ea13f124136dee1d58923b2b9692f8fe9efe3c17f9af05d62890b76"
+sha256 = "598cc0205ff2ea0458089cd370e29542e3c1c454b0104d5873559a5d5c7c9d89"
 
 [matched]
 family_name = "Aptos Display"
@@ -47,100 +47,102 @@ Regular = "Regular"
 
 [uncovered]
 
-[[not_covered]]
-characters = "U+03E2-U+03EF"
-reason = "no base of this font draws these Coptic letters"
-
-[[not_covered]]
-characters = "U+058F"
-reason = "no base of this font draws this currency sign"
-
-[[not_covered]]
-characters = "U+09F2-U+09F3"
-reason = "no base of this font draws these currency signs"
-
-[[not_covered]]
-characters = "U+0AF1"
-reason = "no base of this font draws this currency sign"
-
-[[not_covered]]
-characters = "U+0BF9"
-reason = "no base of this font draws this currency sign"
-
-[[not_covered]]
-characters = "U+17DB"
-reason = "no base of this font draws this currency sign"
-
-[[not_covered]]
-characters = "U+2502"
-reason = "no base of this font draws this box-drawing line"
-
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 3195
+compared = 3258
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
 Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
+Gujr = "equal"
+Khmr = "equal"
 Latn = "equal"
+Taml = "equal"
 Zinh = "equal"
 Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 3195
-differing = 2163
-largest_difference = 337
+compared = 3258
+differing = 2221
+largest_difference = 369
 
 [items."glyf.xMin".scripts]
 Arab = "equal"
+Armn = "differs"
+Beng = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "differs"
+Khmr = "differs"
 Latn = "differs"
+Taml = "differs"
 Zinh = "differs"
 Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 3195
-differing = 1769
+compared = 3258
+differing = 1818
 largest_difference = 1172
 
 [items."glyf.yMin".scripts]
 Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "differs"
+Khmr = "differs"
 Latn = "differs"
+Taml = "differs"
 Zinh = "differs"
 Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 3195
-differing = 2444
+compared = 3258
+differing = 2505
 largest_difference = 763
 
 [items."glyf.xMax".scripts]
 Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "differs"
+Khmr = "differs"
 Latn = "differs"
+Taml = "differs"
 Zinh = "differs"
 Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 3195
-differing = 2046
+compared = 3258
+differing = 2106
 largest_difference = 1172
 
 [items."glyf.yMax".scripts]
 Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Copt = "differs"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "differs"
+Khmr = "differs"
 Latn = "differs"
+Taml = "differs"
 Zinh = "differs"
 Zyyy = "differs"
 
@@ -172,11 +174,12 @@ Zyyy = "equal"
 
 [items."GPOS.kern"]
 result = "differs"
-compared = 1229751
+compared = 1231042
 differing = 8
 largest_difference = 123
 
 [items."GPOS.kern".scripts]
+Copt = "equal"
 Cyrl = "differs"
 Grek = "equal"
 Latn = "differs"
@@ -338,71 +341,61 @@ compared = 3
 differing = 0
 
 [items.cmap]
-result = "subset"
-missing = 63
+result = "equal"
 compared = 3258
-differing = 63
+differing = 0
 
 [items.cmap.scripts]
 Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
+Gujr = "equal"
+Khmr = "equal"
 Latn = "equal"
+Taml = "equal"
 Zinh = "equal"
-
-[items.cmap.scripts.Armn]
-result = "subset"
-missing = 3
-
-[items.cmap.scripts.Beng]
-result = "subset"
-missing = 6
-
-[items.cmap.scripts.Copt]
-result = "subset"
-missing = 42
-
-[items.cmap.scripts.Gujr]
-result = "subset"
-missing = 3
-
-[items.cmap.scripts.Khmr]
-result = "subset"
-missing = 3
-
-[items.cmap.scripts.Taml]
-result = "subset"
-missing = 3
-
-[items.cmap.scripts.Zyyy]
-result = "subset"
-missing = 3
+Zyyy = "equal"
 
 [items.GSUB]
 result = "differs"
-compared = 1548141
+compared = 1550211
 differing = 53551
 largest_difference = 75
 
 [items.GSUB.scripts]
 Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Copt = "equal"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "equal"
+Khmr = "equal"
 Latn = "differs"
+Taml = "equal"
 Zinh = "equal"
 Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 1548141
+compared = 1550211
 differing = 54285
 largest_difference = 900
 
 [items.GPOS.scripts]
 Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Copt = "equal"
 Cyrl = "differs"
 Grek = "differs"
+Gujr = "equal"
+Khmr = "equal"
 Latn = "differs"
+Taml = "equal"
 Zinh = "equal"
 Zyyy = "equal"
 

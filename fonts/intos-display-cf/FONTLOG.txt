@@ -7,22 +7,26 @@ from.
 Basic font information
 ----------------------
 
-Intos Display CF is an open font that tracks the layout of Aptos Display: each glyph's advance,
-the line values and the kerning that a layout reads are Aptos Display's, and the outlines are its
-own. Its glyphs come from Intos Display, which its makers drew from Inter for Aptos Display's
-metrics, with its own kerning and mark places. The characters of Aptos Display that Intos Display
-lacks come from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math and Mirza, each
-drawn at one size for each style. Each glyph keeps its base's outline and moves only sideways.
-The characters of Aptos Display that no base draws yet stay unmapped, so that a program draws them
-with another font, and its description lists them with the reasons. Like Aptos Display, it has a
-Regular, a Bold and an Italic face and no Bold Italic. It is licensed under the SIL Open Font
-License 1.1 (OFL.txt).
+Intos Display CF is an open font that tracks the layout of Aptos Display: each glyph's advance, the
+line values and the kerning that a layout reads are Aptos Display's, and the outlines are its own.
+Its glyphs come from Intos Display, which its makers drew from Inter for Aptos Display's metrics,
+with its own kerning and mark places. The characters of Aptos Display that Intos Display lacks come
+from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math, Mirza, Arimo and five Noto
+Sans fonts of other scripts, each drawn at one size for each style. Each glyph keeps its base's
+outline and moves only sideways. The characters of Aptos Display that no base draws yet stay
+unmapped, so that a program draws them with another font, and its description lists them with the
+reasons. Like Aptos Display, it has a Regular, a Bold and an Italic face and no Bold Italic. It is
+licensed under the SIL Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
 
 2026-11-28 The first draft: Intos Display at Aptos Display's values, and the characters that it
            lacks from the Noto fonts and Mirza.
+2026-11-28 The Coptic letters of the Greek block and a box-drawing line from Arimo, and six
+           currency signs from Noto Sans Armenian, Bengali, Gujarati, Tamil and Khmer, whose
+           glyphs the italics take slanted by Aptos Display's own slant. Every character of
+           Aptos Display is mapped.
 
 Acknowledgements
 ----------------
@@ -55,3 +59,12 @@ D: Mirza, Latin design
 
 N: Lasse Fister
 D: Mirza, engineering
+
+N: Steve Matteson
+D: Arimo, the Coptic letters and a box-drawing line (googlefonts/arimo), made by Monotype
+D: Imaging Inc.
+
+N: Monotype Design Team
+D: Noto Sans Armenian, Noto Sans Bengali, Noto Sans Gujarati, Noto Sans Tamil and Noto Sans
+D: Khmer (notofonts/armenian, notofonts/bengali, notofonts/gujarati, notofonts/tamil and
+D: notofonts/khmer), six currency signs, made by Monotype Imaging Inc.

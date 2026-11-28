@@ -112,12 +112,12 @@ of draft 1 in the recipe's order:
 | Noto Sans Tamil | the rupee sign U+0BF9 | 0.888 to 0.897, over 60 |
 | Noto Sans Khmer | the riel sign U+17DB | 0.916 to 0.954, over 24 |
 
-`tools/borrowed_scale.py` measures each factor; the Noto Sans fonts give one or two characters,
-so their factors are medians over every character that Aptos Display and the font both map
+`tools/borrowed_scale.py` measures each factor; the Noto Sans fonts give one or two characters, so
+their factors are medians over every character that Aptos Display and the font both map
 (`--shared`). The five Noto Sans fonts have upright faces only, so the italics take their glyphs
 slanted by the recipe's `slant` of 12 degrees, by the owner's extension of the slant exception
-(2026-11-28, "ok yes"): `tools/slant_angle.py` fits Aptos Display's Regular to its Italic at 11.5 to
-12 degrees, and Aptos Display declares 12.
+(2026-11-28, "ok yes"): `tools/slant_angle.py` fits Aptos Display's Regular to its Italic at 11.5
+to 12 degrees, and Aptos Display declares 12.
 
 ## Prediction of draft 2
 
@@ -131,3 +131,32 @@ Written before draft 2 is built:
 | the level | "widths" | another level |
 | `outline_check.py` | every glyph passes, the Noto Sans fonts' glyphs against their slanted faces of step 2a in the italics | any glyph fails |
 | the borrowed sheets | the Coptic and the currency signs within about 150 units of Aptos Display's ink box on every side; the box-drawing line U+2502 stops about 300 units below the top of Aptos Display's, which spans the whole line, as Arimo's line at its factor spans −587 to 1,763 units against −553 to 2,068 | a Coptic letter or currency sign visibly off Aptos Display's box, or a line that reaches Aptos Display's top |
+
+## Result of draft 2
+
+Draft 2 is built from the recipe above, with device data that F-Office's `xtask` at 907bf33c6c
+measured. Every row of the prediction held but the sheets, where 8 to 10 of the 21 new glyphs of
+each face stand more than 150 units off Aptos Display's ink box.
+
+- `compatifont check` against Aptos Display: `cmap` equal in each face, against 63 missing
+  characters in draft 1, so the description's `not_covered` list is empty and gone. The new scripts
+  (Armenian, Bengali, Coptic, Gujarati, Khmer and Tamil) are equal in `GSUB` and `GPOS`; every
+  other item keeps its result, with 1,550,211 shaping samples and 3,258 glyphs compared where draft
+  1 compared 1,548,141 and 3,195. The level stays "widths".
+- `outline_check.py` passes every glyph of the three faces: the glyphs of Intos Display and of
+  draft 1's borrowed fonts as before, the 15 from Arimo at its factor, and the 6 currency signs
+  from the faces of step 2a, slanted by 12 degrees in the italics.
+- The sheets of the 21 new glyphs (within 150 units on every side: 11 of 21 in the Regular, 12 in
+  the Bold and 13 in the Italic) show each glyph as its character, in its face's weight and slant.
+  The vertical box-drawing line stops 305 units (321 in the Bold) below the top of Aptos Display's,
+  which spans the whole line, as predicted. The other glyphs beyond 150 units differ from Aptos
+  Display's in design, which one factor per font cannot change: the small Coptic letters U+03E5,
+  U+03E7, U+03E9, U+03EB and U+03EF, which Aptos Display draws with longer descenders or ascenders
+  than Arimo, by up to 432 units; the Bengali rupee sign U+09F3, whose top is 254 to 331 units
+  higher; the Tamil rupee sign U+0BF9, which Noto Sans Tamil draws 290 to 416 units wider; the riel
+  sign U+17DB, whose top is 194 to 229 units lower; in some faces the Gujarati rupee sign U+0AF1,
+  by up to 253 units; and a few glyphs by 151 to 179 units in one or two faces. Each glyph keeps
+  Aptos Display's advance, so lines break as with Aptos Display.
+
+The mark places of stacked marks, where `GSUB` and `GPOS` still differ for Latin, Greek and
+Cyrillic, are the next step.
