@@ -1,0 +1,57 @@
+FONTLOG for Intos Display CF
+============================
+
+This file tells the history of Intos Display CF and the credits of the fonts that it is drawn
+from.
+
+Basic font information
+----------------------
+
+Intos Display CF is an open font that tracks the layout of Aptos Display: each glyph's advance,
+the line values and the kerning that a layout reads are Aptos Display's, and the outlines are its
+own. Its glyphs come from Intos Display, which its makers drew from Inter for Aptos Display's
+metrics, with its own kerning and mark places. The characters of Aptos Display that Intos Display
+lacks come from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math and Mirza, each
+drawn at one size for each style. Each glyph keeps its base's outline and moves only sideways.
+The characters of Aptos Display that no base draws yet stay unmapped, so that a program draws them
+with another font, and its description lists them with the reasons. Like Aptos Display, it has a
+Regular, a Bold and an Italic face and no Bold Italic. It is licensed under the SIL Open Font
+License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first draft: Intos Display at Aptos Display's values, and the characters that it
+           lacks from the Noto fonts and Mirza.
+
+Acknowledgements
+----------------
+
+Intos Display CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Rasmus Andersson
+D: Inter, the design that Intos is drawn from (rsms/inter)
+
+N: The Intos Project Authors
+D: Intos Display, the base of every glyph that it draws (muglug/intos)
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic) and Noto Sans Symbols and Noto Sans Symbols 2
+D: (notofonts/symbols), the Greek, Cyrillic, combining marks and signs that Intos Display lacks,
+D: made by Monotype Imaging Inc.
+
+N: Delve Withrington
+D: Noto Sans Math (notofonts/math), the mathematical signs and box-drawing lines that Intos
+D: Display lacks
+
+N: Jeff Kellem
+D: Noto Sans Math
+
+N: Kourosh Beigpour
+D: Mirza, Arabic design, the two Arabic signs that Intos Display lacks (google/fonts, ofl/mirza)
+
+N: Eduardo Tunni
+D: Mirza, Latin design
+
+N: Lasse Fister
+D: Mirza, engineering

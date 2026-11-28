@@ -56,3 +56,42 @@ The check (2026-11-28, `examples/intos-display/checks/`):
 
 Recorded: the glyph boxes, `gasp`, `OS/2` average width, PANOSE and code page ranges differ, and
 Intos Display has `vhea` and `vmtx` tables that Aptos Display lacks, as for Intos against Aptos.
+
+## Draft 1
+
+What the build does (`fonts/intos-display-cf/recipe.toml`), as for Intos CF:
+
+1. Intos Display's outlines in Regular, Bold and Italic at Aptos Display's advances, with Aptos
+   Display's `kern` table pairs and its `hhea`, `OS/2`, `post` and `head` values, Intos Display's
+   own `GSUB` and `GPOS`, and Intos Display CF's own names; the vertical tables go.
+2. The 78 characters that Intos Display lacks and an open font draws, from the borrowed fonts of
+   Intos CF, each at its font's one factor for the style, measured against Aptos Display
+   (`borrowed_scale.py`): Noto Sans 0.897, 0.877 and 0.902 (Regular, Bold, Italic), Noto Sans
+   Symbols 0.819, Noto Sans Symbols 2 0.912 and Noto Sans Math 0.897 in every style, and Mirza
+   0.829, 0.844 and 0.829.
+3. The 21 characters that no base draws stay unmapped, with their reasons in the description, the
+   same as Intos CF's.
+4. Device data measured on the draft by the layout engine; no `hdmx`, `VDMX` or `LTSH`.
+
+The build takes the three faces from the recipe's `styles`. Intos Display has its own base folder,
+`bases/intos-display-fef9315c14`, as `own_outlines.py` finds a base face by its style.
+
+No separate prediction of draft 1 was written before its build; the plan above stood as one,
+with Intos CF's draft 1 as the expected result. The results (2026-11-28,
+`fonts/intos-display-cf/checks/`):
+
+- The level is `widths`, and the `kern` table, `gasp` and every `hhea`, `OS/2` and `post` value
+  that the check compares are equal. `cmap` is a subset: the 21 characters of item 3 in each
+  face.
+- `GPOS.kern` differs in 8 of 1.2 million pairs: in each face, Aptos Display kerns f before the
+  ligature characters U+FB01 and U+FB02 (by 3 to 25 units), which Intos Display's lookups do not
+  cover, and in two faces the borrowed U+051C before the soft hyphen, as in Intos CF.
+- `GSUB` and `GPOS` differ in 53,551 and 54,285 of 1.5 million shaping samples, of the same kinds
+  as Intos CF's: every differing Latin and Cyrillic sample carries combining marks (51,142 of the
+  53,374 Latin ones two or more), and 165 of the 186 Greek ones are marks on the borrowed yot
+  (U+03F3).
+- `outline_check.py` passes every glyph of the three faces: 2,823 from Intos Display (2,824 in
+  the Italic) moved by one x, 79 borrowed glyphs at their fonts' factors moved by one x, and 41
+  (40) empty glyphs.
+- The Bold borrowed sheet and the cover show each borrowed glyph as its character, in its style
+  and at Aptos Display's height.

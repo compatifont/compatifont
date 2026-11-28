@@ -1,0 +1,116 @@
+format = 1
+family_name = "Intos Display CF"
+version = "2.01.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "IntosDisplayCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Intos Display CF Regular"
+post_script_name = "IntosDisplayCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "2b67d39d3ea13f124136dee1d58923b2b9692f8fe9efe3c17f9af05d62890b76"
+
+[[fonts]]
+filename = "IntosDisplayCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Intos Display CF Bold"
+post_script_name = "IntosDisplayCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "b19b2d1d75d0e3e788231745eebd2949e1722715960e458882e21dce12ea2dfa"
+
+[[fonts]]
+filename = "IntosDisplayCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Intos Display CF Italic"
+post_script_name = "IntosDisplayCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "d9ec37e7d36d9406777acb9fcc2b01ac019cc8f5d9fa3f79000660cb88fab92e"
+
+[[compatible_with]]
+family_name = "Aptos Display"
+version = "2.01"
+basis = "check"
+reference = "fonts/intos-display-cf/checks/intos-display-cf-2.01.1--aptos-display-2.01.toml"
+subfamilies = { "Bold" = "Bold", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "equal"
+"GPOS.kern" = "differs"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 63 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+03E2-U+03EF"
+reason = "no base of this font draws these Coptic letters"
+
+[[compatible_with.not_covered]]
+characters = "U+058F"
+reason = "no base of this font draws this currency sign"
+
+[[compatible_with.not_covered]]
+characters = "U+09F2-U+09F3"
+reason = "no base of this font draws these currency signs"
+
+[[compatible_with.not_covered]]
+characters = "U+0AF1"
+reason = "no base of this font draws this currency sign"
+
+[[compatible_with.not_covered]]
+characters = "U+0BF9"
+reason = "no base of this font draws this currency sign"
+
+[[compatible_with.not_covered]]
+characters = "U+17DB"
+reason = "no base of this font draws this currency sign"
+
+[[compatible_with.not_covered]]
+characters = "U+2502"
+reason = "no base of this font draws this box-drawing line"

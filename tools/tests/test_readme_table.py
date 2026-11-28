@@ -175,6 +175,7 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
         "celeborn-cf",
         "noto-symbols-cf",
         "intos-cf",
+        "intos-display-cf",
         "tinos-cf",
         "arimo-cf",
         "b-cf",
@@ -188,6 +189,7 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
         "noto-symbols-cf",
         "caladea-cf",
         "intos-cf",
+        "intos-display-cf",
         "a-cf",
         "b-cf",
     ]

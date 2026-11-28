@@ -20,6 +20,7 @@ def test_maps_each_office_family_to_its_open_family_from_the_recipes(tmp_path: P
 def test_reads_the_recipes_of_the_repository() -> None:
     assert own_names.OWN == {
         "aptos": "Intos CF",
+        "aptos display": "Intos Display CF",
         "arial": "Arimo CF",
         "calibri": "Celeborn CF",
         "cambria": "Caladea CF",

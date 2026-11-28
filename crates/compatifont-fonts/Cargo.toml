@@ -19,6 +19,7 @@ tinos-cf = ["dep:compatifont-tinos-cf", "compatifont-tinos-cf/files"]
 celeborn-cf = ["dep:compatifont-celeborn-cf", "compatifont-celeborn-cf/files"]
 caladea-cf = ["dep:compatifont-caladea-cf", "compatifont-caladea-cf/files"]
 intos-cf = ["dep:compatifont-intos-cf", "compatifont-intos-cf/files"]
+intos-display-cf = ["dep:compatifont-intos-display-cf", "compatifont-intos-display-cf/files"]
 noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-cf/files"]
 
 [dependencies]
@@ -27,6 +28,7 @@ compatifont-tinos-cf = { path = "../../fonts/tinos-cf", version = "0.1.0", optio
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf", version = "0.1.0", optional = true }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf", version = "0.1.0", optional = true }
 compatifont-intos-cf = { path = "../../fonts/intos-cf", version = "0.1.0", optional = true }
+compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf", version = "0.1.0", optional = true }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf", version = "0.1.0", optional = true }
 
 [dev-dependencies]
@@ -38,4 +40,5 @@ compatifont-tinos-cf = { path = "../../fonts/tinos-cf" }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf" }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf" }
 compatifont-intos-cf = { path = "../../fonts/intos-cf" }
+compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf" }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf" }
