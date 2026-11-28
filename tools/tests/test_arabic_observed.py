@@ -662,15 +662,15 @@ def test_sees_marks_where_a_ligatures_letters_stay_apart_with_marks_at_another_p
 
     def shape(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
         """A face that joins alef, lam, lam and heh as one glyph when a mark follows the first lam,
-        and places each mark 7 units up; other letters are their code points, in the visual
-        order."""
+        whose marks take its cluster, as HarfBuzz gives them, and places each mark 7 units up;
+        other letters are their code points, in the visual order."""
         letters = [code for code in text if code not in (mark, other)]
         after_lam = text[text.index(LAM) + 1 :][:1] if LAM in text else []
         inside = after_lam in ([mark], [other])
         glyphs: list[tuple[int, ...]] = []
         for at, code in enumerate(text):
             if code in (mark, other):
-                glyphs.append((code, at, 0, 0, 7))
+                glyphs.append((code, 0 if letters == word and inside else at, 0, 0, 7))
             elif not (letters == word and inside):
                 glyphs.append((code, at, 1000, 0, 0))
             elif at == 0:
@@ -679,19 +679,19 @@ def test_sees_marks_where_a_ligatures_letters_stay_apart_with_marks_at_another_p
 
     found = arabic_observed.look_apart(shape, [], word, [], 1, [mark], (2, [other]))
     assert found is not None
-    text, start, end, first, stop, glyph, placed = found
-    assert (text, start, end, first, stop, glyph) == (
+    text, start, end, skip, count, glyph, placed = found
+    assert (text, start, end, skip, count, glyph) == (
         [ALEF, mark, LAM, other, LAM, HEH],
         0,
         6,
+        0,
         1,
-        2,
         joined,
     )
-    assert placed == [(mark, 1, 0, 0, 7)]
+    assert placed == [(mark, 0, 0, 0, 7)]
     # The marks after the second lam come after those of the other place in the text.
     found = arabic_observed.look_apart(shape, [], word, [], 3, [mark], (2, [other]))
-    assert found is not None and found[:5] == ([ALEF, LAM, other, LAM, mark, HEH], 0, 6, 4, 5)
+    assert found is not None and found[3:5] == (1, 1) and found[6] == [(mark, 0, 0, 0, 7)]
     # Without a mark after the first lam, the letters stay apart.
     assert arabic_observed.look_apart(shape, [], word, [], 1, [mark], (3, [other])) is None
 
