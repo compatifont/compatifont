@@ -1,0 +1,43 @@
+FONTLOG for Caladea Math CF
+===========================
+
+This file tells the history of Caladea Math CF and the credits of the fonts that it is drawn
+from.
+
+Basic font information
+----------------------
+
+Caladea Math CF is an open font that tracks the layout of Cambria Math: each glyph's advance, the
+line values, the kerning and the numbers of the math table that a layout reads are Cambria
+Math's, and the outlines are its own. Its Latin comes from Caladea's Regular, with the Latin,
+Cyrillic and Greek that Caladea lacks from Noto Serif, and the math letters, operators, arrows,
+the larger and wider forms of the growing signs and their parts and the dotless forms from STIX
+Two Math, each font drawn at one size. Caladea's outlines take 2048 units per em and TrueType
+curves, with their shapes kept. Each glyph keeps its base's outline and moves only sideways; the
+script forms and flattened accents draw the glyph that they stand for. The characters of Cambria
+Math that no base draws stay unmapped, so that a program draws them with another font. It is
+licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first draft: Caladea's Regular at Cambria Math's values, the letters that it lacks
+           from Noto Serif and the math from STIX Two Math, with Cambria Math's math table as
+           dimensions.
+
+Acknowledgements
+----------------
+
+Caladea Math CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Carolina Giovagnoli
+D: Caladea, the base of the Latin (huertatipografica/Caladea), designed with Andres Torresi
+
+N: Andres Torresi
+D: Caladea
+
+N: Monotype Design Team
+D: Noto Serif, the Latin, Cyrillic and Greek that Caladea lacks (notofonts/latin-greek-cyrillic), made by Monotype Imaging Inc.
+
+N: Ross Mills, John Hudson and Paul Hanslow, Tiro Typeworks Ltd
+D: STIX Two Math, the math that Caladea lacks (stipub/stixfonts), with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math letters derived from Source Sans, designed by Paul Hunt

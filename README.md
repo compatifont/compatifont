@@ -28,6 +28,7 @@ built.
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri | [Carlito](https://github.com/google/fonts/tree/main/ofl/carlito) | OFL-1.1 |
 | [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Caladea CF](fonts/caladea-cf/) | Cambria | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
+| [Caladea Math CF](fonts/caladea-math-cf/) | Cambria Math | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Intos CF](fonts/intos-cf/) | Aptos | [Intos](https://github.com/muglug/intos) | OFL-1.1 |
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 | [Curunír CF](fonts/curunir-cf/) | Courier New | [Cousine](https://github.com/googlefonts/cousine) | OFL-1.1 |
@@ -41,6 +42,7 @@ built.
 <p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
 <p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <p align="center"><a href="fonts/caladea-cf/"><img src="fonts/caladea-cf/cover.svg" alt="Caladea CF, with the layout of Cambria" width="880"></a></p>
+<p align="center"><a href="fonts/caladea-math-cf/"><img src="fonts/caladea-math-cf/cover.svg" alt="Caladea Math CF, with the layout of Cambria Math" width="880"></a></p>
 <p align="center"><a href="fonts/intos-cf/"><img src="fonts/intos-cf/cover.svg" alt="Intos CF, with the layout of Aptos" width="880"></a></p>
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <p align="center"><a href="fonts/curunir-cf/"><img src="fonts/curunir-cf/cover.svg" alt="Curunír CF, with the layout of Courier New" width="880"></a></p>
@@ -91,6 +93,7 @@ with Microsoft Windows and Office:
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
 | [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,481 places |
 | [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 2,229 places |
+| [Caladea Math CF 6.99.1](fonts/caladea-math-cf/) | Cambria Math 6.99 (Regular only) | no claim | equal in all 4,515 places |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
 | [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |

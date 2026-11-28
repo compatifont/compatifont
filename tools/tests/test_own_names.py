@@ -24,6 +24,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "arial": "Arimo CF",
         "calibri": "Celeborn CF",
         "cambria": "Caladea CF",
+        "cambria math": "Caladea Math CF",
         "courier new": "Curunír CF",
         "georgia": "Gelasio CF",
         "segoe ui": "Sindar CF",

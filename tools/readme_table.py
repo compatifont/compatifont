@@ -48,6 +48,7 @@ ORDER = (
     "celeborn-cf",
     "noto-symbols-cf",
     "caladea-cf",
+    "caladea-math-cf",
     "intos-cf",
     "intos-display-cf",
     "curunir-cf",

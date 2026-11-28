@@ -1,0 +1,21 @@
+[package]
+name = "compatifont-caladea-math-cf"
+description = "Caladea Math CF, the open font that tracks the layout of Cambria Math, compiled into the program."
+license = "OFL-1.1"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+# The font's own files; its recipe and device data stay in the repository.
+include = ["/Cargo.toml", "/README.md", "/OFL.txt", "/FONTLOG.txt", "/compatifont.toml", "/cover.svg", "/files", "/src"]
+# Nothing is published before the fonts' first release.
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# The font files beside this manifest, the files of one build of the family, with its version
+# and their SHA-256 values. Without it the crate holds only the family's description.
+files = []
