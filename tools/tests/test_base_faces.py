@@ -152,11 +152,22 @@ def test_takes_the_unsqueezed_characters_after_the_squeeze(tmp_path: Path, capsy
     (tmp_path / "base").mkdir()
     composite_face(tmp_path / "base" / "Base-R.ttf", (1, 0, 0, 1))
     out, base = str(tmp_path / "out"), str(tmp_path / "base")
-    squeeze = ["--squeeze", "0.82", "--unsqueezed", "U+0041"]
-    assert base_faces.main([out, base, "B", *squeeze, "Regular=Base-R.ttf"]) == 0
-    assert capsys.readouterr().out.endswith("squeezed to 0.82 across, 1 characters kept\n")
+    squeeze = ["--squeeze", "0.82", "--unsqueezed", "Regular=U+0041"]
+    styles = ["Regular=Base-R.ttf", "Bold=Base-R.ttf"]
+    assert base_faces.main([out, base, "B", *squeeze, *styles]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0].endswith("squeezed to 0.82 across, 1 characters kept")
+    assert printed[1].endswith("squeezed to 0.82 across")
     with pytest.raises(SystemExit):
         base_faces.main([out, base, "B", *squeeze])
+    for wrong in ("U+0041", "Other=U+0041", "Regular="):
+        with pytest.raises(SystemExit, match="not STYLE=U"):
+            base_faces.main([out, base, "B", "--squeeze", "0.82", "--unsqueezed", wrong, *styles])
+    with pytest.raises(SystemExit, match="Regular: a style not written"):
+        base_faces.main([out, base, "B", *squeeze, "Bold=Base-R.ttf"])
+    twice = [*squeeze, "--unsqueezed", "Regular=U+0042"]
+    with pytest.raises(SystemExit, match="for one style once"):
+        base_faces.main([out, base, "B", *twice, *styles])
 
 
 def test_takes_the_squeeze_before_the_styles(tmp_path: Path, capsys: Any) -> None:

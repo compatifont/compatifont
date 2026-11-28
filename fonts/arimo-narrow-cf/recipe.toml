@@ -10,10 +10,11 @@ target = "word-win"
 
 # Arimo's faces, squeezed across by one factor for the whole font in step 0 (`squeeze`): Arial
 # Narrow is Arial at 0.82 across, and Arimo has Arial's advances. The exception of the outline
-# rule in AGENTS.md; nothing else of a glyph changes, and nothing moves up or down. The glyphs of
-# the characters `unsqueezed` keep Arimo's outlines and advances, as Arial Narrow keeps Arial's
-# for them: the 99 characters whose ink width and advance are within 5% of Arial's in all four
-# faces of Arial Narrow 2.40 (docs/2026-11-28-arimo-narrow-cf.md).
+# rule in AGENTS.md; nothing else of a glyph changes, and nothing moves up or down. In each style,
+# the glyphs of the characters that `unsqueezed` lists for it keep Arimo's outlines and advances:
+# those that cover Arial Narrow 2.40's ink better at Arimo's own width than squeezed
+# (`tools/build/unsqueezed_fit.py`), but for the composites, whose components serve other glyphs,
+# and the arrows, which Noto Sans Math gives (docs/2026-11-28-arimo-narrow-cf.md).
 [base]
 name = "Arimo"
 release = "googlefonts/arimo 22e482e2ce"
@@ -21,21 +22,61 @@ folder = "bases/arimo-22e482e2ce"
 license = "bases/arimo-22e482e2ce/OFL.txt"
 open_draft = "arimo-narrow"
 squeeze = 0.82
-unsqueezed = [
-    "U+00B0", "U+00B1", "U+00B5", "U+00F7", "U+2126", "U+212E", "U+2190", "U+2191", "U+2192",
-    "U+2193", "U+2194", "U+2195", "U+21A8", "U+2202", "U+2206", "U+220F", "U+2211", "U+221A",
-    "U+221E", "U+221F", "U+222B", "U+2248", "U+2260", "U+2264", "U+2265", "U+2302", "U+2320",
+styles = { Regular = "Arimo-Regular.ttf", Bold = "Arimo-Bold.ttf", Italic = "Arimo-Italic.ttf", BoldItalic = "Arimo-BoldItalic.ttf" }
+files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
+
+[base.unsqueezed]
+Regular = [
+    "U+0027", "U+007A", "U+00B0", "U+00B1", "U+00B5", "U+00B6", "U+00F7", "U+0152", "U+0192",
+    "U+02C9", "U+02D9", "U+0384", "U+0385", "U+2020", "U+2044", "U+20A7", "U+20AC", "U+2113",
+    "U+2126", "U+212E", "U+2202", "U+220F", "U+2211", "U+2215", "U+221F", "U+2248", "U+2302",
+    "U+2320", "U+2321", "U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518", "U+251C",
+    "U+2524", "U+252C", "U+2534", "U+253C", "U+2550", "U+2551", "U+2552", "U+2553", "U+2554",
+    "U+2555", "U+2556", "U+2557", "U+2558", "U+2559", "U+255A", "U+255B", "U+255C", "U+255D",
+    "U+255E", "U+255F", "U+2560", "U+2561", "U+2562", "U+2563", "U+2564", "U+2565", "U+2566",
+    "U+2567", "U+2568", "U+2569", "U+256A", "U+256B", "U+256C", "U+2580", "U+2584", "U+2588",
+    "U+258C", "U+2593", "U+25A0", "U+25B2", "U+25BA", "U+25BC", "U+25C4", "U+25CA", "U+25CB",
+    "U+25CF", "U+25D9", "U+25E6", "U+263A", "U+263B", "U+2660", "U+2663", "U+2665", "U+2666",
+    "U+266A", "U+266B"
+]
+Bold = [
+    "U+0027", "U+007A", "U+00B0", "U+00B1", "U+00B5", "U+00B6", "U+00B8", "U+00F7", "U+0192",
+    "U+02DB", "U+0384", "U+0385", "U+0490", "U+2013", "U+2020", "U+2021", "U+20AC", "U+2113",
+    "U+2126", "U+212E", "U+2202", "U+220F", "U+2211", "U+221F", "U+2248", "U+2264", "U+2265",
+    "U+2302", "U+2320", "U+2321", "U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518",
+    "U+251C", "U+2524", "U+252C", "U+2534", "U+253C", "U+2550", "U+2551", "U+2552", "U+2553",
+    "U+2554", "U+2555", "U+2556", "U+2557", "U+2558", "U+2559", "U+255A", "U+255B", "U+255C",
+    "U+255D", "U+255E", "U+255F", "U+2560", "U+2561", "U+2562", "U+2563", "U+2564", "U+2565",
+    "U+2566", "U+2567", "U+2568", "U+2569", "U+256A", "U+256B", "U+256C", "U+2580", "U+2584",
+    "U+2588", "U+258C", "U+2593", "U+25A0", "U+25B2", "U+25BA", "U+25BC", "U+25C4", "U+25CA",
+    "U+25CB", "U+25CF", "U+25D9", "U+25E6", "U+263A", "U+263B", "U+2660", "U+2663", "U+2665",
+    "U+2666", "U+266A", "U+266B"
+]
+Italic = [
+    "U+0027", "U+00B0", "U+00B1", "U+00B5", "U+00B6", "U+00B8", "U+00F7", "U+02C9", "U+02D9",
+    "U+0384", "U+0385", "U+03BC", "U+044B", "U+2032", "U+20AC", "U+2113", "U+2126", "U+212E",
+    "U+2202", "U+220F", "U+2211", "U+221F", "U+2248", "U+2302", "U+2320", "U+2321", "U+2500",
+    "U+2502", "U+250C", "U+2510", "U+2514", "U+2518", "U+251C", "U+2524", "U+252C", "U+2534",
+    "U+253C", "U+2550", "U+2551", "U+2552", "U+2553", "U+2554", "U+2555", "U+2556", "U+2557",
+    "U+2558", "U+2559", "U+255A", "U+255B", "U+255C", "U+255D", "U+255E", "U+255F", "U+2560",
+    "U+2561", "U+2562", "U+2563", "U+2564", "U+2565", "U+2566", "U+2567", "U+2568", "U+2569",
+    "U+256A", "U+256B", "U+256C", "U+2580", "U+2584", "U+2588", "U+258C", "U+2593", "U+25A0",
+    "U+25B2", "U+25BA", "U+25BC", "U+25C4", "U+25CA", "U+25CB", "U+25CF", "U+25D9", "U+25E6",
+    "U+263A", "U+263B", "U+2660", "U+2663", "U+2665", "U+2666", "U+266A", "U+266B"
+]
+BoldItalic = [
+    "U+0027", "U+00B0", "U+00B1", "U+00B5", "U+00B6", "U+00B8", "U+00F7", "U+0384", "U+0385",
+    "U+0491", "U+2013", "U+201E", "U+2020", "U+2021", "U+2105", "U+2113", "U+2126", "U+212E",
+    "U+2202", "U+220F", "U+2211", "U+221F", "U+2248", "U+2264", "U+2265", "U+2302", "U+2320",
     "U+2321", "U+2500", "U+2502", "U+250C", "U+2510", "U+2514", "U+2518", "U+251C", "U+2524",
     "U+252C", "U+2534", "U+253C", "U+2550", "U+2551", "U+2552", "U+2553", "U+2554", "U+2555",
     "U+2556", "U+2557", "U+2558", "U+2559", "U+255A", "U+255B", "U+255C", "U+255D", "U+255E",
     "U+255F", "U+2560", "U+2561", "U+2562", "U+2563", "U+2564", "U+2565", "U+2566", "U+2567",
     "U+2568", "U+2569", "U+256A", "U+256B", "U+256C", "U+2580", "U+2584", "U+2588", "U+258C",
-    "U+2590", "U+2591", "U+2592", "U+2593", "U+25A0", "U+25A1", "U+25AC", "U+25B2", "U+25BA",
-    "U+25BC", "U+25C4", "U+25CA", "U+25CB", "U+25CF", "U+25D8", "U+25D9", "U+263A", "U+263B",
-    "U+263C", "U+2640", "U+2642", "U+2660", "U+2663", "U+2665", "U+2666", "U+266A", "U+266B"
+    "U+2593", "U+25A0", "U+25B2", "U+25BA", "U+25BC", "U+25C4", "U+25CA", "U+25CB", "U+25CF",
+    "U+25D9", "U+25E6", "U+263A", "U+263B", "U+2660", "U+2663", "U+2665", "U+2666", "U+266A",
+    "U+266B"
 ]
-styles = { Regular = "Arimo-Regular.ttf", Bold = "Arimo-Bold.ttf", Italic = "Arimo-Italic.ttf", BoldItalic = "Arimo-BoldItalic.ttf" }
-files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
 
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
@@ -43,3 +84,18 @@ Regular = "windows-ARIALN.TTF"
 Bold = "windows-ARIALNB.TTF"
 Italic = "windows-ARIALNI.TTF"
 BoldItalic = "windows-ARIALNBI.TTF"
+
+# Noto Sans Math gives the arrows U+2190 to U+2195 and U+21A8 in the place of Arimo's, which stand
+# at about 0.64 of Arial's size: Arial Narrow has Arial's arrows in all four faces, and Noto Sans
+# Math draws them in about Arial's proportions. Its one factor, 0.901, is the median of Arial
+# Narrow's ink height over the font's over the seven arrows (`tools/borrowed_scale.py --shared
+# --range 2190-2195,21A8-21A8`); each arrow is centered across on Arial Narrow's ink.
+[[borrowed]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-Regular.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+factors = { Regular = 0.901, Bold = 0.901, Italic = 0.901, BoldItalic = 0.901 }
+replaces = ["U+2190", "U+2191", "U+2192", "U+2193", "U+2194", "U+2195", "U+21A8"]

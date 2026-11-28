@@ -22,10 +22,11 @@ of the base folder BASE is written to OUT as FAMILY-STYLE.ttf:
   slant goes with the outlines: `post.italicAngle` becomes the angle whose tangent is FACTOR times
   its own, and the run and offset of the caret FACTOR times their own. A component that is turned
   or slanted, or placed by its points rather than by an offset, would change its shape under the
-  squeeze, and the step fails on it. With --unsqueezed, the glyph of each listed character (such
-  as U+2500) keeps its outline and advance, as the closed font keeps the other closed font's glyph
-  for that character; a squeezed composite that uses a kept glyph is written out as one outline
-  and squeezed, so that the kept glyph stays whole.
+  squeeze, and the step fails on it. With --unsqueezed STYLE=CHARACTERS, one option for each
+  style that keeps glyphs, the glyph of each listed character (such as U+2500) keeps its outline
+  and advance in that style's face, as the closed font keeps the other closed font's glyph for
+  that character; a squeezed composite that uses a kept glyph is written out as one outline and
+  squeezed, so that the kept glyph stays whole.
 
 With --slant, for a base that lacks the italic styles of its Office font (AGENTS.md, the exception
 for a base without italic styles), each STYLE is then written as the face of the style UPRIGHT
@@ -40,7 +41,7 @@ Prints each file with its units per em before and after, its count of converted 
 glyphs.
 
 `uv run -q --with fonttools python3 -I -B tools/build/base_faces.py OUT BASE FAMILY [--squeeze
-FACTOR [--unsqueezed U+XXXX,...]] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]`
+FACTOR [--unsqueezed STYLE=U+XXXX,...]...] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]`
 """
 
 import math
@@ -225,19 +226,24 @@ def prepared(
     return f"{line}\tsqueezed to {factor} across{kept}"
 
 
-def options(pairs: list[str]) -> tuple[float | None, list[int], list[str]]:
-    """The factor of --squeeze, the characters of --unsqueezed and the pairs after them."""
+def options(pairs: list[str]) -> tuple[float | None, dict[str, list[int]], list[str]]:
+    """The factor of --squeeze, the characters of each style's --unsqueezed and the pairs after
+    them."""
     if pairs[0] != "--squeeze":
-        return None, [], pairs
+        return None, {}, pairs
     if len(pairs) < 3:
         sys.exit(__doc__)
     factor, pairs = float(pairs[1]), pairs[2:]
-    if pairs[0] != "--unsqueezed":
-        return factor, [], pairs
-    if len(pairs) < 3:
-        sys.exit(__doc__)
-    characters = [int(code.removeprefix("U+"), 16) for code in pairs[1].split(",")]
-    return factor, characters, pairs[2:]
+    kept: dict[str, list[int]] = {}
+    while pairs[0] == "--unsqueezed":
+        if len(pairs) < 3:
+            sys.exit(__doc__)
+        style, _, codes = pairs[1].partition("=")
+        if style not in STYLES or not codes or style in kept:
+            sys.exit(f"--unsqueezed {pairs[1]}: not STYLE=U+XXXX,... for one style once")
+        kept[style] = [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
+        pairs = pairs[2:]
+    return factor, kept, pairs
 
 
 def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
@@ -297,7 +303,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) < 4:
         sys.exit(__doc__)
     out, base, family = arguments[0], arguments[1], arguments[2]
-    factor, characters, pairs = options(arguments[3:])
+    factor, kept, pairs = options(arguments[3:])
     os.makedirs(out, exist_ok=True)
     written = set()
     for pair in pairs:
@@ -305,8 +311,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if style not in STYLES or not name:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         path = os.path.join(out, f"{family}-{style}.ttf")
-        print(prepared(os.path.join(base, name), path, factor, characters))
+        print(prepared(os.path.join(base, name), path, factor, kept.get(style, [])))
         written.add(style)
+    if set(kept) - written:
+        sys.exit(f"--unsqueezed {', '.join(sorted(set(kept) - written))}: a style not written")
     if slants is not None:
         write_slanted(out, family, written, slants)
     return 0

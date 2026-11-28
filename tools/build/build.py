@@ -14,9 +14,9 @@ the recipes build at the same time:
 0. with `styles` in the recipe's base (the file of each style), `base_faces.py`: the base's
    faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read,
    with `squeeze` in the base squeezed across by that one factor (the exception of `AGENTS.md`)
-   but for the glyphs of the base's `unsqueezed` characters; with `slant` (degrees) and `slanted`
-   (each italic style's upright style) in the base too, for a base without the Office font's italic
-   styles, those styles as the upright faces slanted;
+   but for the glyphs of the characters that the base's `unsqueezed` lists for the face's style;
+   with `slant` (degrees) and `slanted` (each italic style's upright style) in the base too, for a
+   base without the Office font's italic styles, those styles as the upright faces slanted;
 1. `open_draft.py --as-office --fill --share`: the base without its hinting, with the Office
    face's advances, kerning and face values and an empty glyph for each character that the base
    lacks;
@@ -498,18 +498,24 @@ def outlines(font: Font) -> str:
         raise SystemExit(f"{recipe['font']}: a squeeze of the base needs the base's styles")
     if "unsqueezed" in recipe["base"] and "squeeze" not in recipe["base"]:
         raise SystemExit(f"{recipe['font']}: characters kept unsqueezed need a squeeze")
+    if set(recipe["base"].get("unsqueezed", {})) - set(recipe["base"].get("styles", {})):
+        raise SystemExit(f"{recipe['font']}: `unsqueezed` names a style that the base lacks")
     if "styles" in recipe["base"]:
         styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
         name = recipe["base"]["name"].replace(" ", "")
         squeeze = recipe["base"].get("squeeze")
-        kept = recipe["base"].get("unsqueezed", [])
+        kept = recipe["base"].get("unsqueezed", {})
         build.step(
             "base_faces.py",
             font.folder("0-base"),
             font.inputs.folders["base"],
             name,
             *(() if squeeze is None else ("--squeeze", str(squeeze))),
-            *(("--unsqueezed", ",".join(kept)) if kept else ()),
+            *(
+                option
+                for style, codes in kept.items()
+                for option in ("--unsqueezed", f"{style}={','.join(codes)}")
+            ),
             *styles,
             *slanted(recipe["base"]),
             out=font.folder("0-base"),
