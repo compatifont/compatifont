@@ -3,7 +3,8 @@
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
 # device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
 # Greek, Cyrillic and Hebrew from Cousine and the further Latin, Cyrillic and Greek of the upright
-# faces from Noto Sans Mono at Courier New's places (README.md).
+# faces from Noto Sans Mono, and the characters that both lack from Noto Sans Armenian, Noto Sans
+# and Gelasio, at Courier New's places (README.md).
 
 font = "Curunír CF"
 office = "Courier New"
@@ -13,6 +14,10 @@ target = "word-win"
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
 missing = "unmapped"
+
+# The angle of Courier New's italics, by which the italic faces slant the borrowed fonts that have
+# upright faces only (`tools/slant_angle.py`).
+slant = 12.0
 
 # Each glyph whose advance is Cousine's goes back to Cousine's place after the moves toward Courier
 # New's ink (`tools/build/base_places.py`): Cousine is drawn for the same advances as Courier New,
@@ -27,18 +32,54 @@ folder = "bases/cousine-c0fbdb4384"
 license = "bases/cousine-c0fbdb4384/OFL.txt"
 files = { "Cousine-Regular.ttf" = "5a57f0184000371cb22fe3fcea4c500354cab1a69efaf7beaf3e6eca6ecfefea", "Cousine-Bold.ttf" = "331215ec6445f41e98d8971251bb6237e722907f4101faae990583accfe79545", "Cousine-Italic.ttf" = "afb869eee8643d09915c3286edb61dad66278ceb1511c79b474ce21548421bcd", "Cousine-BoldItalic.ttf" = "7f804549c941ceaac0a9635389ed09c4bbc86e4bfe37589191dacd1b5b0e26a5" }
 
-# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
-# character, scaled on both axes by its one factor for the style, the median of Courier New's ink
-# height over the font's over the characters that it gives (`tools/borrowed_scale.py`). It has no
-# italic faces, so the italic styles take nothing from it ("none").
+# The fonts that give the glyphs that the base lacks, in order: each glyph comes from the first
+# that draws its character, scaled on both axes by the font's one factor for the style, the median
+# of Courier New's ink height over the font's over the characters that it gives
+# (`tools/borrowed_scale.py`). Noto Sans Mono and Noto Sans Armenian have upright faces only: the
+# italics take their glyphs slanted by the recipe's `slant`.
 [[borrowed]]
 name = "Noto Sans Mono"
 release = "notofonts/latin-greek-cyrillic NotoSansMono-v2.014"
 folder = "bases/noto-sans-mono-2.014"
 license = "bases/noto-sans-mono-2.014/OFL.txt"
-pattern = "NotoSansMono-{}.ttf"
 files = { "NotoSansMono-Regular.ttf" = "87f8ce0522a6c99b743ee5fc75b4073cfdd575639119672828b7b9944b65b4f4", "NotoSansMono-Bold.ttf" = "1100772b2f79c102402a1011df5e2226517d0f40ac553a25fb12fdbad8c11b85" }
-factors = { Regular = 0.800, Bold = 0.829, Italic = "none", BoldItalic = "none" }
+styles = { Regular = "NotoSansMono-Regular.ttf", Bold = "NotoSansMono-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.800, Bold = 0.829, Italic = 0.800, BoldItalic = 0.829 }
+
+# The Armenian letters, punctuation, ligatures and the dram sign.
+[[borrowed]]
+name = "Noto Sans Armenian"
+release = "notofonts/armenian NotoSansArmenian-v2.008"
+folder = "bases/noto-sans-armenian-2.008"
+license = "bases/noto-sans-armenian-2.008/OFL.txt"
+files = { "NotoSansArmenian-Regular.ttf" = "73bde9f3c63aa5ed39236e8a2837224605210a98b54d65724676c0119fcaa24c", "NotoSansArmenian-Bold.ttf" = "1dd206046cd3f41efddec93359a8d6590e5e2d5fcb036b9025725b560cefe6c6" }
+styles = { Regular = "NotoSansArmenian-Regular.ttf", Bold = "NotoSansArmenian-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.816, Bold = 0.843, Italic = 0.816, BoldItalic = 0.843 }
+
+# The Latin ligatures U+FB00 and U+FB03 to U+FB06. Five characters are too few for a median, and
+# the italic f of Noto Sans descends where Courier New's does not, so the factor is the median
+# over every character that Courier New and the font both map (`--shared`).
+[[borrowed]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
+factors = { Regular = 0.817, Bold = 0.839, Italic = 0.817, BoldItalic = 0.836 }
+
+# The baht sign, which no font above draws; one character, so the factor is the median over every
+# character that Courier New and the font both map (`--shared`).
+[[borrowed]]
+name = "Gelasio"
+release = "SorkinType/Gelasio 7ab20e7e5c"
+folder = "bases/gelasio-7ab20e7e5c"
+license = "bases/gelasio-7ab20e7e5c/OFL.txt"
+pattern = "Gelasio-{}.ttf"
+files = { "Gelasio-Regular.ttf" = "48c797fbe0e07c48a18cb962e7bdfa23f19618327dddf54093265328dc9eb39d", "Gelasio-Bold.ttf" = "e0ef3addf1acf35f5c6aef2be00d0a2c01363bf70a5950e16650976051a0c462", "Gelasio-Italic.ttf" = "1d8bda4ff258bb8251eae4f7d7500c8d97d084136192bb264bc2305168765d1b", "Gelasio-BoldItalic.ttf" = "aa87e21b46aef3dcb50a68dc6e1946f0c0a9819d067e4be6a98a6daa8f5b3c16" }
+factors = { Regular = 0.818, Bold = 0.850, Italic = 0.825, BoldItalic = 0.842 }
 
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
