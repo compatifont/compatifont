@@ -10,7 +10,7 @@ full_name = "Tinos CF Regular"
 post_script_name = "TinosCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "a3a8e4ba0234208cd85e7a9cf2e6a582f665bd6857ca319356b25e5fb3e1a6bd"
+sha256 = "ab5926163e0338e69582457180eeeadd2e0888985bf3e8a36ea3d0a9c8c7f762"
 
 [[fonts]]
 filename = "TinosCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Tinos CF Bold"
 post_script_name = "TinosCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "7e468163b65344dbf1f934d781306d122f41d3f2b4e9009163515a505f23e3b9"
+sha256 = "06f6bbec31563b645e314ba8cf0dc1abca661be76e9d4c7cb803849d260204e8"
 
 [[fonts]]
 filename = "TinosCF-Italic.ttf"
@@ -86,7 +86,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.usWidthClass" = "equal"
 "OS/2.fsSelection" = "equal"
 "OS/2.panose" = "equal"
-"OS/2.ulCodePageRange" = "differs"
+"OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "differs"
 "post.isFixedPitch" = "equal"
 "cmap" = "equal"
@@ -144,7 +144,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.usWidthClass" = "equal"
 "OS/2.fsSelection" = "equal"
 "OS/2.panose" = "equal"
-"OS/2.ulCodePageRange" = "differs"
+"OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "differs"
 "post.isFixedPitch" = "equal"
 "cmap" = "equal"

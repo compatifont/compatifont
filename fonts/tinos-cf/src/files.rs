@@ -7,12 +7,12 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "TinosCF-Regular.ttf",
         include_bytes!("../files/TinosCF-Regular.ttf"),
-        "a3a8e4ba0234208cd85e7a9cf2e6a582f665bd6857ca319356b25e5fb3e1a6bd",
+        "ab5926163e0338e69582457180eeeadd2e0888985bf3e8a36ea3d0a9c8c7f762",
     ),
     (
         "TinosCF-Bold.ttf",
         include_bytes!("../files/TinosCF-Bold.ttf"),
-        "7e468163b65344dbf1f934d781306d122f41d3f2b4e9009163515a505f23e3b9",
+        "06f6bbec31563b645e314ba8cf0dc1abca661be76e9d4c7cb803849d260204e8",
     ),
     (
         "TinosCF-Italic.ttf",
