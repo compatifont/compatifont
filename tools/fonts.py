@@ -358,36 +358,25 @@ def unique_name(data: bytes, path: str) -> str:
     sys.exit(f"{path}: no unique name")
 
 
-FONT_FILE = """/// A font file of the family.
-#[derive(Clone, Copy, Debug)]
-pub struct FontFile {
-    /// The file's name in the crate's folder.
-    pub name: &'static str,
-    /// The file's bytes.
-    pub bytes: &'static [u8],
-    /// The SHA-256 of the bytes, in lowercase hexadecimal.
-    pub sha256: &'static str,
-}
-"""
-
-
 def files_rs(version: str, names: list[str], digests: dict[str, str]) -> str:
-    """The text of a crate's `src/files.rs` for the build of `version` with the files `names`."""
+    """The text of a crate's `src/files.rs` for the build of `version` with the files `names`:
+    plain constants with no type of their own, which `compatifont-fonts` reads, so that the font
+    crates do not each repeat a type."""
     lines = [
-        FONT_FILE,
         "/// The version of the build.",
         f'pub const VERSION: &str = "{version}";',
         "",
-        "/// The files of the build, one for each face.",
-        "pub const FILES: &[FontFile] = &[",
+        "/// The files of the build, one for each face: the file's name in the crate's folder, its",
+        "/// bytes and their SHA-256 in lowercase hexadecimal.",
+        "pub const FILES: &[(&str, &[u8], &str)] = &[",
     ]
     for name in names:
         lines += [
-            "    FontFile {",
-            f'        name: "{name}",',
-            f'        bytes: include_bytes!("../{FILES}/{name}"),',
-            f'        sha256: "{digests[name]}",',
-            "    },",
+            "    (",
+            f'        "{name}",',
+            f'        include_bytes!("../{FILES}/{name}"),',
+            f'        "{digests[name]}",',
+            "    ),",
         ]
     lines.append("];")
     return "\n".join(lines) + "\n"

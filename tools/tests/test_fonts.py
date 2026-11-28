@@ -264,7 +264,9 @@ def test_prints_the_size_of_each_font_crate(repository, capsys, monkeypatch):
 def test_lists_the_files_of_a_build_with_their_checksums():
     digest = hashlib.sha256(b"").hexdigest()
     text = fonts.files_rs("1.0", ["A-Regular.ttf"], {"A-Regular.ttf": digest})
-    assert f'sha256: "{digest}"' in text
+    assert f'        "{digest}",' in text
+    assert "pub const FILES: &[(&str, &[u8], &str)] = &[" in text
+    assert "struct" not in text
     assert text.endswith("];\n")
 
 
