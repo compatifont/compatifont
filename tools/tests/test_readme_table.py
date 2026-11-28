@@ -64,24 +64,20 @@ MARK = "<!-- readme_table.py: {} -->"
 FONT = '[[matched.fonts]]\nsubfamily_name = "{}"\n'
 
 FONTS_TABLE = [
-    "| Font | Replaces | Base | License | State |",
-    "|---|---|---|---|---|",
-    "| [Built CF]({link}) | Closed 2.0 | Open (example/open 1.0) | OFL-1.1 | {state} |",
+    "| Font | Replaces | Base | License |",
+    "|---|---|---|---|",
+    "| [Built CF](fonts/built-cf/) | Closed | Open (example/open 1.0) | OFL-1.1 |",
 ]
 
 
-def repository(root: Path, *, built: bool) -> None:
+def repository(root: Path) -> None:
     """A repository with the font Open and the font Built CF, each in its folder with a check;
-    Built CF with a recipe and, when `built`, the record of its build."""
+    Built CF with a recipe and a cover."""
     for key, description in (("open", DESCRIPTION), ("built-cf", BUILT)):
         (root / "fonts" / key / "checks").mkdir(parents=True)
         (root / "fonts" / key / "compatifont.toml").write_text(description)
     (root / "fonts" / "built-cf" / "recipe.toml").write_text(RECIPE)
     (root / "fonts" / "built-cf" / "cover.svg").write_text("<svg/>")
-    if built:
-        (root / "fonts" / "built-cf" / "BUILD.toml").write_text(
-            'command = "python3 tools/fonts.py build built-cf --draft 2 --epoch 5"\n'
-        )
     two = FONT.format("Regular") + FONT.format("Bold")
     (root / "fonts" / "open" / "checks" / "a.toml").write_text(
         CHECK.format(described="Open", fonts=two, compared=1200, differing=3, hebrew="differs")
@@ -98,11 +94,10 @@ def repository(root: Path, *, built: bool) -> None:
 
 
 def test_prints_both_tables(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    repository(tmp_path, built=False)
+    repository(tmp_path)
     readme_table.main([str(tmp_path)])
-    fonts = [line.format(link="fonts/built-cf/", state="no draft yet") for line in FONTS_TABLE]
     assert capsys.readouterr().out.splitlines() == [
-        *fonts,
+        *FONTS_TABLE,
         "",
         COVER,
         "",
@@ -115,10 +110,8 @@ def test_prints_both_tables(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     ]
 
 
-def test_writes_the_tables_into_the_readme_with_the_draft_of_the_last_build(
-    tmp_path: Path,
-) -> None:
-    repository(tmp_path, built=True)
+def test_writes_the_tables_into_the_readme(tmp_path: Path) -> None:
+    repository(tmp_path)
     readme = tmp_path / "README.md"
     readme.write_text(
         "Top\n<!-- readme_table.py: fonts -->\nold\n<!-- readme_table.py: end -->\n"
@@ -127,13 +120,10 @@ def test_writes_the_tables_into_the_readme_with_the_draft_of_the_last_build(
     )
     readme_table.main([str(tmp_path), "--write"])
     lines = readme.read_text().splitlines()
-    fonts = [
-        line.format(link="fonts/built-cf/", state="draft 2, not released") for line in FONTS_TABLE
-    ]
     assert lines[:6] == [
         "Top",
         "<!-- readme_table.py: fonts -->",
-        *fonts,
+        *FONTS_TABLE,
         "<!-- readme_table.py: end -->",
     ]
     assert lines[6:9] == [MARK.format("covers"), COVER, "<!-- readme_table.py: end -->"]
@@ -142,14 +132,8 @@ def test_writes_the_tables_into_the_readme_with_the_draft_of_the_last_build(
     assert lines[-2:] == ["<!-- readme_table.py: end -->", "End"]
 
 
-def test_reads_no_draft_from_a_record_without_one(tmp_path: Path) -> None:
-    repository(tmp_path, built=True)
-    (tmp_path / "fonts" / "built-cf" / "BUILD.toml").write_text('command = "other"\n')
-    assert readme_table.last_draft(str(tmp_path), "built-cf") is None
-
-
 def test_refuses_a_readme_without_the_marks(tmp_path: Path) -> None:
-    repository(tmp_path, built=True)
+    repository(tmp_path)
     (tmp_path / "README.md").write_text("no marks\n")
     with pytest.raises(SystemExit, match="no mark"):
         readme_table.main([str(tmp_path), "--write"])

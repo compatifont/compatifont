@@ -1,10 +1,10 @@
 """readme_table.py [ROOT] [--write]: the README's two tables and its covers, from the folders of
 ROOT/fonts: each font's description `compatifont.toml`, its checks in `checks/` and, for a font
-that this repository builds, its recipe, its cover and the record `BUILD.toml` of its last build.
+that this repository builds, its recipe and its cover.
 
 - `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`):
-  its name linked to its folder, the font that it replaces with its version, its base with the
-  base's release, its license, and its state: the draft of its last build, not released.
+  its name linked to its folder, the font that it replaces, its base with the base's release, and
+  its license.
 - `widths`: one row per check, in the order of the checks' file names: the described font and
   version, linked to its folder when this repository builds it and else to its homepage,
   the font it replaces with its version (and its one subfamily when the check matched only one),
@@ -120,27 +120,15 @@ def widths_table(root: str, fonts: dict[str, Font]) -> list[str]:
     return lines
 
 
-def last_draft(root: str, key: str) -> int | None:
-    """The draft of the last build of the font of `fonts/<key>`, from the command of its record."""
-    path = os.path.join(root, "fonts", key, "BUILD.toml")
-    if not os.path.exists(path):
-        return None
-    found = re.search(r"--draft (\d+)", load(path)["command"])
-    return int(found.group(1)) if found else None
-
-
-def fonts_table(root: str, fonts: dict[str, Font]) -> list[str]:
-    lines = ["| Font | Replaces | Base | License | State |", "|---|---|---|---|---|"]
+def fonts_table(fonts: dict[str, Font]) -> list[str]:
+    lines = ["| Font | Replaces | Base | License |", "|---|---|---|---|"]
     built = sorted((font for font in fonts.values() if font.recipe), key=lambda font: font.key)
     for font in built:
         recipe: dict[str, Any] = font.recipe or {}
         name = f"[{font.description['family_name']}]({font.link})"
-        replaces = f"{recipe['office']} {recipe['office_version']}"
         base = f"{recipe['base']['name']} ({recipe['base']['release']})"
-        draft = last_draft(root, font.key)
-        state = f"draft {draft}, not released" if draft is not None else "no draft yet"
         license_ = font.description["spdx_license"]
-        lines.append(f"| {name} | {replaces} | {base} | {license_} | {state} |")
+        lines.append(f"| {name} | {recipe['office']} | {base} | {license_} |")
     return lines
 
 
@@ -161,7 +149,7 @@ def covers(root: str, fonts: dict[str, Font]) -> list[str]:
 def tables(root: str) -> dict[str, list[str]]:
     fonts = fonts_of(root)
     return {
-        "fonts": fonts_table(root, fonts),
+        "fonts": fonts_table(fonts),
         "covers": covers(root, fonts),
         "widths": widths_table(root, fonts),
     }
