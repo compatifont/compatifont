@@ -99,6 +99,10 @@ from typing import Any
 
 from fontTools.ttLib import TTFont
 
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from face_file import face_spec
+
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow")
@@ -123,19 +127,10 @@ Recipe = dict[str, Any]
 Command = Callable[[str], Sequence[str]]
 
 
-def office_face(spec: str) -> tuple[str, int]:
-    """The file and the face number (-1 for a file of one face) of an Office face of a recipe, a
-    file or a face of a collection as `FILE#N`."""
-    path, mark, number = spec.rpartition("#")
-    if mark and number.isdigit():
-        return path, int(number)
-    return spec, -1
-
-
 def office_file(spec: str, folder: str) -> str:
     """The Office face `spec` in `folder`, where the steps read it: a link to its file, or for a
     face of a collection that face alone as a file of its own, its tables unchanged."""
-    path, number = office_face(spec)
+    path, number = face_spec(spec)
     stem = os.path.splitext(os.path.basename(path))[0]
     if number < 0:
         link = os.path.join(folder, os.path.basename(path))
@@ -419,7 +414,7 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
         found.folders[entry["name"] if part in LISTED else part] = folder
     for style in () if merging(recipe) else recipe.get("styles", STYLES):
         path = os.path.join(office, recipe["office_faces"][style])
-        file, number = office_face(path)
+        file, number = face_spec(path)
         name: Any = TTFont(file, lazy=True, fontNumber=number)["name"]
         version = name.getDebugName(5) or ""
         expected = office_version(recipe, style)

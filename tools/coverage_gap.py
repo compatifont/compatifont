@@ -14,8 +14,8 @@ from collections.abc import Iterable, Sequence
 
 from fontTools import unicodedata
 
-# `python3 -I` leaves the script's folder off the path that imports search.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# The reader of faces is in `tools/build`, which `python3 -I` leaves off the path of imports.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
 from face_file import open_face
 
 # The scripts whose code points are grouped by block, as they serve many scripts.

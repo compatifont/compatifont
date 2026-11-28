@@ -7,8 +7,9 @@ base; the borrowed glyph itself in a face that draws neither, such as one whose 
 borrowed) and the borrowed glyph, each with the box of the Office glyph's ink of its character and a
 line at the origin and at the advance; the label gives the glyph's name and character, its font
 and factor, and how far its ink box lies from the Office box at the left, right, bottom and top,
-in units. FACE is a draft's face, OFFICE the Office face of its style and BORROWED its
-FACE.borrowed.tsv of `borrowed_glyphs.py`. The Office face gives the boxes only.
+in units. FACE is a draft's face, OFFICE the Office face of its style (a file, or FILE#N for a
+face of a collection) and BORROWED its FACE.borrowed.tsv of `borrowed_glyphs.py`. The Office face
+gives the boxes only.
 
 Writes OUT-01.png and on, PER_PAGE (120) rows to a page in the order of the characters, and
 prints the counts.
@@ -32,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from borrowed_glyphs import units_per_em
+from face_file import open_face
 
 FREETYPE: Any = freetype
 EM = 72
@@ -160,7 +162,7 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     parser.add_argument("borrowed")
     parser.add_argument("--per-page", type=int, default=120)
     arguments = parser.parse_args(argv)
-    face, office = TTFont(arguments.face), TTFont(arguments.office)
+    face, office = TTFont(arguments.face), open_face(arguments.office)
     with open(arguments.borrowed) as file:
         listed = [line.rstrip("\n").split("\t") for line in file if line.strip()]
     rows = rows_of(face, listed)

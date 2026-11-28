@@ -24,6 +24,7 @@ from fontTools.pens.transformPen import TransformPen
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
 from borrowed_scale import ranges
 from face_file import open_face
 
