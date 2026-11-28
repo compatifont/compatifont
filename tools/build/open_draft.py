@@ -1,4 +1,4 @@
-"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base arimo|tinos|carlito|caladea]
+"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base arimo|tinos|carlito|caladea|intos]
 [--draft N | --release N] [--as-office] [--fill] [--share]: a draft of an open font in the place
 of an Office font, a preview that is never shipped: the four faces of the base, each with the
 advances, line values and kerning of the matching face of the target's Office font.
@@ -6,11 +6,12 @@ advances, line values and kerning of the matching face of the target's Office fo
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
 (`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
-Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's.
-The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
-widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
-names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
-Cambria-Bold, ...) and only reads. For each face:
+Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's; Intos CF from Intos
+(`--base intos`) and takes Aptos's. The bases' hinting programs go, so that the deltas of
+`advance_deltas.py` alone give their device widths. OFFICE_DIR holds the Office font's faces,
+which the script finds by their PostScript names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT,
+...; Calibri, Calibri-Bold, ...; Cambria, Cambria-Bold, ...; Aptos, Aptos-Bold, ...) and only
+reads. For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`);
@@ -31,6 +32,8 @@ Cambria-Bold, ...) and only reads. For each face:
   Office font's own pair lookups of the feature `kern` in each script and language, each glyph in
   them replaced by the face's glyphs of the same characters (a face glyph stands for the Office
   glyph of its lowest character that both map; glyphs of characters that the face lacks drop out);
+  a base whose own `GSUB` and `GPOS` already shape as the Office font does (Intos, whose `GPOS`
+  holds Aptos's kerning and mark places) keeps both, and takes only the `kern` table;
 - with --fill, every composite glyph becomes a simple glyph (so that each glyph can hold a
   program, `advance_deltas.py`), and each character that the Office font maps and the base does
   not gets an empty glyph with the Office font's advance, so that the face lays out with its width
@@ -130,13 +133,15 @@ class Office:
 
 @dataclass(frozen=True)
 class Base:
-    """An open base: its files, the family that it becomes, the Office font whose values it takes
-    and whether its `GPOS` kerning is the Office font's own pair lookups."""
+    """An open base: its files, the family that it becomes, the Office font whose values it takes,
+    whether its `GPOS` kerning is the Office font's own pair lookups, and whether it keeps its own
+    `GSUB` and `GPOS`, which shape as the Office font does."""
 
     file: str
     family: str
     office: str
     gpos_kerning: bool = False
+    own_layout: bool = False
 
 
 OFFICE = {
@@ -156,12 +161,14 @@ OFFICE = {
     "Cambria": Office(
         "cambria", ("Cambria", "Cambria-Bold", "Cambria-Italic", "Cambria-BoldItalic")
     ),
+    "Aptos": Office("aptos", ("Aptos", "Aptos-Bold", "Aptos-Italic", "Aptos-BoldItalic")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
     "tinos": Base("Tinos-{}.ttf", "Tinos CF", "Times New Roman"),
     "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
     "caladea": Base("Caladea-{}.ttf", "Caladea CF", "Cambria", gpos_kerning=True),
+    "intos": Base("Intos-{}.ttf", "Intos CF", "Aptos", own_layout=True),
 }
 
 
@@ -354,10 +361,12 @@ def set_kern_table(font: TTFont, pairs: dict[tuple[str, str], int]) -> None:
 
 def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
     """The Office font's kern table pairs by character as a kern table, and as the GPOS kern
-    feature, or for a base with `gpos_kerning` the Office font's own GPOS pair lookups; returns
-    the count of the kern table's pairs."""
+    feature, or for a base with `gpos_kerning` the Office font's own GPOS pair lookups, or for a
+    base with `own_layout` its own `GPOS`; returns the count of the kern table's pairs."""
     pairs = kern_pairs(font, office)
     set_kern_table(font, pairs)
+    if base.own_layout:
+        return len(pairs)
     if "GPOS" in font:
         del font["GPOS"]
     if base.gpos_kerning:
