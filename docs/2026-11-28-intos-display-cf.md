@@ -160,3 +160,30 @@ each face stand more than 150 units off Aptos Display's ink box.
 
 The mark places of stacked marks, where `GSUB` and `GPOS` still differ for Latin, Greek and
 Cyrillic, are the next step.
+
+## Joins of letters and marks
+
+Draft 2's `GSUB` and `GPOS` differ from Aptos Display's in 53,551 and 54,285 of 1,550,211 shaping
+samples over the three faces, all in Latin, Greek and Cyrillic. Intos Display keeps its own `GSUB`
+with the same three parts as Intos, which join letters and marks otherwise than Aptos Display: the
+ligatures of `ccmp`, the substitution of 12 letters before 125 marks and a `liga` that does not
+skip marks (`docs/2026-11-28-intos-cf.md`, "Joins of letters and marks"). With `joins = "office"`
+in the recipe, `tools/build/mark_joins.py` takes Aptos Display's joins instead, before the values
+of step 9. Run on draft 2's Regular, with Aptos Display's family name so that it finds its Office
+face, it keeps 242 ligatures of `ccmp`, leaves out 110 and leaves 232 alone that hold a mark that
+Aptos Display does not map; it writes 131 contexts of substitutions, of i and j, and one lookup of
+`liga` takes the flag.
+
+## Prediction of draft 3
+
+Written before draft 3 is built, from the recipe with `joins = "office"` and draft 2's device data,
+which the step does not change, as it runs after the device steps:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `GSUB` against Aptos Display | differs in at most 400 samples over the three faces, against 53,551; Greek equal | more than 400, or Greek differs |
+| `GPOS` against Aptos Display | differs in at most 6,000 samples, against 54,285 | more than 6,000 |
+| the samples compared | fewer than draft 2's 1,550,211, as the ligatures that the step leaves out give no samples | as many or more |
+| every other item | draft 2's result and counts | another result or count |
+| the level | "widths" | another level |
+| the outlines | every glyph's outline and advance as in draft 2, so the sheets do not change | any glyph differs |
