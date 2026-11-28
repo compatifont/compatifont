@@ -16,12 +16,16 @@ Arabic steps leave them.
   shaper composes and orders the characters before `ccmp`, so a text that the Office face
   composes or reorders gives no substitution.
 - Each lookup of the feature `liga` skips marks when the Office face joins one of its ligatures
-  with one of `ACROSS` between its first two characters.
+  with one of `ACROSS` between its first two characters. A mark then stands on a part of the
+  ligature: for each ligature of such a lookup, each of its parts and each mark that both faces
+  map, where the Office face joins the ligature with the mark after that part, the mark takes the
+  Office face's place from the ligature's origin, in a mark-to-ligature lookup that the `GPOS`
+  features `mark` outside Arabic take after their own.
 
 The values are read from OFFICE when it runs and written into the faces in the scratch folder
 only. Prints per face the counts of the ligatures kept and left out, of the lookups that leave
-`ccmp`, of the substitutions written and of the `liga` lookups that skip marks, never a value of
-the Office face.
+`ccmp`, of the substitutions written, of the `liga` lookups that skip marks and of the places of
+marks on their ligatures, never a value of the Office face.
 
 `uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B mark_joins.py OUT
 OFFICE FACE...`
@@ -58,6 +62,11 @@ ACROSS = (0x0301, 0x0323, 0x0347)
 # The substitutions of a letter before marks: {(letter, other character): contexts}, each context
 # the marks after the letter, one or two.
 Substitutions = dict[tuple[int, int], set[tuple[int, ...]]]
+# A glyph as shaped: its name, its advance and its offsets across and up.
+Placed = tuple[str, int, int, int]
+# The places of marks on ligatures: {(ligature glyph, part, mark): (x, y) from the ligature's
+# origin}.
+LigaturePlaces = dict[tuple[str, int, int], tuple[int, int]]
 
 
 class Shaper:
@@ -69,12 +78,18 @@ class Shaper:
         self.font = hb.Font(hb.Face(data.getvalue()))
         self.order = font.getGlyphOrder()
 
-    def glyphs(self, text: Sequence[int]) -> list[str]:
+    def placed(self, text: Sequence[int]) -> list[Placed]:
         buffer = hb.Buffer()
         buffer.add_codepoints(list(text))
         buffer.guess_segment_properties()
         hb.shape(self.font, buffer, {})
-        return [self.order[info.codepoint] for info in buffer.glyph_infos]
+        return [
+            (self.order[info.codepoint], place.x_advance, place.x_offset, place.y_offset)
+            for info, place in zip(buffer.glyph_infos, buffer.glyph_positions, strict=True)
+        ]
+
+    def glyphs(self, text: Sequence[int]) -> list[str]:
+        return [glyph[0] for glyph in self.placed(text)]
 
 
 @dataclass
@@ -102,6 +117,15 @@ class Office:
             return None
         return self.character.get(glyphs[0])
 
+    def mark_place(self, text: Sequence[int], part: int, mark: int) -> tuple[int, int] | None:
+        """The place of `mark` from the origin of the ligature of `text`, the mark after the
+        ligature's part `part`; None where the Office face does not join the ligature across it."""
+        placed = self.shaper.placed([*text[: part + 1], mark, *text[part + 1 :]])
+        if len(placed) != 2 or placed[1][0] != self.cmap[mark]:
+            return None
+        (_, advance, _, _), (_, _, across, up) = placed
+        return advance + across, up
+
 
 @dataclass
 class Counts:
@@ -113,6 +137,7 @@ class Counts:
     lookups_out: int = 0
     substitutions: int = 0
     skipping: int = 0
+    ligature_places: int = 0
 
 
 def cmap_of(font: TTFont) -> dict[int, str]:
@@ -347,12 +372,25 @@ def substitution_lookup(font: TTFont, table: Any, found: Substitutions) -> Any: 
     return otl.buildLookup(chained)
 
 
-def skip_marks_in_liga(table: Any, character: dict[str, int], office: Office) -> int:  # noqa: ANN401
+def ligature_texts(lookup: Any, character: dict[str, int]) -> list[tuple[str, list[int]]]:  # noqa: ANN401
+    """Each ligature of the ligature lookup with its characters, those with a glyph of no
+    character left out."""
+    found = []
+    for subtable in subtables(lookup):
+        for first, ligatures in subtable.ligatures.items():
+            for ligature in ligatures:
+                text = characters([first, *ligature.Component], character)
+                if text is not None:
+                    found.append((ligature.LigGlyph, text))
+    return found
+
+
+def skip_marks_in_liga(table: Any, character: dict[str, int], office: Office) -> list[Any]:  # noqa: ANN401
     """Sets the flag that skips marks on each lookup of `liga` whose ligature the Office face joins
-    across a mark; returns how many lookups take it."""
+    across a mark; returns the lookups that take it."""
     mapped = set(character.values())
     across = [mark for mark in ACROSS if mark in office.cmap and mark in mapped]
-    count = 0
+    flagged = []
     for index in feature_lookups(table, "liga"):
         lookup = table.LookupList.Lookup[index]
         if (
@@ -361,21 +399,69 @@ def skip_marks_in_liga(table: Any, character: dict[str, int], office: Office) ->
             or lookup_type(lookup) != LIGATURE
         ):
             continue
-        texts = [
-            characters([first, *ligature.Component], character)
-            for subtable in subtables(lookup)
-            for first, ligatures in subtable.ligatures.items()
-            for ligature in ligatures
-        ]
         if any(
-            text is not None
-            and office.joins(text)
-            and any(office.joins([text[0], mark, *text[1:]]) for mark in across)
-            for text in texts
+            office.joins(text) and any(office.joins([text[0], mark, *text[1:]]) for mark in across)
+            for _, text in ligature_texts(lookup, character)
         ):
             lookup.LookupFlag |= IGNORE_MARKS
-            count += 1
-    return count
+            flagged.append(lookup)
+    return flagged
+
+
+def ligature_places(
+    lookups: Sequence[Any], character: dict[str, int], office: Office, marks: Sequence[int]
+) -> tuple[LigaturePlaces, dict[str, int]]:
+    """The Office face's places of `marks` on each part of the ligatures of `lookups`, and the
+    count of parts of each ligature."""
+    places: LigaturePlaces = {}
+    parts: dict[str, int] = {}
+    for lookup in lookups:
+        for glyph, text in ligature_texts(lookup, character):
+            parts.setdefault(glyph, len(text))
+            for part, mark in ((part, mark) for part in range(len(text)) for mark in marks):
+                place = office.mark_place(text, part, mark)
+                if place is not None:
+                    places.setdefault((glyph, part, mark), place)
+    return places, parts
+
+
+def mark_ligature_lookup(font: TTFont, places: LigaturePlaces, parts: dict[str, int]) -> Any:  # noqa: ANN401
+    """A mark-to-ligature lookup with `places`, each mark in a class of its own anchored at its
+    origin."""
+    cmap = cmap_of(font)
+    classes = {mark: number for number, mark in enumerate(sorted({key[2] for key in places}))}
+    marks = {cmap[mark]: (number, otl.buildAnchor(0, 0)) for mark, number in classes.items()}
+    ligatures: dict[str, list[dict[int, Any]]] = {}
+    for (glyph, part, mark), (x, y) in sorted(places.items()):
+        anchors = ligatures.setdefault(glyph, [{} for _ in range(parts[glyph])])
+        anchors[part][classes[mark]] = otl.buildAnchor(x, y)
+    subtable = otl.buildMarkLigPosSubtable(marks, ligatures, font.getReverseGlyphMap())
+    return otl.buildLookup([subtable])
+
+
+def add_to_mark_features(font: TTFont, lookup: Any) -> None:  # noqa: ANN401
+    """Adds `lookup` to the `GPOS` features `mark` of the language systems outside Arabic, after
+    their own lookups."""
+    table = font["GPOS"].table if "GPOS" in font else None
+    if table is None:
+        raise SystemExit("the face has no GPOS for the places of marks on ligatures")
+    records = table.FeatureList.FeatureRecord
+    arabic_features, others = set(), set()
+    for script in table.ScriptList.ScriptRecord:
+        systems = [script.Script.DefaultLangSys, *(r.LangSys for r in script.Script.LangSysRecord)]
+        used = {i for system in systems if system is not None for i in system.FeatureIndex}
+        (arabic_features if script.ScriptTag == "arab" else others).update(used)
+    marks = sorted(i for i in others - arabic_features if records[i].FeatureTag == "mark")
+    if not marks:
+        raise SystemExit(
+            "no GPOS feature mark outside Arabic takes the places of marks on ligatures"
+        )
+    table.LookupList.Lookup.append(lookup)
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+    for index in marks:
+        feature = records[index].Feature
+        feature.LookupListIndex = [*feature.LookupListIndex, len(table.LookupList.Lookup) - 1]
+        feature.LookupCount = len(feature.LookupListIndex)
 
 
 def join_as_office(font: TTFont, office: Office) -> Counts:
@@ -395,7 +481,12 @@ def join_as_office(font: TTFont, office: Office) -> Counts:
         table.LookupList.Lookup[places[0]] = substitution_lookup(font, table, found)
     leave_feature(table, "ccmp", set(places[1:] if found else places))
     counts.lookups_out = len(places) - (1 if found else 0)
-    counts.skipping = skip_marks_in_liga(table, character, office)
+    flagged = skip_marks_in_liga(table, character, office)
+    counts.skipping = len(flagged)
+    places, parts = ligature_places(flagged, character, office, letters_and_marks(font, office)[1])
+    if places:
+        add_to_mark_features(font, mark_ligature_lookup(font, places, parts))
+    counts.ligature_places = len(places)
     return counts
 
 
@@ -419,7 +510,7 @@ def main() -> None:
             f"{counts.left_out}, not seen {counts.unseen}; {counts.lookups_out} lookups of a "
             f"letter before marks leave ccmp; {counts.substitutions} contexts of the Office "
             f"face's substitutions of a letter before marks; {counts.skipping} liga lookups "
-            "skip marks",
+            f"skip marks, with {counts.ligature_places} places of marks on their ligatures",
             flush=True,
         )
 
