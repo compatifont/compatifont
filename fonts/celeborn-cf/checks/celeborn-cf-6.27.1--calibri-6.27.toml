@@ -14,12 +14,12 @@ sha256 = "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb"
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "CelebornCF-BoldItalic.ttf"
-sha256 = "25ddf291be91ce8c8ef9bc80d2cd598944714b8b577544aa87695e710d088f0d"
+sha256 = "b0993170bc03e89d36e367ef6ee94a0368467fc92f2cb437270dded27776764b"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "CelebornCF-Italic.ttf"
-sha256 = "02566c493bf5e5bad772a7a447487df6bbda5271622427f8c5ac2b9ddc5c21ba"
+sha256 = "ae0e5df88c0cf6ddcfb6d997b9e003ec5783a28d3fe8dfb65a90c1968ea5175b"
 
 [[described.fonts]]
 subfamily_name = "Regular"
@@ -441,10 +441,9 @@ compared = 4
 differing = 0
 
 [items."post.italicAngle"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
-largest_difference = 4
+differing = 0
 
 [items."post.isFixedPitch"]
 result = "equal"
