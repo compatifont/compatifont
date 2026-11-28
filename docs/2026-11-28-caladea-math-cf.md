@@ -122,6 +122,7 @@ After Gelasio CF and Sindar CF joined the main branch, the draft was built again
 its record names the main branch's build steps and bases. Predicted before that build: the face
 and its lists are equal byte for byte to the draft before, and only the record's inputs change,
 as the new steps (`places = "closer"` and Gelasio's and Selawik's bases) do not reach this recipe.
+This held: the face and the four lists are the same, and the record's inputs name the new trees.
 
 The results against the prediction:
 
