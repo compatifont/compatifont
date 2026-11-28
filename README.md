@@ -29,6 +29,7 @@ built.
 | [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Caladea CF](fonts/caladea-cf/) | Cambria | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Intos CF](fonts/intos-cf/) | Aptos | [Intos](https://github.com/muglug/intos) | OFL-1.1 |
+| [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
@@ -38,6 +39,7 @@ built.
 <p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <p align="center"><a href="fonts/caladea-cf/"><img src="fonts/caladea-cf/cover.svg" alt="Caladea CF, with the layout of Cambria" width="880"></a></p>
 <p align="center"><a href="fonts/intos-cf/"><img src="fonts/intos-cf/cover.svg" alt="Intos CF, with the layout of Aptos" width="880"></a></p>
+<p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ## Descriptions
@@ -87,6 +89,8 @@ with Microsoft Windows and Office:
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |
 | [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 | no claim | equal in all 4,260 places |
+| [Intos Display 1.000](https://github.com/muglug/intos) | Aptos Display 2.01 | equal widths | equal in all 2,961 places |
+| [Intos Display CF 2.01.1](fonts/intos-display-cf/) | Aptos Display 2.01 | no claim | equal in all 3,195 places |
 | [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
 | [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |

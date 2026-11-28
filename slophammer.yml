@@ -40,6 +40,8 @@ rust:
       allow: []
     - from: fonts/intos-cf
       allow: []
+    - from: fonts/intos-display-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -50,6 +52,7 @@ rust:
         - fonts/celeborn-cf
         - fonts/caladea-cf
         - fonts/intos-cf
+        - fonts/intos-display-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

@@ -1,7 +1,7 @@
 //! The open fonts of Compatifont: families with the layout of another font, and a family for the
 //! symbols of symbol fonts, compiled into the program, each behind its own feature (`arimo-cf`,
-//! `tinos-cf`, `celeborn-cf`, `caladea-cf`, `intos-cf`, `noto-symbols-cf`), with their
-//! descriptions in the Compatifont format.
+//! `tinos-cf`, `celeborn-cf`, `caladea-cf`, `intos-cf`, `intos-display-cf`, `noto-symbols-cf`),
+//! with their descriptions in the Compatifont format.
 
 /// An open font: a family compiled into the program that carries the layout of another family,
 /// or stands in for other families by a map of their characters.
@@ -70,6 +70,8 @@ impl OpenFont {
             open_font!(compatifont_caladea_cf),
             #[cfg(feature = "intos-cf")]
             open_font!(compatifont_intos_cf),
+            #[cfg(feature = "intos-display-cf")]
+            open_font!(compatifont_intos_display_cf),
             #[cfg(feature = "noto-symbols-cf")]
             open_font!(compatifont_noto_symbols_cf),
         ]
@@ -83,6 +85,7 @@ impl OpenFont {
     feature = "celeborn-cf",
     feature = "caladea-cf",
     feature = "intos-cf",
+    feature = "intos-display-cf",
     feature = "noto-symbols-cf"
 ))]
 macro_rules! open_font {
@@ -102,6 +105,7 @@ macro_rules! open_font {
     feature = "celeborn-cf",
     feature = "caladea-cf",
     feature = "intos-cf",
+    feature = "intos-display-cf",
     feature = "noto-symbols-cf"
 ))]
 use open_font;
