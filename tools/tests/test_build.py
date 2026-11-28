@@ -166,6 +166,23 @@ def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
     ]
 
 
+def test_puts_the_glyphs_back_at_the_base_places_after_the_moves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, _ = run(tmp_path, monkeypatch, ("LTSH",), places="base", moves=["marks"])
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "own_cmap",
+        "advance_deltas apply",
+        "own_ltsh",
+        *FINISH,
+        "base_places",
+        "vowel_marks",
+        "own_names",
+    ]
+
+
 ADDED = {
     "name": "Inter",
     "release": "inter 1",

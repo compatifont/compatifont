@@ -30,7 +30,9 @@ the recipes build at the same time:
    and `VDMX` steps run only when every Office face of the recipe has that table, so that a draft
    has a device table only where its Office font has one;
 5. `ink_overlap.py apply`, twice: each glyph outside Arabic moved sideways to its best overlap with
-   the Office glyph;
+   the Office glyph; with `places = "base"` in the recipe, then `base_places.py`: each glyph whose
+   advance is its base glyph's back at the base glyph's place, for a base of another design than
+   the Office font's, whose ink the moves toward the Office ink would take out of its advance;
 6. with "hamza-up" in the recipe's moves, `hamza_move.py`; with "marks", `vowel_marks.py`;
    with `[[added]]` fonts in the recipe, `added_glyphs.py`: the characters of each that the
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
@@ -456,17 +458,30 @@ def prepared(
     return Font(recipe, inputs, root, build, office, office_of, device, measure)
 
 
+def base_faces(font: Font) -> str:
+    """The folder of the base's faces that the steps read: step 0's with `styles` in the recipe's
+    base, else the base's own."""
+    if "styles" in font.recipe["base"]:
+        return font.folder("0-base")
+    return font.inputs.folders["base"]
+
+
 def outlines(font: Font) -> str:
     """Steps 1 to 3: the faces with the base's outlines, the borrowed glyphs and the Arabic;
     returns the folder of the last."""
-    base, build, recipe = font.inputs.folders["base"], font.build, font.recipe
+    build, recipe = font.build, font.recipe
     if "styles" in recipe["base"]:
         styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
         name = recipe["base"]["name"].replace(" ", "")
         build.step(
-            "base_faces.py", font.folder("0-base"), base, name, *styles, out=font.folder("0-base")
+            "base_faces.py",
+            font.folder("0-base"),
+            font.inputs.folders["base"],
+            name,
+            *styles,
+            out=font.folder("0-base"),
         )
-        base = font.folder("0-base")
+    base = base_faces(font)
     build.step(
         "open_draft.py",
         font.folder("1-open"),
@@ -637,6 +652,10 @@ def finished(font: Font, last: str) -> str:
             out=target,
         )
         last = target
+    if font.recipe.get("places") == "base":
+        out = font.folder("12b-places")
+        build.step("base_places.py", out, base_faces(font), *faces(last), out=out)
+        last = out
     for move, step, script in (
         ("hamza-up", "13-hamza", "hamza_move.py"),
         ("marks", "14-marks", "vowel_marks.py"),
