@@ -10,9 +10,12 @@ import pytest
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
+import arabic_forms
 import arabic_observed
 
 MIRZA = Path(__file__).resolve().parents[2] / "bases" / "mirza-1.0010g" / "Mirza-Regular.ttf"
+NOTO = MIRZA.parents[1] / "noto-sans-arabic-2.013" / "NotoSansArabic-ExtraCondensed.ttf"
+TATWEEL = arabic_forms.TATWEEL
 LETTERS = [0x0628, 0x062C, 0x0633, 0x0644, 0x0647]
 MARKS = [0x064E, 0x064F, 0x0650, 0x0651]
 GLYPH_RULES = arabic_observed.glyph_rules
@@ -589,3 +592,24 @@ def test_leaves_out_a_character_sharing_a_glyph_outside_arabic_or_drawn_too_wide
     kept, left_out = arabic_observed.drawn_codes(office, noto, [ALEF, 0x062A, 0xFD3E])
     assert kept == [ALEF]
     assert sorted(left_out.values()) == [1, 1]
+
+
+def plain_beside_tatweel(shaper: Any) -> Any:
+    """The plain form of the letter at `at` of a text of two joining letters, beside a tatweel."""
+    return lambda text, at: shaper.cluster(
+        [text[0], TATWEEL] if at == 0 else [TATWEEL, text[1]], at, at
+    )
+
+
+def test_keeps_both_glyphs_of_one_shape_that_the_base_splits_in_two(tmp_path: Path) -> None:
+    noto = arabic_forms.Shaper(str(NOTO))
+    plain = plain_beside_tatweel(noto)
+    for alef in (ALEF, 0x0625):
+        assert arabic_observed.split_shape(noto, plain, [LAM, alef], 0)
+        assert arabic_observed.split_shape(noto, plain, [LAM, alef], 1)
+    # Mirza's initial heh with an alternate before a final dal that keeps its plain form.
+    with_alternates(tmp_path / "alternates.ttf")
+    mirza = arabic_forms.Shaper(str(tmp_path / "alternates.ttf"))
+    text = [HEH, DAL]
+    assert mirza.cluster(text, 0, 0) != plain_beside_tatweel(mirza)(text, 0)
+    assert not arabic_observed.split_shape(mirza, plain_beside_tatweel(mirza), text, 0)
