@@ -301,8 +301,9 @@ The prediction held in every count.
 ## The change for cause 5
 
 Arial and Times New Roman draw U+0674 with the glyph of hamza above (U+0654), a mark. They draw
-hamza above with fathatan, damma, fatha, dammatan or sukun as one glyph, and shadda with fathatan
-and the other tanwin and short vowels as one glyph, and place a third mark on that glyph, or that
+17 pairs of marks as one glyph: hamza above with fatha, damma, sukun, fathatan or dammatan, hamza
+below with kasra or kasratan, and shadda with fatha, damma, fathatan, dammatan or superscript
+alef, in either order where the shaper keeps both. They place a third mark on that glyph, or that
 glyph on the hamza, with a mark-on-mark anchor: U+0610 stands 200 units across and 590 up from
 hamza with fathatan, and shadda with fathatan 15 back and 640 up from the hamza. The step shapes
 one or two marks on a letter only, so it never saw a third mark on such a glyph, and the drafts
