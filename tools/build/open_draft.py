@@ -1,17 +1,20 @@
-"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base arimo|tinos|carlito|caladea|intos]
-[--draft N | --release N] [--as-office] [--fill] [--share]: a draft of an open font in the place
-of an Office font, a preview that is never shipped: the four faces of the base, each with the
-advances, line values and kerning of the matching face of the target's Office font.
+"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base BASE] [--draft N | --release N]
+[--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
+preview that is never shipped: a face of the base for each face of the Office font, each with the
+advances, line values and kerning of the matching Office face. BASE is arimo, tinos, carlito,
+caladea, intos or intos-display.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
 (`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
 Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's; Intos CF from Intos
-(`--base intos`) and takes Aptos's. The bases' hinting programs go, so that the deltas of
-`advance_deltas.py` alone give their device widths. OFFICE_DIR holds the Office font's faces,
-which the script finds by their PostScript names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT,
-...; Calibri, Calibri-Bold, ...; Cambria, Cambria-Bold, ...; Aptos, Aptos-Bold, ...) and only
-reads. For each face:
+(`--base intos`) and takes Aptos's; Intos Display CF from Intos Display (`--base intos-display`)
+and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos Display has no Bold Italic.
+The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
+widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
+names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
+Cambria-Bold, ...; Aptos, Aptos-Bold, ...; AptosDisplay, AptosDisplay-Bold, ...) and only reads.
+For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
@@ -128,10 +131,12 @@ NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
 
 @dataclass(frozen=True)
 class Office:
-    """A closed font: the word that its files' names hold and the PostScript name of each style."""
+    """A closed font: the word that its files' names hold and the PostScript name of each style
+    that it has, in the order of STYLES; a family without a Bold Italic face, such as Aptos
+    Display, names three."""
 
     word: str
-    postscript: tuple[str, str, str, str]
+    postscript: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -165,6 +170,9 @@ OFFICE = {
         "cambria", ("Cambria", "Cambria-Bold", "Cambria-Italic", "Cambria-BoldItalic")
     ),
     "Aptos": Office("aptos", ("Aptos", "Aptos-Bold", "Aptos-Italic", "Aptos-BoldItalic")),
+    "Aptos Display": Office(
+        "aptos-display", ("AptosDisplay", "AptosDisplay-Bold", "AptosDisplay-Italic")
+    ),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -172,6 +180,9 @@ BASES = {
     "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
     "caladea": Base("Caladea-{}.ttf", "Caladea CF", "Cambria", gpos_kerning=True),
     "intos": Base("Intos-{}.ttf", "Intos CF", "Aptos", own_layout=True),
+    "intos-display": Base(
+        "IntosDisplay-{}.ttf", "Intos Display CF", "Aptos Display", own_layout=True
+    ),
 }
 
 
@@ -687,7 +698,7 @@ def main(argv: Sequence[str], write: Callable[[str], None] = print) -> None:
     for postscript in names:
         if postscript not in offices:
             sys.exit(f"no face {postscript} in {draft.office_dir}")
-    for style, postscript in zip(STYLES, names, strict=True):
+    for style, postscript in zip(STYLES[: len(names)], names, strict=True):
         write(build_face(draft, style, postscript, TTFont(offices[postscript])))
 
 

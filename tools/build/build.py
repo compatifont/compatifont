@@ -7,8 +7,9 @@ Arabic base, the borrowed fonts and the fonts of added characters and the versio
 face (the files of the recipe's `office_faces` in OFFICE, the target's font folder, each a file or
 a face of a collection as `FILE#N`; `office_version` is one version or a table of one per style),
 and runs the
-same ordered steps on its four faces, each step's output in its own folder of WORK; the recipes
-build at the same time:
+same ordered steps on its faces, each step's output in its own folder of WORK: four faces, or the
+recipe's `styles` when the Office font has fewer, such as Aptos Display without a Bold Italic;
+the recipes build at the same time:
 
 0. with `styles` in the recipe's base (the file of each style), `base_faces.py`: the base's
    faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read;
@@ -397,7 +398,7 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
             if digest != expected:
                 raise SystemExit(f"{recipe['font']}: {name} has SHA-256 {digest}, not {expected}")
         found.folders[entry["name"] if part in LISTED else part] = folder
-    for style in () if merging(recipe) else STYLES:
+    for style in () if merging(recipe) else recipe.get("styles", STYLES):
         path = os.path.join(office, recipe["office_faces"][style])
         file, number = office_face(path)
         name: Any = TTFont(file, lazy=True, fontNumber=number)["name"]
@@ -514,7 +515,7 @@ def borrowed(font: Font, last: str) -> str:
     """Step 2b: the glyphs that the recipe's borrowed fonts give."""
     options: list[str] = []
     for entry in font.recipe["borrowed"]:
-        factors = ",".join(str(entry["factors"][style]) for style in STYLES)
+        factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
         pattern = os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
         options += ["--font", entry["name"], pattern, factors]
     out = font.folder("2b-borrowed")

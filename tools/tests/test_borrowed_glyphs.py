@@ -101,6 +101,21 @@ def test_needs_a_factor_for_each_style(tmp_path: Path) -> None:
         )
 
 
+def test_takes_no_factor_for_a_style_without_a_face_but_needs_one_for_the_face(
+    tmp_path: Path, capsys: Any
+) -> None:
+    draft, office, folder = fonts(tmp_path)
+    pattern = f"{folder}/Marks-{{}}.ttf"
+    borrowed_glyphs.main(
+        [str(tmp_path / "out"), office, draft, "--font", "Marks", pattern, "0.5,0.6,0.7,-"]
+    )
+    assert capsys.readouterr().out.startswith("Draft-Bold.ttf: ")
+    with pytest.raises(SystemExit, match="Marks: no factor for Bold"):
+        borrowed_glyphs.main(
+            [str(tmp_path / "again"), office, draft, "--font", "Marks", pattern, "0.5,-,0.7,0.8"]
+        )
+
+
 def test_needs_the_style_in_the_file_name(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="no style"):
         borrowed_glyphs.style_of(str(tmp_path / "Draft.ttf"))
