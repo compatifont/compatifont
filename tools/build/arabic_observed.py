@@ -13,8 +13,8 @@ face (OFFICE, the target's font folder) and records what the shaper gives, when 
   feature that makes it), where it moves a glyph's advance or offset against shaping without
   kerning (kerning), and where its contextual alternates change a glyph, by the glyphs before and
   after it, none at the text's start or end (and where they keep a glyph); each pair of letters
-  with an alternate at its start or end, again after or before each letter that leaves that
-  letter's form;
+  with an alternate at its start or end, again after or before each letter, each common character
+  and each ligature drawn as one glyph that leaves that letter's form;
 - each ligature found with each mark and each pair of marks after each component but the last:
   whether the ligature skips them (and their offsets on the component), takes them in as
   components, or leaves its letters apart;
@@ -386,9 +386,31 @@ def look_letters(shape, text):
                 if len(components) == end - start:
                     found.append((start, end, components, glyph, tag_of(shape, text, start, end)))
         return "ligatures", found
-    unaltered = plain
-    kerned = shape(text, LIGATURES_ALONE)
-    plain = shape(text, LIGATURES_ALONE | WITHOUT_KERNING)
+    return look_shaped(
+        shape(text, LIGATURES_ALONE), shape(text, LIGATURES_ALONE | WITHOUT_KERNING), plain
+    )
+
+
+def look_edges(shape, text):
+    """`look_letters` for a text grown from a pair of letters with an alternate at an edge, with
+    one change: in a text whose letters the face joins into a ligature, such as lam with alef
+    before the pair, the kerning and the alternates are seen with the ligatures on, so that their
+    pairs and contexts name the ligature's glyph."""
+    found = look_letters(shape, text)
+    if found is None or found[0] != "ligatures":
+        return found
+    return look_shaped(
+        shape(text),
+        shape(text, WITHOUT_KERNING),
+        shape(text, WITHOUT_ALTERNATES | WITHOUT_KERNING),
+    )
+
+
+def look_shaped(kerned, plain, unaltered):
+    """The kerning, the alternates and the contexts that keep a glyph of one text, as
+    `look_letters` gives them, from its shapings with kerning (`kerned`), without kerning
+    (`plain`) and without kerning and alternates (`unaltered`); None when they differ in their
+    count of glyphs."""
     if len(kerned) != len(plain) or len(unaltered) != len(plain):
         return None
     order = sorted(range(len(plain)), key=lambda i: plain[i][1])
@@ -493,6 +515,14 @@ def letters_seen(shape, _, sequence):
             yield text, found
 
 
+def edges_seen(shape, _, sequence):
+    for before, after in CONTEXTS:
+        text = before + list(sequence) + after
+        found = look_edges(shape, text)
+        if found is not None:
+            yield text, found
+
+
 def ligature_marks_seen(shape, insides, seed):
     components, before, codes, after, at = seed
     start = len(before)
@@ -541,7 +571,7 @@ def trailing_seen(shape, _, seed):
 # name of the method of `Observations` that records them, and the seeds of one task.
 PHASES = {
     "letters": (letters_seen, "record_letters", 500),
-    "edges": (letters_seen, "record_edges", 500),
+    "edges": (edges_seen, "record_edges", 500),
     "ligature marks": (ligature_marks_seen, "record_ligature_marks", 8),
     "marks": (marks_seen, "record_marks", 4),
     "pairs": (pairs_seen, "record_marks", 1),
@@ -647,27 +677,41 @@ class Observations:
         # An alternate at the start or the end of a pair of letters is the one that the face takes
         # where no letter stands before or after it, as at the start or the end of a run, and a
         # rule without that neighbour applies it (`alternate_lookup`). Each such pair grows, once,
-        # by each letter that leaves the form of its letter at that edge, before its start or after
-        # its end: the contexts in which the face takes another alternate or keeps the glyph get
-        # rules of their own, and the kerning beside the alternate is seen.
+        # by each neighbour that leaves the form of its letter at that edge, before its start or
+        # after its end: the contexts in which the face takes another alternate or keeps the glyph
+        # get rules of their own, and the kerning beside the alternate is seen.
 
         def form_glyphs(text, at):
             return [glyph[0] for glyph in shape(text) if glyph[1] == at]
 
         joins_left = {c for c in joining if form_glyphs([c], 0) != form_glyphs([c, TATWEEL], 0)}
         joins_right = {c for c in joining if form_glyphs([c], 0) != form_glyphs([TATWEEL, c], 1)}
+        # Beside a pair stand the letters, the common characters, which join no letter, and the
+        # ligatures of letters drawn as one glyph, such as lam with alef, which join on each side
+        # as their letter at that side does.
+        letter_set = set(joining)
+        neighbours = sorted(
+            {(letter,) for letter in joining}
+            | {(code,) for code in self.common}
+            | {
+                codes
+                for components, (_, codes, _) in self.ligature_codes.items()
+                if not isinstance(self.ligatures[components][0], tuple)
+                and letter_set.issuperset(codes)
+            }
+        )
         edges = {
-            (letter, *codes)
+            (*before, *codes)
             for codes, side in self.edge_codes
             if side == "start"
-            for letter in joining
-            if letter not in joins_left or codes[0] not in joins_right
+            for before in neighbours
+            if before[-1] not in joins_left or codes[0] not in joins_right
         } | {
-            (*codes, letter)
+            (*codes, *after)
             for codes, side in self.edge_codes
             if side == "end"
-            for letter in joining
-            if codes[-1] not in joins_left or letter not in joins_right
+            for after in neighbours
+            if codes[-1] not in joins_left or after[0] not in joins_right
         }
         observe("edges", None, sorted(edges - tried))
         del self.edge_codes
@@ -837,13 +881,9 @@ class Observations:
 
     def record_edges(self, text, found):
         """A text grown from a pair of letters with an alternate at its start or end: its
-        alternates, the contexts that keep a glyph and its kerning, whose text joins the texts of
-        the check only for a pair that no text showed before. The growth looks for alternates and
-        kerning only, so a ligature in it is left to the letters' texts."""
-        kind, items = found
-        if kind == "ligatures":
-            return
-        changes, contexts, kept = items
+        alternates, the contexts that keep a glyph and its kerning (`look_edges`), whose text
+        joins the texts of the check only for a pair that no text showed before."""
+        _, (changes, contexts, kept) = found
         for pair, change in changes:
             if pair not in self.kerning:
                 self.kerning[pair] = change
@@ -1004,11 +1044,14 @@ OBSERVING = (
     observed_piece,
     tag_of,
     look_letters,
+    look_edges,
+    look_shaped,
     look_ligature_marks,
     look_marks,
     look_trailing,
     look_common,
     letters_seen,
+    edges_seen,
     ligature_marks_seen,
     marks_seen,
     pairs_seen,
@@ -1037,6 +1080,8 @@ def observation_key(office_path, codes, nominal):
         COMMON_LEAD,
         WITHOUT_LIGATURES,
         WITHOUT_KERNING,
+        WITHOUT_ALTERNATES,
+        LIGATURES_ALONE,
         WITHOUT_SUBSTITUTIONS,
         LIGATURE_TAGS,
         PRESENTATION_FORMS,
