@@ -18,9 +18,11 @@ of the base folder BASE is written to OUT as FAMILY-STYLE.ttf:
 - with --squeeze, every x coordinate of each outline, each component's x offset and each advance
   is FACTOR times its own, rounded to a unit, and each left side bearing is the outline's new left
   edge: the one squeeze of a font whose closed font is another closed font squeezed across, as
-  Arial Narrow is Arial at 0.82 (the exception of `AGENTS.md`); nothing moves up or down. A
-  component that is turned or slanted, or placed by its points rather than by an offset, would
-  change its shape under the squeeze, and the step fails on it.
+  Arial Narrow is Arial at 0.82 (the exception of `AGENTS.md`); nothing moves up or down. The
+  slant goes with the outlines: `post.italicAngle` becomes the angle whose tangent is FACTOR times
+  its own, and the run and offset of the caret FACTOR times their own. A component that is turned
+  or slanted, or placed by its points rather than by an offset, would change its shape under the
+  squeeze, and the step fails on it.
 
 With --slant, for a base that lacks the italic styles of its Office font (AGENTS.md, the exception
 for a base without italic styles), each STYLE is then written as the face of the style UPRIGHT
@@ -123,7 +125,8 @@ def empty_gdef() -> Any:  # noqa: ANN401 - a fontTools table
 
 def squeeze(font: Any, factor: float) -> None:  # noqa: ANN401 - a fontTools face
     """Every x coordinate of the outlines of `font`, each component's x offset and each advance
-    times `factor`, rounded, with each left side bearing the outline's new left edge."""
+    times `factor`, rounded, with each left side bearing the outline's new left edge, and the
+    slant of `post` and the caret of `hhea` squeezed with them."""
     glyf, hmtx = font["glyf"], font["hmtx"].metrics
     order = font.getGlyphOrder()
     for name in order:
@@ -143,6 +146,10 @@ def squeeze(font: Any, factor: float) -> None:  # noqa: ANN401 - a fontTools fac
         glyph.recalcBounds(glyf)
         advance = otRound(hmtx[name][0] * factor)
         hmtx[name] = (advance, glyph.xMin if glyph.numberOfContours else 0)
+    post, hhea = font["post"], font["hhea"]
+    post.italicAngle = math.degrees(math.atan(factor * math.tan(math.radians(post.italicAngle))))
+    hhea.caretSlopeRun = otRound(hhea.caretSlopeRun * factor)
+    hhea.caretOffset = otRound(hhea.caretOffset * factor)
 
 
 def prepared(path: str, out: str, factor: float | None = None) -> str:
