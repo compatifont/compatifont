@@ -29,7 +29,9 @@ the recipes build at the same time:
    (the file of each upright style) and `slanted` (each italic style's upright style), which lacks
    the italic styles of the Office font, gets its faces from `base_faces.py` first, the italic ones
    as the upright faces slanted by the font's one slant: its base's `slant`, or for a font whose
-   base has italic faces the recipe's own `slant`;
+   base has italic faces the recipe's own `slant`; a borrowed font with a `slant` of its own, for
+   letters that the Office font draws slanted in its upright faces too, takes that angle, and its
+   `slanted` may name an upright style as its own upright style, which slants that face too;
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
    base at the Office face's places, raised by one amount per face, one face at a time;
 4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves
@@ -587,7 +589,8 @@ def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
 
 def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
     """Step 2a for a borrowed font without the Office font's italic styles: its upright faces,
-    and its italic styles as them slanted by the font's one slant (`base_faces.py --slant`)."""
+    and its italic styles as them slanted by the font's one slant (`base_faces.py --slant`), or
+    by the borrowed font's own `slant`, with which an upright style may be slanted too."""
     family = entry["name"].replace(" ", "")
     out = font.folder(f"2a-{family}")
     pairs = [f"{style}={upright}" for style, upright in entry["slanted"].items()]
@@ -598,7 +601,7 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
         family,
         *(f"{style}={name}" for style, name in entry["styles"].items()),
         "--slant",
-        str(font_slant(font.recipe)),
+        str(entry["slant"] if "slant" in entry else font_slant(font.recipe)),
         *pairs,
         out=out,
     )

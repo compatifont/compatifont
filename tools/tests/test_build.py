@@ -458,17 +458,33 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
     )
 
 
+@pytest.mark.parametrize(
+    ("own", "font_slant", "pairs"),
+    [
+        # The italic styles slanted by the font's one slant.
+        ({}, {"slant": 9.5}, ["Italic=Regular", "BoldItalic=Bold"]),
+        # Letters that the Office font slants in its upright faces too: the entry's own slant,
+        # in a font without one, slants the upright styles as well.
+        ({"slant": 9.5}, {}, ["Regular=Regular", "Bold=Bold", "Italic=Regular", "BoldItalic=Bold"]),
+    ],
+)
 def test_slants_a_borrowed_font_without_italics_by_the_fonts_one_slant(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    own: dict[str, float],
+    font_slant: dict[str, float],
+    pairs: list[str],
 ) -> None:
+    slanted_styles = dict(pair.split("=") for pair in pairs)
     upright = {
         "name": "Serif Script",
         "release": "script 1",
         "folder": "bases/script",
         "files": {},
         "styles": {"Regular": "Script-Regular.ttf", "Bold": "Script-Bold.ttf"},
-        "slanted": {"Italic": "Regular", "BoldItalic": "Bold"},
+        "slanted": slanted_styles,
         "factors": {"Regular": 0.9, "Bold": 0.9, "Italic": 0.9, "BoldItalic": 0.9},
+        **own,
     }
     steps = Steps(tmp_path / "work")
     monkeypatch.setattr(build.Build, "run", steps)
@@ -479,7 +495,7 @@ def test_slants_a_borrowed_font_without_italics_by_the_fonts_one_slant(
     )
     font = build.prepared(
         str(tmp_path / "recipe.toml"),
-        recipe(borrowed=[upright], slant=9.5),
+        recipe(borrowed=[upright], **font_slant),
         inputs,
         str(tmp_path / "work"),
         1,
@@ -499,8 +515,7 @@ def test_slants_a_borrowed_font_without_italics_by_the_fonts_one_slant(
         "Bold=Script-Bold.ttf",
         "--slant",
         "9.5",
-        "Italic=Regular",
-        "BoldItalic=Bold",
+        *pairs,
     )
     pattern = os.path.join(out, "SerifScript-{}.ttf")
     assert glyphs[-4:] == ("--font", "Serif Script", pattern, "0.9,0.9,0.9,0.9")
