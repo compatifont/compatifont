@@ -137,7 +137,8 @@ WIDEST_INK = 4
 BASE, MARK = 1, 3
 STROKE_OVERLAP = 40
 # Font units by which the base's ink for an Office ligature or contextual alternate may be wider
-# than the Office glyph's ink before the build draws the letters apart, or the letter's plain form.
+# than the Office glyph's ink before the build draws the letters apart, or the letter's plain form
+# (but for one of two glyphs that draw one shape, `split_shape`).
 ROOM_LIMIT = 10
 
 
@@ -147,6 +148,21 @@ def kept_apart(components, tag, too_wide):
     that the script requires (`rlig`, such as lam with alef) stays one glyph, as the Office face
     draws it, and its ink reaches over its joining side as a wider letter's does."""
     return too_wide and len(components) == 2 and tag != "rlig"
+
+
+def split_shape(shaper, plain_form, text, at):
+    """Whether the base draws the letter at `at` of `text` and a letter beside it both with other
+    glyphs than their plain forms (`plain_form(text, index)`), as Noto Sans Arabic draws lam with
+    alef: one shape split into two glyphs, which the plain form of either would break apart."""
+
+    def other(index):
+        shaped, plain = shaper.cluster(text, index, index), plain_form(text, index)
+        return bool(shaped and plain) and [g[0] for g in shaped[0]] != [g[0] for g in plain[0]]
+
+    letters = [index for index, code in enumerate(text) if unicodedata.category(chr(code)) != "Mn"]
+    place = letters.index(at)
+    beside = letters[max(place - 1, 0) : place] + letters[place + 1 : place + 2]
+    return other(at) and any(other(index) for index in beside)
 
 
 def placement(advance, width, sides, ink, office_ink):
@@ -1647,9 +1663,12 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         if alternate not in name_of:
             text, at = seen.alternate_texts[alternate]
             shaped = noto_shaper.cluster(text, at, at)
-            if wider(shaped, alternate) > ROOM_LIMIT:
+            if wider(shaped, alternate) > ROOM_LIMIT and not split_shape(
+                noto_shaper, plain_form, text, at
+            ):
                 # The base's form in this context is wider than the Office alternate: the base's
-                # plain form of the letter stands in its place when it is narrower.
+                # plain form of the letter stands in its place when it is narrower, unless the
+                # base's form is one of two glyphs that draw one shape.
                 plain = plain_form(text, at)
                 if plain and wider(plain, alternate) < wider(shaped, alternate):
                     shaped = plain
