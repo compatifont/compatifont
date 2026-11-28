@@ -1,8 +1,8 @@
 # The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
 # these inputs and fails when a file differs by one byte.
 
-command = "python3 tools/fonts.py build celeborn-cf --draft 20 --epoch 1795778102"
-inputs = { "bases" = "97a1d349662dfe1cd2f12620f785344571252fa1", "fonts/arimo-cf/device" = "613b80b2111b75e202367cef0a15c030ae27947d", "fonts/arimo-cf/recipe.toml" = "202095a0f1615cd50eae38f595bd2d742fd2f7b8", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "d1209d89ba3aa77a4cf0edf776a959bb8b8ceddf", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+command = "python3 tools/fonts.py build celeborn-cf --draft 21 --epoch 1795778102"
+inputs = { "bases" = "5a4a933c9679e9c5f8dc10fce18ca8a6b6fdd057", "fonts/arimo-cf/device" = "f15e4b210c102988c2ac26443277878eb5ca1736", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/arimo-narrow-cf/device" = "80d6f634382e1f79969a605c09218a3e828edb0d", "fonts/arimo-narrow-cf/recipe.toml" = "c997d87c654559fe0c738c387e0226f895b356d8", "fonts/caladea-cf/device" = "1e5c8efd4f37f3bfab9410446dd339d91240c87a", "fonts/caladea-cf/recipe.toml" = "a089fa2f4a1d8e6cb81f136f726c5c82f78f293a", "fonts/caladea-math-cf/device" = "8b010c4c77dcc65fd8bc963dd3ab080fe6d994cc", "fonts/caladea-math-cf/recipe.toml" = "30fef3297d049648ea0c1a4db88c5a8749884a8a", "fonts/celeborn-cf/device" = "b5f1dc7dc895b5a6c96313ab85b97227acb013c6", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/comic-relief-cf/device" = "3ad0207c09b3d5f767364f7d58aca35dc84dfb04", "fonts/comic-relief-cf/recipe.toml" = "fdf2c764e250fcb24ace34b56dd2864ef077f001", "fonts/curunir-cf/device" = "336eb255aa63831853e35bec77a63ca890b3e8e7", "fonts/curunir-cf/recipe.toml" = "8bfd32600f2cea2190a6a535aeea3d567f5e55ab", "fonts/gelasio-cf/device" = "59ba053253f907de2c22441c0dce34889ea3fdd6", "fonts/gelasio-cf/recipe.toml" = "33295f61f75cadc22bb1a7ffd267e72759d70d18", "fonts/intos-cf/device" = "9de0ce1ed4b0fb8bd7854e19fd0bbccf8fde1684", "fonts/intos-cf/recipe.toml" = "39db6e1f9c8247e26299506d8b612146cf0ffcc9", "fonts/intos-display-cf/device" = "bc80aaf27442fad78ce75753ec4855661a7c0b2c", "fonts/intos-display-cf/recipe.toml" = "64a1f46c29154d461e621b60d20e455ae61a57be", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/sindar-cf/device" = "d848164cb690104cb26e213f6fee874c98400a1d", "fonts/sindar-cf/recipe.toml" = "198e4dbba6af7eeb8496f5f39f20c5c039ac3ae2", "fonts/tinos-cf/device" = "3c673c8768e2f35b2b533b7f5c5bc42f4476af43", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "7213e97c5e50b426be37d3edb4103662fd74bb90", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
 epoch = 1795778102
 python = "3.14.7"
 packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
@@ -17,15 +17,15 @@ borrowed = [{ release = "Lato2OFL 2.015", files = { "Lato-Regular.ttf" = "6f6940
 office = { Regular = { file = "windows-calibri.ttf", version = "Version 6.27", sha256 = "57e93ff143572bcc092c1f56202d43ddc07bb119aa104c6d7af163470fb551f6" }, Bold = { file = "windows-calibrib.ttf", version = "Version 6.27", sha256 = "0a8296747536ead27d5f48f67e911cc3b207742b3f704e66995251d12fd422e5" }, Italic = { file = "windows-calibrii.ttf", version = "Version 6.27", sha256 = "7f150e9eabe5db3e1b0f9469dca5c96176bc2fbb306dc9d48b7029dc69c52763" }, BoldItalic = { file = "windows-calibriz.ttf", version = "Version 6.27", sha256 = "760539bfedbe24e7853ca8a621d9cb1f3de52036c116e81aae36b33c4ab60a7c" } }
 
 [files]
-"CelebornCF-Bold.ttf" = "b9ebb41c64caa1d8f1d7839d70aad0a443352c081cc9c562f8ef63fa84cd6637"
-"CelebornCF-BoldItalic.ttf" = "f83bf3a4475cf20b44b1a761f08e3cd5e33c5149ce7287e1354a62f0365fc11d"
-"CelebornCF-Italic.ttf" = "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764"
-"CelebornCF-Regular.ttf" = "2c3d1c4ab5432c44336fc65c68301af2ff7c0a062a3ce3a47a8412f999d8e6fb"
-"borrowed/CelebornCF-Bold.tsv" = "3ef0c96071e6be164786954d36dd330287b865dd1c6f4c922ab522fea79943d6"
-"borrowed/CelebornCF-BoldItalic.tsv" = "7087186dd24c39e22b294a77578fe1e308aea01b3037b244ce90b847e3ed37e3"
-"borrowed/CelebornCF-Italic.tsv" = "859d4872506a1cdf446b338c48c6b16e4354751b0777c8830d8f02bbe9db9bbe"
-"borrowed/CelebornCF-Regular.tsv" = "558f132f2ec328b364d93a890b2e6f68830600761267578b64ee55d293e958e2"
-"hamza/CelebornCF-Bold.tsv" = "3d5b87b581e2e34d1bf96eaf5db78184389c697ed27e2b7a9fa37f3e21387103"
-"hamza/CelebornCF-Regular.tsv" = "bec1c8e5e0eb2472e442f0bd1607063a555d3844b0bbe965fe663ab78119b384"
-"outlines/CelebornCF-Bold.tsv" = "aa6f999b10b45b2f1f152a2b5644d45443edeccb0fb7ed7eeb6542b81360f8b5"
-"outlines/CelebornCF-Regular.tsv" = "de19f23e4f2e5b8351980f8cc4e2530f94c7f8c3d1c7ccf968b9e4618674d0c4"
+"CelebornCF-Bold.ttf" = "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb"
+"CelebornCF-BoldItalic.ttf" = "25ddf291be91ce8c8ef9bc80d2cd598944714b8b577544aa87695e710d088f0d"
+"CelebornCF-Italic.ttf" = "02566c493bf5e5bad772a7a447487df6bbda5271622427f8c5ac2b9ddc5c21ba"
+"CelebornCF-Regular.ttf" = "b7d0611afcb95ee2ac96887da5219e5d6a4042e3724ba6cf6f133d1bb749c9a2"
+"borrowed/CelebornCF-Bold.tsv" = "61e112022991ffda099884495db2b244a3d860d284d9b73feed00878c1b722c4"
+"borrowed/CelebornCF-BoldItalic.tsv" = "76a8ac3fbda3b01d93d1b9856b2c1bf2269c356be154c55114e3eb5d66b5aa9d"
+"borrowed/CelebornCF-Italic.tsv" = "aef9db54757078dcb56b791129a8609c5920284745773b0c644189b8fa26d4e2"
+"borrowed/CelebornCF-Regular.tsv" = "01d9a9d8aef23099b2638959641ba2290b4802537bcd7b78a4ec24f2caff132c"
+"hamza/CelebornCF-Bold.tsv" = "d94e5be505c82fdeafa5ff01060cfa48c36d058fd3d55f81a681ac1a6fbc4b14"
+"hamza/CelebornCF-Regular.tsv" = "87cb315eb513512e15d5517241a2f0814ecae55dca94e5fd8a137103a97986e8"
+"outlines/CelebornCF-Bold.tsv" = "d1eec02ad064e065f48fe5f637f82658428bd2458be43b177e66ecda45282b5b"
+"outlines/CelebornCF-Regular.tsv" = "d983413671c9fa424da7ff0698c17ea10ba6feded82073aa7e447ff790a5b47d"

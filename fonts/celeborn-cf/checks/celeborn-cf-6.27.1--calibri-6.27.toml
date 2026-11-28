@@ -9,22 +9,22 @@ version = "6.27.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CelebornCF-Bold.ttf"
-sha256 = "b9ebb41c64caa1d8f1d7839d70aad0a443352c081cc9c562f8ef63fa84cd6637"
+sha256 = "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "CelebornCF-BoldItalic.ttf"
-sha256 = "f83bf3a4475cf20b44b1a761f08e3cd5e33c5149ce7287e1354a62f0365fc11d"
+sha256 = "25ddf291be91ce8c8ef9bc80d2cd598944714b8b577544aa87695e710d088f0d"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "CelebornCF-Italic.ttf"
-sha256 = "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764"
+sha256 = "02566c493bf5e5bad772a7a447487df6bbda5271622427f8c5ac2b9ddc5c21ba"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CelebornCF-Regular.ttf"
-sha256 = "2c3d1c4ab5432c44336fc65c68301af2ff7c0a062a3ce3a47a8412f999d8e6fb"
+sha256 = "b7d0611afcb95ee2ac96887da5219e5d6a4042e3724ba6cf6f133d1bb749c9a2"
 
 [matched]
 family_name = "Calibri"
@@ -167,28 +167,12 @@ characters = "U+05EF"
 reason = "Arimo, the base of the Hebrew, lacks this character"
 
 [[not_covered]]
-characters = "U+10783"
-reason = "no base of this font draws this modifier letter"
-
-[[not_covered]]
-characters = "U+1078E"
-reason = "no base of this font draws this modifier letter"
-
-[[not_covered]]
-characters = "U+107A5"
-reason = "no base of this font draws this modifier letter"
-
-[[not_covered]]
-characters = "U+1DF00-U+1DF04"
-reason = "no base of this font draws these letters"
-
-[[not_covered]]
 characters = "U+20C0-U+20C1"
 reason = "no base of this font draws these currency signs"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 12156
+compared = 12188
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
@@ -204,8 +188,8 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 12156
-differing = 11346
+compared = 12188
+differing = 11375
 largest_difference = 867
 
 [items."glyf.xMin".scripts]
@@ -221,8 +205,8 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 12156
-differing = 11393
+compared = 12188
+differing = 11421
 largest_difference = 1974
 
 [items."glyf.yMin".scripts]
@@ -238,8 +222,8 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 12156
-differing = 11772
+compared = 12188
+differing = 11803
 largest_difference = 867
 
 [items."glyf.xMax".scripts]
@@ -255,8 +239,8 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 12156
-differing = 11982
+compared = 12188
+differing = 12014
 largest_difference = 1866
 
 [items."glyf.yMax".scripts]
@@ -286,21 +270,20 @@ compared = 12
 differing = 0
 
 [items.kern]
-result = "differs"
+result = "equal"
 compared = 104587
-differing = 1144
-largest_difference = 167
+differing = 0
 
 [items.kern.scripts]
-Cyrl = "differs"
-Grek = "differs"
-Latn = "differs"
-Zyyy = "differs"
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
 
 [items."GPOS.kern"]
 result = "differs"
-compared = 3130429
-differing = 12722
+compared = 3130388
+differing = 12681
 largest_difference = 3060
 
 [items."GPOS.kern".scripts]
@@ -470,15 +453,16 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 1460
+missing = 1428
 compared = 13616
-differing = 1460
+differing = 1428
 
 [items.cmap.scripts]
 Bopo = "equal"
 Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
+Latn = "equal"
 Zinh = "equal"
 
 [items.cmap.scripts.Arab]
@@ -497,10 +481,6 @@ missing = 692
 result = "subset"
 missing = 4
 
-[items.cmap.scripts.Latn]
-result = "subset"
-missing = 32
-
 [items.cmap.scripts.Lisu]
 result = "subset"
 missing = 192
@@ -511,8 +491,8 @@ missing = 12
 
 [items.GSUB]
 result = "differs"
-compared = 38319726
-differing = 5962522
+compared = 38319790
+differing = 5958897
 largest_difference = 1217
 
 [items.GSUB.scripts]
@@ -528,8 +508,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 38319726
-differing = 29496204
+compared = 38319790
+differing = 29494509
 largest_difference = 5677
 
 [items.GPOS.scripts]

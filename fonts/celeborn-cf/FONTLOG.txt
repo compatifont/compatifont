@@ -18,6 +18,9 @@ and its description lists them with the reasons. It is licensed under the SIL Op
 ChangeLog
 ---------
 
+2026-11-28 Calibri's Arabic contextual alternates at the start and the end of a word, and lam with alef
+           with hamza or maddah one glyph as in Calibri; characters beyond U+FFFF that share a
+           Calibri glyph, and the hyphens kerned as in Calibri.
 2026-11-28 Arabic from Mirza, at Calibri's places and advances.
 2026-11-27 Hebrew from Arimo, and Calibri's spaces mapped; the Arabic waits for a faster build.
 2026-11-27 The first draft: the Latin, Cyrillic and Greek.
