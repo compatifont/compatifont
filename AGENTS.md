@@ -111,7 +111,9 @@ crate names as well", "ok good, do it like that".
   Comic Relief CF, whose base Comic Relief has Regular and Bold only, while Comic Sans MS has all
   four styles (the watch asked on 2026-11-28 whether to slant Regular and Bold into the two italic
   faces, a recorded exception, or to ship two styles and let a program slant the letters; Onur:
-  "ok that sounds fine").
+  "ok that sounds fine"). It holds too for Sindar CF, whose base Selawik has Regular and Bold
+  only, while Segoe UI has all four styles (asked on 2026-11-28: "May B do that for Sindar CF too,
+  after Comic Relief CF?"; Onur: "yes B can do that").
 
   One exception for a base with `CFF ` outlines: step 0 of the build (`tools/build/base_faces.py`)
   draws each cubic curve of the base as quadratic curves within one unit of an em of 2048, the
