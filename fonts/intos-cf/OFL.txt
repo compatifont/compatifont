@@ -1,9 +1,10 @@
 Copyright 2026 The Intos CF Project Authors (https://github.com/osolmaz/compatifont)
-Copyright 2016-2024 The Inter Project Authors (https://github.com/rsms/inter)
-Copyright 2026 The Intos Project Authors (https://github.com/muglug/intos)
+Copyright 2013 The Intos Project Authors (https://github.com/muglug/intos)
+Copyright 2016-2024 The Inter Project Authors (https://github.com/rsms/inter). Intos modifications Copyright 2026 The Intos Project Authors (https://github.com/muglug/intos).
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
+Copyright 2022 Google LLC. All Rights Reserved.
 Copyright 2015 The Mirza Project Authors (https://github.com/Tarobish/Mirza)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
