@@ -3,7 +3,7 @@ builds the open fonts of the recipes into the draft folder OUT, the steps of `to
 build`, which calls it.
 
 For each recipe (fonts/<font>/recipe.toml) it checks the SHA-256 of each file of the base, the
-Arabic base and the borrowed fonts and the version of each Office face (the files of the recipe's
+Arabic base, the borrowed fonts and the fonts of added characters and the version of each Office face (the files of the recipe's
 `office_faces` in OFFICE, the target's font folder), and runs the same ordered steps on its four
 faces, each step's output in its own folder of WORK; the recipes build at the same time:
 
@@ -25,6 +25,9 @@ faces, each step's output in its own folder of WORK; the recipes build at the sa
 5. `ink_overlap.py apply`, twice: each glyph outside Arabic moved sideways to its best overlap with
    the Office glyph;
 6. with "hamza-up" in the recipe's moves, `hamza_move.py`; with "marks", `vowel_marks.py`;
+   with `[[added]]` fonts in the recipe, `added_glyphs.py`: the characters of each that the
+   Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
+   has the faces' units per em), after the device steps, so that their measured data stay valid;
 7. `own_names.py`: the font's own names, last, so that a change of names runs no other step again.
 
 The device widths of step 4 come from the recipe's folder `device`, which holds for each face the
@@ -43,7 +46,7 @@ same bytes as one without it.
 The steps see a folder of WORK that holds only the recipe's Office faces. Every step runs with
 PYTHONHASHSEED=0 and SOURCE_DATE_EPOCH=EPOCH, so that the same inputs give the same bytes. OUT
 gets the faces, SHA256SUMS, `outlines/` (what each Arabic glyph is drawn from), `borrowed/` (what
-each borrowed glyph is drawn from), `hamza/` and `marks/` (the glyphs that the moves moved, for
+each borrowed glyph is drawn from), `added/` (what each added glyph is drawn from), `hamza/` and `marks/` (the glyphs that the moves moved, for
 faces with one), and BUILD.toml, the record: the command COMMAND, the Git object of each input
 (INPUTS, PATH=HASH,...: the tree of each folder and the blob of each file that the build reads
 from the repository, which a squash or a rebase keeps), EPOCH, the Python and package versions,
@@ -81,6 +84,7 @@ LISTS = (
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
+    ("added", "14b-added", ".ttf.added.tsv"),
 )
 # The parts of a recipe whose files the build checks and records, with one table each or a list.
 PARTS = ("base", "arabic")
@@ -320,9 +324,12 @@ def faces(folder: str) -> list[str]:
 
 
 def parts(recipe: Recipe) -> list[tuple[str, dict[str, Any]]]:
-    """The recipe's base, Arabic base and borrowed fonts, each with its name in the record."""
+    """The recipe's base, Arabic base, borrowed fonts and fonts of added characters, each with
+    its name in the record."""
     found = [(part, recipe[part]) for part in PARTS if part in recipe]
-    return found + [("borrowed", borrowed) for borrowed in recipe.get("borrowed", [])]
+    for listed in ("borrowed", "added"):
+        found += [(listed, entry) for entry in recipe.get(listed, [])]
+    return found
 
 
 @dataclass
@@ -344,7 +351,7 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
             digest = sha256(os.path.join(folder, name))
             if digest != expected:
                 raise SystemExit(f"{recipe['font']}: {name} has SHA-256 {digest}, not {expected}")
-        found.folders[entry["name"] if part == "borrowed" else part] = folder
+        found.folders[entry["name"] if part in ("borrowed", "added") else part] = folder
     for style in STYLES:
         path = os.path.join(office, recipe["office_faces"][style])
         name: Any = TTFont(path, lazy=True)["name"]
@@ -585,9 +592,25 @@ def finished(font: Font, last: str) -> str:
         if move in font.recipe.get("moves", []):
             build.step(script, font.folder(step), font.office, *faces(last), out=font.folder(step))
             last = font.folder(step)
+    if font.recipe.get("added"):
+        last = added(font, last)
     names = font.folder("15-names")
     build.step("own_names.py", names, font.office, font.recipe["font"], *faces(last), out=names)
     return names
+
+
+def added(font: Font, last: str) -> str:
+    """Step 6b: the characters that the Office faces lack, from the recipe's fonts of added
+    characters, after the device tables, so that the measured device data stay the faces'."""
+    options: list[str] = []
+    for entry in font.recipe["added"]:
+        pattern = os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
+        options += ["--font", entry["name"], pattern, ",".join(entry["characters"])]
+    out = font.folder("14b-added")
+    font.build.each_step(
+        "added_glyphs.py", lambda face: (out, face, *options), faces(last), out=out
+    )
+    return out
 
 
 def build_font(
@@ -652,10 +675,11 @@ def font_lines(path: str, recipe: Recipe, inputs: Inputs) -> list[str]:
         f"recipe_sha256 = {quoted(sha256(path))}",
     ]
     lines += [f"{part} = {release(recipe[part])}" for part in PARTS if part in recipe]
-    if recipe.get("borrowed"):
-        lines.append(
-            "borrowed = [" + ", ".join(release(entry) for entry in recipe["borrowed"]) + "]"
-        )
+    for listed in ("borrowed", "added"):
+        if recipe.get(listed):
+            lines.append(
+                f"{listed} = [" + ", ".join(release(entry) for entry in recipe[listed]) + "]"
+            )
     faces_text = ", ".join(
         f"{style} = {{ file = {quoted(os.path.basename(face))}, version = {quoted(version)}, "
         f"sha256 = {quoted(digest)} }}"
