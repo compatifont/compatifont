@@ -237,3 +237,6 @@ rebased branch, with the same `SOURCE_DATE_EPOCH`. Written before that build:
 - P-main. Each face is byte for byte that of draft 3 before the rebase, as the check of draft 3
   finds `OS/2.ulCodePageRange` equal to the Office face's already, so the device data stay; only
   `BUILD.toml`'s trees change. Rejected when any face's SHA-256 changes.
+
+P-main holds: each face has the SHA-256 of draft 3 before the rebase, and only `BUILD.toml`
+changed.
