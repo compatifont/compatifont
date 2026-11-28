@@ -134,3 +134,7 @@ the four faces, `src/files.rs`, `SHA256SUMS` and the cover are equal to the draf
 byte, and only the record's inputs change. None of the new steps reaches this recipe: it has no
 `squeeze`, Segoe UI's width class is already Selawik's (the check found `OS/2.usWidthClass` equal),
 its `OS/2` tables are of version 2 or later, and it has `GSUB`, `GPOS` and `GDEF`.
+
+This held: the four faces, `src/files.rs`, `SHA256SUMS` and the cover are the same, and of the
+record only the inputs changed: the tree of `tools/build`, and the recipe and device data of Arimo
+Narrow CF, which every record lists.
