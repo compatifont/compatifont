@@ -221,7 +221,7 @@ class Check:
         self.scale = units_per_em(draft) / units_per_em(noto) if noto else 1
         self.base_names = set(base.getGlyphOrder())
         self.noto_names = set(noto.getGlyphOrder()) if noto else set()
-        self.mapped = set(draft.getBestCmap().values())
+        self.mapped = set((draft.getBestCmap() or {}).values())
 
     def noto_name(self, name: str) -> str:
         """Noto's name of a glyph that the merge of Noto's Arabic into the draft renamed: `.N`
