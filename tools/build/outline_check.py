@@ -247,7 +247,7 @@ class Check:
             return self.borrowed(name, ours)
         if name in self.lists.copies:
             source = self.lists.copies[name]
-            return f"a copy of {source}", moved_only(ours, drawn(self.draft, source))
+            return "a copy of a glyph", moved_only(ours, drawn(self.draft, source))
         return self.other(name, ours)
 
     def other(self, name: str, ours: Contours) -> tuple[str, bool]:

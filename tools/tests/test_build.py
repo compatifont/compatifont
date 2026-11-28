@@ -68,7 +68,8 @@ class Steps:
             if argument.startswith(self.root) and not os.path.exists(argument):
                 os.makedirs(argument)
                 Path(argument, "Test-Regular.ttf").write_text("face")
-                for end in ("outlines", "borrowed", "hamza", "marks", "added"):
+                ends = ("outlines", "borrowed", "hamza", "marks", "added", "math", "copies")
+                for end in (*ends, "math-gaps"):
                     Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
 
     def scripts(self) -> list[str]:
@@ -221,6 +222,40 @@ def test_adds_the_characters_after_the_device_tables_and_the_moves(
         "own_names",
     ]
     assert written == ["Test-Regular.ttf", "marks/Test-Regular.tsv", "added/Test-Regular.tsv"]
+
+
+def test_makes_the_math_table_last_from_the_borrowed_font_that_it_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stix = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 1.001, "Bold": 1.0, "Italic": 1.0, "BoldItalic": 1.0},
+    }
+    base = dict(recipe()["base"], open_draft="test-math")
+    scripts, written = run(
+        tmp_path, monkeypatch, (), borrowed=[stix], math={"font": "Lato"}, base=base
+    )
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "borrowed_glyphs",
+        "own_cmap",
+        "advance_deltas apply",
+        *FINISH,
+        "math_table",
+        "own_names",
+    ]
+    assert written == [
+        "Test-Regular.ttf",
+        "borrowed/Test-Regular.tsv",
+        "math/Test-Regular.tsv",
+        "copies/Test-Regular.tsv",
+        "math-gaps/Test-Regular.tsv",
+    ]
 
 
 def test_gives_the_fonts_of_added_characters_their_files_and_characters(
