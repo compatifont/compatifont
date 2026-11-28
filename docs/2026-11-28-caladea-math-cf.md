@@ -160,6 +160,6 @@ What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
 - The dotless form of U+2071, and the `flac` and `dtls` forms of the glyphs above.
 - The flattened accents (`flac`) are copies of the accents and are not flatter.
 - The variants and parts from STIX Two Math keep its heights and places above the baseline. STIX
-  Two Math's math axis is about 528 of the draft's units high at 1.001, against Cambria Math's 585, so some grown
-  delimiters sit a little lower than Cambria Math's around a fraction.
+  Two Math's math axis is about 528 of the draft's units high at 1.001, against Cambria Math's
+  585, so some grown delimiters sit a little lower than Cambria Math's around a fraction.
 - The `GSUB` has no features other than `ssty`, `flac` and `dtls`, as Caladea CF has none.
