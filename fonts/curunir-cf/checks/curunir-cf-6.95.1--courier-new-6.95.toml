@@ -9,22 +9,22 @@ version = "6.95.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CurunirCF-Bold.ttf"
-sha256 = "1246333c77cc8c9d85ec07eaa82df1fbe831631af4ad061a0f454f1dd842d5ec"
+sha256 = "a1a28fef05adc797259f558c1325eb38cfe7ce9c207190a875b3b150aaf37eab"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "CurunirCF-BoldItalic.ttf"
-sha256 = "db4f1d11bec47b5d10b8d8d7ffb2d1ac6b4e5f333301550f5c50bb12782dd070"
+sha256 = "d83527bbbfa7d08e67ffab9b4a39a0f86dca5e6609d531fc30c07bec623ffe7d"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "CurunirCF-Italic.ttf"
-sha256 = "9f440d5f8da57976c1b5c3d955e539b981df7d801bbe36a6730fa74f82edad71"
+sha256 = "82667095193a516b677543f4cc0de638c6f3833d7bc4686e2ceab97c0da44b1e"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CurunirCF-Regular.ttf"
-sha256 = "a59ab2986afb182c85b336f2e31b1111fcdea39e528c23c588a762cd2f41f6d1"
+sha256 = "8bcefd85f58112d411be8a6d3bb7076d4b355b606a3ec6a6de2c3f53fc0315f1"
 
 [matched]
 family_name = "Courier New"
@@ -448,7 +448,7 @@ missing = 4
 [items.GSUB]
 result = "differs"
 compared = 18214988
-differing = 5252102
+differing = 5221846
 largest_difference = 1229
 
 [items.GSUB.scripts]
@@ -465,7 +465,7 @@ Zyyy = "equal"
 [items.GPOS]
 result = "differs"
 compared = 18214988
-differing = 6120178
+differing = 6089922
 largest_difference = 2570
 
 [items.GPOS.scripts]

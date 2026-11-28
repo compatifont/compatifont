@@ -28,6 +28,9 @@ ChangeLog
            Armenian's glyphs slanted by Courier New's own slant.
 2026-11-29 The Arabic of the Regular and Bold faces from Mirza, at Courier New's places and
            advances, and Courier New's second code page range.
+2026-11-29 Courier New's ligature of lam, lam and heh, alef too, also where vowel marks stand
+           between its letters. Against Courier New, 156,690 Arabic shaping samples differ,
+           from 186,946, most of them vowel marks without a letter.
 
 Acknowledgements
 ----------------
