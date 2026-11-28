@@ -87,3 +87,42 @@ The level of the whole font is then "widths". The glyph sheets are looked at for
 moves toward Comic Sans MS's ink put in a wrong place, in the italic faces most of all, whose
 slanted glyphs are not Comic Sans MS's own italic outlines; the recipe starts with
 `places = "closer"`, as Gelasio CF's and Sindar CF's do.
+
+## Result of the first draft
+
+Draft 1 reaches the level "widths" against Comic Sans MS 5.15, and every item of the table held:
+
+- `hmtx.advanceWidth` is equal in all 2,436 places, and so are the line values and the other
+  values that `open_draft.py` takes, and `gasp`, `hdmx`, `LTSH` and `VDMX`.
+- `kern` is absent on both sides, and `GPOS.kern` is equal in all 32 compared pairs.
+- `MATH`, `vhea`, `vmtx` and `VORG` are absent; `cmap` is a subset with the 384 predicted
+  Armenian characters missing; the `glyf` boxes, `GSUB` and `GPOS` differ.
+
+One statement of this plan was wrong: the italic faces do not take `post.italicAngle` from Comic
+Sans MS. No step of the build sets it; each open font keeps its base's own angle, which is why
+Gelasio CF, Celeborn CF and Tinos CF differ there. Here the base of the italic faces is the upright
+Comic Relief slanted by step 0, which kept the upright faces' angle of 0 and their upright caret
+(`hhea.caretSlopeRise` 2048, `caretSlopeRun` 0), so `post.italicAngle` differs from Comic Sans MS's
+-10 and the angle that the faces declare is not the slant of their outlines.
+
+Noto Sans gives the 26 predicted characters in each face. The outline check passes in all four
+faces: each glyph from Comic Relief only moved sideways, in the italic faces after the slant of 9
+degrees (`--slant 9` against Comic Relief's own upright files; with `--slant 0` all 700 of the
+Italic's glyphs from the base fail, and at 8.9 degrees 696 do), and each borrowed glyph at its
+style's factor. The step of `places = "closer"` put 35 (Regular), 25 (Bold), 7 (Italic) and 3
+(Bold Italic) glyphs back at Comic Relief's place.
+
+## Prediction of the second draft
+
+Step 0 gives each face that it slants the angle of its slant, as each base's own faces carry
+theirs: `post.italicAngle` -9 and the caret slope of 9 degrees, `hhea.caretSlopeRise` 2048 and
+`caretSlopeRun` 324 (2048 times the tangent of 9 degrees, rounded). Nothing else of step 0
+changes.
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| the Regular and Bold faces | equal to draft 1's, byte for byte | a byte differs |
+| `post.italicAngle` of the Italic and Bold Italic | -9 | another value |
+| `hhea.caretSlopeRise` and `caretSlopeRun` of the Italic and Bold Italic | 2048 and 324 | other values |
+| the check against Comic Sans MS | every item and count as in draft 1, `post.italicAngle` still differing (-9 against -10) | another item or count changes |
+| the outlines of the Italic and Bold Italic | equal to draft 1's | a glyph differs |
