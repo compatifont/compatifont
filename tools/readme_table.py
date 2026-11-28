@@ -42,11 +42,14 @@ PLACES = ("fonts", "examples")
 # The order of this repository's fonts in the tables and covers: the fonts that documents use most
 # first (the owner, 2026-11-28: "font order follows the representation of fonts in the dataset like
 # Arimo Tinos Celeborn symbol one etc"), by the documents that draw the closed font in F-Office's
-# font usage data. A font that is not listed comes after them.
+# font usage data, except Comic Relief CF right after Celeborn CF (the owner, 2026-11-29: "comic
+# sans is the most popular font after calibri, order like that in the repo"). A font that is not
+# listed comes after them.
 ORDER = (
     "arimo-cf",
     "tinos-cf",
     "celeborn-cf",
+    "comic-relief-cf",
     "noto-symbols-cf",
     "caladea-cf",
     "caladea-math-cf",
@@ -56,7 +59,6 @@ ORDER = (
     "intos-display-cf",
     "gelasio-cf",
     "sindar-cf",
-    "comic-relief-cf",
 )
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")
