@@ -9,8 +9,17 @@ the ratios, which show how far one factor fits them all; never a size of the Off
 `--axis width` the ratios are of the ink widths. Each face is a file, or a face of a collection
 as `FILE#N`, as in a recipe.
 
+With `--fit`, it prints for each borrowed face the factor on both axes and, at each, the mean ink
+that its glyphs and the Office glyphs do not share, as a share of the Office glyph's ink, each
+glyph placed as the build places it (`build/unsqueezed_fit.py`), and the axis to take: the height,
+unless the width's factor leaves at least FIT_MARGIN less ink unshared, as for a font whose design
+draws a character wider than the Office font does, such as Noto Sans Malayalam's digits against
+Segoe UI's, which run past their advance at the height's factor. `--fit` reads plain files only;
+for an italic style that the build slants a borrowed font for, give the slanted faces of the
+build's step 2a.
+
 `uv run python3 -I -B tools/borrowed_scale.py OFFICE MAIN BORROWED... [--shared] [--range R]
-[--axis height|width] [--each]`
+[--axis height|width] [--each] [--fit]`
 """
 
 import argparse
@@ -25,6 +34,8 @@ from fontTools.pens.boundsPen import BoundsPen
 # The reader of faces is in `tools/build`, which `python3 -I` leaves off the path of imports.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
 from face_file import open_face
+
+FIT_MARGIN = 0.05
 
 
 class Face:
@@ -71,6 +82,41 @@ def ratios(
     return found
 
 
+def unshared(office: str, borrowed: str, codes: Sequence[int], factor: float) -> float:
+    """The mean share of the Office glyph's ink that the glyph of each of `codes` in `borrowed`,
+    scaled by `factor`, and the Office glyph do not share, each at the build's place."""
+    # Imported here, so that only `--fit` needs FreeType and NumPy.
+    from ink_overlap import COARSE
+    from ink_overlap import Face as Drawn
+    from unsqueezed_fit import share
+
+    theirs, ours = Drawn(office, COARSE), Drawn(borrowed, round(COARSE * factor))
+    shares = []
+    for code in codes:
+        ink = theirs.ink(code)
+        if ink is not None:
+            shares.append(share(ink, ours.ink(code)))
+    return sum(shares) / len(shares)
+
+
+def fit_line(office: Face, path: str, face: Face, codes: Sequence[int], office_path: str) -> str:
+    """The line of `--fit` for one borrowed face."""
+    heights, widths = ratios(office, face, codes), ratios(office, face, codes, "width")
+    shared = sorted(set(heights) & set(widths))
+    name = os.path.basename(path)
+    if len(shared) < 2:
+        return f"{name}\t{len(codes)}\t{len(shared)}\t-\t-\t-\t-\t-"
+    by_height = round(statistics.median(heights[code] for code in shared), 3)
+    by_width = round(statistics.median(widths[code] for code in shared), 3)
+    left_height = unshared(office_path, path, shared, by_height)
+    left_width = unshared(office_path, path, shared, by_width)
+    axis = "width" if left_width <= left_height - FIT_MARGIN else "height"
+    return (
+        f"{name}\t{len(codes)}\t{len(shared)}\t{by_height:.3f}\t{left_height:.3f}\t"
+        f"{by_width:.3f}\t{left_width:.3f}\t{axis}"
+    )
+
+
 def ranges(text: str) -> set[int]:
     """The code points of the ranges FROM-TO,... in hexadecimal."""
     found: set[int] = set()
@@ -93,10 +139,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     parser.add_argument("--range", help="only the code points of FROM-TO,... in hexadecimal")
     parser.add_argument("--axis", choices=("height", "width"), default="height")
+    parser.add_argument("--fit", action="store_true", help="both axes and the ink that each leaves")
     arguments = parser.parse_args(argv)
+    if arguments.fit and any("#" in path for path in [arguments.office, *arguments.borrowed]):
+        raise SystemExit("--fit reads plain files, not a face of a collection")
     office, main_base = Face(arguments.office), Face(arguments.main)
     faces = [Face(path) for path in arguments.borrowed]
-    print("face\tgiven\twith ink\tfactor\tquartiles")
+    if arguments.fit:
+        print("face\tgiven\twith ink\theight\tunshared\twidth\tunshared\taxis")
+    else:
+        print("face\tgiven\twith ink\tfactor\tquartiles")
     given_codes = given(office, main_base, faces)
     if arguments.shared:
         given_codes = [sorted(set(office.cmap) & set(face.cmap)) for face in faces]
@@ -104,19 +156,27 @@ def main(argv: Sequence[str] | None = None) -> None:
         wanted = ranges(arguments.range)
         given_codes = [[code for code in codes if code in wanted] for codes in given_codes]
     for path, face, codes in zip(arguments.borrowed, faces, given_codes, strict=True):
-        found = ratios(office, face, codes, arguments.axis)
-        name = os.path.basename(path)
-        if len(found) < 2:
-            print(f"{name}\t{len(codes)}\t{len(found)}\t-\t-")
-            continue
-        values = list(found.values())
-        low, _, high = statistics.quantiles(values, n=4)
-        factor = statistics.median(values)
-        print(f"{name}\t{len(codes)}\t{len(found)}\t{factor:.3f}\t{low:.3f}..{high:.3f}")
-        if arguments.each:
-            print(
-                "".join(f"\tU+{code:04X}\t{ratio:.3f}\n" for code, ratio in found.items()), end=""
-            )
+        if arguments.fit:
+            print(fit_line(office, path, face, codes, arguments.office))
+        else:
+            print(factor_lines(office, path, face, codes, arguments), end="")
+
+
+def factor_lines(
+    office: Face, path: str, face: Face, codes: Sequence[int], arguments: argparse.Namespace
+) -> str:
+    """The line of one borrowed face's factor, with `--each` each code point's ratio after it."""
+    found = ratios(office, face, codes, arguments.axis)
+    name = os.path.basename(path)
+    if len(found) < 2:
+        return f"{name}\t{len(codes)}\t{len(found)}\t-\t-\n"
+    values = list(found.values())
+    low, _, high = statistics.quantiles(values, n=4)
+    factor = statistics.median(values)
+    lines = f"{name}\t{len(codes)}\t{len(found)}\t{factor:.3f}\t{low:.3f}..{high:.3f}\n"
+    if arguments.each:
+        lines += "".join(f"\tU+{code:04X}\t{ratio:.3f}\n" for code, ratio in found.items())
+    return lines
 
 
 if __name__ == "__main__":
