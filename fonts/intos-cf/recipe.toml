@@ -19,6 +19,10 @@ missing = "unmapped"
 # upright faces only (`tools/slant_angle.py`).
 slant = 12.0
 
+# Aptos's joins of letters and marks in place of those of Intos's own `GSUB`, observed with
+# HarfBuzz before the mark places of step 9 (`tools/build/mark_joins.py`).
+joins = "office"
+
 [base]
 name = "Intos"
 release = "muglug/intos fef9315c14"

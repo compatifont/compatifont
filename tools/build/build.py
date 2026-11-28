@@ -37,7 +37,9 @@ the recipes build at the same time:
    the Office face's character coverage, device widths and heights and values; the `LTSH`, `hdmx`
    and `VDMX` steps run only when every Office face of the recipe has that table, so that a draft
    has a device table only where its Office font has one; for an Office font without `GPOS`,
-   such as Arial Narrow, `plain_values.py` takes the place of `office_values.py`;
+   such as Arial Narrow, `plain_values.py` takes the place of `office_values.py`; with
+   `joins = "office"` in the recipe, `mark_joins.py` before them: the Office face's joins of
+   letters and marks in the `GSUB` that a base keeps of its own;
 5. `ink_overlap.py apply`, twice: each glyph outside Arabic moved sideways to its best overlap with
    the Office glyph; with `places = "base"` in the recipe, then `base_places.py`: each glyph whose
    advance is its base glyph's back at the base glyph's place, for a base of another design than
@@ -712,6 +714,12 @@ def measure_hdmx(font: Font, measure: tuple[str, str], last: str) -> None:
 def finished(font: Font, last: str) -> str:
     """Step 4's values, steps 5 and 6, and last the names; returns the folder of the names."""
     build = font.build
+    if font.recipe.get("joins") == "office":
+        out = font.folder("8b-joins")
+        build.each_step(
+            "mark_joins.py", lambda face: (out, font.office, face), faces(last), out=out
+        )
+        last = out
     out = font.folder("9-values")
     values = "office_values.py" if font.office_has("GPOS") else "plain_values.py"
     build.each_step(values, lambda face: (out, font.office, face), faces(last), out=out)
