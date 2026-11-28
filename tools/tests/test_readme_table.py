@@ -169,7 +169,16 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
     def font(key: str) -> readme_table.Font:
         return readme_table.Font({"family_name": key}, f"fonts/{key}/", {"office": "x"}, key)
 
-    keys = ["a-cf", "celeborn-cf", "noto-symbols-cf", "tinos-cf", "arimo-cf", "b-cf"]
+    keys = [
+        "a-cf",
+        "caladea-cf",
+        "celeborn-cf",
+        "noto-symbols-cf",
+        "intos-cf",
+        "tinos-cf",
+        "arimo-cf",
+        "b-cf",
+    ]
     fonts = {key: font(key) for key in keys}
     fonts["open"] = readme_table.Font({"family_name": "open"}, "https://example.org", None, "open")
     assert [found.key for found in readme_table.published(fonts)] == [
@@ -177,6 +186,8 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
         "tinos-cf",
         "celeborn-cf",
         "noto-symbols-cf",
+        "caladea-cf",
+        "intos-cf",
         "a-cf",
         "b-cf",
     ]

@@ -42,7 +42,7 @@ PLACES = ("fonts", "examples")
 # The order of this repository's fonts in the tables and covers: the fonts that documents use most
 # first (the owner, 2026-11-28: "font order follows the representation of fonts in the dataset like
 # Arimo Tinos Celeborn symbol one etc"). A font that is not listed comes after them.
-ORDER = ("arimo-cf", "tinos-cf", "celeborn-cf", "caladea-cf", "noto-symbols-cf")
+ORDER = ("arimo-cf", "tinos-cf", "celeborn-cf", "noto-symbols-cf", "caladea-cf", "intos-cf")
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")
 

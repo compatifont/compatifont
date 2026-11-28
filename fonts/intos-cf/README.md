@@ -1,0 +1,57 @@
+# Intos CF
+
+<p align="center"><img src="cover.svg" alt="Intos CF" width="880"></p>
+
+Intos CF is an open font that tracks the layout of Aptos. Its outlines are its own, from Intos
+and the fonts below, and every value of Aptos that a layout reads, such as each glyph's advance,
+the line values and the kerning, is Aptos's, so that a document set in Aptos breaks its lines and
+pages in the same places with Intos CF. Its checks in [`checks/`](checks) name the version of
+Aptos that it matches, and its description lists the characters of Aptos that it does not map
+yet, each with the reason.
+
+## Credits
+
+Intos CF is drawn from:
+
+- Intos, made by the Intos Project Authors (muglug/intos) from Inter, designed by Rasmus
+  Andersson (rsms/inter), for every glyph that it draws, with its kerning and mark places;
+- Noto Sans, designed by the Monotype Design Team and made by Monotype Imaging Inc.
+  (notofonts/latin-greek-cyrillic), for the Greek, Cyrillic, combining marks and signs that Intos
+  lacks;
+- Noto Sans Symbols and Noto Sans Symbols 2, designed by the Monotype Design Team and made by
+  Monotype Imaging Inc. (notofonts/symbols), for the circled numbers, the ballot boxes and other
+  signs;
+- Noto Sans Math, designed by the Monotype Design Team, Delve Withrington and Jeff Kellem and
+  made by Monotype Imaging Inc. and Delve Fonts LLC (notofonts/math), for the mathematical signs
+  and the box-drawing lines;
+- Mirza, with Arabic design by Kourosh Beigpour, Latin design by Eduardo Tunni and engineering by
+  Lasse Fister (google/fonts, ofl/mirza), for the two Arabic signs.
+
+Each borrowed font is drawn at one size for each style, so that its signs stand as tall as
+Aptos's. Intos CF uses none of its bases' reserved font names. [`FONTLOG.txt`](FONTLOG.txt) tells
+what this repository changed in them.
+
+## Use
+
+The four faces are in [`files/`](files): `IntosCF-Regular.ttf`, `IntosCF-Bold.ttf`,
+`IntosCF-Italic.ttf` and `IntosCF-BoldItalic.ttf`. A Rust program compiles them in with the crate
+`compatifont-fonts` and its feature `intos-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["intos-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build intos-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the bases, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check intos-cf --office DIR` builds it again from that record and
+fails unless every byte is equal. The design notes are in
+[`docs/2026-11-28-intos-cf.md`](../../docs/2026-11-28-intos-cf.md).
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).
