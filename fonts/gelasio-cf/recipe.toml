@@ -1,0 +1,41 @@
+# The recipe of Gelasio CF, the open font in the place of Georgia: what `python3 tools/fonts.py
+# build` makes it from. The build reads the Office faces from the Office font folder and records
+# them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
+# device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin
+# from Gelasio and the Cyrillic, Greek and further Latin from Noto Serif at Georgia's places
+# (README.md).
+
+font = "Gelasio CF"
+office = "Georgia"
+office_version = "5.59"
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Gelasio"
+release = "SorkinType/Gelasio 7ab20e7e5c"
+folder = "bases/gelasio-7ab20e7e5c"
+license = "bases/gelasio-7ab20e7e5c/OFL.txt"
+files = { "Gelasio-Regular.ttf" = "48c797fbe0e07c48a18cb962e7bdfa23f19618327dddf54093265328dc9eb39d", "Gelasio-Bold.ttf" = "e0ef3addf1acf35f5c6aef2be00d0a2c01363bf70a5950e16650976051a0c462", "Gelasio-Italic.ttf" = "1d8bda4ff258bb8251eae4f7d7500c8d97d084136192bb264bc2305168765d1b", "Gelasio-BoldItalic.ttf" = "aa87e21b46aef3dcb50a68dc6e1946f0c0a9819d067e4be6a98a6daa8f5b3c16" }
+
+# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
+# character, scaled on both axes by its one factor for the style, the median of Georgia's ink
+# height over the font's over the characters that it gives (`tools/borrowed_scale.py`).
+[[borrowed]]
+name = "Noto Serif"
+release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015"
+folder = "bases/noto-serif-2.015"
+license = "bases/noto-serif-2.015/OFL.txt"
+pattern = "NotoSerif-{}.ttf"
+files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" }
+factors = { Regular = 0.970, Bold = 0.970, Italic = 0.966, BoldItalic = 0.970 }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-georgia.ttf"
+Bold = "windows-georgiab.ttf"
+Italic = "windows-georgiai.ttf"
+BoldItalic = "windows-georgiaz.ttf"
