@@ -15,12 +15,16 @@ Curunír CF is drawn from:
 - Cousine, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/cousine), for
   the Latin, Greek, Cyrillic and Hebrew;
 - Noto Sans Mono, designed by the Monotype Design Team and made by Monotype Imaging Inc.
-  (notofonts/latin-greek-cyrillic), for the Latin, Cyrillic and Greek that Cousine lacks, in the
-  upright styles.
+  (notofonts/latin-greek-cyrillic), for the Latin, Cyrillic and Greek that Cousine lacks;
+- Noto Sans Armenian and Noto Sans, designed by the Monotype Design Team and made by Monotype
+  Imaging Inc. (notofonts/armenian and notofonts/latin-greek-cyrillic), for the Armenian and five
+  Latin ligatures;
+- Gelasio, designed by Eben Sorkin (SorkinType/Gelasio), for the baht sign.
 
-Noto Sans Mono is drawn at one size for each style, so that its letters stand as tall as Courier
-New's. Curunír CF uses none of its bases' reserved font names; they reserve none.
-[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+Each borrowed font is drawn at one size for each style, so that its letters stand as tall as
+Courier New's. Noto Sans Mono and Noto Sans Armenian have upright faces only; the italics take
+their glyphs slanted by Courier New's own slant. Curunír CF uses none of its bases' reserved font
+names; they reserve none. [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
 ## Use
 

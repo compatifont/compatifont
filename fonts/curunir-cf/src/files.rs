@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "CurunirCF-Regular.ttf",
         include_bytes!("../files/CurunirCF-Regular.ttf"),
-        "45e76ea552ee3df7009e8a50e59a16ed3e5634ac5697d0662497225308a9cfae",
+        "c06912d35acbf0b21391d7db8b0ff55aa83766c5b3fea496de89cf6372e28097",
     ),
     (
         "CurunirCF-Bold.ttf",
         include_bytes!("../files/CurunirCF-Bold.ttf"),
-        "31aeff6eb44c2c1361bfb55fff01c3ac1f50fbbe1308a9f02a2cc2e39f59b183",
+        "df8f3e4f89bfb8253f4acf99d83192025b1b86f28d5d9633484e0ad5fda2e351",
     ),
     (
         "CurunirCF-Italic.ttf",
         include_bytes!("../files/CurunirCF-Italic.ttf"),
-        "f9aff8692ca26f9c03bf6dfecea0bf9dddd96902c817af842ddad0510d8abea5",
+        "9f440d5f8da57976c1b5c3d955e539b981df7d801bbe36a6730fa74f82edad71",
     ),
     (
         "CurunirCF-BoldItalic.ttf",
         include_bytes!("../files/CurunirCF-BoldItalic.ttf"),
-        "3e28c9d51f24718e958dc8e46189b27bff1654267f5fcf3fe5f8fe8e9ba6c262",
+        "db4f1d11bec47b5d10b8d8d7ffb2d1ac6b4e5f333301550f5c50bb12782dd070",
     ),
 ];

@@ -180,3 +180,29 @@ Written before the third draft is built:
 | the level | "widths" | another level |
 | `outline_check.py` | every glyph passes, Noto Sans Mono's and Noto Sans Armenian's against their faces of step 2a, slanted in the italics | any glyph fails |
 | the borrowed sheets | the Armenian at Courier New's height and slant, at least 47 of the 94 glyphs within 150 units of Courier New's ink box on every side; the 12 wide Armenian glyphs and 3 Latin ligatures reach past the advance | fewer than 47, or a glyph visibly off Courier New's height or slant |
+
+## Result of the third draft
+
+The third draft is built from the recipe above, with device data that F-Office's `xtask` at
+907bf33c6c measured. Every row of the prediction held.
+
+- The check against Courier New finds 1,524 characters missing over the four faces, against
+  2,052, as predicted: in each face the same 760, the Arabic and U+20C1 and U+F301. The
+  description lists them in 40 entries, and the 24 entries of the Armenian, the ligatures, the
+  baht sign and the italics' letters are gone. The Armenian is equal in `GSUB` and `GPOS`, every
+  other item keeps the second draft's result, with 9,680 glyphs compared where it compared 9,152,
+  and the level stays "widths".
+- `outline_check.py` passes every glyph of the four faces: the 64 glyphs of Noto Sans Mono and
+  the 94 of Noto Sans Armenian against their faces of step 2a, slanted in the italics, the 5 of
+  Noto Sans and the one of Gelasio at their factors, and Cousine's as before.
+- The borrowed sheets of the Regular, Italic and Bold Italic show the Armenian at Courier New's
+  height and, in the italics, at its slant, with Noto Sans Mono's letters slanted beside it.
+  Within 150 units of Courier New's ink box on every side lie 49 of the 94 Armenian glyphs in the
+  Regular, 52 in the Bold, 59 in the Italic and 63 in the Bold Italic. Some Armenian punctuation
+  stands off Courier New's places, by up to 497 units for U+055F and 350 for the hyphen U+058A.
+- In the Regular, as predicted, 12 Armenian glyphs (up to 2,269 units wide) and 3 Latin
+  ligatures (up to 1,429) have ink wider than the advance of 1,229 units; in the Bold 17 and 4,
+  in the Italic 16 and 5, and in the Bold Italic 24 and 5. Courier New's own glyphs of the same
+  characters are wider than the advance in 1 and 1 of them in the Regular, 29 and 2 in the Bold,
+  9 and 5 in the Italic and 36 and 5 in the Bold Italic. Each glyph keeps Courier New's advance,
+  so lines break as with Courier New.

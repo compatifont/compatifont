@@ -104,7 +104,7 @@ with Microsoft Windows and Office:
 | [Comic Relief 1.300](https://github.com/loudifier/Comic-Relief) | Comic Sans MS 5.15 | equal widths | differ in 12 of 1,166 places: Cyrillic, Greek, Latin, common signs |
 | [Comic Relief CF 5.15.1](fonts/comic-relief-cf/) | Comic Sans MS 5.15 | no claim | equal in all 2,436 places |
 | [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
-| [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 | no claim | equal in all 9,152 places |
+| [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 | no claim | equal in all 9,680 places |
 | [Gelasio 1.008](https://github.com/SorkinType/Gelasio) | Georgia 5.59 | equal widths | differ in 103 of 1,796 places: Greek, Latin, combining marks, common signs |
 | [Gelasio CF 5.59.1](fonts/gelasio-cf/) | Georgia 5.59 | no claim | equal in all 2,478 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |
