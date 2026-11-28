@@ -131,6 +131,8 @@ def office_scripts(office: TTFont) -> list[str]:
 def matched(parts: Sequence[Any], index: int, theirs: Sequence[Any]) -> Any:  # noqa: ANN401
     """The borrowed part in the place of the Office part `index`: an extender for an extender, the
     first for the first, the last for the last, and one between for one between; or None."""
+    if not theirs:
+        return None
     extenders = [part for part in theirs if part.PartFlags & EXTENDER]
     if parts[index].PartFlags & EXTENDER:
         return extenders[0] if extenders else None
@@ -258,7 +260,7 @@ class Math:
             return None
         their_parts = theirs.GlyphAssembly.PartRecords if theirs.GlyphAssembly else []
         found = [matched(parts.PartRecords, index, their_parts) for index in range(parts.PartCount)]
-        if not their_parts or any(part is None for part in found):
+        if any(part is None for part in found):
             self.gap(office, f"{axis} assembly: the borrowed font has no parts in its places")
             return None
         made: Any = otTables.GlyphAssembly()
