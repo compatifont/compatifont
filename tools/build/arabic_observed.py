@@ -150,6 +150,50 @@ def kept_apart(components, tag, too_wide):
     return too_wide and len(components) == 2 and tag != "rlig"
 
 
+def skips_marks(shape, sign, count, outputs, marks):
+    """Whether the Office face (`shape`) still gives `count` digits after the number sign `sign`
+    the glyphs of `outputs` ({digit: [the sign's glyphs, then each digit's]}) with a mark between
+    the sign and the digits, as each Office face with these signs does: for each of `marks` before
+    the first digit, and for the first mark before each other digit. The sign's glyphs are then
+    its glyphs of `outputs` and those that the mark takes after the sign alone."""
+    if not marks:
+        return False
+    digits = list(outputs)
+    for mark, digit in [(mark, digits[0]) for mark in marks] + [(marks[0], d) for d in digits[1:]]:
+        mark_glyphs = collections.Counter(g[0] for g in shape([sign, mark]))
+        mark_glyphs -= collections.Counter(g[0] for g in shape([sign]))
+        glyphs = shape([sign, mark] + [digit] * count)[::-1]
+        found = [[g[0] for g in glyphs if g[1] == at + 1] for at in range(1, count + 1)]
+        first = collections.Counter(g[0] for g in glyphs if g[1] == 0)
+        if found != outputs[digit][1:] or first != mark_glyphs + collections.Counter(
+            outputs[digit][0]
+        ):
+            return False
+    return True
+
+
+def combined_places(variants):
+    """The ligatures whose variants with marks (`variants`: {(components, at, count of marks):
+    Counter of the Office glyphs}) give one glyph after whichever component the marks stand, as
+    Arial's lam, lam and heh does, each with marks at two or more of those places at once:
+    [(components, [(at, count)])], from the counts of marks seen at each place. The Office face
+    draws them with the same glyph, as it does with marks at its places one at a time."""
+    glyphs, places = collections.defaultdict(set), collections.defaultdict(dict)
+    for (components, at, count), found in variants.items():
+        glyphs[components].add(found.most_common(1)[0][0])
+        places[components].setdefault(at, set()).add(count)
+    combined = []
+    for components, counts in places.items():
+        if len(glyphs[components]) != 1:
+            continue
+        choices = [[None, *((at, count) for count in sorted(counts[at]))] for at in sorted(counts)]
+        for choice in itertools.product(*choices):
+            chosen = [place for place in choice if place]
+            if len(chosen) > 1:
+                combined.append((components, chosen))
+    return combined
+
+
 def split_shape(shaper, plain_form, text, at):
     """Whether the base draws the letter at `at` of `text` and a letter beside it both with other
     glyphs than their plain forms (`plain_form(text, index)`), as Noto Sans Arabic draws lam with
@@ -866,8 +910,9 @@ class Observations:
         """Each number sign with each set of Arabic digits after it, for each count of digits whose
         last digit the sign still changes: the sign's glyph and, per digit in the logical order,
         each digit's glyphs, with the place (advance, x and y offset) of every glyph in order,
-        which must be the same for every digit of the set. The kerning observed on such texts is
-        dropped, as these rules place its glyphs."""
+        which must be the same for every digit of the set, and whether the digits take those
+        glyphs with a mark after the sign too (`skips_marks`). The kerning observed on such texts
+        is dropped, as these rules place its glyphs."""
         self.number_signs = []
         self.number_sign_texts = []
         self.number_signs_by_digit = 0
@@ -899,7 +944,8 @@ class Observations:
                         if len(places) > 1:
                             self.number_signs_by_digit += 1
                             break
-                        self.number_signs.append((sign, count, outputs, places.pop()))
+                        skips = skips_marks(shape, sign, count, outputs, self.marks)
+                        self.number_signs.append((sign, count, outputs, places.pop(), skips))
                         self.number_sign_texts += [[sign] + [digit] * count for digit in digits]
                         changed |= {
                             glyph for output in outputs.values() for at in output for glyph in at
@@ -1603,7 +1649,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         )
         for names in itertools.product(*(form_spellings(c) for c in components)):
             ligature_rules[(tag, group)][names] = name_of[office_id]
-    variant_rules = []
+    variant_rules, variant_marks = [], {}
     for (components, at, count), glyphs in seen.variants.items():
         if isinstance(seen.ligatures[components][0], tuple) or components in apart:
             continue
@@ -1624,11 +1670,25 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             )
             add(office_id, f"lig{len(name_of)}", glyph, BASE)
         spellings = [form_spellings(c) for c in components]
-        inputs = (
-            [set(n) for n in spellings[:at]]
-            + [{name_of[m] for m in marks[index]} for index in range(count)]
-            + [set(n) for n in spellings[at:]]
-        )
+        variant_marks[(components, at, count)] = [
+            {name_of[m] for m in marks[index]} for index in range(count)
+        ]
+        inputs = [set(n) for n in spellings[:at]] + variant_marks[(components, at, count)]
+        inputs += [set(n) for n in spellings[at:]]
+        variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
+    # Marks at several places of a ligature at once, where its variants agree.
+    for components, chosen in combined_places(seen.variants):
+        if not all((components, at, count) in variant_marks for at, count in chosen):
+            continue
+        spellings = [form_spellings(c) for c in components]
+        inputs = []
+        for index, names in enumerate(spellings):
+            inputs.append(set(names))
+            for at, count in chosen:
+                inputs += variant_marks[(components, at, count)] if at == index + 1 else []
+        at, count = chosen[0]
+        office_id = seen.variants[(components, at, count)].most_common(1)[0][0]
+        tag = seen.ligatures[components][1]
         variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
 
     common_names, singles = common_places(font, office, seen.common)
@@ -1709,7 +1769,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return glyph
 
     number_substitutions, number_places = [], []
-    for sign, count, outputs, places in seen.number_signs:
+    for sign, count, outputs, places, skips in seen.number_signs:
         sign_name = name_of.get(seen.nominal[sign])
         digit_names = {digit: name_of.get(seen.nominal[digit]) for digit in outputs}
         sign_glyphs = next(iter(outputs.values()))[0]
@@ -1747,7 +1807,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         if name_of[sign_glyphs[0]] != sign_name:
             records.append((0, {sign_name: [name_of[sign_glyphs[0]]]}))
         number_substitutions.append(
-            (count, [{sign_name}] + [set(digit_names.values())] * count, records)
+            (count, [{sign_name}] + [set(digit_names.values())] * count, records, skips)
         )
         slots = [
             set(names)
@@ -1811,9 +1871,14 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     glyph_ids = {name: index for index, name in enumerate(font.glyphOrder)}
     lookup_list = font["GSUB"].table.LookupList
     own_from = len(lookup_list.Lookup)
-    if number_substitutions:
+    # The rules whose digits take their glyphs also with marks after the sign skip marks, each
+    # group in its lookup, the most digits first.
+    rules_by_flags = collections.defaultdict(list)
+    for _, inputs, records, skips in sorted(number_substitutions, key=lambda rule: -rule[0]):
+        rules_by_flags[IGNORE_MARKS if skips else 0].append((inputs, records))
+    for flags, number_rules in sorted(rules_by_flags.items()):
         rules = []
-        for count, inputs, records in sorted(number_substitutions, key=lambda rule: -rule[0]):
+        for inputs, records in number_rules:
             indices = []
             for at, mapping in records:
                 if all(len(names) == 1 for names in mapping.values()):
@@ -1828,7 +1893,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         lookup_list.LookupCount = len(lookup_list.Lookup)
         if not ccmp:
             gsub.insert(0, ("ccmp", ccmp))
-        ccmp.append(otl.buildLookup(rules))
+        ccmp.append(otl.buildLookup(rules, flags=flags))
     for tag in LIGATURE_TAGS:
         variants = []
         for rule_tag, names, variant, inputs in variant_rules:

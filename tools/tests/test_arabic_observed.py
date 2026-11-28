@@ -1,5 +1,6 @@
 """Tests of the rules with which the Arabic step moves marks."""
 
+import collections
 import itertools
 import multiprocessing
 import tempfile
@@ -613,3 +614,51 @@ def test_keeps_both_glyphs_of_one_shape_that_the_base_splits_in_two(tmp_path: Pa
     text = [HEH, DAL]
     assert mirza.cluster(text, 0, 0) != plain_beside_tatweel(mirza)(text, 0)
     assert not arabic_observed.split_shape(mirza, plain_beside_tatweel(mirza), text, 0)
+
+
+def test_combines_the_places_of_marks_where_a_ligatures_variants_agree() -> None:
+    lam_lam_heh, lam_alef = (LAM, LAM, HEH), (LAM, ALEF)
+    variants: Any = collections.defaultdict(collections.Counter)
+    # Lam, lam and heh take one glyph for one mark after either lam, and for two after the second.
+    variants[(lam_lam_heh, 1, 1)][20] += 3
+    variants[(lam_lam_heh, 2, 1)][20] += 3
+    variants[(lam_lam_heh, 2, 2)][20] += 1
+    # Lam with alef has marks at one place only, so it has nothing to combine.
+    variants[(lam_alef, 1, 1)][21] += 1
+    assert arabic_observed.combined_places(variants) == [
+        (lam_lam_heh, [(1, 1), (2, 1)]),
+        (lam_lam_heh, [(1, 1), (2, 2)]),
+    ]
+    # Another glyph at another place leaves the places apart.
+    variants[(lam_lam_heh, 1, 1)] = collections.Counter({22: 1})
+    assert arabic_observed.combined_places(variants) == []
+
+
+def test_sees_whether_a_number_signs_digits_take_their_forms_with_a_mark_after_the_sign() -> None:
+    sign, one, two, fatha, kasra = 0x06DD, 0x0661, 0x0662, 0x064E, 0x0650
+    small = {one: 1, two: 2}
+
+    def shaper(skipping: set[int]) -> Any:
+        """A face that draws each digit after the sign small (its glyph 1 or 2), and each other
+        character as its code point, in the visual order; a mark of `skipping` between the sign and
+        the digit joins the sign's cluster and leaves the digit small."""
+
+        def shape(text: list[int]) -> list[tuple[int, ...]]:
+            glyphs, cluster = [], 0
+            for at, code in enumerate(text):
+                before = [c for c in text[:at] if c not in skipping]
+                if code in skipping and before[-1:] == [sign]:
+                    glyphs.append((code, cluster, 0, 0, 0))
+                    continue
+                cluster = at
+                drawn = small[code] if code in small and before[-1:] in ([sign], [code]) else code
+                glyphs.append((drawn, at, 0, 0, 0))
+            return glyphs[::-1]
+
+        return shape
+
+    outputs = {one: [[sign], [1]], two: [[sign], [2]]}
+    assert arabic_observed.skips_marks(shaper({fatha, kasra}), sign, 1, outputs, [fatha, kasra])
+    # A face that draws the digit full size after one of the marks does not skip them.
+    assert not arabic_observed.skips_marks(shaper({fatha}), sign, 1, outputs, [fatha, kasra])
+    assert not arabic_observed.skips_marks(shaper({fatha, kasra}), sign, 1, outputs, [])
