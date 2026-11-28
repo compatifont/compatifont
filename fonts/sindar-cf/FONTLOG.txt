@@ -1,0 +1,42 @@
+FONTLOG for Sindar CF
+=====================
+
+This file tells the history of Sindar CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Sindar CF is an open font that tracks the layout of Segoe UI: each glyph's advance, the kerning
+and the line values that a layout reads are Segoe UI's, and the outlines are its own. Its Latin
+comes from Selawik, with the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans
+and the Noto fonts of symbols and mathematics, drawn at one size for each style. Each glyph keeps
+its base's outline and moves only sideways. The characters of Segoe UI that no base draws stay
+unmapped, so that a program draws them with another font. Selawik has no italic faces, so Sindar
+CF has a Regular and a Bold face only. Selawik reserves its name, so this font is not named after
+it. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin from Selawik, and the Latin, Greek, Cyrillic and signs that
+           Selawik lacks from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 and Noto Sans
+           Math, in the Regular and the Bold.
+
+Acknowledgements
+----------------
+
+Sindar CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Aaron Bell
+D: Selawik, the base of the Latin (microsoft/Selawik), made by Microsoft Corporation
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic) and Noto Sans Symbols and Noto Sans Symbols 2
+D: (notofonts/symbols), the Latin, Greek, Cyrillic and signs that Selawik lacks,
+D: made by Monotype Imaging Inc.
+
+N: Delve Withrington
+D: Noto Sans Math (notofonts/math), the mathematical signs that Selawik lacks
+
+N: Jeff Kellem
+D: Noto Sans Math

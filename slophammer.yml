@@ -46,6 +46,8 @@ rust:
       allow: []
     - from: fonts/gelasio-cf
       allow: []
+    - from: fonts/sindar-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -59,6 +61,7 @@ rust:
         - fonts/intos-display-cf
         - fonts/curunir-cf
         - fonts/gelasio-cf
+        - fonts/sindar-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

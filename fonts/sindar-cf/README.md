@@ -1,0 +1,52 @@
+# Sindar CF
+
+<p align="center"><img src="cover.svg" alt="Sindar CF" width="880"></p>
+
+Sindar CF is an open font that tracks the layout of Segoe UI. Its outlines are its own, from
+Selawik and the Noto fonts, and every value of Segoe UI that a layout reads, such as each glyph's
+advance, the kerning and the line values, is Segoe UI's, so that a document set in Segoe UI breaks
+its lines and pages in the same places with Sindar CF. Its checks in [`checks/`](checks) name the
+versions of Segoe UI that it matches, and its description lists what it does not map.
+
+Selawik has no italic faces, so Sindar CF has a Regular and a Bold face; a program slants them for
+italic text. Segoe UI's Light and Semilight families have no Sindar CF faces yet.
+
+## Credits
+
+Sindar CF is drawn from:
+
+- Selawik, designed by Aaron Bell and made by Microsoft Corporation (microsoft/Selawik), for the
+  Latin;
+- Noto Sans, Noto Sans Symbols and Noto Sans Symbols 2, designed by the Monotype Design Team and
+  made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/symbols), for the Latin,
+  Greek, Cyrillic and signs that Selawik lacks;
+- Noto Sans Math, designed by Delve Withrington and Jeff Kellem (notofonts/math), for the
+  mathematical signs that Selawik lacks.
+
+The Noto fonts are drawn at one size for each style, so that their letters stand as tall as
+Segoe UI's. Selawik reserves its name, so Sindar CF does not use it; the Noto fonts reserve none.
+[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+
+## Use
+
+The two faces are in [`files/`](files): `SindarCF-Regular.ttf` and `SindarCF-Bold.ttf`. A Rust
+program compiles them in with the crate `compatifont-fonts` and its feature `sindar-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["sindar-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build sindar-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the bases, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check sindar-cf --office DIR` builds it again from that record and
+fails unless every byte is equal. The design notes are in
+[`docs/2026-11-28-sindar-cf.md`](../../docs/2026-11-28-sindar-cf.md).
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).

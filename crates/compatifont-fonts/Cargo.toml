@@ -22,6 +22,7 @@ intos-cf = ["dep:compatifont-intos-cf", "compatifont-intos-cf/files"]
 intos-display-cf = ["dep:compatifont-intos-display-cf", "compatifont-intos-display-cf/files"]
 curunir-cf = ["dep:compatifont-curunir-cf", "compatifont-curunir-cf/files"]
 gelasio-cf = ["dep:compatifont-gelasio-cf", "compatifont-gelasio-cf/files"]
+sindar-cf = ["dep:compatifont-sindar-cf", "compatifont-sindar-cf/files"]
 noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-cf/files"]
 
 [dependencies]
@@ -33,6 +34,7 @@ compatifont-intos-cf = { path = "../../fonts/intos-cf", version = "0.1.0", optio
 compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf", version = "0.1.0", optional = true }
 compatifont-curunir-cf = { path = "../../fonts/curunir-cf", version = "0.1.0", optional = true }
 compatifont-gelasio-cf = { path = "../../fonts/gelasio-cf", version = "0.1.0", optional = true }
+compatifont-sindar-cf = { path = "../../fonts/sindar-cf", version = "0.1.0", optional = true }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf", version = "0.1.0", optional = true }
 
 [dev-dependencies]
@@ -47,4 +49,5 @@ compatifont-intos-cf = { path = "../../fonts/intos-cf" }
 compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf" }
 compatifont-curunir-cf = { path = "../../fonts/curunir-cf" }
 compatifont-gelasio-cf = { path = "../../fonts/gelasio-cf" }
+compatifont-sindar-cf = { path = "../../fonts/sindar-cf" }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf" }

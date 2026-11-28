@@ -226,6 +226,10 @@ name = "compatifont-noto-symbols-cf"
 version = "0.1.0"
 
 [[package]]
+name = "compatifont-sindar-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-tinos-cf"
 version = "0.1.0"
 

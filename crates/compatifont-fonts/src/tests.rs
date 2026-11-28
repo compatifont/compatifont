@@ -43,6 +43,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Curunír CF",
         #[cfg(feature = "gelasio-cf")]
         "Gelasio CF",
+        #[cfg(feature = "sindar-cf")]
+        "Sindar CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];
