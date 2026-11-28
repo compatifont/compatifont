@@ -12,6 +12,6 @@
 /// of each value that a check compared, whole and for the scripts whose values are all Georgia's.
 pub const DESCRIPTION: &str = include_str!("../compatifont.toml");
 
-// Gelasio CF's type `FontFile`, its build's `VERSION` and its `FILES`, one for each face.
+// Gelasio CF's build's `VERSION` and its `FILES`, one for each face.
 #[cfg(feature = "files")]
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/files.rs"));
