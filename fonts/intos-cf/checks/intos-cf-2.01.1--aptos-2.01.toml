@@ -9,22 +9,22 @@ version = "2.01.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "IntosCF-Bold.ttf"
-sha256 = "9192862a0a59906ad7b04f68f252a902a854a14706c933a302d509e801582792"
+sha256 = "8f98ca7086c6535d7ceb79ae9aea3047dcb445be34a02742889271b3ca5751d1"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "IntosCF-BoldItalic.ttf"
-sha256 = "199a56acb41562cf22bd02642a6dfef3550bd7ee4fb807a7929a8ea551914458"
+sha256 = "22e58d0606cd1c1310b59ff6ee6216e4b7c5bd373800e5ee41067ce0b6202439"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "IntosCF-Italic.ttf"
-sha256 = "9cd4def6e567c196936fc98785f0247ed4130852642106672eaee4328fe80c6a"
+sha256 = "e9e9d56dc88102abd3c80a78101c146960bc7ad80c7b5d5000818e15ea74d965"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "IntosCF-Regular.ttf"
-sha256 = "9680d99ae0b06c63bde5b54b3681ef836be58f91f0473023568c637bea9ca0f4"
+sha256 = "dbf46881a176be9b05b747da4e8567feab1d9f4ce5f9fad305ea2a09fa3417aa"
 
 [matched]
 family_name = "Aptos"
@@ -372,8 +372,8 @@ Zyyy = "equal"
 
 [items.GSUB]
 result = "differs"
-compared = 2066948
-differing = 71744
+compared = 1964872
+differing = 28
 largest_difference = 75
 
 [items.GSUB.scripts]
@@ -381,28 +381,28 @@ Arab = "equal"
 Armn = "equal"
 Beng = "equal"
 Copt = "equal"
-Cyrl = "differs"
+Cyrl = "equal"
 Grek = "differs"
 Gujr = "equal"
 Khmr = "equal"
-Latn = "differs"
+Latn = "equal"
 Taml = "equal"
 Zinh = "equal"
 Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 2066948
-differing = 72226
-largest_difference = 919
+compared = 1964872
+differing = 284
+largest_difference = 648
 
 [items.GPOS.scripts]
 Arab = "equal"
 Armn = "equal"
 Beng = "equal"
 Copt = "equal"
-Cyrl = "differs"
-Grek = "differs"
+Cyrl = "equal"
+Grek = "equal"
 Gujr = "equal"
 Khmr = "equal"
 Latn = "differs"

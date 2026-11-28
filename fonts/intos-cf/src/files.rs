@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "IntosCF-Regular.ttf",
         include_bytes!("../files/IntosCF-Regular.ttf"),
-        "9680d99ae0b06c63bde5b54b3681ef836be58f91f0473023568c637bea9ca0f4",
+        "dbf46881a176be9b05b747da4e8567feab1d9f4ce5f9fad305ea2a09fa3417aa",
     ),
     (
         "IntosCF-Bold.ttf",
         include_bytes!("../files/IntosCF-Bold.ttf"),
-        "9192862a0a59906ad7b04f68f252a902a854a14706c933a302d509e801582792",
+        "8f98ca7086c6535d7ceb79ae9aea3047dcb445be34a02742889271b3ca5751d1",
     ),
     (
         "IntosCF-Italic.ttf",
         include_bytes!("../files/IntosCF-Italic.ttf"),
-        "9cd4def6e567c196936fc98785f0247ed4130852642106672eaee4328fe80c6a",
+        "e9e9d56dc88102abd3c80a78101c146960bc7ad80c7b5d5000818e15ea74d965",
     ),
     (
         "IntosCF-BoldItalic.ttf",
         include_bytes!("../files/IntosCF-BoldItalic.ttf"),
-        "199a56acb41562cf22bd02642a6dfef3550bd7ee4fb807a7929a8ea551914458",
+        "22e58d0606cd1c1310b59ff6ee6216e4b7c5bd373800e5ee41067ce0b6202439",
     ),
 ];

@@ -187,3 +187,43 @@ which the step does not change, as it runs after the device steps:
 | every other item | draft 2's result and counts | another result or count |
 | the level | "widths" | another level |
 | the outlines | every glyph's outline and advance as in draft 2, so the sheets do not change | any glyph differs |
+
+## Result of draft 3
+
+Draft 3 is built from the recipe with `joins = "office"`, with draft 2's device data and draft 2's
+`SOURCE_DATE_EPOCH`, so that the faces of the device steps are the faces that the data were
+measured on. Every row of the prediction held but one: Greek still differs in `GSUB`, in 21
+samples.
+
+A first build showed a gap, which the step then closed. Its `GPOS` differed in 1,801 samples, most
+of them with a mark on a part of the ligature of two f or of f and i. The new
+`tools/build/mark_sheet.py`, which draws texts shaped by HarfBuzz in several faces side by side,
+showed why: `liga` now joined f, a grave and f as Aptos Display does, but the grave stood after the
+whole ligature, as Intos Display has no places of marks on its ligatures. The step now also takes
+the Office face's place of each mark after each part of such a ligature, 120 places in each face,
+in a mark-to-ligature lookup of the `GPOS` features `mark` outside Arabic. Intos CF's note shows
+the sheet of the same ligatures after the rebuild.
+
+- `compatifont check` against Aptos Display: `GSUB` differs in 21 of 1,473,654 samples, against
+  53,551 of 1,550,211 in draft 2, and `GPOS` in 256, against 54,285. Latin and Cyrillic are now
+  equal in `GSUB`, and Greek and Cyrillic in `GPOS`. The largest difference of a place falls from
+  900 to 794 units. The other 46 items keep draft 2's results, and the level stays "widths".
+- Every glyph's outline and advance, the glyph order and `cmap` are those of draft 2 in each face.
+  Only `GDEF`, `GPOS`, `GSUB` and `head` change, so the glyph sheets and the cover stay as they
+  were.
+
+The samples that still differ are of three kinds, which stay as gaps:
+
+- 21 Greek samples in `GSUB`: the archaic capitals U+0370, U+0372, U+03D8, U+03DA, U+03DE, U+03E0
+  and U+03F7 before the tonos U+0384. Aptos Display takes the capital form of the tonos after them,
+  and the contextual lookup of Intos Display that does so after the other capitals does not list
+  them. Draft 2 had the same samples.
+- 186 Latin samples in `GPOS`, of 2 to 41 units: Ɛ, ƴ and ʒ with a mark, before the same letter
+  twice. Aptos Display leaves the mark after these letters unattached at the pen, so that it moves
+  with the kerning of the letter before the next one. Step 9 attaches the mark where Aptos Display
+  draws it after the letter alone, and there it stays when the kerning applies. Draft 2 had them
+  too.
+- 70 samples in `GPOS`, of up to 794 units: j before U+0485 or U+0486 and a second mark above in
+  each face, and i so in the Italic. Intos Display stacks the second mark on the Cyrillic mark, 424
+  units higher, with its own mark-to-mark lookup. Aptos Display's Regular and Bold attach it to the
+  j as if the Cyrillic mark were not there, and its Italic leaves it at the pen.
