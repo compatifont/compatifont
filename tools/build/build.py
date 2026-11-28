@@ -4,10 +4,14 @@ build`, which calls it.
 
 For each recipe (fonts/<font>/recipe.toml) it checks the SHA-256 of each file of the base, the
 Arabic base, the borrowed fonts and the fonts of added characters and the version of each Office
-face (the files of the recipe's `office_faces` in OFFICE, the target's font folder), and runs the
+face (the files of the recipe's `office_faces` in OFFICE, the target's font folder, each a file or
+a face of a collection as `FILE#N`; `office_version` is one version or a table of one per style),
+and runs the
 same ordered steps on its four faces, each step's output in its own folder of WORK; the recipes
 build at the same time:
 
+0. with `styles` in the recipe's base (the file of each style), `base_faces.py`: the base's
+   faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read;
 1. `open_draft.py --as-office --fill --share`: the base without its hinting, with the Office
    face's advances, kerning and face values and an empty glyph for each character that the base
    lacks;
@@ -97,6 +101,37 @@ CACHE_VARIABLE = "COMPATIFONT_CACHE"
 Recipe = dict[str, Any]
 # The command of a step for one face.
 Command = Callable[[str], Sequence[str]]
+
+
+def office_face(spec: str) -> tuple[str, int]:
+    """The file and the face number (-1 for a file of one face) of an Office face of a recipe, a
+    file or a face of a collection as `FILE#N`."""
+    path, mark, number = spec.rpartition("#")
+    if mark and number.isdigit():
+        return path, int(number)
+    return spec, -1
+
+
+def office_file(spec: str, folder: str) -> str:
+    """The Office face `spec` in `folder`, where the steps read it: a link to its file, or for a
+    face of a collection that face alone as a file of its own, its tables unchanged."""
+    path, number = office_face(spec)
+    stem = os.path.splitext(os.path.basename(path))[0]
+    if number < 0:
+        link = os.path.join(folder, os.path.basename(path))
+        os.symlink(os.path.realpath(path), link)
+        return link
+    single = os.path.join(folder, f"{stem}.ttf")
+    face = TTFont(path, fontNumber=number, recalcBBoxes=False, recalcTimestamp=False)
+    face.save(single, reorderTables=False)
+    return single
+
+
+def office_version(recipe: dict[str, Any], style: str) -> str:
+    """The Office version that the recipe names for `style`: its `office_version`, one version for
+    every style or a table of one per style."""
+    version = recipe["office_version"]
+    return version[style] if isinstance(version, dict) else version
 
 
 def sha256(path: str) -> str:
@@ -364,13 +399,13 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
         found.folders[entry["name"] if part in LISTED else part] = folder
     for style in () if merging(recipe) else STYLES:
         path = os.path.join(office, recipe["office_faces"][style])
-        name: Any = TTFont(path, lazy=True)["name"]
+        file, number = office_face(path)
+        name: Any = TTFont(file, lazy=True, fontNumber=number)["name"]
         version = name.getDebugName(5) or ""
-        if not version.removeprefix("Version ").startswith(recipe["office_version"]):
-            raise SystemExit(
-                f"{recipe['font']}: {path} has version {version!r}, not {recipe['office_version']}"
-            )
-        found.office[style] = (path, version, sha256(path))
+        expected = office_version(recipe, style)
+        if not version.removeprefix("Version ").startswith(expected):
+            raise SystemExit(f"{recipe['font']}: {path} has version {version!r}, not {expected}")
+        found.office[style] = (path, version, sha256(file))
     return found
 
 
@@ -413,9 +448,7 @@ def prepared(
     os.makedirs(office)
     office_of = {}
     for style, (face, _, _) in inputs.office.items():
-        link = os.path.join(office, os.path.basename(face))
-        os.symlink(os.path.realpath(face), link)
-        office_of[style] = link
+        office_of[style] = office_file(face, office)
     build = Build(root, epoch, os.path.join(work, f"{recipe['font']}.log"), cache)
     device = os.path.join(os.path.dirname(path), "device")
     return Font(recipe, inputs, root, build, office, office_of, device, measure)
@@ -425,6 +458,13 @@ def outlines(font: Font) -> str:
     """Steps 1 to 3: the faces with the base's outlines, the borrowed glyphs and the Arabic;
     returns the folder of the last."""
     base, build, recipe = font.inputs.folders["base"], font.build, font.recipe
+    if "styles" in recipe["base"]:
+        styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
+        name = recipe["base"]["name"].replace(" ", "")
+        build.step(
+            "base_faces.py", font.folder("0-base"), base, name, *styles, out=font.folder("0-base")
+        )
+        base = font.folder("0-base")
     build.step(
         "open_draft.py",
         font.folder("1-open"),

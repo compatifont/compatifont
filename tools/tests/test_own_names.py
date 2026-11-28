@@ -21,6 +21,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
     assert own_names.OWN == {
         "arial": "Arimo CF",
         "calibri": "Celeborn CF",
+        "cambria": "Caladea CF",
         "times new roman": "Tinos CF",
     }
 
@@ -46,3 +47,16 @@ def test_needs_the_office_face_of_its_family_and_style(tmp_path: Path) -> None:
     draft = face(tmp_path / "draft.ttf", 2048, {0x41: (0, 10, 0, 10)})
     with pytest.raises(SystemExit, match="no Office face"):
         own_names.main(["own_names.py", str(tmp_path / "out"), str(tmp_path / "out"), "X", draft])
+
+
+def test_gives_every_face_the_highest_version_of_its_office_family(tmp_path: Path) -> None:
+    office = tmp_path / "office"
+    office.mkdir()
+    for name, style, version in (("r.ttf", "Regular", "6.99"), ("b.ttf", "Bold", "6.98")):
+        path = face(office / name, 2048, {0x41: (0, 10, 0, 10)})
+        font: Any = TTFont(path)
+        font["name"].setName(style, 2, 3, 1, 0x409)
+        font["name"].setName(f"Version {version}", 5, 3, 1, 0x409)
+        font.save(path)
+    found = own_names.family_versions(own_names.own_vdmx.office_faces(str(office)))
+    assert found == {next(iter(found)): "6.99"}

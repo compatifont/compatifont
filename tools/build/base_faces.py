@@ -1,0 +1,108 @@
+"""base_faces.py OUT BASE FAMILY STYLE=FILE...: the faces of an open base in the form that the
+later steps of the build read, for a base whose faces are not TrueType faces of 2048 units per em
+named FAMILY-STYLE.ttf. For each STYLE (Regular, Bold, Italic, BoldItalic), the file FILE of the
+base folder BASE is written to OUT as FAMILY-STYLE.ttf:
+
+- a face of another units per em takes 2048 in one change of units: every coordinate and value
+  times 2048 over its units per em (fontTools' `scale_upem`), which keeps each outline's shape
+  and its size in the em;
+- a face with `CFF ` outlines takes TrueType outlines (`glyf`), each cubic curve drawn as
+  quadratic curves within one unit of the 2048 (fontTools' `cu2qu`), with the outer contours
+  turned clockwise as TrueType draws them, and each left side bearing the outline's left edge, as
+  a CFF renderer places it (a TrueType renderer places the outline by the side bearing, which a
+  CFF face may hold otherwise); the glyph names stay, stored as `post` format 2.
+
+Prints each file with its units per em before and after and its count of converted glyphs.
+
+`uv run -q --with fonttools python3 -I -B tools/build/base_faces.py OUT BASE FAMILY STYLE=FILE...`
+"""
+
+import os
+import sys
+from collections.abc import Sequence
+from typing import Any
+
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.scaleUpem import scale_upem
+
+UPEM = 2048
+STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
+# The largest distance, in units of the 2048, between a cubic curve and its quadratic curves.
+MAX_ERROR = 1.0
+
+
+def truetype(font: Any) -> int:  # noqa: ANN401 - a fontTools face
+    """Replaces the `CFF ` outlines of `font` with TrueType outlines; returns the glyphs."""
+    order = font.getGlyphOrder()
+    glyphs = font.getGlyphSet()
+    glyf: Any = newTable("glyf")
+    glyf.glyphOrder = order
+    glyf.glyphs = {}
+    hmtx = font["hmtx"].metrics
+    for name in order:
+        pen = TTGlyphPen(None)
+        glyphs[name].draw(Cu2QuPen(pen, MAX_ERROR, reverse_direction=True))
+        glyph = pen.glyph()
+        glyph.recalcBounds(glyf)
+        glyf.glyphs[name] = glyph
+        hmtx[name] = (hmtx[name][0], glyph.xMin if glyph.numberOfContours else 0)
+    font["glyf"] = glyf
+    font["loca"] = newTable("loca")
+    del font["CFF "]
+    if "VORG" in font:
+        del font["VORG"]
+    font["head"].glyphDataFormat = 0
+    post = font["post"]
+    post.formatType = 2.0
+    post.extraNames = []
+    post.mapping = {}
+    post.glyphOrder = order
+    maxp: Any = newTable("maxp")
+    maxp.tableVersion = 0x00010000
+    for field in (
+        "maxZones",
+        "maxTwilightPoints",
+        "maxStorage",
+        "maxFunctionDefs",
+        "maxInstructionDefs",
+        "maxStackElements",
+        "maxSizeOfInstructions",
+        "maxComponentElements",
+    ):
+        setattr(maxp, field, 0)
+    maxp.maxZones = 1
+    font["maxp"] = maxp
+    font.sfntVersion = "\x00\x01\x00\x00"
+    return len(order)
+
+
+def prepared(path: str, out: str) -> str:
+    """The face at `path` written to `out` at 2048 units per em with TrueType outlines; returns
+    its line of the output."""
+    font: Any = TTFont(path)
+    units = font["head"].unitsPerEm
+    if units != UPEM:
+        scale_upem(font, UPEM)
+    converted = truetype(font) if "CFF " in font else 0
+    font.save(out)
+    return f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if len(arguments) < 4:
+        sys.exit(__doc__)
+    out, base, family, pairs = arguments[0], arguments[1], arguments[2], arguments[3:]
+    os.makedirs(out, exist_ok=True)
+    for pair in pairs:
+        style, _, name = pair.partition("=")
+        if style not in STYLES or not name:
+            sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
+        print(prepared(os.path.join(base, name), os.path.join(out, f"{family}-{style}.ttf")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

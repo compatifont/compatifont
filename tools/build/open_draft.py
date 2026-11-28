@@ -1,16 +1,16 @@
-"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base arimo|tinos|carlito] [--draft N | --release N]
-[--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
-preview that is never shipped: the four faces of the base, each with the advances, line values
-and kerning of the matching face of the target's Office font.
+"""open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base arimo|tinos|carlito|caladea]
+[--draft N | --release N] [--as-office] [--fill] [--share]: a draft of an open font in the place
+of an Office font, a preview that is never shipped: the four faces of the base, each with the
+advances, line values and kerning of the matching face of the target's Office font.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
 (`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
-Calibri's.
+Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
-names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...) and only
-reads. For each face:
+names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
+Cambria-Bold, ...) and only reads. For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`);
@@ -152,11 +152,15 @@ OFFICE = {
     "Calibri": Office(
         "calibri", ("Calibri", "Calibri-Bold", "Calibri-Italic", "Calibri-BoldItalic")
     ),
+    "Cambria": Office(
+        "cambria", ("Cambria", "Cambria-Bold", "Cambria-Italic", "Cambria-BoldItalic")
+    ),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
     "tinos": Base("Tinos-{}.ttf", "Tinos CF", "Times New Roman"),
     "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
+    "caladea": Base("Caladea-{}.ttf", "Caladea CF", "Cambria", gpos_kerning=True),
 }
 
 
