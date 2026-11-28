@@ -31,6 +31,8 @@ and only reads. For each face:
   font's: the line values, the average width, the weight class, `fsSelection`, the x-height and
   cap height, the strikeout, the subscript and superscript sizes and offsets, PANOSE, the first
   code page range, the underline and `macStyle`;
+- the face gets a format 12 `cmap` subtable when the Office font maps a character beyond U+FFFF
+  and the base has no subtable to hold it (Caladea, for Cambria Math's math letters);
 - with --share, each character that the Office font maps to the glyph of another character (such
   as the no-break space and the space, or the hyphens U+2010 and U+2011 and the hyphen-minus) maps
   to the face's glyph of the lowest of them that the face maps, also when the face lacks it, so
@@ -85,6 +87,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
+from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 from fontTools.ttLib.tables.ttProgram import Program
@@ -688,6 +691,21 @@ def keep_names(font: TTFont) -> None:
         post.mapping = {}
 
 
+def add_wide_map(font: TTFont, office: TTFont) -> None:
+    """A format 12 subtable (platform 3, encoding 10) of the face's characters when the Office face
+    maps a character beyond U+FFFF and the face has no subtable to hold it, as Caladea has none
+    for Cambria Math's math letters."""
+    cmap = table(font, "cmap")
+    if max(best_cmap(office), default=0) <= 0xFFFF or any(
+        subtable.isUnicode() and subtable.format in (12, 13) for subtable in cmap.tables
+    ):
+        return
+    subtable: Any = CmapSubtable.newSubtable(12)
+    subtable.platformID, subtable.platEncID, subtable.language = 3, 10, 0
+    subtable.cmap = dict(best_cmap(font))
+    cmap.tables.append(subtable)
+
+
 def drop_vertical(font: TTFont, office: TTFont) -> None:
     """The face without the vertical metrics tables that the Office face lacks, which the later
     steps would leave short of their added glyphs."""
@@ -702,6 +720,7 @@ def build_face(draft: Draft, style: str, postscript: str, office: TTFont) -> str
     font = TTFont(os.path.join(draft.base_dir, draft.base.file.format(stem)))
     unhint(font)
     drop_vertical(font, office)
+    add_wide_map(font, office)
     if table(font, "head").unitsPerEm != UPEM:
         scale_upem(font, UPEM)
     extra = f"\t{share(font, office)} shared" if draft.share else ""
