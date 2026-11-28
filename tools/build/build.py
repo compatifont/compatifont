@@ -595,13 +595,16 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
 
 
 def borrowed(font: Font, last: str) -> str:
-    """Step 2b: the glyphs that the recipe's borrowed fonts give."""
+    """Step 2b: the glyphs that the recipe's borrowed fonts give, and those of the characters that
+    an entry `replaces`."""
     options: list[str] = []
     for entry in font.recipe["borrowed"]:
         if "slanted" in entry:
             slanted_borrowed(font, entry)
         factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
         options += ["--font", entry["name"], borrowed_pattern(font, entry), factors]
+        if entry.get("replaces"):
+            options += ["--replace", entry["name"], ",".join(entry["replaces"])]
     out = font.folder("2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",

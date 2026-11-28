@@ -7,11 +7,15 @@ outlines:
   the top accent place, the math kerns and whether it is an extended shape;
 - for each glyph that the Office table makes taller or wider and the borrowed font FILE (NAME, at
   its one factor FACTOR) makes so too, the variants and the assembly of parts, with the Office
-  sizes, connector lengths and overlap. A variant that FACE lacks is the borrowed font's variant
-  whose size at FACTOR (times FACE's units per em over the font's) is nearest the Office
-  variant's, and a part is the borrowed part in the same place: the first, the last, an extender
-  or one between. Each has the Office glyph's advance and moves sideways only, its ink centered
-  on the Office glyph's ink.
+  sizes, connector lengths and overlap. The borrowed font's variants other than its base glyph go
+  to the Office variants that FACE lacks, each at most once, by the size of their ink along the
+  growing axis at FACTOR (times FACE's units per em over the font's): each to a variant whose
+  size is within NEAR of its own, as many as can be and then the nearest. A variant that gets
+  none is the borrowed font's parts assembled to the Office variant's size, a glyph of their
+  glyphs placed end to end with even overlaps of at least the font's own; without parts, it is
+  the borrowed variant nearest its size, and a gap. A part is the borrowed part in the same place:
+  the first, the last, an extender or one between. Each has the Office glyph's advance, its ink
+  centered across on the Office glyph's ink, and an assembled variant along the axis too.
 
 With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
 (`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
@@ -21,14 +25,16 @@ borrowed font's dotless form of the same character, as a variant is.
 
 OUT gets the face, FACE.math.tsv (each borrowed glyph, in the list format of
 `borrowed_glyphs.py`: name, -, font, the font's glyph, factor, move), FACE.copies.tsv (each
-copied form: name, the glyph that it draws, move) and FACE.math-gaps.tsv (what of the Office
-table and forms the face does not get, and why).
+copied form: name, the glyph that it draws, move), FACE.assembled.tsv (each assembled variant:
+name, then each part's glyph and offsets as GLYPH@X,Y) and FACE.math-gaps.tsv (what of the
+Office table and forms the face does not get, and why).
 
 `uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR`
 """
 
 import argparse
 import copy
+import itertools
 import os
 import sys
 from collections.abc import Iterable, Sequence
@@ -48,7 +54,74 @@ from borrowed_glyphs import Borrowed, scaled, units_per_em
 FEATURES = ("ssty", "flac", "dtls")
 AXES = ("Vert", "Horiz")
 EXTENDER = 1
+# The largest share by which a borrowed variant's size may differ from the Office variant's that
+# it stands in for.
+NEAR = 0.15
 Box = tuple[float, float, float, float]
+Slot = tuple[int, float]
+
+
+def matching(slots: Sequence[Slot], options: Sequence[tuple[str, float]]) -> dict[int, str]:
+    """Each slot (number, size) with the option (glyph, size) that stands in for it: each option at
+    most once and in the order of sizes, as many slots as can be within NEAR, and of those the
+    least sum of shares off."""
+    ordered = sorted(options, key=lambda option: option[1])
+    best = [[(0, 0.0, ())] * (len(ordered) + 1) for _ in range(len(slots) + 1)]
+    for i, (number, size) in enumerate(slots, 1):
+        for j, (glyph, their) in enumerate(ordered, 1):
+            found = max(best[i - 1][j], best[i][j - 1], key=lambda item: (item[0], -item[1]))
+            share = abs(their - size) / size
+            if share <= NEAR:
+                count, off, pairs = best[i - 1][j - 1]
+                found = max(
+                    found,
+                    (count + 1, off + share, (*pairs, (number, glyph))),
+                    key=lambda item: (item[0], -item[1]),
+                )
+            best[i][j] = found
+    return dict(best[len(slots)][len(ordered)][2])
+
+
+def extent(box: Box | None, axis: str) -> float:
+    """The length of the ink box `box` along `axis`: its height for Vert, its width for Horiz."""
+    if box is None:
+        return 0.0
+    return box[3] - box[1] if axis == "Vert" else box[2] - box[0]
+
+
+def lengths(parts: Sequence[Any], scale: float) -> tuple[list[float], list[float]]:
+    """The scaled full advances of `parts` and the largest overlap of each joint between them."""
+    full = [part.FullAdvance * scale for part in parts]
+    joints = [
+        min(first.EndConnectorLength, then.StartConnectorLength) * scale
+        for first, then in itertools.pairwise(parts)
+    ]
+    return full, joints
+
+
+def laid(
+    parts: Sequence[Any], size: float, overlap: float, scale: float
+) -> list[tuple[Any, float]]:
+    """The parts of an assembly with extenders repeated as few times as reach `size`, each with
+    its offset along the axis, the joints overlapping evenly by at least `overlap`."""
+    sequence: list[Any] = []
+    for repeats in range(64):
+        sequence = [
+            part for part in parts for _ in range(repeats if part.PartFlags & EXTENDER else 1)
+        ]
+        full, joints = lengths(sequence, scale)
+        if sum(full) - len(joints) * overlap >= size or not any(
+            part.PartFlags & EXTENDER for part in parts
+        ):
+            break
+    full, joints = lengths(sequence, scale)
+    even = (sum(full) - size) / len(joints) if joints else 0.0
+    offsets, at = [], 0.0
+    for index, part in enumerate(sequence):
+        offsets.append((part, at))
+        if index < len(joints):
+            at += full[index] - min(max(even, overlap), joints[index])
+    return offsets
 
 
 def ink(glyph_set: Any, name: str) -> Box | None:  # noqa: ANN401 - a fontTools glyph set
@@ -162,14 +235,17 @@ class Math:
         self.their_forms = forms_of(borrowed.font, "dtls")
         self.listed: list[str] = []
         self.copies: list[str] = []
+        self.assembled: list[str] = []
+        self.parts: dict[str, str] = {}
         self.gaps: list[str] = []
 
     def ours(self, office: str) -> list[str]:
         """FACE's glyphs for the Office glyph `office`: those of its characters, or the one made."""
         return self.encoded.get(office) or ([self.made[office]] if office in self.made else [])
 
-    def add(self, hint: str, glyph: Any, office: str) -> str:  # noqa: ANN401 - a fontTools glyph
-        """Adds `glyph` to FACE at the Office glyph's advance under a new name like `hint`."""
+    def add(self, hint: str, glyph: Any, office: str | None, advance: int = 0) -> str:  # noqa: ANN401
+        """Adds `glyph` to FACE at the Office glyph's advance (or `advance` without one) under a
+        new name like `hint`."""
         name, number = hint, 1
         while name in self.face["glyf"].glyphs:
             number += 1
@@ -179,8 +255,10 @@ class Math:
         self.order.append(name)
         glyph.recalcBounds(glyf)
         side = glyph.xMin if glyph.numberOfContours else 0
-        self.face["hmtx"].metrics[name] = (self.office["hmtx"].metrics[office][0], side)
-        self.made[office] = name
+        if office is not None:
+            advance = self.office["hmtx"].metrics[office][0]
+            self.made[office] = name
+        self.face["hmtx"].metrics[name] = (advance, side)
         return name
 
     def take(self, office: str, their: str, hint: str) -> str:
@@ -214,19 +292,21 @@ class Math:
         code = self.code.get(office)
         self.gaps.append(f"{f'U+{code:04X}' if code is not None else '-'}\t{what}")
 
-    def construction(self, office: str, base: str, theirs: Any, axis: str) -> Any:  # noqa: ANN401
+    def construction(self, office: str, base: str, theirs: Any, axis: str, their_base: str) -> Any:  # noqa: ANN401
         """FACE's construction of `base` from the Office construction of `office` and the borrowed
-        font's construction `theirs` of the same character."""
+        font's construction `theirs` of the same character, whose base glyph is `their_base`."""
         made: Any = otTables.MathGlyphConstruction()
         variants = getattr(self.office_variants, f"{axis}GlyphConstruction")[
             self.index(axis, office)
         ]
+        picks = self.picks(variants.MathGlyphVariantRecord, office, theirs, axis, their_base)
         records = []
         for number, record in enumerate(variants.MathGlyphVariantRecord):
+            hint = f"{base}.{axis[0].lower()}{number}"
             glyph = (
                 base
                 if record.VariantGlyph == office
-                else self.variant(record, theirs, base, axis, number)
+                else self.slot(record, picks.get(number), (office, theirs, axis), hint)
             )
             if glyph is not None:
                 found: Any = otTables.MathGlyphVariantRecord()
@@ -236,25 +316,107 @@ class Math:
         made.GlyphAssembly = self.assembly(office, variants.GlyphAssembly, theirs, base, axis)
         return made
 
-    def variant(self, record: Any, theirs: Any, base: str, axis: str, number: int) -> str | None:  # noqa: ANN401
-        """FACE's glyph of the Office variant `record`: the face's own, or the borrowed variant
-        whose scaled size is nearest the Office variant's."""
+    def size(self, name: str, axis: str) -> float:
+        """The scaled length along `axis` of the ink of the borrowed glyph `name`."""
+        return extent(ink(self.their_set, name), axis) * self.scale
+
+    def picks(
+        self,
+        records: Sequence[Any],
+        office: str,
+        theirs: Any,  # noqa: ANN401 - a fontTools table
+        axis: str,
+        their_base: str,
+    ) -> dict[int, str]:
+        """The borrowed variant that stands in for each Office variant that FACE lacks, by size."""
+        slots = [
+            (number, float(record.AdvanceMeasurement))
+            for number, record in enumerate(records)
+            if record.VariantGlyph != office and not self.ours(record.VariantGlyph)
+        ]
+        options = [
+            (record.VariantGlyph, self.size(record.VariantGlyph, axis))
+            for record in theirs.MathGlyphVariantRecord
+            if record.VariantGlyph != their_base
+        ]
+        return matching(slots, [option for option in options if option[1] > 0])
+
+    def slot(
+        self,
+        record: Any,  # noqa: ANN401 - a fontTools table
+        pick: str | None,
+        construction: tuple[str, Any, str],
+        hint: str,
+    ) -> str | None:
+        """FACE's glyph of the Office variant `record`: the face's own, the borrowed variant
+        `pick`, the borrowed parts assembled to its size, or the nearest borrowed variant."""
+        office, theirs, axis = construction
         known = self.ours(record.VariantGlyph)
         if known:
             return known[0]
+        if pick is not None:
+            return self.take(record.VariantGlyph, pick, hint)
+        if theirs.GlyphAssembly is not None:
+            return self.assemble(record, theirs.GlyphAssembly, axis, hint)
         options = theirs.MathGlyphVariantRecord
         if not options:
-            self.gap(record.VariantGlyph, f"{axis} variant: the borrowed font has none")
+            self.gap(office, f"{axis} variant: the borrowed font has none")
             return None
-        nearest = min(
-            options,
-            key=lambda option: abs(
-                option.AdvanceMeasurement * self.scale - record.AdvanceMeasurement
-            ),
-        )
-        return self.take(
-            record.VariantGlyph, nearest.VariantGlyph, f"{base}.{axis[0].lower()}{number}"
-        )
+        size = record.AdvanceMeasurement
+        nearest = min(options, key=lambda option: abs(self.size(option.VariantGlyph, axis) - size))
+        self.gap(office, f"{axis} variant of {size}: no borrowed glyph or parts of its size")
+        return self.take(record.VariantGlyph, nearest.VariantGlyph, hint)
+
+    def part(self, their: str, hint: str) -> str:
+        """FACE's glyph of the borrowed part `their`, at its own scaled advance, made once."""
+        if their not in self.parts:
+            glyph = scaled(self.borrowed.font, their, self.scale)
+            advance = round(self.borrowed.font["hmtx"].metrics[their][0] * self.scale)
+            self.parts[their] = self.add(hint, glyph, None, advance)
+            line = f"{self.parts[their]}\t-\t{self.borrowed.name}\t{their}\t{self.factor}\t0"
+            self.listed.append(line)
+        return self.parts[their]
+
+    def assemble(self, record: Any, parts: Any, axis: str, hint: str) -> str:  # noqa: ANN401
+        """The Office variant `record` as the borrowed `parts` assembled to its size, its ink
+        centered on the Office glyph's ink, across and along the axis."""
+        overlap = self.borrowed.font["MATH"].table.MathVariants.MinConnectorOverlap * self.scale
+        laid_out = laid(parts.PartRecords, record.AdvanceMeasurement, overlap, self.scale)
+        placed = []
+        for part, at in laid_out:
+            name = self.part(part.glyph, f"{hint}.p")
+            box = ink(self.face.getGlyphSet(), name) or (0, 0, 0, 0)
+            placed.append((name, (0, at - box[1]) if axis == "Vert" else (at - box[0], 0)))
+        moves = self.centering(record.VariantGlyph, placed, axis)
+        pen = TTGlyphPen(self.face["glyf"])
+        cells = []
+        for name, (x, y) in placed:
+            dx, dy = round(x + moves[0]), round(y + moves[1])
+            pen.addComponent(name, (1, 0, 0, 1, dx, dy))
+            cells.append(f"{name}@{dx},{dy}")
+        made = self.add(hint, pen.glyph(), record.VariantGlyph)
+        self.assembled.append("\t".join([made, *cells]))
+        return made
+
+    def centering(
+        self, office: str, placed: Sequence[tuple[str, tuple[float, float]]], axis: str
+    ) -> tuple[float, float]:
+        """The move that centers the ink of the `placed` parts on the Office glyph's ink: across,
+        and along a vertical axis too."""
+        glyphs = self.face.getGlyphSet()
+        boxes = []
+        for name, (x, y) in placed:
+            box = ink(glyphs, name)
+            if box is not None:
+                boxes.append((box[0] + x, box[1] + y, box[2] + x, box[3] + y))
+        theirs = ink(self.office_set, office)
+        if not boxes or theirs is None:
+            return 0.0, 0.0
+        left, bottom = min(box[0] for box in boxes), min(box[1] for box in boxes)
+        right, top = max(box[2] for box in boxes), max(box[3] for box in boxes)
+        across = (theirs[0] + theirs[2]) / 2 - (left + right) / 2
+        along = (theirs[1] + theirs[3]) / 2 - (bottom + top) / 2 if axis == "Vert" else 0.0
+        return across, along
 
     def assembly(self, office: str, parts: Any, theirs: Any, base: str, axis: str) -> Any:  # noqa: ANN401
         """FACE's assembly from the Office assembly `parts` and the borrowed font's, or None."""
@@ -302,8 +464,10 @@ class Math:
             if their is None or not self.ours(office):
                 self.gap(office, f"{axis} construction: the borrowed font or the face lacks it")
                 continue
+            their_base = their_cmap[code] if code is not None else ""
             found += [
-                (base, self.construction(office, base, their, axis)) for base in self.ours(office)
+                (base, self.construction(office, base, their, axis, their_base))
+                for base in self.ours(office)
             ]
         return found
 
@@ -444,12 +608,18 @@ def main(argv: Sequence[str] | None = None) -> None:
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
     face.save(target)
-    for end, lines in (("math", math.listed), ("copies", math.copies), ("math-gaps", math.gaps)):
+    lists = (
+        ("math", math.listed),
+        ("copies", math.copies),
+        ("assembled", math.assembled),
+        ("math-gaps", math.gaps),
+    )
+    for end, lines in lists:
         with open(f"{target}.{end}.tsv", "w") as file:
             file.write("".join(line + "\n" for line in lines))
     print(
         f"{os.path.basename(target)}: {len(math.listed)} from {name}, {len(math.copies)} copied"
-        f" forms, {len(math.gaps)} gaps"
+        f" forms, {len(math.assembled)} assembled variants, {len(math.gaps)} gaps"
     )
 
 

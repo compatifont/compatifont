@@ -13,22 +13,27 @@ Italic or BoldItalic) and FACTORS its four factors in that order, the ratio of s
 `none` for a style that the borrowed font has no face of, which then gives that style nothing. The
 style of FACE is the end of its file name.
 
+With `--replace NAME U+XXXX,...`, the font NAME also draws the listed characters where the face
+has glyphs of its own, such as Caladea Math CF's math signs from STIX Two Math: each such glyph
+takes that font's outline at its factor, centered across on the Office glyph's ink.
+
 Writes the face to OUT under its file name and FACE.borrowed.tsv beside it, one line per glyph:
 the glyph's name, its character, the font's name, the font's glyph, the factor and the move
 across, which `outline_check.py --borrowed` checks. Prints per font the count of glyphs.
 
 `uv run -q --with fonttools python3 -I -B borrowed_glyphs.py OUT OFFICE FACE --font Lato
-FOLDER/Lato-{}.ttf 0.926,0.927,0.927,0.929 --font ...`
+FOLDER/Lato-{}.ttf 0.926,0.927,0.927,0.929 --font ... [--replace NAME U+XXXX,...]`
 """
 
 import argparse
 import itertools
 import os
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -44,6 +49,7 @@ class Borrowed:
     name: str
     font: TTFont
     factor: float
+    replaces: frozenset[int] = frozenset()
 
 
 def style_of(path: str) -> str:
@@ -82,15 +88,38 @@ def has_outline(font: TTFont, name: str) -> bool:
     return any(end - before > 1 for before, end in itertools.pairwise([-1, *ends]))
 
 
-def wanted(face: TTFont, office: TTFont) -> dict[str, int]:
-    """The face's empty glyphs whose Office glyph has an outline, each with its lowest character."""
-    office_cmap = office.getBestCmap() or {}
+def wanted(face: TTFont, office: TTFont, replaced: Iterable[int] = ()) -> dict[str, int]:
+    """The face's empty glyphs, and those of the characters `replaced`, whose Office glyph has an
+    outline, each with its lowest character."""
+    office_cmap, replaced = office.getBestCmap() or {}, set(replaced)
     found: dict[str, int] = {}
     for code, name in sorted((face.getBestCmap() or {}).items()):
         other = office_cmap.get(code)
-        if other is not None and not has_outline(face, name) and has_outline(office, other):
+        if other is None or not has_outline(office, other):
+            continue
+        if code in replaced or not has_outline(face, name):
             found.setdefault(name, code)
     return found
+
+
+def source_of(fonts: Sequence[Borrowed], code: int) -> Borrowed | None:
+    """The font that draws `code`: the one that replaces it, else the first that draws it."""
+    drawing = [font for font in fonts if has_ink(font.font, code)]
+    return next((font for font in drawing if code in font.replaces), next(iter(drawing), None))
+
+
+def placed(glyph: Any, office: TTFont, code: int, centered: bool) -> tuple[int, int]:  # noqa: ANN401
+    """The move across of `glyph` and its left side bearing: to the Office glyph's left side
+    bearing, or with `centered` its ink centered on the Office glyph's ink."""
+    other = (office.getBestCmap() or {})[code]
+    side = office["hmtx"].metrics[other][1]
+    if not centered:
+        return side - glyph.xMin, side
+    pen = BoundsPen(office.getGlyphSet())
+    office.getGlyphSet()[other].draw(pen)
+    left, _, right, _ = pen.bounds or (side, 0, side, 0)
+    move = round((left + right) / 2 - (glyph.xMin + glyph.xMax) / 2)
+    return move, glyph.xMin + move
 
 
 def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]:
@@ -98,17 +127,16 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
     em = units_per_em(face)
     glyf: Any = face["glyf"]
     hmtx: Any = face["hmtx"]
-    office_hmtx: Any = office["hmtx"]
     lines = []
-    for name, code in wanted(face, office).items():
-        source = next((font for font in fonts if has_ink(font.font, code)), None)
+    replaced = [code for font in fonts for code in font.replaces]
+    for name, code in wanted(face, office, replaced).items():
+        source = source_of(fonts, code)
         if source is None:
             continue
         their = (source.font.getBestCmap() or {})[code]
         glyph = scaled(source.font, their, source.factor * em / units_per_em(source.font))
         glyph.recalcBounds(glyf)
-        side = office_hmtx.metrics[(office.getBestCmap() or {})[code]][1]
-        move = side - glyph.xMin
+        move, side = placed(glyph, office, code, code in source.replaces)
         glyph.coordinates.translate((move, 0))
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
@@ -127,8 +155,11 @@ def has_ink(font: TTFont, code: int) -> bool:
     return name is not None and has_outline(font, name)
 
 
-def fonts_of(options: Sequence[Sequence[str]], style: str) -> list[Borrowed]:
-    """The borrowed fonts of the `--font` options for `style`."""
+def fonts_of(
+    options: Sequence[Sequence[str]], style: str, replaces: Mapping[str, frozenset[int]] = {}
+) -> list[Borrowed]:
+    """The borrowed fonts of the `--font` options for `style`, each with the characters that
+    `replaces` gives it."""
     found = []
     for name, pattern, factors in options:
         values = factors.split(",")
@@ -138,7 +169,8 @@ def fonts_of(options: Sequence[Sequence[str]], style: str) -> list[Borrowed]:
         if value == "-":
             raise SystemExit(f"{name}: no factor for {style}")
         if value != "none":
-            found.append(Borrowed(name, TTFont(pattern.format(style)), float(value)))
+            font = TTFont(pattern.format(style))
+            found.append(Borrowed(name, font, float(value), replaces.get(name, frozenset())))
     return found
 
 
@@ -150,9 +182,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "PATTERN", "FACTORS")
     )
+    parser.add_argument(
+        "--replace", nargs=2, action="append", default=[], metavar=("NAME", "CODES")
+    )
     arguments = parser.parse_args(argv)
     face, office = TTFont(arguments.face), TTFont(arguments.office)
-    lines = borrow(face, office, fonts_of(arguments.font, style_of(arguments.face)))
+    replaces = {
+        name: frozenset(int(code.removeprefix("U+"), 16) for code in codes.split(","))
+        for name, codes in arguments.replace
+    }
+    lines = borrow(face, office, fonts_of(arguments.font, style_of(arguments.face), replaces))
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
     face.save(target)

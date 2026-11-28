@@ -43,14 +43,31 @@ factors = { Regular = 0.929 }
 files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1" }
 
 # STIX Two Math, of the STIX Fonts Project, gives the math characters, and the variants and parts
-# of `[math]`.
+# of `[math]`. Its factor is measured on Cambria Math's own math signs, not on letters: the 15
+# signs whose Cambria Math outline is not Cambria's (+ < = > ¬ ± × ÷ − ∕ ∫ ≈ ≠ ≤ ≥) and the other
+# math signs of the `MATH` table's coverage that STIX Two Math draws, 65 in all; the quartiles of
+# the ratios are 0.834 and 1.060 (`tools/borrowed_scale.py OFFICE#1 Caladea-Regular.otf
+# STIXTwoMath-Regular.ttf --shared --range CODES`, with CODES:
+# 002B,003C,003D,003E,007C,00AC,00B1,00D7,00F7,2044,2140,2190,2191,2192,2193,2194,21A6,21D2,
+# 21D4,2206,220F,2210,2211,2212,2215,221A,2223,2225,222B,222C,222D,222E,222F,2230,2231,2232,
+# 2233,2248,2260,2264,2265,22C0,22C1,22C2,22C3,23DC,23DD,23DE,23DF,23E0,2906,2907,2A00,2A01,
+# 2A02,2A03,2A04,2A05,2A06,2A07,2A08,2A09,1D6C1,1D6FB,1D715).
+# It draws all 65, also the 27 of `replaces`, which Caladea (and for ⅀ Noto Serif) draws too: each
+# is centered on the Office glyph's ink, so that the signs have math signs' sizes, as in Cambria
+# Math, and not text signs' sizes.
 [[borrowed]]
 name = "STIX Two Math"
 release = "stipub/stixfonts v2.13 (37308d4458)"
 folder = "bases/stix-two-math-2.13"
 license = "bases/stix-two-math-2.13/OFL.txt"
 pattern = "STIXTwoMath-{}.ttf"
-factors = { Regular = 1.001 }
+factors = { Regular = 0.950 }
+replaces = [
+    "U+002B", "U+003C", "U+003D", "U+003E", "U+007C", "U+00AC", "U+00B1", "U+00D7",
+    "U+00F7", "U+2044", "U+2140", "U+2190", "U+2191", "U+2192", "U+2193", "U+2194",
+    "U+2206", "U+220F", "U+2211", "U+2212", "U+2215", "U+221A", "U+222B", "U+2248",
+    "U+2260", "U+2264", "U+2265",
+]
 files = { "STIXTwoMath-Regular.ttf" = "2e0331951fd61efb60e4247db7e1b6b7f516f224987d6290c1d45437809a0977" }
 
 # Cambria Math's `MATH` table as dimensions: its constants, italic corrections, top accent places,

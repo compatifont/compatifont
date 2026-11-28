@@ -28,6 +28,9 @@ named list of glyphs drawn new.
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Each glyph that a COPIES list (FACE.copies.tsv of `math_table.py`: name, the glyph that it
   draws, move) names must be that glyph of the draft, components decomposed, moved by one x.
+- Each glyph that an ASSEMBLED list (FACE.assembled.tsv of `math_table.py`: name, then each
+  part's glyph and offsets as GLYPH@X,Y) names must be exactly those glyphs of the draft at those
+  offsets, end to end along its axis; each part is a borrowed glyph that its own line judges.
 - Any other glyph with contours fails, unless DRAWN_NEW (a file of glyph names, one per line)
   names it.
 
@@ -35,7 +38,7 @@ Prints the counts and each failing glyph's name, and exits 1 when any glyph fail
 
 `uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--slant DEGREES] [--noto
 NOTO --outlines OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE
-FACTOR...] [--copies COPIES...] [--drawn-new DRAWN_NEW]`
+FACTOR...] [--copies COPIES...] [--assembled ASSEMBLED...] [--drawn-new DRAWN_NEW]`
 """
 
 import argparse
@@ -161,7 +164,18 @@ class Lists:
     marks: dict[str, int] = field(default_factory=dict)
     borrowed: dict[str, tuple[str, str, str]] = field(default_factory=dict)
     copies: dict[str, str] = field(default_factory=dict)
+    assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
+
+
+def cells(row: Sequence[str]) -> list[tuple[str, int, int]]:
+    """The parts of an assembled glyph's row: each GLYPH@X,Y as (glyph, x, y)."""
+    found = []
+    for cell in row:
+        glyph, _, offsets = cell.rpartition("@")
+        x, _, y = offsets.partition(",")
+        found.append((glyph, int(x), int(y)))
+    return found
 
 
 def lists_of(arguments: argparse.Namespace) -> Lists:
@@ -180,6 +194,7 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
     ):
         found.borrowed[name] = (font, glyph, factor)
     found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
+    found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
     return found
 
@@ -253,6 +268,15 @@ class Check:
         if name in self.lists.copies:
             source = self.lists.copies[name]
             return "a copy of a glyph", moved_only(ours, drawn(self.draft, source))
+        if name in self.lists.assembled:
+            parts = self.lists.assembled[name]
+            expected = [
+                contour
+                for glyph, x, y in parts
+                for contour in contours(self.draft, glyph, (1, 0, 0, 1, x, y))
+            ]
+            listed = all(glyph in self.lists.borrowed for glyph, _, _ in parts)
+            return "assembled from borrowed parts", listed and ours == expected
         return self.other(name, ours)
 
     def other(self, name: str, ours: Contours) -> tuple[str, bool]:
@@ -275,6 +299,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
         parser.add_argument(flag)
     parser.add_argument("--borrowed", action="append", default=[])
     parser.add_argument("--copies", action="append", default=[])
+    parser.add_argument("--assembled", action="append", default=[])
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )

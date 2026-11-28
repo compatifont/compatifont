@@ -92,7 +92,14 @@ crate names as well", "ok good, do it like that".
   recipe and measured on the closed font's own glyphs (`tools/borrowed_scale.py`), so that the
   borrowed letters stand at the closed font's size; nothing is scaled per glyph (Onur,
   2026-11-27 11:53, asked "May XI scale each borrowed font once, uniformly, to Carlito's size?":
-  "ok"; at 11:55 he asked why the target was Carlito and not Calibri). Three exceptions, all for Arabic:
+  "ok"; at 11:55 he asked why the target was Carlito and not Calibri). A math font's borrowed
+  factor is measured on the closed font's math signs and large operators, not on its letters, and
+  the borrowed math font also draws the math signs whose closed outline is not the closed text
+  font's, in place of the base's text signs; a variant that the borrowed math font has no glyph of
+  its size for is its own parts (`MATH` assembly parts) placed end to end, unscaled beyond the
+  factor, to the closed variant's size (Onur, 2026-11-28, "yes" to the watch's fix of Caladea
+  Math CF after "the sum signs have different sizes and things shift around"). Three exceptions,
+  all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
     closed font's Arabic sits (Onur, 2026-11-26: "arabic -> yes");
@@ -144,7 +151,8 @@ crate names as well", "ok good, do it like that".
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
-  borrowed font's recorded factor and a move, outside a named list of glyphs drawn new.
+  borrowed font's recorded factor and a move, or for an assembled variant by more than its
+  listed parts at their offsets, outside a named list of glyphs drawn new.
 - Look at the shapes, not only the numbers. Each draft comes with a sheet
   (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
   the author and the reviewer look at it before a test or a viewer uses the draft.
