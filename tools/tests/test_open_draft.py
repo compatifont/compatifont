@@ -200,6 +200,10 @@ def test_keeps_the_base_gpos_and_takes_the_kern_table_for_intos(tmp_path: Path) 
     for style in STYLES:
         path = base / f"Intos-{style}.ttf"
         with_kerning(path, {}, "languagesystem DFLT dflt;\nfeature kern { pos A V -77; } kern;\n")
+        vertical = FontBuilder(font=TTFont(path))
+        vertical.setupVerticalHeader(ascent=500, descent=-500)
+        vertical.setupVerticalMetrics({name: (1000, 0) for name in vertical.font.getGlyphOrder()})
+        vertical.save(path)
     open_draft.main(
         [str(tmp_path / "out"), str(base), str(office), "--base", "intos"], write=lambda _: None
     )
@@ -208,6 +212,17 @@ def test_keeps_the_base_gpos_and_takes_the_kern_table_for_intos(tmp_path: Path) 
     assert kerned(font) == {"DFLT/dflt": [("A", "V", "-158")]}
     assert font["kern"].kernTables[0].kernTable == {("A", "V"): -90}
     assert font["name"].getDebugName(1) == "Intos CF"
+    assert "vmtx" not in font
+
+
+def test_drops_the_vertical_tables_that_the_office_face_lacks() -> None:
+    font: Any = TTFont()
+    font["vhea"], font["vmtx"] = newTable("vhea"), newTable("vmtx")
+    office: Any = TTFont()
+    office["vmtx"] = newTable("vmtx")
+    open_draft.drop_vertical(font, office)
+    assert "vhea" not in font
+    assert "vmtx" in font
 
 
 def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:

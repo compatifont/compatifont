@@ -14,7 +14,8 @@ which the script finds by their PostScript names (ArialMT, Arial-BoldMT, ...; Ti
 reads. For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
-  tables that depend on them, `hdmx`, `LTSH` and `VDMX`);
+  tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
+  `vmtx`) go when the Office face has none (Intos has them, Aptos not);
 - each glyph of a character that the Office font maps takes its advance for it, its outline moved
   by half the change so that its side bearings share it, a composite glyph's components moved by
   the difference of the two halves;
@@ -118,6 +119,8 @@ FACE_VALUES = {
     "post": ("underlinePosition", "underlineThickness"),
     "head": ("macStyle",),
 }
+# The vertical metrics tables, which a face keeps only when its Office face has them.
+VERTICAL = ("vhea", "vmtx")
 # The lookup types of pair positioning in `GPOS`, alone and inside an extension.
 PAIR, EXTENSION = 2, 9
 NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
@@ -641,11 +644,20 @@ def keep_names(font: TTFont) -> None:
         post.mapping = {}
 
 
+def drop_vertical(font: TTFont, office: TTFont) -> None:
+    """The face without the vertical metrics tables that the Office face lacks, which the later
+    steps would leave short of their added glyphs."""
+    for tag in VERTICAL:
+        if tag in font and tag not in office:
+            del font[tag]
+
+
 def build_face(draft: Draft, style: str, postscript: str, office: TTFont) -> str:
     """The face of `style` written into OUT_DIR; returns its line of the output."""
     stem = style.replace(" ", "")
     font = TTFont(os.path.join(draft.base_dir, draft.base.file.format(stem)))
     unhint(font)
+    drop_vertical(font, office)
     if table(font, "head").unitsPerEm != UPEM:
         scale_upem(font, UPEM)
     extra = f"\t{share(font, office)} shared" if draft.share else ""
