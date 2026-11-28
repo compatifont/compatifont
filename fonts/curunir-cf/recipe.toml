@@ -14,6 +14,12 @@ target = "word-win"
 # rather than taking an empty glyph.
 missing = "unmapped"
 
+# Each glyph whose advance is Cousine's goes back to Cousine's place after the moves toward Courier
+# New's ink (`tools/build/base_places.py`): Cousine is drawn for the same advances as Courier New,
+# but its letters are wider than Courier New's thin ones, and those moves would take their ink out
+# of the advance into the next character's.
+places = "base"
+
 [base]
 name = "Cousine"
 release = "googlefonts/cousine c0fbdb4384"
