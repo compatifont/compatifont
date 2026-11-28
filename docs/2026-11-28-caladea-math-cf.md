@@ -320,6 +320,20 @@ the device steps, so the device data stay):
   STIX Two Math variant, not an assembly, and are gaps or pass.
 - P9 to P12 stand.
 
+### Draft 2 again
+
+`math_ink.py` exits 1. The signs are as in P7. Of 354 slots, 196 pass, 2 fail and 156 are gaps;
+∫'s and √'s slot 1 hold a STIX Two Math variant (P8b holds for them: ∫'s is a gap at 0.67 of the
+height, √'s passes). The 2 that fail are slot 6 of ⟦ and ⟧, 1.275 as wide as Cambria Math's: three
+STIX Two Math variants are within 15% of its height, and the build took the one nearest by the sum
+of the shares off, 1% in height and 27% in width, over one 7% and 24% off, within both limits. P8b
+fails. The build now takes, of the matchings with the most variants within 15% along, one with the
+most also within 25% across (`WIDE` in `math_table.py`, the check's L), and then the least sum.
+
+Predicted before draft 2 is built a third time: `math_ink.py` exits 0, with ⟦ and ⟧ slot 6 within
+the limits and the other slots and signs as in the run above, give or take a slot of these two
+signs.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
