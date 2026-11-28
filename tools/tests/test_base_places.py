@@ -53,3 +53,35 @@ def test_needs_one_base_face_of_the_style(tmp_path: Path) -> None:
         base_places.main(
             [str(tmp_path / "out"), str(tmp_path / "base"), path.replace("Bold", "Italic")]
         )
+
+
+def test_puts_back_only_the_glyphs_that_cover_the_office_ink_better_there(
+    tmp_path: Path, capsys: Any
+) -> None:
+    """The draft's A lies right of the Office A, which stands at the base's place, and goes back;
+    the draft's B lies nearer the Office B than the base's B does, and stays."""
+    (tmp_path / "base").mkdir()
+    face(
+        tmp_path / "base" / "Base-Bold.ttf",
+        2048,
+        {0x41: (100, 900, 0, 1400), 0x42: (50, 950, 0, 1400)},
+    )
+    office = face(
+        tmp_path / "Office-Bold.ttf", 2048, {0x41: (100, 900, 0, 1400), 0x42: (300, 1200, 0, 1400)}
+    )
+    path = face(
+        tmp_path / "Draft-Bold.ttf", 2048, {0x41: (300, 1100, 0, 1400), 0x42: (250, 1150, 0, 1400)}
+    )
+    base_places.main([str(tmp_path / "out"), str(tmp_path / "base"), path, "--office", office])
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 1 glyphs at their base's place\n"
+    font: Any = TTFont(tmp_path / "out" / "Draft-Bold.ttf")
+    assert font["glyf"]["u0041"].xMin == 100
+    assert font["glyf"]["u0042"].xMin == 250
+
+
+def test_needs_one_office_face_for_each_face(tmp_path: Path) -> None:
+    path = draft(tmp_path)
+    with pytest.raises(SystemExit, match="one Office face for each face"):
+        base_places.main(
+            [str(tmp_path / "out"), str(tmp_path / "base"), path, "--office", path, path]
+        )

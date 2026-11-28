@@ -183,6 +183,18 @@ def test_puts_the_glyphs_back_at_the_base_places_after_the_moves(
     ]
 
 
+def test_gives_the_office_faces_when_only_the_closer_places_go_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, _ = run(tmp_path, monkeypatch, ("LTSH",), places="closer")
+    assert scripts[-2:] == ["base_places", "own_names"]
+    steps: Any = build.Build.run
+    command = next(c for c in steps.commands if c[3].endswith("base_places.py"))
+    moves = next(c for c in steps.commands if c[3].endswith("ink_overlap.py"))
+    # The same Office face as the moves measure against.
+    assert command[-2:] == ("--office", moves[6])
+
+
 ADDED = {
     "name": "Inter",
     "release": "inter 1",

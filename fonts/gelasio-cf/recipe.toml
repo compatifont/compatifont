@@ -14,6 +14,12 @@ target = "word-win"
 # rather than taking an empty glyph.
 missing = "unmapped"
 
+# After the moves toward Georgia's ink, each glyph of Gelasio's advance whose ink covers Georgia's
+# better at Gelasio's own place goes back there (`tools/build/base_places.py`): Gelasio is drawn for
+# Georgia's advances, but a few of its glyphs are another design, such as the Bold Italic ß, whose
+# left edge the moves set at the left edge of the long tail of Georgia's.
+places = "closer"
+
 [base]
 name = "Gelasio"
 release = "SorkinType/Gelasio 7ab20e7e5c"
