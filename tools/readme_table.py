@@ -4,9 +4,9 @@ font's description `compatifont.toml`, its checks in `checks/` and, for a font t
 repository builds, its recipe and its cover.
 
 - `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`), in
-  the order of ORDER: its name linked to its folder, the font that it replaces (for a recipe of kind "merge", the
-  fonts whose symbols it draws), its base with the base's release (each merged font), and its
-  license.
+  the order of ORDER: its name linked to its folder, the font that it replaces (for a recipe of
+  kind "merge", the fonts whose symbols it draws), its base with the base's release (each merged
+  font), and its license.
 - `widths`: one row per check, in the order of the checks' file names: the described font and
   version, linked to its folder when this repository builds it and else to its homepage,
   the font it replaces with its version (and its one subfamily when the check matched only one),
