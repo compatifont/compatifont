@@ -624,26 +624,25 @@ def look_trailing(shape, before, codes, between, trailing, after):
 def look_apart(shape, before, codes, after, at, marks, between):
     """The marks `marks` after a ligature's component `at - 1`, where marks alone keep its letters
     apart, with the marks `between[1]` after its component `between[0] - 1`: (text, start, end,
-    where the marks `marks` start and stop, the glyph of the letters, those marks' glyphs), or
-    None when the shaper does not draw the letters as one glyph with the marks on it."""
+    how many of the ligature's marks come before them, how many they are, the glyph of the
+    letters, their glyphs), or None when the shaper does not draw the letters as one glyph with
+    every mark on it. The marks inside a ligature take its cluster, so they are told apart by
+    their order, which is the text's."""
     later, inside = between
     start = len(before)
     places = sorted([(at, marks), (later, inside)], key=lambda place: place[0])
     text, done = list(before), 0
     for place, placed_marks in places:
-        if place == at:
-            first = len(text) + place - done
         text += list(codes[done:place]) + placed_marks
         done = place
     text += list(codes[done:]) + after
     end = start + len(codes) + len(marks) + len(inside)
     span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
     letters = [glyph for glyph in span if glyph[2] != 0]
-    stop = first + len(marks)
-    placed = [glyph for glyph in span if glyph[2] == 0 and first <= glyph[1] < stop]
-    if len(letters) != 1 or span[0] != letters[0] or len(placed) != len(marks):
+    if len(letters) != 1 or span[0] != letters[0] or len(span) != 1 + len(marks) + len(inside):
         return None
-    return text, start, end, first, stop, letters[0][0], placed
+    skip = len(inside) if later < at else 0
+    return text, start, end, skip, len(marks), letters[0][0], span[1 + skip : 1 + skip + len(marks)]
 
 
 def look_common(shape, codes):
@@ -1133,7 +1132,7 @@ class Observations:
                 self.variant_marks[key][index].add(mark[0])
             self.ligature_texts.setdefault(glyph, self.ligature_texts[plain])
         self.ligature_mark_cases.append((glyph, at - 1, marks))
-        self.ligature_mark_texts.append((text, start, end, at - 1, start, end))
+        self.ligature_mark_texts.append((text, start, end, at - 1, start, 0, None))
 
     def record_apart(self, components, at, found):
         """Records the glyph that the Office face gives a ligature's letters with marks after its
@@ -1148,15 +1147,15 @@ class Observations:
             if joined == components
         }
         if glyph in variants:
-            text, start, end, first, stop, _, placed = found
+            text, start, end, skip, count, _, placed = found
             self.ligature_mark_cases.append((glyph, at - 1, placed))
-            self.ligature_mark_texts.append((text, start, end, at - 1, first, stop))
+            self.ligature_mark_texts.append((text, start, end, at - 1, start, skip, count))
 
     def record_trailing(self, found):
         """Records the offsets of marks after a ligature's last component (-1) on its glyph."""
         text, start, end, first, glyph, placed = found
         self.ligature_mark_cases.append((glyph, -1, placed))
-        self.ligature_mark_texts.append((text, start, end, -1, first, end))
+        self.ligature_mark_texts.append((text, start, end, -1, first, 0, None))
 
     def record_marks(self, found):
         """Records marks on a letter: each mark's glyph and offset in the buffer's order, the
@@ -2823,15 +2822,18 @@ def measured_letters(paths, texts, stacked_pairs):
 
 
 def measured_ligatures(paths, items, stacked_pairs):
-    """The draft's mark offsets on ligature components in the texts of marks on ligatures."""
+    """The draft's mark offsets on ligature components in the texts of marks on ligatures: each
+    (text, start, end, component, the cluster where its marks start, how many of those marks to
+    pass over, how many to take or None for the rest)."""
     shape, order = worker_shaper(paths[0]), worker_order(paths[0])
     on_components = {}
-    for text, start, end, component, first_mark, stop in items:
+    for text, start, end, component, first_mark, skip, count in items:
         span = ligature_span(shape(text), start, end)
         if span is None:
             continue
         ligature = order[span[0][0]]
-        span = span[:1] + [glyph for glyph in span[1:] if first_mark <= glyph[1] < stop]
+        marks = [glyph for glyph in span[1:] if glyph[1] >= first_mark][skip:]
+        span = span[:1] + (marks[:count] if count else marks)
         if len(span) < 2:
             continue
         on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
@@ -2867,7 +2869,7 @@ def moved_on_letters(paths, texts, _):
 def moved_on_ligatures(paths, items, _):
     spans = (
         (text, lambda glyphs, start=start, end=end: ligature_span(glyphs, start, end))
-        for text, start, end, _, _, _ in items
+        for text, start, end, *_ in items
     )
     return moved(paths, spans)
 

@@ -102,7 +102,9 @@ The prediction failed.
 - The device data differ only in the face digests of their headers, and every other item keeps
   its result.
 
-## Arimo CF draft 21 and Tinos CF draft 18
+## Arimo CF draft 21
+
+Tinos CF waited again, so its draft 18 was not built.
 
 ### Prediction, each against its Office font beside its draft on main
 
@@ -114,6 +116,46 @@ The prediction failed.
 - `GSUB` and `GPOS` still differ, in fewer samples; `GPOS.kern` stays equal. In Arimo CF,
   `OS/2.ulCodePageRange` becomes equal, as in draft 20. Every other item keeps its result, and the
   italic faces change in no item.
+- The device data, measured again, differ from the old only in the face digests of their headers.
+- `outline_check.py` passes on all four faces of each font, and `tools/fonts.py check` rebuilds
+  each font equal from its record.
+- `mark_sheet.py` shows lam, lam and heh with a mark after each lam as one shape, with alef before
+  it and without, and alef with a mark before them as part of that shape.
+
+The prediction fails if a count falls outside its range, if a sample of lam, lam and heh with
+marks differs, or if an item other than the Arabic shaping and Arimo CF's code pages changes its
+result.
+
+### Result
+
+The prediction failed.
+
+- Arabic shaping samples that differ: 107,332, beyond the range. 105,320 of them are the four
+  letters with alef first, with marks after both lams (36,100) or after alef and one lam
+  (69,920). HarfBuzz gives the marks inside a ligature the ligature's cluster, and `look_apart`
+  looked for the marks after alef by their cluster, so it saw the letters apart with every mark.
+  The four letters with alef then stayed out of the lookup that skips marks, and without the
+  context rules of draft 20 the samples with marks after both lams differ again, as in draft 19.
+  `look_apart` now tells the marks apart by their order, and the texts of marks on ligatures
+  carry which of their marks the step measures; its test face gives the marks the ligature's
+  cluster, as HarfBuzz does, and fails without the fix.
+- No sample of lam, lam and heh or heh goal alone, or of feh or U+06A7 before them, differs. The
+  1,312 samples of U+0674 with two marks still differ.
+- `sign_marks.py`: no text differs in either upright face, with one, two or three digits.
+- `OS/2.ulCodePageRange` is equal, the device data differ only in the face digests of their
+  headers, and every other item keeps its result.
+
+## Arimo CF draft 22 and Tinos CF draft 18
+
+### Prediction, each against its Office font beside its draft on main
+
+- Arabic shaping samples that differ (`--list Arab`): at most 2,000 in each font. No sample of
+  lam, lam and heh or heh goal, alone or after alef, feh or U+06A7, differs, wherever its marks
+  stand. The samples of U+0674 with two marks still differ, from 1,000 to 1,500.
+- `sign_marks.py`: no text differs in any upright face, with one, two or three digits.
+- `GSUB` and `GPOS` still differ, in fewer samples; `GPOS.kern` stays equal. In Arimo CF,
+  `OS/2.ulCodePageRange` becomes equal, as in drafts 20 and 21. Every other item keeps its result,
+  and the italic faces change in no item.
 - The device data, measured again, differ from the old only in the face digests of their headers.
 - `outline_check.py` passes on all four faces of each font, and `tools/fonts.py check` rebuilds
   each font equal from its record.
