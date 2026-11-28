@@ -14,9 +14,12 @@ Gelasio CF is drawn from:
 
 - Gelasio, designed by Eben Sorkin (SorkinType/Gelasio), for the Latin;
 - Noto Serif, designed by the Monotype Design Team and made by Monotype Imaging Inc.
-  (notofonts/latin-greek-cyrillic), for the Cyrillic, Greek and further Latin that Gelasio lacks.
+  (notofonts/latin-greek-cyrillic), for the Cyrillic, Greek and further Latin that Gelasio lacks;
+- Tinos, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/tinos), for the
+  box-drawing lines, shapes and signs that neither of them draws.
 
-Noto Serif is drawn at one size for each style, so that its letters stand as tall as Georgia's.
+Noto Serif and Tinos are each drawn at one size for each style, so that their glyphs stand as
+tall as Georgia's.
 Gelasio CF uses none of its bases' reserved font names; they reserve none.
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 

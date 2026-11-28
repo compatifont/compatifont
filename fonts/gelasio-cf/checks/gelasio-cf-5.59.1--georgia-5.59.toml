@@ -9,22 +9,22 @@ version = "5.59.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "GelasioCF-Bold.ttf"
-sha256 = "5f7dbbd1bfe43dee8a3a5e48d375b11cc5d326a6f643c29396c2e85b0c58638c"
+sha256 = "acbf33dff5387c6fedd212267644b4b9c722a64d0185a540d31d74962b288c66"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "GelasioCF-BoldItalic.ttf"
-sha256 = "a87c740d5058822bebdd314ffc2f7d902634dacc15634df2bd04a97dda0c73c0"
+sha256 = "89b69c1324fd0d4c4b17c65dc36a73066fa9a6776a50f41cc22c21fb6d2db327"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "GelasioCF-Italic.ttf"
-sha256 = "a89ee0916a51cd3b3185de08a64600f700cc0e0866968c56cb99de7e7decc234"
+sha256 = "6a8f9a607bee04f8948ae5005d05cc9d015e05fb1f771f0498ad5dfebea00857"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "GelasioCF-Regular.ttf"
-sha256 = "08d9e2a36408a55b0869f5253db751d946337a1b745c9914c867d05bcf3912b1"
+sha256 = "bafea24f8680420101c0352d309795e2c10961a3460e1ca5cf4e813821a60f5b"
 
 [matched]
 family_name = "Georgia"
@@ -58,53 +58,9 @@ Regular = "Regular"
 
 [uncovered]
 
-[[not_covered]]
-characters = "U+2500"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2502"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+250C"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2510"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2514"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+2518"
-reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
-
-[[not_covered]]
-characters = "U+25A1"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+25AA-U+25AB"
-reason = "neither Gelasio nor Noto Serif maps these characters (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+25CF"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+25E6"
-reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
-
-[[not_covered]]
-characters = "U+266A"
-reason = "neither Gelasio nor Noto Serif maps this character (Miscellaneous Symbols)"
-
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 2430
+compared = 2478
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
@@ -116,8 +72,8 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 2430
-differing = 2331
+compared = 2478
+differing = 2363
 largest_difference = 508
 
 [items."glyf.xMin".scripts]
@@ -129,8 +85,8 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 2430
-differing = 1633
+compared = 2478
+differing = 1677
 largest_difference = 496
 
 [items."glyf.yMin".scripts]
@@ -142,8 +98,8 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 2430
-differing = 2396
+compared = 2478
+differing = 2440
 largest_difference = 1011
 
 [items."glyf.xMax".scripts]
@@ -155,8 +111,8 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 2430
-differing = 2134
+compared = 2478
+differing = 2182
 largest_difference = 506
 
 [items."glyf.yMax".scripts]
@@ -168,7 +124,7 @@ Zyyy = "differs"
 
 [items.hdmx]
 result = "equal"
-compared = 68039
+compared = 69383
 differing = 0
 
 [items.hdmx.scripts]
@@ -180,7 +136,7 @@ Zyyy = "equal"
 
 [items.LTSH]
 result = "equal"
-compared = 2430
+compared = 2478
 differing = 0
 
 [items.LTSH.scripts]
@@ -366,24 +322,20 @@ compared = 4
 differing = 0
 
 [items.cmap]
-result = "subset"
-missing = 48
+result = "equal"
 compared = 2478
-differing = 48
+differing = 0
 
 [items.cmap.scripts]
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
 Zinh = "equal"
-
-[items.cmap.scripts.Zyyy]
-result = "subset"
-missing = 48
+Zyyy = "equal"
 
 [items.GSUB]
 result = "differs"
-compared = 459958
+compared = 460006
 differing = 88668
 largest_difference = 1024
 
@@ -396,7 +348,7 @@ Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 459958
+compared = 460006
 differing = 32516
 largest_difference = 2048
 
