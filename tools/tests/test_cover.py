@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from faces import face
+from fontTools.ttLib import TTFont
 
 import cover
 
@@ -118,6 +119,18 @@ def test_a_cover_of_symbols_has_a_headline_in_its_text_font(tmp_path: Path) -> N
     recipe.write_text('font = "Symbols CF"\n')
     with pytest.raises(SystemExit, match="merges no font"):
         cover.cover("symbols-cf", str(tmp_path))
+
+
+def test_a_line_clears_the_descender_of_the_line_above(tmp_path: Path) -> None:
+    path = face(tmp_path / "Deep-Regular.ttf", 1000, {0x41: (10, 400, 0, 700)})
+    deep = TTFont(path)
+    deep["hhea"].ascent, deep["hhea"].descent = 1000, -300
+    deep.save(path)
+    font = cover.Face(path)
+    name = cover.shaped(font, "A", 100)
+    below = cover.shaped(font, "A", 20)
+    assert cover.step(name, below) == pytest.approx(300 * 100 / 1000 + 1000 * 20 / 1000)
+    assert cover.step(below, below) == pytest.approx(20 * cover.LEADING)
 
 
 def test_lists_items_in_a_sentence() -> None:
