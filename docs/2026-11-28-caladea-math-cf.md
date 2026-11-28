@@ -362,7 +362,8 @@ Draft 2 as built the third time, its face equal byte for byte when rebuilt from 
   is built once more. Predicted before that build: the face is equal byte for byte to the fourth
   build's and only the record's inputs change, as main's new steps and bases do not reach this
   recipe. Predicted before the local checks of the pull request: all 22 pass, `fonts.py check`
-  among them, which rebuilds the draft byte for byte.
+  among them, which rebuilds the draft byte for byte. Both hold: the build after the rebase gave
+  the same face, and all 22 checks pass (`fonts.py check`: 8 files equal, rebuilt from its record).
 - P12 holds for the signs and fails for the large operators. On the comparison page's equation
   sample (rebuilt as lane C built it in F-Office #2532, with draft 2), + − = ± are drawn at Cambria
   Math's size and the spaces around them no longer look wide. But the displayed ∑ is 0.66 of

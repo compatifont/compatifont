@@ -95,7 +95,8 @@ crate names as well", "ok good, do it like that".
   "ok"; at 11:55 he asked why the target was Carlito and not Calibri). A math font's borrowed
   factor is measured on the closed font's math signs and large operators, not on its letters, and
   the borrowed math font also draws the math signs whose closed outline is not the closed text
-  font's, in place of the base's text signs; a variant that the borrowed math font has no glyph of
+  font's, and the other signs and delimiters that grow in the closed font's `MATH` variants, in
+  place of the base's text signs; a variant that the borrowed math font has no glyph of
   its size for is its own parts (`MATH` assembly parts) placed end to end, unscaled beyond the
   factor, to the closed variant's size and on its ink (Onur, 2026-11-28, "yes" to the watch's fix
   of Caladea Math CF after "the sum signs have different sizes and things shift around"). Three
