@@ -2,8 +2,10 @@
 names (open_draft.py --as-office) the open font's own names and version, as `open_draft.py
 --release 1` names a build: the family FAMILY (the recipe's font, such as Arimo CF), the
 PostScript name FAMILY-STYLE without spaces, and the version string "Version V.1" with V the
-version of the Office face of the same family and style in OFFICE (the Office font folder), so
-that a layout takes it as that face when its font choice lists the family as exact. Everything
+highest version of the Office faces of the same family in OFFICE (the Office font folder), the
+same for every face, since one family has one version: for Arial's "Version 7.06", "Version
+7.06.1"; for Cambria, whose Regular is 6.99 and whose other faces are 6.98, "Version 6.99.1" in
+every face. Everything
 but the names and the `head` revision stays. Writes FAMILY-STYLE.ttf into OUT and prints each
 file's names and version.
 
@@ -48,12 +50,29 @@ def own_families(recipes: str = RECIPES) -> dict[str, str]:
 OWN = own_families()
 
 
+def family_versions(office: dict[tuple[str, str], Any]) -> dict[str, str]:
+    """The highest version (`open_draft.office_version`) of the faces of each family of
+    `office`."""
+    found: dict[str, str] = {}
+    for (family, _), face in office.items():
+        version = open_draft.office_version(face)
+        if family not in found or number(version) > number(found[family]):
+            found[family] = version
+    return found
+
+
+def number(version: str) -> tuple[int, ...]:
+    """A version such as 6.99 as numbers, for comparison."""
+    return tuple(int(part) for part in version.split("."))
+
+
 def main(argv: Sequence[str]) -> None:
     if len(argv) < 5:
         sys.exit(__doc__)
     out, office_dir, own, faces = argv[1], argv[2], argv[3], argv[4:]
     os.makedirs(out, exist_ok=True)
     office = own_vdmx.office_faces(office_dir)
+    versions = family_versions(office)
     for path in faces:
         font: Any = TTFont(path)
         family, style = own_vdmx.names(font)
@@ -64,7 +83,7 @@ def main(argv: Sequence[str]) -> None:
         style_name = font["name"].getDebugName(2).strip()
         postscript = f"{own.replace(' ', '')}-{style_name.replace(' ', '')}"
         open_draft.set_names(font, own, style_name, postscript, own)
-        version = open_draft.office_version(office[(family, style)])
+        version = versions[family]
         open_draft.set_version(font, version, RELEASE, postscript)
         font.save(os.path.join(out, f"{postscript}.ttf"))
         version_string = font["name"].getDebugName(5)

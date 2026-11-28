@@ -1,0 +1,48 @@
+# The recipe of Caladea CF, the open font in the place of Cambria: what `python3 tools/fonts.py
+# build` makes it from. The build reads the Office faces from the Office font folder and records
+# them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
+# device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin
+# from Caladea and the further Latin, Cyrillic and Greek from Noto Serif at Cambria's places
+# (README.md).
+
+font = "Caladea CF"
+office = "Cambria"
+# Cambria's Regular face, in the collection with Cambria Math, is a later version than its other
+# three faces.
+office_version = { Regular = "6.99", Bold = "6.98", Italic = "6.98", BoldItalic = "6.98" }
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# Caladea's first fonts, whose advances are Cambria's: CFF outlines at 1000 units per em, which
+# the build writes as TrueType outlines at 2048 units per em before its other steps
+# (`tools/build/base_faces.py`). `styles` names the file of each style.
+[base]
+name = "Caladea"
+release = "huertatipografica/Caladea c45d50451d"
+folder = "bases/caladea-c45d50451d"
+license = "bases/caladea-c45d50451d/OFL.txt"
+files = { "Caladea-Regular.otf" = "5d8f3c822e2fabf783d29d409704c41701dd46c12f39e3d9f47b9d1bcf793b1c", "Caladea-Bold.otf" = "76ae091e61adef46648b861d2eadcbd27568edb0cfd36ce4b93774547b79c7bf", "Caladea-RegularIt.otf" = "80ff8e11262e34a537fcc2942923efd70afd3895e7ea6e1778dae474c8885467", "Caladea-BoldIt.otf" = "686ea0fd1fbf87ddcd75b6e6c0d444c42fdd437578b7bdb9c8b70d7ef93f55cd" }
+styles = { Regular = "Caladea-Regular.otf", Bold = "Caladea-Bold.otf", Italic = "Caladea-RegularIt.otf", BoldItalic = "Caladea-BoldIt.otf" }
+
+# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
+# character, scaled on both axes by its one factor for the style, the median of Cambria's ink
+# height over the font's over the characters that it gives (`tools/borrowed_scale.py`).
+[[borrowed]]
+name = "Noto Serif"
+release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015"
+folder = "bases/noto-serif-2.015"
+license = "bases/noto-serif-2.015/OFL.txt"
+pattern = "NotoSerif-{}.ttf"
+files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" }
+factors = { Regular = 0.929, Bold = 0.931, Italic = 0.928, BoldItalic = 0.931 }
+
+# The Office face of each style, a file of the target's font folder, or a face of a collection as
+# FILE#N.
+[office_faces]
+Regular = "windows-cambria.ttc#0"
+Bold = "windows-cambriab.ttf"
+Italic = "windows-cambriai.ttf"
+BoldItalic = "windows-cambriaz.ttf"

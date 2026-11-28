@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 from faces import face
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTCollection, TTFont
 from fontTools.ttLib.tables.DefaultTable import DefaultTable
 
 import build
@@ -528,3 +528,32 @@ def test_names_the_code_that_a_step_reaches() -> None:
     }
     assert {"arabic_observed.py", "arabic_forms.py", "own_vdmx.py"} <= files
     assert "ink_overlap.py" not in files
+
+
+def test_reads_an_office_face_of_a_collection_and_a_version_per_style(tmp_path: Path) -> None:
+    found = write_inputs(tmp_path, {})
+    office = tmp_path / "office"
+    office_faces(office, ())
+    collection = TTCollection()
+    collection.fonts = [TTFont(office / "office.ttf"), TTFont(office / "officeb.ttf")]
+    collection.fonts[1]["name"].setName("Version 6.99", 5, 3, 1, 0x409)
+    collection.save(office / "pair.ttc")
+    versions = {"Regular": "6.27", "Bold": "6.99", "Italic": "6.27", "BoldItalic": "6.27"}
+    faces = dict(FILES, Bold="pair.ttc#1")
+    inputs = build.checked(
+        dict(found, office_faces=faces, office_version=versions), str(tmp_path), str(office)
+    )
+    assert inputs.office["Bold"][1:] == (
+        "Version 6.99",
+        hashlib.sha256((office / "pair.ttc").read_bytes()).hexdigest(),
+    )
+    with pytest.raises(SystemExit, match=r"not 6\.27"):
+        build.checked(dict(found, office_faces=faces), str(tmp_path), str(office))
+    folder = tmp_path / "work"
+    folder.mkdir()
+    single = build.office_file(str(office / "pair.ttc#1"), str(folder))
+    assert single == str(folder / "pair.ttf")
+    assert TTFont(single)["name"].getDebugName(5) == "Version 6.99"
+    link = build.office_file(str(office / "office.ttf"), str(folder))
+    assert os.path.realpath(link) == str(office / "office.ttf")
+    assert build.office_face("office.ttf") == ("office.ttf", -1)

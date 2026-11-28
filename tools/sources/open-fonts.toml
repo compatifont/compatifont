@@ -205,6 +205,21 @@ files = [
 ]
 
 [[release]]
+id = "caladea-c45d50451d"
+family = "Caladea"
+version = "c45d50451d"
+folder = "caladea/c45d50451d"
+source = "huertatipografica/Caladea on GitHub, commit c45d50451d641e184c9959e42819ea6ba367fdee, its first fonts (version 1.000, CFF outlines), whose advances are Cambria's; the later commits changed the spacing; the base of Caladea CF"
+license = "SIL Open Font License 1.1"
+files = [
+  { file = "Caladea-Regular.otf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/c45d50451d641e184c9959e42819ea6ba367fdee/fonts/Caladea-Regular.otf", sha256 = "5d8f3c822e2fabf783d29d409704c41701dd46c12f39e3d9f47b9d1bcf793b1c", office = "windows-cambria.ttc#0" },
+  { file = "Caladea-Bold.otf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/c45d50451d641e184c9959e42819ea6ba367fdee/fonts/Caladea-Bold.otf", sha256 = "76ae091e61adef46648b861d2eadcbd27568edb0cfd36ce4b93774547b79c7bf", office = "windows-cambriab.ttf" },
+  { file = "Caladea-RegularIt.otf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/c45d50451d641e184c9959e42819ea6ba367fdee/fonts/Caladea-RegularIt.otf", sha256 = "80ff8e11262e34a537fcc2942923efd70afd3895e7ea6e1778dae474c8885467", office = "windows-cambriai.ttf" },
+  { file = "Caladea-BoldIt.otf", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/c45d50451d641e184c9959e42819ea6ba367fdee/fonts/Caladea-BoldIt.otf", sha256 = "686ea0fd1fbf87ddcd75b6e6c0d444c42fdd437578b7bdb9c8b70d7ef93f55cd", office = "windows-cambriaz.ttf" },
+  { file = "OFL.txt", url = "https://raw.githubusercontent.com/huertatipografica/Caladea/c45d50451d641e184c9959e42819ea6ba367fdee/OFL.txt", sha256 = "b329ad3031cc1b49a0581d7ab9aaec6c37151f1f51c7a646ed0362e476fbd731" },
+]
+
+[[release]]
 id = "gelasio-7ab20e7e5c"
 family = "Gelasio"
 version = "7ab20e7e5c"
@@ -281,6 +296,22 @@ files = [
   { file = "NotoSans-Bold.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Bold.ttf", sha256 = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", office = "windows-calibrib.ttf" },
   { file = "NotoSans-Italic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Italic.ttf", sha256 = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", office = "windows-calibrii.ttf" },
   { file = "NotoSans-BoldItalic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-BoldItalic.ttf", sha256 = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5", office = "windows-calibriz.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a" },
+]
+
+[[release]]
+id = "noto-serif-2.015"
+family = "Noto Serif"
+version = "2.015"
+folder = "noto-serif/2.015"
+source = "the release NotoSerif-v2.015 of notofonts/latin-greek-cyrillic on GitHub, the unhinted static faces; the source of Caladea CF's characters that Caladea lacks"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSerif-v2.015/NotoSerif-v2.015.zip", sha256 = "0e9a43c8a4b94ac76f55069ed1d7385bbcaf6b99527a94deb5619e032b7e76c1" }
+files = [
+  { file = "NotoSerif-Regular.ttf", member = "NotoSerif/unhinted/ttf/NotoSerif-Regular.ttf", sha256 = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", office = "windows-cambria.ttc#0" },
+  { file = "NotoSerif-Bold.ttf", member = "NotoSerif/unhinted/ttf/NotoSerif-Bold.ttf", sha256 = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", office = "windows-cambriab.ttf" },
+  { file = "NotoSerif-Italic.ttf", member = "NotoSerif/unhinted/ttf/NotoSerif-Italic.ttf", sha256 = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", office = "windows-cambriai.ttf" },
+  { file = "NotoSerif-BoldItalic.ttf", member = "NotoSerif/unhinted/ttf/NotoSerif-BoldItalic.ttf", sha256 = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a", office = "windows-cambriaz.ttf" },
   { file = "OFL.txt", member = "OFL.txt", sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a" },
 ]
 
