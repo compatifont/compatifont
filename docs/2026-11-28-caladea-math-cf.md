@@ -630,6 +630,9 @@ The equation sample's lines, the rows of their ink (Cambria Math, draft 3, draft
 | det | 333 to 395 | 323 to 385 | 327 to 389 |
 | sin | 425 to 458 | 415 to 448 | 419 to 452 |
 
+Predicted before the local checks of the pull request: all 22 pass, `pytest` with a coverage of at
+least 94%, and `fonts.py check` gives the face and the record equal, rebuilt from the record.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
