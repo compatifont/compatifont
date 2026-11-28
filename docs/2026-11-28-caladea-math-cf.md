@@ -378,6 +378,81 @@ Draft 2 as built the third time, its face equal byte for byte when rebuilt from 
   slot 2 at STIX Two Math's display size, ∫'s slot 1 its base again). Drawn large, the assembled
   radicals show faint seams where the parts' stems meet, from the rounding of each part at 0.950.
 
+## The display operators and the middles of the signs
+
+### Approval
+
+On the comparison page, draft 2's displayed ∑ stood 0.66 of Cambria Math's height and ∫ 0.64,
+and + − = ± sat lower than Cambria Math's. The watch asked Onur on 2026-11-28 "Should G do step
+1, and do you allow step 3?", and he answered "yes":
+
+- step 1: "G looks for another open math font, such as Libertinus Math or one of the TeX Gyre
+  math fonts, that has a ∑ and a ∫ of the right size. These come in at that font's own single
+  factor, so the current rule allows it."
+- step 3: "You allow G to move the borrowed signs up to Cambria Math's middle line. That is a
+  move with no change of shape, like the Arabic moves you allowed."
+
+He did not approve a second factor for ∑ ∏ ∫ alone.
+
+### Measured
+
+F-Office draws an n-ary operator in a display with the first variant of its construction whose
+size is at least the table's `DisplayOperatorMinHeight`, and centers its ink on the math axis.
+Caladea Math CF keeps Cambria Math's sizes, so it draws the same slot: slot 2 of ∑ ∏ ∐ ⋀ ⋁ ⋂ ⋃
+and of ⨀ to ⨉, slot 1 of the nine integrals ∫ to ∳, 26 operators in all.
+
+25 faces of math fonts were measured, each at its own factor from `borrowed_scale.py` with the
+recipe's command and CODES, against those 26 slots, with the limits of `math_ink.py` (15% along,
+25% across): STIX Two Math, Noto Sans Math, Libertinus Math, Fira Math, XITS Math,
+Garamond-Math, Asana Math, Erewhon Math, Euler Math, Lete Sans Math, Latin Modern Math, the five
+TeX Gyre math fonts, New Computer Modern Math (Regular, Book and Sans), Concrete Math, KpMath and
+KpMath Sans, XCharter Math, IBM Plex Math and GFS Neohellenic Math.
+
+- Asana Math (0.937) has ∑ ∏ ∐ ⋃ ⨉ within them: ∑ 0.95 along and 1.15 across, ∏ and ∐ 0.95 and
+  1.23, ⋃ 1.09 and 1.17, ⨉ 0.94 and 1.05.
+- KpMath (0.949) has all nine integrals within them: 0.92 along, 0.85 to 1.01 across. Asana Math
+  has eight of them (not ∫); the TeX Gyre fonts have them too, but they are under the GUST Font
+  License, not the SIL Open Font License.
+- No font has ⋀ ⋁ ⋂ ⨃ ⨄ ⨅ ⨆ ⨇ ⨈ within them (the nearest are KpMath's, 0.80 along) nor ⨀ ⨁ ⨂
+  (Asana Math's, 1.151 along, just beyond 15%).
+
+Of the 72 signs (the 65 of the factor and the 7 delimiters), Cambria Math centers 29 on its math
+axis; draft 2 has them about 82 units of 2048 lower, as STIX Two Math's axis at 0.950 is 502
+against 585. The other 43 sit off the axis in Cambria Math too (¬ 273 units below it, ∑ 84 below,
+the delimiters 90 below, the arrows ↑ ↓ 148 above), so the move goes to the middle of Cambria
+Math's ink of each sign, which for the 29 is the axis.
+
+### Plan
+
+1. `borrowed_glyphs.py --center` moves each of the 72 signs of STIX Two Math up or down by one
+   amount for its glyph, so that the middle of its ink is the middle of Cambria Math's ink, and
+   centers it across as the replaced signs are; the list gives the move as a seventh field, and
+   `outline_check.py` allows exactly that move.
+2. `math_table.py --display` takes the display slot of each of the 26 operators from the first
+   display font (KpMath, then Asana Math) with a glyph within 15% along and 25% across, where
+   STIX Two Math's is not; those fonts give no other glyph. KpMath's CFF outlines are drawn as
+   quadratic curves within one unit, as step 0 does for Caladea.
+3. `math_ink.py --center 0.002` checks each sign's middle against Cambria Math's sign, and
+   counts a display slot as reachable when a display font's glyph would fit.
+4. The device data are measured again, as step 2b changes the face.
+
+### Prediction for draft 3
+
+The check of draft 2 with the new arguments exits 1: 14 display slots fail (the 14 above), and
+69 of the 72 middles fail (the largest 0.161 em off, ⏟).
+
+- P14. `math_ink.py` on draft 3 (limits 0.25, 0.15, middles 0.002 em) exits 0. The signs keep
+  their sizes: 51 pass, 21 are gaps. The middles: 72 pass, the largest off below 0.0005 em
+  (half a unit of rounding). The slots: 212 pass, none fails, 142 are gaps (the 12 display slots
+  above among them), and the largest share off stays 0.138 along and 0.246 across.
+- P15. `outline_check.py` passes every glyph: the moved signs as borrowed from STIX Two Math,
+  moved up or down, 9 glyphs from KpMath and 5 from Asana Math, and the 33 assembled slots.
+- P16. The device data have no rows, as for draft 2.
+- P17. The check against Cambria Math 6.99 gives the same items as for draft 2.
+- P18. On the comparison page's equation sample, the displayed ∑ is within 10% of Cambria Math's
+  height and ∫ within 10%, and + − = sit on the fraction bar's height as Cambria Math's.
+- P19. Rebuilt from its record, the face is equal byte for byte.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it

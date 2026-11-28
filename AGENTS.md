@@ -99,7 +99,19 @@ crate names as well", "ok good, do it like that".
   place of the base's text signs; a variant that the borrowed math font has no glyph of
   its size for is its own parts (`MATH` assembly parts) placed end to end, unscaled beyond the
   factor, to the closed variant's size and on its ink (Onur, 2026-11-28, "yes" to the watch's fix
-  of Caladea Math CF after "the sum signs have different sizes and things shift around"). Three
+  of Caladea Math CF after "the sum signs have different sizes and things shift around"). The
+  display variant of an n-ary operator, which a display draws, may come from another open math
+  font, at that font's own one factor measured in the same way, where the borrowed math font has
+  no glyph of its size: the first of the recipe's display fonts with a glyph within the limits
+  of `tools/build/math_ink.py`, and nothing else from those fonts (Onur, 2026-11-28, "yes" to
+  "G looks for another open math font, such as Libertinus Math or one of the TeX Gyre math
+  fonts, that has a ∑ and a ∫ of the right size. These come in at that font's own single factor,
+  so the current rule allows it."). One exception for math signs: each math sign that a math
+  font borrows moves up or down by one measured amount for its glyph, so that the middle of its
+  ink lands on the middle of the closed font's ink of the same sign, which for the signs that the
+  closed font centers on its math axis is that axis; the outline keeps its shape (Onur,
+  2026-11-28, "yes" to "You allow G to move the borrowed signs up to Cambria Math's middle line.
+  That is a move with no change of shape, like the Arabic moves you allowed."). Three
   exceptions, all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the
@@ -135,7 +147,11 @@ crate names as well", "ok good, do it like that".
   per em to 2048 that keeps each outline's shape and its size in the em. It holds for Caladea CF,
   whose base Caladea has CFF outlines (asked on 2026-11-28: "Cambria: keep (a) and add the curve
   conversion to the rules as an exception?"; Onur: "Yeah, do all those"). The outline check
-  compares each glyph with the base's face after this step.
+  compares each glyph with the base's face after this step. It holds too for a borrowed font with
+  CFF outlines, whose glyphs `tools/build/borrowed_glyphs.py` draws as quadratic curves within one
+  unit after the factor, and the outline check in the same way: KpMath, a display font of
+  Caladea Math CF (Onur's "yes" of 2026-11-28 to the search of the open math fonts, which named
+  the TeX Gyre math fonts, whose outlines are CFF only).
 
   One exception for a closed font that is another closed font squeezed across: step 0 of the
   build (`tools/build/base_faces.py --squeeze`) multiplies every x coordinate of the base's
@@ -152,8 +168,9 @@ crate names as well", "ok good, do it like that".
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
-  borrowed font's recorded factor and a move, or for an assembled variant by more than its
-  listed parts at their offsets, outside a named list of glyphs drawn new.
+  borrowed font's recorded factor and a move (and for a math sign its listed move up or down), or
+  for an assembled variant by more than its listed parts at their offsets, outside a named list
+  of glyphs drawn new.
 - Look at the shapes, not only the numbers. Each draft comes with a sheet
   (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
   the author and the reviewer look at it before a test or a viewer uses the draft.
