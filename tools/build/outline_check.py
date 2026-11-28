@@ -16,8 +16,9 @@ named list of glyphs drawn new.
   a glyph of OUTLINES; and each glyph that MARKS (FACE.marks.tsv of `vowel_marks.py`: name, amount)
   lists, an Arabic vowel mark, must have its whole outline moved up or down by the listed amount
   and must be a glyph of OUTLINES.
-- Each glyph that BORROWED (FACE.borrowed.tsv of `borrowed_glyphs.py`: name, character, font,
-  the font's glyph, factor, move) lists must be the listed glyph of the font that a `--font NAME
+- Each glyph that a BORROWED list (FACE.borrowed.tsv of `borrowed_glyphs.py`, or FACE.added.tsv
+  of `added_glyphs.py` with the factor 1.0: name, character, font, the font's glyph, factor, move;
+  `--borrowed` may be given more than once) lists must be the listed glyph of the font that a `--font NAME
   FILE FACTOR` option names, scaled on both axes by that one recorded FACTOR (the factor of every
   glyph from the font, never one of its own) times the draft's units per em over the font's,
   each point rounded, and moved by one x.
@@ -168,8 +169,9 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         found.hamza[name] = ({int(index) for index in indices.split(",")}, int(amount))
     for name, amount, *_ in rows(arguments.marks):
         found.marks[name] = int(amount)
-    for name, _, font, glyph, factor, *_ in rows(arguments.borrowed):
-        found.borrowed[name] = (font, glyph, factor)
+    for path in arguments.borrowed:
+        for name, _, font, glyph, factor, *_ in rows(path):
+            found.borrowed[name] = (font, glyph, factor)
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
     return found
 
@@ -255,8 +257,9 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="outline_check.py")
     parser.add_argument("draft")
     parser.add_argument("base")
-    for flag in ("--noto", "--outlines", "--hamza", "--marks", "--borrowed", "--drawn-new"):
+    for flag in ("--noto", "--outlines", "--hamza", "--marks", "--drawn-new"):
         parser.add_argument(flag)
+    parser.add_argument("--borrowed", action="append", default=[])
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )
