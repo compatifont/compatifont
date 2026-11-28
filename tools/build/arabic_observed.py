@@ -697,8 +697,12 @@ def ligature_marks_seen(shape, insides, seed):
 
 
 def apart_seen(shape, _, seed):
+    """`look_apart` for a mark at a place that keeps a ligature's letters apart, but for a mark
+    that composes with the letter before it, as hamza above with alef: the text then holds
+    another letter, in the Office face and the draft alike."""
     components, before, codes, after, at, mark, between = seed
-    yield components, at, look_apart(shape, before, codes, after, at, [mark], between)
+    if len(unicodedata.normalize("NFC", chr(codes[at - 1]) + chr(mark))) > 1:
+        yield components, at, look_apart(shape, before, codes, after, at, [mark], between)
 
 
 def marks_seen(shape, marks, code):

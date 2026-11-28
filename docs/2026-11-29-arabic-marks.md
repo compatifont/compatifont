@@ -145,7 +145,9 @@ The prediction failed.
 - `OS/2.ulCodePageRange` is equal, the device data differ only in the face digests of their
   headers, and every other item keeps its result.
 
-## Arimo CF draft 22 and Tinos CF draft 18
+## Arimo CF draft 22
+
+Tinos CF waited again, so its draft 18 was not built.
 
 ### Prediction, each against its Office font beside its draft on main
 
@@ -165,3 +167,21 @@ The prediction failed.
 The prediction fails if a count falls outside its range, if a sample of lam, lam and heh with
 marks differs, or if an item other than the Arabic shaping and Arimo CF's code pages changes its
 result.
+
+### Result
+
+The prediction failed, with 107,336 Arabic shaping samples that differ, of the same kinds as in
+draft 21. `look_apart` now saw Arial join alef with lam, lam and heh for 92 of the 95 marks after
+alef. The other three, U+0653 to U+0655, compose with alef into another letter (U+0622, U+0623 and
+U+0625), in the Office face and the draft alike, so the text no longer holds alef; the step took
+them for letters kept apart and left the four letters with alef out again. `apart_seen` now leaves
+out a mark that composes with the letter before it, with a test that fails without it. The step,
+run again on the cached observations of draft 22 with that change, takes both four-letter
+ligatures with alef. `sign_marks.py`, the code pages and the device data gave the results of
+draft 21.
+
+## Arimo CF draft 23 and Tinos CF draft 18
+
+### Prediction
+
+The prediction of draft 22, for Arimo CF draft 23 and Tinos CF draft 18.

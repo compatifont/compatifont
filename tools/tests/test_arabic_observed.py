@@ -694,6 +694,13 @@ def test_sees_marks_where_a_ligatures_letters_stay_apart_with_marks_at_another_p
     assert found is not None and found[3:5] == (1, 1) and found[6] == [(mark, 0, 0, 0, 7)]
     # Without a mark after the first lam, the letters stay apart.
     assert arabic_observed.look_apart(shape, [], word, [], 1, [mark], (3, [other])) is None
+    # Hamza above makes alef another letter, so it says nothing of the ligature.
+    seed = (tuple(word), [], word, [], 1, 0x0654, (2, [other]))
+    assert list(arabic_observed.apart_seen(shape, None, seed)) == []
+    seed = (tuple(word), [], word, [], 1, mark, (2, [other]))
+    assert [found[:2] for found in arabic_observed.apart_seen(shape, None, seed)] == [
+        (tuple(word), 1)
+    ]
 
 
 def test_sees_whether_a_number_signs_digits_take_their_forms_with_a_mark_after_the_sign() -> None:
