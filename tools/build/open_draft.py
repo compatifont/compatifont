@@ -15,9 +15,9 @@ Math's, its one face; Intos CF from Intos (`--base intos`) and takes Aptos's; In
 from Intos Display (`--base intos-display`) and takes Aptos Display's, in Regular, Bold and Italic
 only, as Aptos Display has no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes
 Courier New's; Gelasio CF from Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from
-Selawik (`--base selawik`) and takes Segoe UI's, in Regular and Bold only, as Selawik has no italic
-faces; Comic Relief CF from Comic Relief (`--base comic-relief`), whose italic faces step 0 of the
-build slants from its upright faces, and takes Comic Sans MS's.
+Selawik (`--base selawik`) and takes Segoe UI's; Comic Relief CF from Comic Relief (`--base
+comic-relief`) and takes Comic Sans MS's. Selawik and Comic Relief have no italic faces: step 0
+of the build slants their upright faces into them.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
 names (ArialMT, Arial-BoldMT, ...; ArialNarrow, ArialNarrow-Bold, ...; TimesNewRomanPSMT, ...;
@@ -160,8 +160,7 @@ NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
 class Office:
     """A closed font: the word that its files' names hold and the PostScript name of each style
     that its open font takes from it, in the order of STYLES: Aptos Display names three, as it has
-    no Bold Italic face, and Segoe UI two, as Selawik, the base of its open font, has no italic
-    faces."""
+    no Bold Italic face."""
 
     word: str
     postscript: tuple[str, ...]
@@ -218,7 +217,9 @@ OFFICE = {
     "Georgia": Office(
         "georgia", ("Georgia", "Georgia-Bold", "Georgia-Italic", "Georgia-BoldItalic")
     ),
-    "Segoe UI": Office("segoeui", ("SegoeUI", "SegoeUI-Bold")),
+    "Segoe UI": Office(
+        "segoeui", ("SegoeUI", "SegoeUI-Bold", "SegoeUI-Italic", "SegoeUI-BoldItalic")
+    ),
     "Comic Sans MS": Office(
         "comic",
         ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
