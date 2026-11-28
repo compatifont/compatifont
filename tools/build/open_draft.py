@@ -142,8 +142,9 @@ NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
 @dataclass(frozen=True)
 class Office:
     """A closed font: the word that its files' names hold and the PostScript name of each style
-    that it has, in the order of STYLES; a family without a Bold Italic face, such as Aptos
-    Display, names three."""
+    that its open font takes from it, in the order of STYLES: Aptos Display names three, as it has
+    no Bold Italic face, and Segoe UI two, as Selawik, the base of its open font, has no italic
+    faces."""
 
     word: str
     postscript: tuple[str, ...]
@@ -195,9 +196,7 @@ OFFICE = {
     "Georgia": Office(
         "georgia", ("Georgia", "Georgia-Bold", "Georgia-Italic", "Georgia-BoldItalic")
     ),
-    "Segoe UI": Office(
-        "segoeui", ("SegoeUI", "SegoeUI-Bold", "SegoeUI-Italic", "SegoeUI-BoldItalic")
-    ),
+    "Segoe UI": Office("segoeui", ("SegoeUI", "SegoeUI-Bold")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
