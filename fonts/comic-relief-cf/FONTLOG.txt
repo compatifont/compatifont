@@ -1,0 +1,38 @@
+FONTLOG for Comic Relief CF
+===========================
+
+This file tells the history of Comic Relief CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Comic Relief CF is an open font that tracks the layout of Comic Sans MS: each glyph's advance, the
+kerning and the line values that a layout reads are Comic Sans MS's, and the outlines are its own.
+Its Latin, Greek and Cyrillic come from Comic Relief, with the superscript and subscript digits,
+currency signs and other signs that Comic Relief lacks from Noto Sans, drawn at one size for each
+style. Each glyph keeps its base's outline and moves only sideways. Comic Relief has a Regular and
+a Bold face only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle,
+9 degrees, the slant of Comic Sans MS's italic faces; the borrowed glyphs of those styles come from
+Noto Sans's own italic faces. The characters of Comic Sans MS that no base draws stay unmapped, so
+that a program draws them with another font. It is licensed under the SIL Open Font License 1.1
+(OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first build: the Latin, Greek and Cyrillic from Comic Relief, its Regular and Bold
+           slanted into the Italic and Bold Italic, and the signs that Comic Relief lacks from
+           Noto Sans, in all four styles.
+
+Acknowledgements
+----------------
+
+Comic Relief CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Jeff Davis
+D: Comic Relief, the base of the Latin, Greek and Cyrillic (loudifier/Comic-Relief), made by
+D: Loudifier
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic), the signs that Comic Relief lacks,
+D: made by Monotype Imaging Inc.

@@ -1,0 +1,116 @@
+format = 1
+family_name = "Comic Relief CF"
+version = "5.15.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "ComicReliefCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Comic Relief CF Regular"
+post_script_name = "ComicReliefCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "aaac2b112902777afcb40f3092c672b34e8fbdc706a73d2e575963b00cb8150c"
+
+[[fonts]]
+filename = "ComicReliefCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Comic Relief CF Bold"
+post_script_name = "ComicReliefCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "99d518ce12c584ed084cc2ce8c398cc0a8dd7231bbb16e040c91fc49de8bf10d"
+
+[[fonts]]
+filename = "ComicReliefCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Comic Relief CF Italic"
+post_script_name = "ComicReliefCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "a636195ee6be0a281f64dc78d49208c5e558f36a6cf19964b0eb9c0b257b14ee"
+
+[[fonts]]
+filename = "ComicReliefCF-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Comic Relief CF Bold Italic"
+post_script_name = "ComicReliefCF-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "e9df497f52cf09b3e335658d0ddde0f73eaa93b8c0ebad8388119daece05ebff"
+[[compatible_with]]
+family_name = "Comic Sans MS"
+version = "5.15"
+basis = "check"
+reference = "fonts/comic-relief-cf/checks/comic-relief-cf-5.15.1--comic-sans-ms-5.15.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "equal"
+"LTSH" = "equal"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "differs"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 384 }
+"GSUB" = "equal"
+"GPOS" = "equal"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+0531-U+0556"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[compatible_with.not_covered]]
+characters = "U+0559-U+055F"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[compatible_with.not_covered]]
+characters = "U+0561-U+0587"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[compatible_with.not_covered]]
+characters = "U+0589-U+058F"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
+
+[[compatible_with.not_covered]]
+characters = "U+FB13-U+FB17"
+reason = "neither Comic Relief nor Noto Sans maps these characters (Alphabetic Presentation Forms)"

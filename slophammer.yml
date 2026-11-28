@@ -50,6 +50,8 @@ rust:
       allow: []
     - from: fonts/sindar-cf
       allow: []
+    - from: fonts/comic-relief-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -65,6 +67,7 @@ rust:
         - fonts/curunir-cf
         - fonts/gelasio-cf
         - fonts/sindar-cf
+        - fonts/comic-relief-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

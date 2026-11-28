@@ -193,6 +193,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "compatifont-comic-relief-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-curunir-cf"
 version = "0.1.0"
 
@@ -205,6 +209,7 @@ dependencies = [
  "compatifont-caladea-cf",
  "compatifont-caladea-math-cf",
  "compatifont-celeborn-cf",
+ "compatifont-comic-relief-cf",
  "compatifont-curunir-cf",
  "compatifont-gelasio-cf",
  "compatifont-intos-cf",
