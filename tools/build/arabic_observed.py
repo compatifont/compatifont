@@ -40,10 +40,8 @@ the script `arab`: `ccmp` ligatures of mark sequences (a sequence drawn with sev
 becomes an empty glyph that a multiple substitution splits), `isol`, `init`, `medi` and `fina` single
 substitutions from the nominal glyph, ligatures under the feature that makes each in the Office
 face (those that take in marks first, then those that skip marks, then the others), `kern` pair
-positions (and, for a pair of letters that the Office face draws as one body with their dots apart,
-a pair position that skips marks and gives the draft's two letters the body's advance), and
-`mark` (to letters, then to ligature components) and `mkmk` attachments with one mark class per
-mark,
+positions, and `mark` (to letters, then to ligature components) and `mkmk` attachments with one
+mark class per mark,
 whose anchors are measured on the draft and corrected until HarfBuzz gives the observed offsets;
 `mkmk` only for the stacked pairs whose second mark keeps one offset from the first. A glyph
 that HarfBuzz gives advance 0 in the Office face for a code point alone, or whose Office advance
@@ -64,40 +62,21 @@ HarfBuzz shapes for the draft with the Office face's advances and offsets, by co
 With `--why`, the check also counts, per kind, the first field in which the draft's shaping differs,
 with up to three of the generated texts as code points.
 
-With `--marks borrowed`, the marks stand on the letters, ligatures and other marks as they stand in
-the borrowed face, ARABIC: the draft's `mark` and `mkmk` take the borrowed face's own attachments
-of marks (its default language of `arab`, without its context lookups), with the borrowed face's
-mark classes and lookup flags, and each anchor moved as the outline of the draft glyph drawn from
-its glyph moves; nothing is measured, no rule moves a mark, and the check leaves the texts of
-marks out. `--marks measured`, the default, places them as the Office face does, as above.
-
-With `--moves FILE`, the step writes the moves of marks that its first round of moves finds, before
-the rules that make them go into the face, to FILE, a pickle of {the draft's glyph names of a
-letter or ligature and its marks: {index of a mark: (x, y)}}, for a study of their form.
-
 ARABIC is the base of the Arabic outlines as REGULAR_FILE[,BOLD_FILE].
 
-`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] [--marks borrowed|measured] [--moves FILE] FACE...`
+`uv run -q --with fonttools --with uharfbuzz --with freetype-py python3 -I -B arabic_observed.py OUT ARABIC OFFICE [--check | --why] FACE...`
 """
 
-import bisect
 import collections
-import contextlib
-import hashlib
-import inspect
 import itertools
-import multiprocessing
 import os
-import pickle
 import sys
 import tempfile
-import time
 import unicodedata
 
 import uharfbuzz as hb
 from fontTools import subset
 from fontTools.otlLib import builder as otl
-from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
@@ -112,42 +91,12 @@ import own_vdmx  # noqa: E402
 TATWEEL = arabic_forms.TATWEEL
 FORMS = arabic_forms.FORMS
 # The sides (left, right) on which a presentation form joins in every context.
-FIXED_SIDES = {
-    "isol": (False, False),
-    "init": (True, False),
-    "medi": (True, True),
-    "fina": (False, True),
-}
+FIXED_SIDES = {"isol": (False, False), "init": (True, False), "medi": (True, True), "fina": (False, True)}
 # A presentation form drawn from its decomposition stays empty when the base draws it wider than
 # this many Office advances: its ink would reach over half its own advance into each neighbour.
 WIDEST_DECOMPOSED = 2
 BASE, MARK = 1, 3
 STROKE_OVERLAP = 40
-# Font units by which the base's ink for an Office ligature or contextual alternate may be wider
-# than the Office glyph's ink before the build draws the letters apart, or the letter's plain form.
-ROOM_LIMIT = 10
-
-
-def placement(advance, width, sides, ink, office_ink):
-    """The move across of a borrowed drawing `width` wide (its advance in the draft's units) with
-    `ink` (x min, y min, x max, y max in the draft's units, before the move) in an Office glyph
-    `advance` wide with `office_ink`, and the side ("left", "right" or None) on which a joining
-    stroke fills the advance, for the joining `sides` (left, right); see shaped_glyph."""
-    left, right = sides
-    difference = advance - width
-    if left and right:
-        return round(max(difference, 0)), None
-    if ink is None or office_ink is None:
-        return round(difference if right else 0 if left else difference / 2), None
-    if right:
-        move = round(office_ink[0] - ink[0])
-        return move, "right" if move + width < advance else None
-    if left:
-        move = round(office_ink[2] - ink[2])
-        return move, "left" if move > 0 else None
-    return round((office_ink[0] + office_ink[2]) / 2 - (ink[0] + ink[2]) / 2), None
-
-
 IGNORE_MARKS = 0x0008
 # The first presentation form of Arabic; those that the Office face draws without advance are
 # placed on letters as marks.
@@ -159,47 +108,9 @@ DIGIT_SETS = (range(0x0660, 0x066A), range(0x06F0, 0x06FA))
 MOST_DIGITS = 10
 WITHOUT_LIGATURES = {tag: False for tag in ("liga", "rlig", "calt", "rclt", "clig", "dlig")}
 WITHOUT_KERNING = {"kern": False}
-# The ligature features alone, with the contextual alternates (calt, rclt) left on.
-LIGATURES_ALONE = {tag: False for tag in ("liga", "rlig", "clig", "dlig")}
-WITHOUT_ALTERNATES = {"calt": False, "rclt": False}
-WITHOUT_SUBSTITUTIONS = {
-    tag: False
-    for tag in (
-        "ccmp",
-        "locl",
-        "isol",
-        "init",
-        "medi",
-        "fina",
-        "rlig",
-        "liga",
-        "clig",
-        "calt",
-        "rclt",
-        "dlig",
-        "mset",
-    )
-}
+WITHOUT_SUBSTITUTIONS = {tag: False for tag in ("ccmp", "locl", "isol", "init", "medi", "fina", "rlig", "liga", "clig", "calt", "rclt", "dlig", "mset")}
 LIGATURE_TAGS = ("rlig", "liga", "clig", "calt", "rclt")
 CONTEXTS = [([], []), ([TATWEEL], []), ([], [TATWEEL]), ([TATWEEL], [TATWEEL])]
-# The characters that an Arabic run takes in from the Latin blocks, the spaces and punctuation of
-# Basic Latin and Latin-1, whose kerning beside Arabic letters and whose glyph, advance and place
-# in an Arabic run the Office face sets; and the letter before them that makes a run Arabic.
-COMMON = tuple(
-    code
-    for code in [*range(0x20, 0x7F), *range(0xA0, 0x100)]
-    if unicodedata.category(chr(code))[0] in "ZP"
-)
-COMMON_LEAD = 0x0628
-# The size of one subtable of the rules that move marks, well below the 64 KiB that its 16-bit
-# offsets reach.
-MOST_SUBTABLE_BYTES = 32768
-# The faces that a worker process keeps open: the Office face and the drafts of one pass.
-MOST_WORKER_FACES = 4
-# The variable that names the folder of the build's caches, and the one that sets the number of
-# worker processes (by default half the processors).
-CACHE_VARIABLE = "COMPATIFONT_CACHE"
-JOBS_VARIABLE = "COMPATIFONT_JOBS"
 
 
 class Shaper:
@@ -214,108 +125,7 @@ class Shaper:
         buffer.guess_segment_properties()
         buffer.cluster_level = hb.BufferClusterLevel.MONOTONE_CHARACTERS
         hb.shape(self.font, buffer, features or {})
-        return [
-            (i.codepoint, i.cluster, p.x_advance, p.x_offset, p.y_offset)
-            for i, p in zip(buffer.glyph_infos, buffer.glyph_positions)
-        ]
-
-
-# Each worker process's shaper of the face that its last task named.
-WORKER_SHAPERS = {}
-
-
-def worker_shaper(path):
-    """This process's shaper of the face at `path`, made once."""
-    shape = WORKER_SHAPERS.get(path)
-    if shape is None:
-        if len(WORKER_SHAPERS) >= MOST_WORKER_FACES:
-            WORKER_SHAPERS.clear()
-        shape = WORKER_SHAPERS[path] = Shaper(path)
-    return shape
-
-
-# Each worker process's context of the phase or pass that its last task named.
-WORKER_CONTEXT = {}
-# Each worker process's glyph order of the faces that its last tasks named.
-WORKER_ORDERS = {}
-
-
-def worker_context(context_path):
-    """The context of a phase or pass, read once in this process from the file at `context_path`."""
-    if context_path not in WORKER_CONTEXT:
-        WORKER_CONTEXT.clear()
-        with open(context_path, "rb") as file:
-            WORKER_CONTEXT[context_path] = pickle.load(file)
-    return WORKER_CONTEXT[context_path]
-
-
-def worker_order(path):
-    """This process's glyph order of the face at `path`, read once."""
-    order = WORKER_ORDERS.get(path)
-    if order is None:
-        if len(WORKER_ORDERS) >= MOST_WORKER_FACES:
-            WORKER_ORDERS.clear()
-        order = WORKER_ORDERS[path] = TTFont(path, lazy=True).getGlyphOrder()
-    return order
-
-
-@contextlib.contextmanager
-def context_file(context):
-    """A file that holds `context` for the tasks of a phase or a pass, removed after."""
-    with tempfile.TemporaryDirectory() as folder:
-        context_path = os.path.join(folder, "context.pickle")
-        with open(context_path, "wb") as file:
-            pickle.dump(context, file, protocol=pickle.HIGHEST_PROTOCOL)
-        yield context_path
-
-
-class Counted:
-    """A shaper that counts the texts that it shapes."""
-
-    def __init__(self, shape):
-        self.shape, self.count = shape, 0
-
-    def __call__(self, text, features=None):
-        self.count += 1
-        return self.shape(text, features)
-
-
-def observed_piece(task):
-    """The results of a piece of seeds of one phase of observations (`PHASES`) of the face at
-    `path`, in a worker process or in this one: for each seed, the arguments of each record that
-    the phase makes, in order, and the count of shapings that they took. The phase's context is
-    read once from the file that the task names."""
-    path, phase, context_path, seeds = task
-    shape, context = Counted(worker_shaper(path)), worker_context(context_path)
-    expand = PHASES[phase][0]
-    return [list(expand(shape, context, seed)) for seed in seeds], shape.count
-
-
-def sets_by_index():
-    """A table of sets by index (a factory that a cache can store, unlike a lambda)."""
-    return collections.defaultdict(set)
-
-
-def trailing_text(before, codes, between, trailing, after):
-    """The text of a ligature `codes` between `before` and `after` with the marks `trailing`
-    after its last component and the marks `between[1]` after its component `between[0] - 1` or
-    none, and where the ligature starts, its trailing marks start and they end."""
-    at, marks = between or (len(codes), [])
-    start = len(before)
-    first = start + len(codes) + len(marks)
-    end = first + len(trailing)
-    return (
-        before + list(codes[:at]) + marks + list(codes[at:]) + trailing + after,
-        start,
-        first,
-        end,
-    )
-
-
-def office_glyph(key):
-    """The Office glyph whose advance and ink a draft glyph keyed `key` takes: the glyph itself,
-    or the first glyph, the one with the advance, of a ligature drawn with separate dots."""
-    return key[0] if isinstance(key, tuple) else key
+        return [(i.codepoint, i.cluster, p.x_advance, p.x_offset, p.y_offset) for i, p in zip(buffer.glyph_infos, buffer.glyph_positions)]
 
 
 def by_cluster(glyphs):
@@ -330,210 +140,8 @@ def mark_order(marks):
     return sorted(marks, key=lambda code: unicodedata.combining(chr(code)))
 
 
-def tag_of(shape, text, start, end):
-    """The feature whose ligature joins the characters `start` to `end` of `text`."""
-    for tag in LIGATURE_TAGS:
-        clusters = by_cluster(shape(text, {tag: False}))
-        if any(c in clusters for c in range(start + 1, end)):
-            return tag
-    return "rlig"
-
-
-def look_letters(shape, text):
-    """What `text` shows of ligatures or kerning: ("ligatures", [(start, end, components, glyph,
-    tag)]) for the characters that the shaper joins into one glyph, or into one glyph with an
-    advance and others without, a ligature that the face draws with separate dots (its glyphs,
-    that one first, as `glyph`), else ("kerning", [((first, second), change)])
-    for the neighbours whose advances or offsets kerning changes; None when the kerned shaping
-    has another count of glyphs. Kerning is seen with the contextual alternates on, so that its
-    pairs name them, and with it the alternates in the text's middle: [((glyph before, glyph, glyph
-    after), alternate, cluster)], the glyph before as the alternates leave it, the others as they
-    find them. Each glyph's change counts once, for the pair in which it comes
-    first in the text's order, and the last glyph's for the pair in which it comes second, so that
-    a glyph that kerning moves for its next neighbour is not taken as kerned after its last one."""
-    full = shape(text)
-    plain = shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)
-    full_clusters, plain_clusters = by_cluster(full), by_cluster(plain)
-    if set(full_clusters) != set(plain_clusters):
-        found = []
-        starts = sorted(full_clusters)
-        for index, start in enumerate(starts):
-            end = starts[index + 1] if index + 1 < len(starts) else len(text)
-            cluster = full_clusters[start]
-            bodies = [g for g in cluster if g[2]]
-            if end - start > 1 and (len(cluster) == 1 or len(bodies) == 1):
-                components = tuple(
-                    g[0] for c in range(start, end) for g in plain_clusters.get(c, [])
-                )
-                glyph = (
-                    cluster[0][0]
-                    if len(cluster) == 1
-                    else (bodies[0][0], *(g[0] for g in cluster if g is not bodies[0]))
-                )
-                if len(components) == end - start:
-                    found.append((start, end, components, glyph, tag_of(shape, text, start, end)))
-        return "ligatures", found
-    unaltered = plain
-    kerned = shape(text, LIGATURES_ALONE)
-    plain = shape(text, LIGATURES_ALONE | WITHOUT_KERNING)
-    if len(kerned) != len(plain) or len(unaltered) != len(plain):
-        return None
-    order = sorted(range(len(plain)), key=lambda i: plain[i][1])
-    before = sorted(range(len(unaltered)), key=lambda i: unaltered[i][1])
-    contexts = []
-    if [plain[i][1] for i in order] == [unaltered[i][1] for i in before]:
-        for at in range(1, len(order) - 1):
-            glyph, alternate = unaltered[before[at]][0], plain[order[at]][0]
-            if alternate != glyph:
-                key = (plain[order[at - 1]][0], glyph, unaltered[before[at + 1]][0])
-                contexts.append((key, alternate, plain[order[at]][1]))
-    changes = []
-    for index, (left, right) in enumerate(itertools.pairwise(order)):
-        a, b = plain[left], plain[right]
-        ka, kb = kerned[left], kerned[right]
-        last = index == len(order) - 2
-        change = (
-            ka[2] - a[2],
-            ka[3] - a[3],
-            kb[2] - b[2] if last else 0,
-            kb[3] - b[3] if last else 0,
-        )
-        if any(change):
-            changes.append(((a[0], b[0]), change))
-    return "kerning", (changes, contexts)
-
-
-def look_ligature_marks(shape, text, start, end):
-    """What the marks inside a ligature's characters `start` to `end` of `text` show: ("apart",)
-    when the letters stay apart, ("with marks", glyph, components, tag) for a ligature that takes
-    them in, ("otherwise",) when the ligature does not come first, else ("skipping", glyph,
-    marks) for a ligature that skips them, with the marks' glyphs."""
-    span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
-    letters = [glyph for glyph in span if glyph[2] != 0]
-    if len(letters) != 1:
-        return ("apart",)
-    if len(span) == 1:
-        plain = tuple(
-            glyph[0]
-            for glyph in shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)[::-1]
-            if start <= glyph[1] < end
-        )
-        return "with marks", span[0][0], plain, tag_of(shape, text, start, end)
-    if span[0] != letters[0]:
-        return ("otherwise",)
-    return "skipping", letters[0][0], span[1:]
-
-
-def look_marks(shape, before, code, marks, after):
-    """The marks `marks` on the letter `code` between `before` and `after`: (text, the letter's
-    glyph, the marks' glyphs, their nominal glyphs, marks), or None when the shaper merged the
-    letter with a mark or drew no mark."""
-    text = before + [code] + marks + after
-    found = base_and_marks(shape(text), len(before), len(marks))
-    nominal = base_and_marks(shape(text, WITHOUT_SUBSTITUTIONS), len(before), len(marks))
-    if found is None or nominal is None:
-        return None
-    return text, found[0], found[1], tuple(glyph[0] for glyph in nominal[1]), marks
-
-
-def look_trailing(shape, before, codes, between, trailing, after):
-    """The marks `trailing` after a ligature's last component, with the marks `between[1]` after
-    its component `between[0] - 1` or none: (text, start, end, first, the ligature's glyph, the
-    trailing marks' glyphs), or None when the shaper gives no ligature glyph with them."""
-    text, start, first, end = trailing_text(before, codes, between, trailing, after)
-    span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
-    letters = [glyph for glyph in span if glyph[2] != 0]
-    placed = [glyph for glyph in span if glyph[2] == 0 and glyph[1] >= first]
-    if len(letters) != 1 or span[0] != letters[0] or not placed:
-        return None
-    return text, start, end, first, letters[0][0], placed
-
-
-def look_common(shape, codes):
-    """Each of `codes` in an Arabic run, after an Arabic letter and a space, as the Office face
-    shapes it: {code: (glyph, (advance, x offset, y offset) that kerning adds))}, for the codes that
-    do not mirror (a mirrored character takes its twin's glyph in a right-to-left run)."""
-    found = {}
-    for code in codes:
-        if unicodedata.mirrored(chr(code)):
-            continue
-        text = [COMMON_LEAD, 0x20, code]
-        kerned = [g for g in shape(text) if g[1] == 2]
-        plain = [g for g in shape(text, WITHOUT_KERNING) if g[1] == 2]
-        if len(kerned) == 1 and len(plain) == 1:
-            k, p = kerned[0], plain[0]
-            found[code] = (k[0], (k[2] - p[2], k[3] - p[3], k[4] - p[4]))
-    return found
-
-
-def letters_seen(shape, _, sequence):
-    for before, after in CONTEXTS:
-        text = before + list(sequence) + after
-        found = look_letters(shape, text)
-        if found is not None:
-            yield text, found
-
-
-def ligature_marks_seen(shape, insides, seed):
-    components, before, codes, after, at = seed
-    start = len(before)
-    for inside in insides:
-        end = start + len(codes) + len(inside)
-        text = before + list(codes[:at]) + inside + list(codes[at:]) + after
-        found = look_ligature_marks(shape, text, start, end)
-        yield components, text, start, end, at, tuple(inside), found
-
-
-def marks_seen(shape, marks, code):
-    for before, after in CONTEXTS:
-        for mark in marks:
-            found = look_marks(shape, before, code, [mark], after)
-            if found is not None:
-                yield (found,)
-
-
-def pairs_seen(shape, marks, code):
-    for first in marks:
-        for second in marks:
-            found = look_marks(shape, [], code, [first, second], [])
-            if found is not None:
-                yield (found,)
-
-
-def context_pairs_seen(shape, pairs, seed):
-    before, code, after = seed
-    for first, second in pairs:
-        found = look_marks(shape, before, code, [first, second], after)
-        if found is not None:
-            yield (found,)
-
-
-def trailing_seen(shape, _, seed):
-    before, codes, after, mark, between = seed
-    calls = [(before, codes, None, [mark], after)]
-    calls += [(before, codes, (at, list(inside)), [mark], after) for at, inside in between]
-    for call in calls:
-        found = look_trailing(shape, *call)
-        if found is not None:
-            yield (found,)
-
-
-# The phases of observations: how a worker expands a seed into the arguments of its records, the
-# name of the method of `Observations` that records them, and the seeds of one task.
-PHASES = {
-    "letters": (letters_seen, "record_letters", 500),
-    "ligature marks": (ligature_marks_seen, "record_ligature_marks", 8),
-    "marks": (marks_seen, "record_marks", 4),
-    "pairs": (pairs_seen, "record_marks", 1),
-    "context pairs": (context_pairs_seen, "record_marks", 1),
-    "trailing": (trailing_seen, "record_trailing", 64),
-}
-# The tasks that wait for their results at most, so that results do not pile up.
-AHEAD = 64
-
-
 class Observations:
-    def __init__(self, office_path, codes, nominal, pool=None):
+    def __init__(self, office_path, codes, nominal):
         shape = Shaper(office_path)
         self.letters = [code for code in codes if unicodedata.category(chr(code)) != "Mn"]
         self.marks = [code for code in codes if unicodedata.category(chr(code)) == "Mn"]
@@ -545,15 +153,11 @@ class Observations:
         self.not_skipping = set()
         self.ligature_mark_cases = []
         self.ligature_mark_texts = []
-        self.variant_insides = {}
         self.ligatures_otherwise = 0
         self.variants = collections.defaultdict(collections.Counter)
-        self.variant_marks = collections.defaultdict(sets_by_index)
+        self.variant_marks = collections.defaultdict(lambda: collections.defaultdict(set))
         self.kerning = {}
         self.kerning_texts = []
-        self.alternates = {}
-        self.alternate_texts = {}
-        self.alternate_codes = set()
         self.nominal = nominal
         self.mark_sequences = {}
         self.mark_offsets = collections.defaultdict(collections.Counter)
@@ -563,117 +167,59 @@ class Observations:
         self.mark_texts = []
         self.pair_codes = collections.defaultdict(set)
         self.in_pairs = collections.defaultdict(collections.Counter)
-        # The shapings and the records of each phase, for the counts that the step prints.
-        self.shapings = collections.Counter()
-        self.records = collections.Counter()
         cmap = set(codes)
         basic = [code for code in range(0x0621, 0x064B) if code in cmap]
         joining = [code for code in self.letters if code < 0xFB50]
-        office_cmap = TTFont(office_path, lazy=True).getBestCmap()
-        common = [code for code in COMMON if code in office_cmap]
-        self.common = look_common(shape, common)
         sequences = [(a, b) for a in joining for b in joining]
-        sequences += [pair for a in joining for n in common for pair in ((a, n), (n, a))]
-        sequences += [
-            triple for a in basic for b in basic for triple in ((a, b, 0x20), (0x20, a, b))
-        ]
         sequences += [(a, b, c) for a in basic for b in basic for c in basic]
         for code in codes:
             decomposition = [ord(c) for c in unicodedata.normalize("NFKC", chr(code))]
             if len(decomposition) > 1 and all(c in cmap for c in decomposition):
                 sequences.append(tuple(decomposition))
         tried = set()
-        observe = lambda phase, context, seeds: self.observe(
-            office_path, pool, phase, context, seeds
-        )  # noqa: E731
         while sequences:
             found = set(self.ligature_codes)
-            tried.update(sequences)
-            observe("letters", None, sequences)
-            # Longer texts grow from the ligatures drawn as one glyph; one drawn with separate
-            # dots joins two letters, and the triples of the basic letters hold their neighbours.
-            new = {
-                codes
-                for key, (_, codes, _) in self.ligature_codes.items()
-                if key not in found and not isinstance(self.ligatures[key][0], tuple)
-            }
-            sequences = sorted(
-                {
-                    grown
-                    for codes in new
-                    for letter in joining
-                    for grown in [(letter, *codes), (*codes, letter)]
-                    + [codes[:i] + (letter,) + codes[i + 1 :] for i in range(len(codes))]
-                    if grown not in tried
-                }
-            )
-        # An alternate is the glyph before of the next letter's context, which a text of three
-        # letters does not show: each such text of the basic letters whose letters take an
-        # alternate grows by one basic letter after it, once.
-        basic_set = set(basic)
-        grown = sorted(
-            {
-                (*codes, letter)
-                for codes in self.alternate_codes
-                if len(codes) == 3 and basic_set.issuperset(codes)
-                for letter in basic
-            }
-            - tried
-        )
-        observe("letters", None, grown)
-        del self.alternate_codes
-        presentation_marks = [
-            code
-            for code in self.letters
-            if code >= PRESENTATION_FORMS and all(glyph[2] == 0 for glyph in shape([code]))
-        ]
-        observe("marks", self.marks + presentation_marks, self.letters)
-        observe("pairs", self.marks, basic)
-        pairs = {
-            pair
-            for glyphs, codes in self.pair_codes.items()
-            if glyphs in self.mark_sequences
-            or (len(glyphs) == 2 and self.stack_kind(glyphs) == "by letter")
-            for pair in codes
-        }
-        observe("context pairs", sorted(pairs), self.base_forms(shape, basic))
-        # The marks inside a ligature: each mark alone, and the pairs of marks that a letter
-        # does not take as it takes each of them alone; any other pair stands on a component
-        # as its marks stand alone or stacked.
-        # A ligature drawn with separate dots takes each mark alone: the pairs inside the many
-        # pairs of letters that such ligatures join would take most of the step's time.
-        singles = [[mark] for mark in self.marks]
-        insides = singles + [list(pair) for pair in sorted(pairs)]
-        for dotted, inside in ((False, insides), (True, singles)):
-            observe(
-                "ligature marks",
-                inside,
-                [
-                    (components, before, codes, after, at)
-                    for components, (before, codes, after) in self.ligature_codes.items()
-                    if isinstance(self.ligatures[components][0], tuple) == dotted
-                    for at in range(1, len(codes))
-                ],
-            )
-        # A mark after a ligature's last component takes its place on the ligature's glyph, so
-        # it is tried after the ligature alone and after one inside for each other glyph that
-        # marks inside give the ligature at each of its places, not after every inside.
-        between = collections.defaultdict(list)
-        for (components, at), by_glyph in self.variant_insides.items():
-            between[components] += [(at, inside) for inside in by_glyph.values()]
-        observe(
-            "trailing",
-            None,
-            [
-                (before, codes, after, mark, between.get(components, []))
-                for components, (before, codes, after) in self.ligature_codes.items()
-                for mark in self.marks
-            ],
-        )
-        del self.variant_insides
+            for sequence in sequences:
+                tried.add(sequence)
+                for before, after in CONTEXTS:
+                    self.letters_of(shape, before + list(sequence) + after)
+            new = {codes for key, (_, codes, _) in self.ligature_codes.items() if key not in found}
+            sequences = sorted({
+                grown
+                for codes in new
+                for letter in joining
+                for grown in [(letter, *codes), (*codes, letter)] + [codes[:i] + (letter,) + codes[i + 1:] for i in range(len(codes))]
+                if grown not in tried
+            })
+        for components, (before, codes, after) in list(self.ligature_codes.items()):
+            for at in range(1, len(codes)):
+                for marks in [[mark] for mark in self.marks] + [[first, second] for first in self.marks for second in self.marks]:
+                    self.ligature_marks_of(shape, components, before, codes, at, marks, after)
+        presentation_marks = [code for code in self.letters if code >= PRESENTATION_FORMS and all(glyph[2] == 0 for glyph in shape([code]))]
+        for code in self.letters:
+            for before, after in CONTEXTS:
+                for mark in self.marks + presentation_marks:
+                    self.marks_of(shape, before, code, [mark], after)
+        for code in basic:
+            for first in self.marks:
+                for second in self.marks:
+                    self.marks_of(shape, [], code, [first, second], [])
+        pairs = {pair for glyphs, codes in self.pair_codes.items() if glyphs in self.mark_sequences or (len(glyphs) == 2 and self.stack_kind(glyphs) == "by letter") for pair in codes}
+        for code in self.letters:
+            for before, after in CONTEXTS:
+                for first, second in sorted(pairs):
+                    if (before, after) != ([], []) or code not in basic:
+                        self.marks_of(shape, before, code, [first, second], after)
+        between = [[mark] for mark in self.marks] + [list(pair) for pair in sorted(pairs)]
+        varied = {components for components, _, _ in self.variants}
+        for components, (before, codes, after) in list(self.ligature_codes.items()):
+            for mark in self.marks:
+                self.trailing_marks_of(shape, before, codes, None, [mark], after)
+                if components in varied:
+                    for at in range(1, len(codes)):
+                        for marks in between:
+                            self.trailing_marks_of(shape, before, codes, (at, marks), [mark], after)
         self.settle_stacks()
-        # The cases that settle the stacks and the offsets on ligatures are not read again.
-        del self.stack_cases, self.ligature_mark_cases
         self.number_signs_of(shape, cmap)
 
     def number_signs_of(self, shape, cmap):
@@ -696,18 +242,10 @@ class Observations:
                     for digit in digits:
                         glyphs = shape([sign] + [digit] * count)[::-1]
                         alone = shape([digit] * count)[::-1]
-                        last = (
-                            [g[0] for g in glyphs if g[1] == count],
-                            [g[2:] for g in glyphs if g[1] == count],
-                        )
-                        if last == (
-                            [g[0] for g in alone if g[1] == count - 1],
-                            [g[2:] for g in alone if g[1] == count - 1],
-                        ):
+                        last = [g[0] for g in glyphs if g[1] == count], [g[2:] for g in glyphs if g[1] == count]
+                        if last == ([g[0] for g in alone if g[1] == count - 1], [g[2:] for g in alone if g[1] == count - 1]):
                             break
-                        outputs[digit] = [
-                            [g[0] for g in glyphs if g[1] == at] for at in range(count + 1)
-                        ]
+                        outputs[digit] = [[g[0] for g in glyphs if g[1] == at] for at in range(count + 1)]
                         places.add(tuple(g[2:] for g in glyphs))
                     else:
                         if len(places) > 1:
@@ -715,115 +253,112 @@ class Observations:
                             break
                         self.number_signs.append((sign, count, outputs, places.pop()))
                         self.number_sign_texts += [[sign] + [digit] * count for digit in digits]
-                        changed |= {
-                            glyph for output in outputs.values() for at in output for glyph in at
-                        } | {self.nominal[sign]}
+                        changed |= {glyph for output in outputs.values() for at in output for glyph in at} | {self.nominal[sign]}
                         continue
                     break
-        self.kerning = {
-            pair: change for pair, change in self.kerning.items() if not set(pair) & changed
-        }
-        self.kerning_texts = [
-            text for text in self.kerning_texts if not set(text) & set(NUMBER_SIGNS)
-        ]
+        self.kerning = {pair: change for pair, change in self.kerning.items() if not set(pair) & changed}
+        self.kerning_texts = [text for text in self.kerning_texts if not set(text) & set(NUMBER_SIGNS)]
 
-    def observe(self, path, pool, phase, context, seeds):
-        """Records the results of `phase` (`PHASES`) on the Office face at `path` for each of
-        `seeds`, in their order: the worker processes of `pool` make, shape and look at the texts,
-        a piece of seeds a task, and this process records what they give, or does it all itself
-        without a pool. The phase's context goes to the workers once, in a file."""
-        _, record_name, size = PHASES[phase]
-        record_one = getattr(self, record_name)
-        seeds = list(seeds)
-
-        def record(piece):
-            results, shapings = piece
-            self.shapings[phase] += shapings
-            for found in itertools.chain.from_iterable(results):
-                self.records[phase] += 1
-                record_one(*found)
-
-        with context_file(context) as context_path:
-            tasks = (
-                (path, phase, context_path, seeds[at : at + size])
-                for at in range(0, len(seeds), size)
-            )
-            if pool is None:
-                for task in tasks:
-                    record(observed_piece(task))
-                return
-            waiting = collections.deque()
-            for task in itertools.chain(tasks, [None] * AHEAD):
-                if task is not None:
-                    waiting.append(pool.apply_async(observed_piece, (task,)))
-                if waiting and (task is None or len(waiting) >= AHEAD):
-                    record(waiting.popleft().get())
-
-    def record_letters(self, text, found):
-        kind, items = found
-        if kind == "ligatures":
-            for start, end, components, ligature, tag in items:
-                if components not in self.ligatures:
-                    self.ligatures[components] = (ligature, tag)
-                    self.ligature_texts.setdefault(ligature, (text, start, end))
-                    self.ligature_codes[components] = (
-                        text[:start],
-                        tuple(text[start:end]),
-                        text[end:],
-                    )
+    def letters_of(self, shape, text):
+        full = shape(text)
+        plain = shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)
+        full_clusters, plain_clusters = by_cluster(full), by_cluster(plain)
+        if set(full_clusters) != set(plain_clusters):
+            starts = sorted(full_clusters)
+            for index, start in enumerate(starts):
+                end = starts[index + 1] if index + 1 < len(starts) else len(text)
+                if end - start > 1 and len(full_clusters[start]) == 1:
+                    components = tuple(g[0] for c in range(start, end) for g in plain_clusters.get(c, []))
+                    ligature = full_clusters[start][0][0]
+                    if len(components) == end - start and components not in self.ligatures:
+                        self.ligatures[components] = (ligature, self.tag_of(shape, text, start, end))
+                        self.ligature_texts.setdefault(ligature, (text, start, end))
+                        self.ligature_codes[components] = (text[:start], tuple(text[start:end]), text[end:])
             return
-        changes, contexts = items
-        if contexts:
-            self.alternate_codes.add(tuple(code for code in text if code != TATWEEL))
-        for pair, change in changes:
-            self.kerning.setdefault(pair, change)
-            self.kerning_texts.append(text)
-        for key, alternate, cluster in contexts:
-            self.alternates.setdefault(key, alternate)
-            self.alternate_texts.setdefault(alternate, (text, cluster))
+        kerned = shape(text, WITHOUT_LIGATURES)
+        if len(kerned) != len(plain):
+            return
+        order = sorted(range(len(plain)), key=lambda i: plain[i][1])
+        for left, right in zip(order, order[1:]):
+            a, b = plain[left], plain[right]
+            ka, kb = kerned[left], kerned[right]
+            change = (ka[2] - a[2], ka[3] - a[3], kb[2] - b[2], kb[3] - b[3])
+            if any(change):
+                self.kerning.setdefault((a[0], b[0]), change)
+                self.kerning_texts.append(text)
 
-    def record_ligature_marks(self, components, text, start, end, at, inside, found):
-        """Records the marks after the ligature's component `at - 1`: a ligature that skips them
-        (its glyph and the marks' offsets on the component), one whose components include them,
+    def ligature_marks_of(self, shape, components, before, codes, at, marks, after):
+        """Records the marks `marks` after the ligature's component `at - 1`: a ligature that skips
+        them (its glyph and the marks' offsets on the component), one whose components include them,
         or letters that stay apart."""
-        if found[0] == "apart":
+        start = len(before)
+        end = start + len(codes) + len(marks)
+        text = before + list(codes[:at]) + marks + list(codes[at:]) + after
+        span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
+        letters = [glyph for glyph in span if glyph[2] != 0]
+        if len(letters) != 1:
             self.not_skipping.add(components)
             return
-        if found[0] == "with marks":
-            _, glyph, with_marks, tag = found
+        if len(span) == 1:
+            plain = [glyph[0] for glyph in shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)[::-1] if start <= glyph[1] < end]
+            with_marks = tuple(plain)
             if with_marks not in self.ligatures:
-                self.ligatures[with_marks] = (glyph, tag)
-                self.ligature_texts.setdefault(glyph, (text, start, end))
+                self.ligatures[with_marks] = (span[0][0], self.tag_of(shape, text, start, end))
+                self.ligature_texts.setdefault(span[0][0], (text, start, end))
                 self.with_marks.add(with_marks)
             return
-        if found[0] == "otherwise":
+        if span[0] != letters[0]:
             self.ligatures_otherwise += 1
             return
-        _, glyph, marks = found
+        glyph = letters[0][0]
         plain = self.ligatures[components][0]
         if glyph == plain:
             self.skipping.add(components)
         else:
-            key = (components, at, len(marks))
+            key = (components, at, len(span) - 1)
             self.variants[key][glyph] += 1
-            self.variant_insides.setdefault((components, at), {}).setdefault(glyph, inside)
-            for index, mark in enumerate(marks):
+            for index, mark in enumerate(span[1:]):
                 self.variant_marks[key][index].add(mark[0])
             self.ligature_texts.setdefault(glyph, self.ligature_texts[plain])
-        self.ligature_mark_cases.append((glyph, at - 1, marks))
+        self.ligature_mark_cases.append((letters[0][0], at - 1, span[1:]))
         self.ligature_mark_texts.append((text, start, end, at - 1, start))
 
-    def record_trailing(self, found):
-        """Records the offsets of marks after a ligature's last component (-1) on its glyph."""
-        text, start, end, first, glyph, placed = found
-        self.ligature_mark_cases.append((glyph, -1, placed))
+    def trailing_marks_of(self, shape, before, codes, between, trailing, after):
+        """Records the marks `trailing` after a ligature's last component, with the marks
+        `between[1]` after its component `between[0] - 1` or none: their offsets on the last
+        component (-1) of the ligature glyph that the shaper gives."""
+        at, marks = between or (len(codes), [])
+        start = len(before)
+        first = start + len(codes) + len(marks)
+        end = first + len(trailing)
+        text = before + list(codes[:at]) + marks + list(codes[at:]) + trailing + after
+        span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
+        letters = [glyph for glyph in span if glyph[2] != 0]
+        placed = [glyph for glyph in span if glyph[2] == 0 and glyph[1] >= first]
+        if len(letters) != 1 or span[0] != letters[0] or not placed:
+            return
+        self.ligature_mark_cases.append((letters[0][0], -1, placed))
         self.ligature_mark_texts.append((text, start, end, -1, first))
 
-    def record_marks(self, found):
-        """Records marks on a letter: each mark's glyph and offset in the buffer's order, the
-        first on the letter and the second on the letter or on the first."""
-        text, base, placed, nominals, marks = found
+    def tag_of(self, shape, text, start, end):
+        for tag in LIGATURE_TAGS:
+            clusters = by_cluster(shape(text, {tag: False}))
+            if any(c in clusters for c in range(start + 1, end)):
+                return tag
+        return "rlig"
+
+    def marks_of(self, shape, before, code, marks, after):
+        """Records the marks `marks` on the letter `code` between `before` and `after`: each mark's
+        glyph and offset in the buffer's order, the first on the letter and the second on the
+        letter or on the first."""
+        text = before + [code] + marks + after
+        found = base_and_marks(shape(text), len(before), len(marks))
+        nominal = base_and_marks(shape(text, WITHOUT_SUBSTITUTIONS), len(before), len(marks))
+        if found is None or nominal is None:
+            return
+        base, placed = found
         self.mark_texts.append(text)
+        nominals = tuple(glyph[0] for glyph in nominal[1])
         glyphs = tuple(glyph[0] for glyph in placed)
         if glyphs != nominals:
             self.mark_sequences.setdefault(nominals, collections.Counter())[glyphs] += 1
@@ -834,39 +369,15 @@ class Observations:
         for first, second in zip(placed, placed[1:]):
             self.stack_cases[(first[0], second[0])].append((base, first[3:5], second[3:5]))
 
-    def base_forms(self, shape, basic):
-        """One letter in one context (before, letter, after) for each glyph that a letter of the
-        face takes in a context, in the order of the letters and contexts, without the glyphs of
-        the basic letters alone, whose pairs of marks the phase "pairs" tried: marks stand on a
-        letter by its glyph, so a letter in a context that gives a glyph already tried adds
-        nothing."""
-        tried = {tuple(glyph[0] for glyph in shape([code])) for code in basic}
-        found = []
-        for code in self.letters:
-            for before, after in CONTEXTS:
-                glyphs = by_cluster(shape(before + [code] + after)).get(len(before), [])
-                key = tuple(glyph[0] for glyph in glyphs)
-                if key not in tried:
-                    tried.add(key)
-                    found.append((before, code, after))
-        return found
-
     def stack_kind(self, pair):
         """How the second mark of a stacked pair stands: where it stands alone on the letter
         ("alone"), at one offset from the first ("stacked"), or by letter ("by letter")."""
         cases = self.stack_cases.get(pair, [])
         second = pair[1]
         alone = [self.mark_offsets.get((base, second)) for base, _, _ in cases]
-        if all(
-            counts and counts.most_common(1)[0][0] == offset
-            for counts, (_, _, offset) in zip(alone, cases)
-        ):
+        if all(counts and counts.most_common(1)[0][0] == offset for counts, (_, _, offset) in zip(alone, cases)):
             return "alone"
-        return (
-            "stacked"
-            if len({(b[0] - a[0], b[1] - a[1]) for _, a, b in cases}) == 1
-            else "by letter"
-        )
+        return "stacked" if len({(b[0] - a[0], b[1] - a[1]) for _, a, b in cases}) == 1 else "by letter"
 
     def settle_stacks(self):
         """Each pair of stacked marks whose second mark does not stand where it stands alone on the
@@ -901,7 +412,7 @@ def base_and_marks(glyphs, at, count):
     if index is None or logical[index][1] != at or logical[index][2] == 0:
         return None
     placed = []
-    for glyph in logical[index + 1 :]:
+    for glyph in logical[index + 1:]:
         if glyph[2] != 0 or glyph[1] > at + count:
             break
         placed.append(glyph)
@@ -910,120 +421,13 @@ def base_and_marks(glyphs, at, count):
     return logical[index][0], placed
 
 
-# The code whose results the cache of observations keeps.
-OBSERVING = (
-    Shaper,
-    by_cluster,
-    mark_order,
-    base_and_marks,
-    sets_by_index,
-    trailing_text,
-    worker_shaper,
-    observed_piece,
-    tag_of,
-    look_letters,
-    look_ligature_marks,
-    look_marks,
-    look_trailing,
-    look_common,
-    letters_seen,
-    ligature_marks_seen,
-    marks_seen,
-    pairs_seen,
-    context_pairs_seen,
-    trailing_seen,
-    Observations,
-)
-
-
-def observation_key(office_path, codes, nominal):
-    """The key of the observations of an Office face: the SHA-256 of the face's bytes, of the
-    code points and nominal glyphs observed, of the code that observes and its values, and the
-    versions of HarfBuzz and its binding."""
-    digest = hashlib.sha256()
-    with open(office_path, "rb") as file:
-        digest.update(file.read())
-    digest.update(repr((codes, sorted(nominal.items()))).encode())
-    for part in OBSERVING:
-        digest.update(inspect.getsource(part).encode())
-    values = (
-        sorted((phase, method) for phase, (_, method, _) in PHASES.items()),
-        TATWEEL,
-        FORMS,
-        CONTEXTS,
-        COMMON,
-        COMMON_LEAD,
-        WITHOUT_LIGATURES,
-        WITHOUT_KERNING,
-        WITHOUT_SUBSTITUTIONS,
-        LIGATURE_TAGS,
-        PRESENTATION_FORMS,
-        NUMBER_SIGNS,
-        DIGIT_SETS,
-        MOST_DIGITS,
-    )
-    digest.update(repr(values).encode())
-    digest.update(f"{hb.__version__} {hb.version_string()}".encode())
-    return digest.hexdigest()
-
-
-def observed(office_path, codes, nominal, pool=None):
-    """The observations of the Office face at `office_path`: from the cache of the folder that
-    COMPATIFONT_CACHE names when it keeps them, else made and, with that folder, kept there. The
-    Office face does not change between drafts, so a later build reads them instead of shaping
-    every text again; the cache holds what HarfBuzz gives the Office face and stays on the
-    machine."""
-    root = os.environ.get(CACHE_VARIABLE)
-    if not root:
-        return Observations(office_path, codes, nominal, pool)
-    path = os.path.join(
-        root, "arabic-observed", observation_key(office_path, codes, nominal) + ".pickle"
-    )
-    if os.path.isfile(path):
-        with open(path, "rb") as file:
-            return pickle.load(file)
-    seen = Observations(office_path, codes, nominal, pool)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    waiting = f"{path}.{os.getpid()}"
-    with open(waiting, "wb") as file:
-        pickle.dump(seen, file, protocol=pickle.HIGHEST_PROTOCOL)
-    os.replace(waiting, path)
-    return seen
-
-
-def arabic_codes(office_path, office):
-    """The Arabic code points of the Office face `office` that the step draws: those that HarfBuzz
-    shapes alone to a glyph of their own, not the characters that it hides by giving them the
-    face's space glyph without advance (default ignorable ones, such as the Arabic letter mark)."""
-    cmap = office.getBestCmap()
-    shape = Shaper(office_path)
-    hidden = [(office.getGlyphID(cmap[0x20]), 0)] if 0x20 in cmap else []
-    return sorted(
-        code
-        for code in cmap
-        if arabic_ranges.arabic(code)
-        and [(glyph[0], glyph[2]) for glyph in shape([code])] != hidden
-    )
-
-
-def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=False):
+def build(path, noto_path, office_path):
     font = TTFont(path)
     office = TTFont(office_path)
     office_order = office.getGlyphOrder()
+    codes = sorted(code for code in office.getBestCmap() if arabic_ranges.arabic(code))
     office_cmap = office.getBestCmap()
-    codes = arabic_codes(office_path, office)
-    started = time.monotonic()
-    seen = observed(
-        office_path, codes, {code: office.getGlyphID(office_cmap[code]) for code in codes}, pool
-    )
-    print(
-        f"{os.path.basename(path)}: observations in {time.monotonic() - started:.0f} s; shapings "
-        f"by phase {dict(seen.shapings)}; records by phase {dict(seen.records)}; texts that each "
-        f"pass on the draft shapes: {len(seen.mark_texts)} of marks on letters and "
-        f"{len(seen.ligature_mark_texts)} of marks on ligatures",
-        file=sys.stderr,
-        flush=True,
-    )
+    seen = Observations(office_path, codes, {code: office.getGlyphID(office_cmap[code]) for code in codes})
     noto = TTFont(noto_path)
     noto_order = noto.getGlyphOrder()
     noto_shaper = arabic_forms.Shaper(noto_path)
@@ -1045,22 +449,15 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         under `name`. A glyph left empty because the base lacks the letter takes a later outline."""
         if office_id in name_of:
             have = name_of[office_id]
-            if (
-                glyph is not None
-                and office_id in lacking
-                and font["glyf"][have].numberOfContours == 0
-            ):
+            if glyph is not None and office_id in lacking and font["glyf"][have].numberOfContours == 0:
                 glyph.recalcBounds(font["glyf"])
                 font["glyf"].glyphs[have] = glyph
-                font["hmtx"].metrics[have] = (
-                    font["hmtx"].metrics[have][0],
-                    getattr(glyph, "xMin", 0),
-                )
+                font["hmtx"].metrics[have] = (font["hmtx"].metrics[have][0], getattr(glyph, "xMin", 0))
                 lacking.discard(office_id)
             return have
         if glyph is None:
             glyph = TTGlyphPen(None).glyph()
-        advance = office_advances[office_order[office_glyph(office_id)]][0]
+        advance = office_advances[office_order[office_id]][0]
         if advance == 0 or office_id in mark_glyphs:
             kind = MARK
         arabic_forms.add_glyph(font, name, glyph, advance, kind, classes)
@@ -1068,11 +465,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return name
 
     ratios, drawn_from = {}, {}
-    tatweel_box = arabic_layout.bounds(
-        arabic_layout.outline(noto, [(noto.getGlyphID(noto_cmap[TATWEEL]), 0, 0)])
-    )
+    tatweel_box = arabic_layout.bounds(arabic_layout.outline(noto, [(noto.getGlyphID(noto_cmap[TATWEEL]), 0, 0)]))
     stroke_low, stroke_high = round(tatweel_box[1] * scale), round(tatweel_box[3] * scale)
-    noto_tatweel = noto.getGlyphID(noto_cmap[TATWEEL])
     joining = {}
 
     def joins(code, side):
@@ -1081,9 +475,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             alone = noto_shaper.cluster([code], 0, 0)
             text, at = ([code, TATWEEL], 0) if side == "left" else ([TATWEEL, code], 1)
             beside = noto_shaper.cluster(text, at, at)
-            joining[(code, side)] = bool(alone and beside) and [g[0] for g in alone[0]] != [
-                g[0] for g in beside[0]
-            ]
+            joining[(code, side)] = bool(alone and beside) and [g[0] for g in alone[0]] != [g[0] for g in beside[0]]
         return joining[(code, side)]
 
     def joins_of(text, start, end):
@@ -1096,66 +488,32 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return left, right
 
     def shaped_glyph(glyphs, noto_advance, office_id, sides, key=None):
-        """Noto's glyphs never scaled but to the draft's units. A letter that joins on both sides
-        has its left side at the left edge and, where Noto is narrower than the Office advance, a
-        joining stroke there (where Noto is wider, it reaches over its right edge). A letter that
-        joins on one side has the ink of its other, free side where the Office glyph has it, so
-        that the space after a word or a letter that does not join is the Office face's, and the
-        joining side takes the rest: a joining stroke to the edge where Noto is narrower, a reach
-        over the edge where it is wider. A letter that does not join has its ink in the middle of
-        the Office glyph's ink. Without ink on either side, the edges of the advances stand in
-        their place. The tatweel alone is a joining stroke over the Office glyph's ink. A form
-        that Noto draws with its .notdef glyph, because it lacks the letter, stays empty. `key`
-        names the glyph in the build records when it is not the Office glyph's
-        first one."""
+        """Noto's glyphs never scaled but to the draft's units: a letter that joins on one side
+        only has that side at its edge, one that joins on both has its left side at the left edge
+        and, where Noto is narrower than the Office advance, a joining stroke there (where Noto is
+        wider, it reaches over its right edge), and one that does not join stands in the middle.
+        A form that Noto draws with its .notdef glyph, because it lacks the letter, stays empty.
+        `key` names the glyph in the build records when it is not the Office glyph's first one."""
         if any(glyph == 0 for glyph, _, _ in glyphs):
             if key is None:
                 lacking.add(office_id)
             return None
         key = office_id if key is None else key
-        office_ink = arabic_layout.office_box(office, office_order[office_glyph(office_id)])
-        if [glyph for glyph, _, _ in glyphs] == [noto_tatweel] and office_ink:
-            strokes = [(office_ink[0], office_ink[2], stroke_low, stroke_high)]
-            ratios.setdefault(key, 1)
-            drawn_from.setdefault(key, ([(0, 0, 0)], 0, 0, strokes))
-            return arabic_layout.joined(RecordingPen(), 1, 0, 0, strokes)
         lift = arabic_forms.lift_of(noto, glyphs)
-        advance = office_advances[office_order[office_glyph(office_id)]][0]
+        advance = office_advances[office_order[office_id]][0]
         recording = arabic_layout.outline(noto, glyphs)
         width = noto_advance * scale
+        difference = advance - width
         left, right = sides
-        ink = arabic_layout.bounds(recording)
-        move, strokes = placement(
-            advance,
-            width,
-            sides,
-            tuple(value * scale for value in ink) if ink else None,
-            office_ink,
-        )
-        if left and right and move > 0:
-            strokes = [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)]
-        elif strokes == "left":
-            strokes = [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)]
-        elif strokes == "right":
-            strokes = [(round(move + width) - STROKE_OVERLAP, advance, stroke_low, stroke_high)]
-        else:
-            strokes = []
+        move = round(max(difference, 0) if left and right else difference if right else 0 if left else difference / 2)
+        strokes = [(0, move + STROKE_OVERLAP, stroke_low, stroke_high)] if left and right and move > 0 else []
         ratios.setdefault(key, advance / width if width else 1)
         drawn_from.setdefault(key, (glyphs, lift, move, strokes))
         return arabic_layout.joined(recording, scale, move, lift, strokes)
 
     substitutions = {form: {} for form in FORMS}
     cmap_names = {}
-    # The draft's form glyphs by the Office glyph of each form without the contextual alternates,
-    # which the alternates' contexts name: the draft draws a form as the Office face shapes it
-    # beside a tatweel, alternates on.
-    plain_names = collections.defaultdict(set)
-    first_drawn, twins, too_wide, from_decomposition = (
-        {},
-        collections.defaultdict(list),
-        set(),
-        set(),
-    )
+    first_drawn, twins, too_wide, from_decomposition = {}, collections.defaultdict(list), set(), set()
     for code, of_code in forms.items():
         if "isol" not in of_code:
             continue
@@ -1163,18 +521,10 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         fixed = arabic_forms.decomposed(code) if code not in noto_cmap else None
         for form, (office_id, _, glyphs, noto_advance) in of_code.items():
             before, after = FORMS[form]
-            sides = (
-                FIXED_SIDES[fixed[0]]
-                if fixed
-                else joins_of(before + [code] + after, len(before), len(before) + 1)
-            )
+            sides = FIXED_SIDES[fixed[0]] if fixed else joins_of(before + [code] + after, len(before), len(before) + 1)
             drawing = (tuple(glyph for glyph, _, _ in glyphs), sides)
             office_advance = office_advances[office_order[office_id]][0]
-            if (
-                fixed
-                and office_advance
-                and noto_advance * scale > WIDEST_DECOMPOSED * office_advance
-            ):
+            if fixed and office_advance and noto_advance * scale > WIDEST_DECOMPOSED * office_advance:
                 too_wide.add(code)
                 names[form] = add(office_id, f"ar{code:04X}.{form}", None, BASE)
                 continue
@@ -1187,36 +537,16 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
                 continue
             first = name_of[office_id]
             twin = f"ar{code:04X}.{form}"
-            glyph = (
-                shaped_glyph(glyphs, noto_advance, office_id, sides, twin)
-                if first_drawn.get(office_id, drawing) != drawing
-                else None
-            )
+            glyph = shaped_glyph(glyphs, noto_advance, office_id, sides, twin) if first_drawn.get(office_id, drawing) != drawing else None
             if glyph is None:
                 names[form] = first
                 continue
-            arabic_forms.add_glyph(
-                font, twin, glyph, office_advances[office_order[office_id]][0], BASE, classes
-            )
+            arabic_forms.add_glyph(font, twin, glyph, office_advances[office_order[office_id]][0], BASE, classes)
             twins[first].append(twin)
             names[form] = twin
-        for form, name in names.items():
-            before, after = FORMS[form]
-            plain = [
-                glyph[0]
-                for glyph in alone(before + [code] + after, WITHOUT_ALTERNATES)
-                if glyph[1] == len(before) and glyph[2]
-            ]
-            if len(plain) == 1:
-                plain_names[plain[0]].add(name)
         _, _, glyphs, noto_advance = of_code["isol"]
         nominal_id = office.getGlyphID(office_cmap[code])
-        nominal = add(
-            nominal_id,
-            f"ar{code:04X}",
-            shaped_glyph(glyphs, noto_advance, nominal_id, (False, False)),
-            BASE,
-        )
+        nominal = add(nominal_id, f"ar{code:04X}", shaped_glyph(glyphs, noto_advance, nominal_id, (False, False)), BASE)
         for form, name in names.items():
             if name != nominal:
                 substitutions[form].setdefault(nominal, name)
@@ -1226,42 +556,21 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         """The glyph `name` and the glyphs of the other forms that share its Office glyph."""
         return [name, *twins.get(name, [])]
 
-    def form_spellings(office_id):
-        """The draft's glyphs for the letter glyph `office_id` of the Office face, which a
-        ligature's components and an alternate's context name without the contextual
-        alternates: its own and those of the forms that stand where it stands."""
-        found = set(every(name_of[office_id])) if office_id in name_of else set()
-        found.update(
-            spelling for name in plain_names.get(office_id, ()) for spelling in every(name)
-        )
-        return sorted(found)
-
     for code in seen.marks:
         office_id = office.getGlyphID(office_cmap[code])
         glyph = None
         if code in noto_cmap:
             glyphs = [(noto.getGlyphID(noto_cmap[code]), 0, 0)]
-            glyph, move = arabic_layout.centred(
-                arabic_layout.outline(noto, glyphs),
-                arabic_layout.office_box(office, office_order[office_id]),
-                scale,
-            )
+            glyph, move = arabic_layout.centred(arabic_layout.outline(noto, glyphs), arabic_layout.office_box(office, office_order[office_id]), scale)
             if glyph is not None:
                 drawn_from.setdefault(office_id, (glyphs, 0, move, []))
         cmap_names[code] = add(office_id, f"ar{code:04X}.mark", glyph, MARK)
-
     def mark_glyph(codes_drawn, office_id):
         shaped = noto_shaper.cluster([TATWEEL, *codes_drawn], 0, len(codes_drawn))
-        glyphs = (
-            [g for g in shaped[0] if noto_classes.get(noto_order[g[0]]) == MARK] if shaped else []
-        )
+        glyphs = [g for g in shaped[0] if noto_classes.get(noto_order[g[0]]) == MARK] if shaped else []
         if not glyphs:
             return None
-        glyph, move = arabic_layout.centred(
-            arabic_layout.outline(noto, glyphs),
-            arabic_layout.office_box(office, office_order[office_id]),
-            scale,
-        )
+        glyph, move = arabic_layout.centred(arabic_layout.outline(noto, glyphs), arabic_layout.office_box(office, office_order[office_id]), scale)
         if glyph is not None:
             drawn_from.setdefault(office_id, (glyphs, 0, move, []))
         return glyph
@@ -1275,15 +584,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         components = [code_of[office_id] for office_id in nominals]
         key = tuple(name_of[office_id] for office_id in nominals)
         tag = "_".join(f"{c:04X}" for c in components)
-        drawn = (
-            [components]
-            if len(glyphs) == 1
-            else [[components[min(i, len(components) - 1)]] for i in range(len(glyphs))]
-        )
-        names = [
-            add(office_id, f"mk{tag}.{i}", mark_glyph(codes_drawn, office_id), MARK)
-            for i, (codes_drawn, office_id) in enumerate(zip(drawn, glyphs))
-        ]
+        drawn = [components] if len(glyphs) == 1 else [[components[min(i, len(components) - 1)]] for i in range(len(glyphs))]
+        names = [add(office_id, f"mk{tag}.{i}", mark_glyph(codes_drawn, office_id), MARK) for i, (codes_drawn, office_id) in enumerate(zip(drawn, glyphs))]
         if len(key) == 1 and len(names) == 1:
             mark_singles[key[0]] = names[0]
         elif len(key) == 1:
@@ -1295,145 +597,43 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             arabic_forms.add_glyph(font, joined, TTGlyphPen(None).glyph(), 0, MARK, classes)
             mark_ligatures[key] = joined
             mark_splits[joined] = names
-
-    def wider(shaped, office_id):
-        """How much wider, in the draft's units, the base's ink of the cluster `shaped` is than
-        the Office glyph's ink; 0 without either."""
-        office_ink = arabic_layout.office_box(office, office_order[office_glyph(office_id)])
-        ink = arabic_layout.bounds(arabic_layout.outline(noto, shaped[0])) if shaped else None
-        if not office_ink or not ink:
-            return 0
-        return (ink[2] - ink[0]) * scale - (office_ink[2] - office_ink[0])
-
-    def plain_form(text, at):
-        """The base's shaping of the letter at `at` of `text` beside tatweels on the sides where
-        it joins in `text`, without its other neighbours, as `noto_shaper.cluster` gives it."""
-        code = text[at]
-        letters = [c for c in text if unicodedata.category(chr(c)) != "Mn"]
-        place = sum(1 for c in text[:at] if unicodedata.category(chr(c)) != "Mn")
-        right = place > 0 and joins(letters[place - 1], "left") and joins(code, "right")
-        left = (
-            place + 1 < len(letters) and joins(code, "left") and joins(letters[place + 1], "right")
-        )
-        plain = [TATWEEL] * right + [code] + [TATWEEL] * left
-        return noto_shaper.cluster(plain, int(right), int(right))
-
     ligature_rules = collections.defaultdict(dict)
-    # The two-letter ligatures whose base ink is wider than the Office ligature's: their letters
-    # stay apart, at the ligature's advance, as the joined pairs below.
-    apart = set()
-    wide_ligatures = {}
     unnamed = 0
     for components, (office_id, tag) in seen.ligatures.items():
-        if isinstance(office_id, tuple):
-            continue
-        if not all(form_spellings(c) for c in components):
+        if not all(c in name_of for c in components):
             unnamed += 1
-            continue
-        if office_id not in wide_ligatures:
-            text, start, end = seen.ligature_texts[office_id]
-            shaped = noto_shaper.cluster(text, start, end - 1)
-            wide_ligatures[office_id] = wider(shaped, office_id) > ROOM_LIMIT
-        if wide_ligatures[office_id] and len(components) == 2:
-            apart.add(components)
             continue
         if office_id not in name_of:
             text, start, end = seen.ligature_texts[office_id]
             shaped = noto_shaper.cluster(text, start, end - 1)
-            glyph = (
-                shaped_glyph(shaped[0], shaped[1], office_id, joins_of(text, start, end))
-                if shaped
-                else None
-            )
+            glyph = shaped_glyph(shaped[0], shaped[1], office_id, joins_of(text, start, end)) if shaped else None
             add(office_id, f"lig{len(name_of)}", glyph, BASE)
-        group = (
-            "with marks"
-            if components in seen.with_marks
-            else "skipping"
-            if components in seen.skipping
-            else "letters"
-        )
-        for names in itertools.product(*(form_spellings(c) for c in components)):
+        group = "with marks" if components in seen.with_marks else "skipping" if components in seen.skipping else "letters"
+        for names in itertools.product(*(every(name_of[c]) for c in components)):
             ligature_rules[(tag, group)][names] = name_of[office_id]
     variant_rules = []
     for (components, at, count), glyphs in seen.variants.items():
-        if isinstance(seen.ligatures[components][0], tuple) or components in apart:
-            continue
         office_id = glyphs.most_common(1)[0][0]
         tag = seen.ligatures[components][1]
         marks = seen.variant_marks[(components, at, count)]
-        if not all(form_spellings(c) for c in components) or not all(
-            m in name_of for index in marks for m in marks[index]
-        ):
+        if not all(c in name_of for c in components) or not all(m in name_of for index in marks for m in marks[index]):
             continue
         if office_id not in name_of:
             text, start, end = seen.ligature_texts[office_id]
             shaped = noto_shaper.cluster(text, start, end - 1)
-            glyph = (
-                shaped_glyph(shaped[0], shaped[1], office_id, joins_of(text, start, end))
-                if shaped
-                else None
-            )
+            glyph = shaped_glyph(shaped[0], shaped[1], office_id, joins_of(text, start, end)) if shaped else None
             add(office_id, f"lig{len(name_of)}", glyph, BASE)
-        spellings = [form_spellings(c) for c in components]
-        inputs = (
-            [set(n) for n in spellings[:at]]
-            + [{name_of[m] for m in marks[index]} for index in range(count)]
-            + [set(n) for n in spellings[at:]]
-        )
+        spellings = [every(name_of[c]) for c in components]
+        inputs = [set(n) for n in spellings[:at]] + [{name_of[m] for m in marks[index]} for index in range(count)] + [set(n) for n in spellings[at:]]
         variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
-
-    common_names, singles = common_places(font, office, seen.common)
-
-    def spellings(office_id):
-        """The draft's glyphs for the Office glyph `office_id`, a letter's or a common
-        character's; None for another."""
-        if office_id in name_of:
-            return every(name_of[office_id])
-        return common_names.get(office_id)
-
-    def plain_spellings(office_id):
-        """The draft's glyphs that stand where the Office face, without its contextual
-        alternates, has the glyph `office_id` (`form_spellings`), and those of `spellings`; None
-        without one."""
-        return sorted(set(spellings(office_id) or []) | set(form_spellings(office_id))) or None
-
-    alternate_contexts = collections.defaultdict(set)
-    for (before, glyph, after), alternate in seen.alternates.items():
-        if alternate not in name_of:
-            text, at = seen.alternate_texts[alternate]
-            shaped = noto_shaper.cluster(text, at, at)
-            if wider(shaped, alternate) > ROOM_LIMIT:
-                # The base's form in this context is wider than the Office alternate: the base's
-                # plain form of the letter stands in its place when it is narrower.
-                plain = plain_form(text, at)
-                if plain and wider(plain, alternate) < wider(shaped, alternate):
-                    shaped = plain
-            drawn = (
-                shaped_glyph(shaped[0], shaped[1], alternate, joins_of(text, at, at + 1))
-                if shaped
-                else None
-            )
-            add(alternate, f"alt{len(name_of)}", drawn, BASE)
-        if plain_spellings(before) and plain_spellings(glyph) and plain_spellings(after):
-            alternate_contexts[(glyph, alternate)].add((before, after))
-
     def small_digit(digit, office_id):
         """The base's small form of `digit` (its glyph name with `.small`, or the digit itself) in
         the middle of the Office glyph's box; None for a glyph without advance."""
         if office_advances[office_order[office_id]][0] == 0 or digit not in noto_cmap:
             return None
-        name = (
-            noto_cmap[digit] + ".small"
-            if noto_cmap[digit] + ".small" in noto.getGlyphSet()
-            else noto_cmap[digit]
-        )
+        name = noto_cmap[digit] + ".small" if noto_cmap[digit] + ".small" in noto.getGlyphSet() else noto_cmap[digit]
         glyphs = [(noto.getGlyphID(name), 0, 0)]
-        glyph, move = arabic_layout.centred(
-            arabic_layout.outline(noto, glyphs),
-            arabic_layout.office_box(office, office_order[office_id]),
-            scale,
-        )
+        glyph, move = arabic_layout.centred(arabic_layout.outline(noto, glyphs), arabic_layout.office_box(office, office_order[office_id]), scale)
         if glyph is not None:
             drawn_from.setdefault(office_id, (glyphs, 0, move, []))
         return glyph
@@ -1447,47 +647,20 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             continue
         if sign_glyphs[0] not in name_of:
             shaped = noto_shaper.cluster([sign], 0, 0)
-            add(
-                sign_glyphs[0],
-                f"ar{sign:04X}.{count}",
-                shaped_glyph(shaped[0], shaped[1], sign_glyphs[0], (False, False))
-                if shaped
-                else None,
-                BASE,
-            )
+            add(sign_glyphs[0], f"ar{sign:04X}.{count}", shaped_glyph(shaped[0], shaped[1], sign_glyphs[0], (False, False)) if shaped else None, BASE)
         for digit, output in outputs.items():
             for office_id in [office_id for at in output[1:] for office_id in at]:
                 if office_id not in name_of:
-                    add(
-                        office_id,
-                        f"ar{digit:04X}.sign{len(name_of)}",
-                        small_digit(digit, office_id),
-                        BASE,
-                    )
+                    add(office_id, f"ar{digit:04X}.sign{len(name_of)}", small_digit(digit, office_id), BASE)
         records = []
         for at in range(count, 0, -1):
-            mapping = {
-                digit_names[digit]: [name_of[office_id] for office_id in output[at]]
-                for digit, output in outputs.items()
-            }
-            if any(
-                names != [digit_names[digit]] for digit, names in zip(outputs, mapping.values())
-            ):
+            mapping = {digit_names[digit]: [name_of[office_id] for office_id in output[at]] for digit, output in outputs.items()}
+            if any(names != [digit_names[digit]] for digit, names in zip(outputs, mapping.values())):
                 records.append((at, mapping))
         if name_of[sign_glyphs[0]] != sign_name:
             records.append((0, {sign_name: [name_of[sign_glyphs[0]]]}))
-        number_substitutions.append(
-            (count, [{sign_name}] + [set(digit_names.values())] * count, records)
-        )
-        slots = [
-            set(names)
-            for names in zip(
-                *(
-                    [name_of[office_id] for at in output for office_id in at]
-                    for output in outputs.values()
-                )
-            )
-        ]
+        number_substitutions.append((count, [{sign_name}] + [set(digit_names.values())] * count, records))
+        slots = [set(names) for names in zip(*([name_of[office_id] for at in output for office_id in at] for output in outputs.values()))]
         moves = []
         for at, (slot, (advance, x, y)) in enumerate(zip(slots, places)):
             values = {name: (advance - font["hmtx"][name][0], x, y) for name in slot}
@@ -1499,26 +672,18 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         glyphs = alone([code])
         if code in cmap_names or len(glyphs) < 2:
             continue
-        tag = next(
-            (tag for tag in ("ccmp", *LIGATURE_TAGS) if len(alone([code], {tag: False})) == 1),
-            "ccmp",
-        )
-        names = [
-            add(glyph[0], f"ar{code:04X}.part{index}", None, BASE)
-            for index, glyph in enumerate(glyphs[::-1])
-        ]
+        tag = next((tag for tag in ("ccmp", *LIGATURE_TAGS) if len(alone([code], {tag: False})) == 1), "ccmp")
+        names = [add(glyph[0], f"ar{code:04X}.part{index}", None, BASE) for index, glyph in enumerate(glyphs[::-1])]
         nominal = add(office.getGlyphID(office_cmap[code]), f"ar{code:04X}", None, BASE)
         splits[tag][nominal] = names
         cmap_names[code] = nominal
     for code in codes:
         if code not in cmap_names and office.getGlyphID(office_cmap[code]) in name_of:
             cmap_names[code] = name_of[office.getGlyphID(office_cmap[code])]
-    # A character that the step leaves out because HarfBuzz hides it keeps the draft's glyph.
     for table in font["cmap"].tables:
         if table.isUnicode():
             for code in [code for code in table.cmap if arabic_ranges.arabic(code)]:
-                if code in codes or code not in office_cmap:
-                    del table.cmap[code]
+                del table.cmap[code]
             for code, name in cmap_names.items():
                 if code <= 0xFFFF or table.format in (12, 13):
                     table.cmap[code] = name
@@ -1534,22 +699,16 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         ccmp.append(otl.buildLookup([otl.buildMultipleSubstSubtable(splits["ccmp"])]))
     if ccmp:
         gsub.append(("ccmp", ccmp))
-    gsub += [
-        (form, arabic_forms.single(substitutions[form]))
-        for form in ("isol", "init", "medi", "fina")
-    ]
+    gsub += [(form, arabic_forms.single(substitutions[form])) for form in ("isol", "init", "medi", "fina")]
     glyph_ids = {name: index for index, name in enumerate(font.glyphOrder)}
     lookup_list = font["GSUB"].table.LookupList
-    own_from = len(lookup_list.Lookup)
     if number_substitutions:
         rules = []
         for count, inputs, records in sorted(number_substitutions, key=lambda rule: -rule[0]):
             indices = []
             for at, mapping in records:
                 if all(len(names) == 1 for names in mapping.values()):
-                    subtable = otl.buildSingleSubstSubtable(
-                        {name: names[0] for name, names in mapping.items()}
-                    )
+                    subtable = otl.buildSingleSubstSubtable({name: names[0] for name, names in mapping.items()})
                 else:
                     subtable = otl.buildMultipleSubstSubtable(mapping)
                 lookup_list.Lookup.append(otl.buildLookup([subtable]))
@@ -1564,114 +723,32 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         for rule_tag, names, variant, inputs in variant_rules:
             if rule_tag != tag:
                 continue
-            lookup_list.Lookup.append(
-                otl.buildLookup(
-                    [otl.buildLigatureSubstSubtable(dict.fromkeys(names, variant))],
-                    flags=IGNORE_MARKS,
-                )
-            )
+            lookup_list.Lookup.append(otl.buildLookup([otl.buildLigatureSubstSubtable(dict.fromkeys(names, variant))], flags=IGNORE_MARKS))
             lookup_list.LookupCount = len(lookup_list.Lookup)
             variants.append(context_rule(inputs, len(lookup_list.Lookup) - 1, glyph_ids))
-        lookups = (
-            [otl.buildLookup([otl.buildMultipleSubstSubtable(splits[tag])])]
-            if splits.get(tag)
-            else []
-        )
+        lookups = [otl.buildLookup([otl.buildMultipleSubstSubtable(splits[tag])])] if splits.get(tag) else []
         lookups += [otl.buildLookup(variants)] if variants else []
         lookups += [
-            otl.buildLookup(
-                [otl.buildLigatureSubstSubtable(ligature_rules[(tag, group)])],
-                flags=IGNORE_MARKS if group == "skipping" else 0,
-            )
+            otl.buildLookup([otl.buildLigatureSubstSubtable(ligature_rules[(tag, group)])], flags=IGNORE_MARKS if group == "skipping" else 0)
             for group in ("with marks", "skipping", "letters")
             if ligature_rules.get((tag, group))
         ]
         if lookups:
             gsub.append((tag, lookups))
-    alternates = alternate_lookup(
-        glyph_ids, lookup_list, alternate_contexts, plain_spellings, name_of
-    )
-    if alternates is not None:
-        calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
-        if calt is None:
-            gsub.append(("calt", [alternates]))
-        else:
-            calt.append(alternates)
     seen.variant_rules = len(variant_rules)
-    seen.alternate_rules = sum(len(contexts) for contexts in alternate_contexts.values())
     arabic_forms.arab_script(font["GSUB"].table, gsub)
-    lookup_list.Lookup[own_from:] = [
-        substitution_extension(lookup) for lookup in lookup_list.Lookup[own_from:]
-    ]
     font.setGlyphOrder(font.glyphOrder)
     font["glyf"].setGlyphOrder(font.glyphOrder)
     font["GDEF"].table.GlyphClassDef.classDefs = classes
 
-    own_changes = {office_id: change for office_id, change in seen.common.values()}
-    pairs = {}
-    for (a, b), (
-        first_advance,
-        first_offset,
-        second_advance,
-        second_offset,
-    ) in seen.kerning.items():
-        firsts, seconds = spellings(a), spellings(b)
-        if not firsts or not seconds:
-            continue
-        # A common character's own kerning in an Arabic run is its single place, not the pair's.
-        first_advance -= own_changes.get(a, (0, 0, 0))[0]
-        first_offset -= own_changes.get(a, (0, 0, 0))[1]
-        second_advance -= own_changes.get(b, (0, 0, 0))[0]
-        second_offset -= own_changes.get(b, (0, 0, 0))[1]
-        if not (first_advance or first_offset or second_advance or second_offset):
-            continue
-        # A pair that leaves its second glyph alone has no second value, so that the second glyph
-        # can begin the next pair, as in the Office faces.
-        second = (
-            otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset})
-            if second_advance or second_offset
-            else None
-        )
-        for pair in itertools.product(firsts, seconds):
-            pairs[pair] = (
-                otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
-                second,
-            )
-    # A pair of letters that the Office face draws as one body with their dots apart, or as a
-    # ligature that the base draws wider, keeps the draft's two letters (or their alternates), with
-    # the body's advance on the first. Where the two letters are wider than the body, the first
-    # also moves across by as much, so that they overlap where they join and the first letter's
-    # free side stays where the body's is.
-    alternates_of = collections.defaultdict(set)
-    for (_, glyph, _), alternate in seen.alternates.items():
-        if alternate in name_of:
-            alternates_of[glyph].add(name_of[alternate])
-    widths = font["hmtx"].metrics
-    joined = {}
-    for components, (office_id, _) in seen.ligatures.items():
-        if components in apart:
-            body_glyphs = (office_id,)
-        elif isinstance(office_id, tuple) and len(components) == 2:
-            body_glyphs = office_id
-        else:
-            continue
-        if not all(form_spellings(c) for c in components):
-            continue
-        body = sum(office_advances[office_order[glyph]][0] for glyph in body_glyphs)
-        for pair in itertools.product(
-            *(
-                form_spellings(c) + sorted(alternates_of[c] - set(form_spellings(c)))
-                for c in components
-            )
-        ):
-            pairs.pop(pair, None)
-            change = body - widths[pair[0]][0] - widths[pair[1]][0]
-            if change < 0:
-                joined[pair] = (otl.buildValue({"XAdvance": change, "XPlacement": change}), None)
-            elif change:
-                joined[pair] = (otl.buildValue({"XAdvance": change}), None)
-    seen.joined_pairs = len(joined)
-    kerning = (pairs, singles, joined)
+    kerning = {}
+    for (a, b), (first_advance, first_offset, second_advance, second_offset) in seen.kerning.items():
+        if a in name_of and b in name_of:
+            for pair in itertools.product(every(name_of[a]), every(name_of[b])):
+                kerning[pair] = (
+                    otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
+                    otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset}),
+                )
     offsets = {}
     for (base, mark), counts in seen.mark_offsets.items():
         if base in name_of and mark in name_of:
@@ -1685,112 +762,47 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
     components_of = {}
     for (ligature, component, mark), counts in seen.ligature_offsets.items():
         if ligature in name_of and mark in name_of:
-            on_components[(name_of[ligature], component, name_of[mark])] = counts.most_common(1)[0][
-                0
-            ]
+            on_components[(name_of[ligature], component, name_of[mark])] = counts.most_common(1)[0][0]
     for components, (office_id, _) in seen.ligatures.items():
         if office_id in name_of and components not in seen.with_marks:
-            components_of[name_of[office_id]] = max(
-                components_of.get(name_of[office_id], 0), len(components)
-            )
+            components_of[name_of[office_id]] = max(components_of.get(name_of[office_id], 0), len(components))
     for (components, _, _), glyphs in seen.variants.items():
         office_id = glyphs.most_common(1)[0][0]
         if office_id in name_of:
-            components_of[name_of[office_id]] = max(
-                components_of.get(name_of[office_id], 0), len(components)
-            )
+            components_of[name_of[office_id]] = max(components_of.get(name_of[office_id], 0), len(components))
     gpos = font["GPOS"].table
     start = (len(gpos.LookupList.Lookup), len(gpos.FeatureList.FeatureRecord))
-    borrowed_counts = {}
-    if borrowed:
-        drawn = {
-            (key if isinstance(key, str) else name_of[key]): entry
-            for key, entry in drawn_from.items()
-            if isinstance(key, str) or key in name_of
-        }
-        lookups, borrowed_counts = borrowed_marks(font, noto, scale, drawn, components_of)
-        set_gpos(font, start, kerning, {}, {}, {}, components_of, number_places, borrowed=lookups)
-        moves = {}
-    else:
-        base_anchors = dict(offsets)
-        stack_anchors = dict(stacked)
-        component_anchors = dict(on_components)
-        for _ in range(2):
-            set_gpos(
-                font,
-                start,
-                kerning,
-                base_anchors,
-                stack_anchors,
-                component_anchors,
-                components_of,
-                number_places,
-            )
-            measured, measured_stacked, measured_components = measure(
-                font, seen, set(stacked), pool
-            )
-            for key, want in on_components.items():
-                have = measured_components.get(key)
-                if have is not None:
-                    component_anchors[key] = (
-                        component_anchors[key][0] + want[0] - have[0],
-                        component_anchors[key][1] + want[1] - have[1],
-                    )
-            for key, want in offsets.items():
-                have = measured.get(key)
-                if have is not None:
-                    base_anchors[key] = (
-                        base_anchors[key][0] + want[0] - have[0],
-                        base_anchors[key][1] + want[1] - have[1],
-                    )
-            for key, want in stacked.items():
-                have = measured_stacked.get(key)
-                if have is not None:
-                    stack_anchors[key] = (
-                        stack_anchors[key][0] + want[0] - have[0],
-                        stack_anchors[key][1] + want[1] - have[1],
-                    )
-        moves = {}
-        for _ in range(2):
-            if moves and moves_path:
-                with open(moves_path, "wb") as file:
-                    pickle.dump(moves, file, protocol=pickle.HIGHEST_PROTOCOL)
-                moves_path = None
-            set_gpos(
-                font,
-                start,
-                kerning,
-                base_anchors,
-                stack_anchors,
-                component_anchors,
-                components_of,
-                number_places,
-                moves,
-            )
-            if not mark_moves(font, seen, office_path, moves, pool):
-                break
-        set_gpos(
-            font,
-            start,
-            kerning,
-            base_anchors,
-            stack_anchors,
-            component_anchors,
-            components_of,
-            number_places,
-            moves,
-        )
+    base_anchors = dict(offsets)
+    stack_anchors = dict(stacked)
+    component_anchors = dict(on_components)
+    for _ in range(2):
+        set_gpos(font, start, kerning, base_anchors, stack_anchors, component_anchors, components_of, number_places)
+        measured, measured_stacked, measured_components = measure(font, seen, set(stacked))
+        for key, want in on_components.items():
+            have = measured_components.get(key)
+            if have is not None:
+                component_anchors[key] = (component_anchors[key][0] + want[0] - have[0], component_anchors[key][1] + want[1] - have[1])
+        for key, want in offsets.items():
+            have = measured.get(key)
+            if have is not None:
+                base_anchors[key] = (base_anchors[key][0] + want[0] - have[0], base_anchors[key][1] + want[1] - have[1])
+        for key, want in stacked.items():
+            have = measured_stacked.get(key)
+            if have is not None:
+                stack_anchors[key] = (stack_anchors[key][0] + want[0] - have[0], stack_anchors[key][1] + want[1] - have[1])
+    moves = {}
+    for _ in range(2):
+        set_gpos(font, start, kerning, base_anchors, stack_anchors, component_anchors, components_of, number_places, moves)
+        if not mark_moves(font, seen, office_path, moves):
+            break
+    set_gpos(font, start, kerning, base_anchors, stack_anchors, component_anchors, components_of, number_places, moves)
     counts = {
         "glyphs": len(name_of),
-        "forms drawn apart from the form whose Office glyph they share": sum(
-            len(names) for names in twins.values()
-        ),
+        "forms drawn apart from the form whose Office glyph they share": sum(len(names) for names in twins.values()),
         "letter glyphs left empty because the base lacks the letter": len(lacking),
         "presentation forms drawn from their decomposition": len(from_decomposition),
         "presentation forms left empty because the base draws them too wide": len(too_wide),
-        "letters with a joining stroke": sum(
-            bool(strokes) for _, _, _, strokes in drawn_from.values()
-        ),
+        "letters with a joining stroke": sum(bool(strokes) for _, _, _, strokes in drawn_from.values()),
         "letters wider than the Office advance": sum(value < 1 for value in ratios.values()),
         "ligatures": sum(len(rules) for rules in ligature_rules.values()),
         "ligatures without components": unnamed,
@@ -1799,34 +811,22 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         "ligatures that skip some marks only": len(seen.skipping & seen.not_skipping),
         "ligatures with marks otherwise": seen.ligatures_otherwise,
         "ligature variants with marks between": seen.variant_rules,
-        "contextual alternates": len(alternate_contexts),
-        "pairs kept apart at the width of their body": seen.joined_pairs,
-        "contexts of contextual alternates": seen.alternate_rules,
-        "ligature variants with more than one result": sum(
-            len(c) > 1 for c in seen.variants.values()
-        ),
+        "ligature variants with more than one result": sum(len(c) > 1 for c in seen.variants.values()),
         "mark offsets on ligature components": len(on_components),
         "mark sequences": len(seen.mark_sequences),
-        "mark sequences with more than one result": sum(
-            len(c) > 1 for c in seen.mark_sequences.values()
-        ),
+        "mark sequences with more than one result": sum(len(c) > 1 for c in seen.mark_sequences.values()),
         "mark ligatures": len(mark_ligatures),
         "mark splits": len(mark_splits),
         "single mark substitutions": len(mark_singles),
         "kerning pairs": len(kerning),
         "number sign rules": len(number_substitutions),
-        "characters split into empty glyphs as the Office face splits them": sum(
-            len(rules) for rules in splits.values()
-        ),
+        "characters split into empty glyphs as the Office face splits them": sum(len(rules) for rules in splits.values()),
         "number sign counts whose places depend on the digit": seen.number_signs_by_digit,
         "mark offsets": len(offsets),
-        "mark offsets with more than one value": sum(
-            len(c) > 1 for c in seen.mark_offsets.values()
-        ),
+        "mark offsets with more than one value": sum(len(c) > 1 for c in seen.mark_offsets.values()),
         "stacked pairs": len(stacked),
         "stacked pairs placed by letter": seen.stacked_by_letter,
         "mark sequences whose marks move after the attachments": len(moves),
-        **borrowed_counts,
     }
     named = lambda key: key if isinstance(key, str) else name_of.get(key)
     seen.ratios = {named(key): value for key, value in ratios.items() if named(key)}
@@ -1840,23 +840,20 @@ def context_rule(inputs, lookup_index, glyph_ids):
     return chained("sub", inputs, [(0, lookup_index)], glyph_ids)
 
 
-def chained(kind, inputs, records, glyph_ids, before=(), after=()):
+def chained(kind, inputs, records, glyph_ids):
     """A chained context substitution ("sub") or positioning ("pos") of format 3 whose input is
-    the glyph sets `inputs`, with the glyph sets `before` (the nearest first) and `after` around
-    it, and that applies each lookup of `records` [(sequence index, lookup index)] in their
-    order."""
+    the glyph sets `inputs` and that applies each lookup of `records` [(sequence index, lookup
+    index)] in their order."""
     rule = ot.ChainContextSubst() if kind == "sub" else ot.ChainContextPos()
     rule.Format = 3
-    rule.BacktrackCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in before]
-    rule.LookAheadCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in after]
+    rule.BacktrackCoverage, rule.LookAheadCoverage = [], []
     rule.InputCoverage = [otl.buildCoverage(glyphs, glyph_ids) for glyphs in inputs]
     found = []
     for index, lookup_index in records:
         record = ot.SubstLookupRecord() if kind == "sub" else ot.PosLookupRecord()
         record.SequenceIndex, record.LookupListIndex = index, lookup_index
         found.append(record)
-    rule.BacktrackGlyphCount, rule.InputGlyphCount = len(before), len(inputs)
-    rule.LookAheadGlyphCount = len(after)
+    rule.BacktrackGlyphCount, rule.InputGlyphCount, rule.LookAheadGlyphCount = 0, len(inputs), 0
     if kind == "sub":
         rule.SubstLookupRecord, rule.SubstCount = found, len(found)
     else:
@@ -1864,423 +861,34 @@ def chained(kind, inputs, records, glyph_ids, before=(), after=()):
     return rule
 
 
-def glyph_rules(rules, glyph_ids, most=MOST_SUBTABLE_BYTES):
-    """Chained context positionings of format 1 for `rules` [(glyph names, [(sequence index, lookup
-    index)])], which HarfBuzz tries at each glyph in the order given among the rules that start
-    with that glyph, as it would one subtable of format 3 per rule in that order: the rules of each
-    first glyph in their order, the first glyphs by glyph ID, packed in that order into subtables
-    of at most `most` bytes, so that no offset or count of a subtable outgrows 16 bits."""
-    by_first = collections.defaultdict(list)
-    for names, records in rules:
-        by_first[names[0]].append((names, records))
-    subtables, current, size = [], {}, 6
-    for first in sorted(by_first, key=glyph_ids.__getitem__):
-        for names, records in by_first[first]:
-            grown = 12 + 2 * len(names) + 4 * len(records) + (0 if first in current else 6)
-            if current and size + grown > most:
-                subtables.append(glyph_subtable(current, glyph_ids))
-                current, size = {}, 6
-                grown += 6
-            current.setdefault(first, []).append((names, records))
-            size += grown
-    if current:
-        subtables.append(glyph_subtable(current, glyph_ids))
-    return subtables
-
-
-def glyph_subtable(by_first, glyph_ids):
-    """One chained context positioning of format 1 for the rules of `by_first` {first glyph:
-    [(glyph names, [(sequence index, lookup index)])]}, whose keys come in the order of their
-    glyph IDs."""
-    subtable = ot.ChainContextPos()
-    subtable.Format = 1
-    subtable.Coverage = otl.buildCoverage(list(by_first), glyph_ids)
-    subtable.ChainPosRuleSet = []
-    for found in by_first.values():
-        rule_set = ot.ChainPosRuleSet()
-        rule_set.ChainPosRule = []
-        for names, records in found:
-            rule = ot.ChainPosRule()
-            rule.BacktrackGlyphCount, rule.Backtrack = 0, []
-            rule.InputGlyphCount, rule.Input = len(names), list(names[1:])
-            rule.LookAheadGlyphCount, rule.LookAhead = 0, []
-            rule.PosLookupRecord = []
-            for index, lookup_index in records:
-                record = ot.PosLookupRecord()
-                record.SequenceIndex, record.LookupListIndex = index, lookup_index
-                rule.PosLookupRecord.append(record)
-            rule.PosCount = len(rule.PosLookupRecord)
-            rule_set.ChainPosRule.append(rule)
-        rule_set.ChainPosRuleCount = len(rule_set.ChainPosRule)
-        subtable.ChainPosRuleSet.append(rule_set)
-    subtable.ChainPosRuleSetCount = len(subtable.ChainPosRuleSet)
-    return subtable
-
-
-def substitution_extension(lookup):
-    """The `GSUB` lookup `lookup` with its subtables in extension subtables, as `position_lookup`
-    makes those of `GPOS`, so that the many ligatures and alternates of an Office face pack;
-    the same lookup when it has them already."""
-    if lookup.LookupType == 7:
-        return lookup
-    return otl.buildLookup(
-        lookup.SubTable,
-        lookup.LookupFlag,
-        getattr(lookup, "MarkFilteringSet", None),
-        table="GSUB",
-        extension=True,
-    )
-
-
-def position_lookup(subtables, flags=0):
-    """A lookup of `GPOS` that holds `subtables` through extension subtables, as every lookup of
-    the Office faces does: their 32-bit offsets reach a subtable anywhere in the table, so that
-    the table packs however many rules the draft gets."""
-    return otl.buildLookup(subtables, flags, table="GPOS", extension=True)
-
-
-def signed_digits(value):
-    """The signed binary digits of `value`, lowest first, each -1, 0 or 1, no two neighbours both
-    other than 0 (its non-adjacent form): the sum of each digit times 2 to its place is `value`."""
-    digits = []
-    while value:
-        digit = 2 - value % 4 if value % 2 else 0
-        digits.append(digit)
-        value = (value - digit) // 2
-    return digits
-
-
-def move_steps(move):
-    """The steps whose sum is the move (x, y): each (axis, amount), an amount a power of 2 or its
-    negative, by the signed binary digits of x and of y."""
-    return [
-        (axis, digit * 2**place)
-        for axis, value in zip(("XPlacement", "YPlacement"), move, strict=True)
-        for place, digit in enumerate(signed_digits(value))
-        if digit
-    ]
-
-
-def move_lookups(table, moved_marks, glyph_map):
-    """Appends to the `LookupList` of `table` the single positionings that move the marks of
-    `moved_marks` {sequence: {index: (x, y)}} and returns the indices of the lookups of each
-    move: one lookup for each step of `move_steps` that a move takes, which moves every moved
-    mark by that step, so that a move is the sum of its steps' lookups, as HarfBuzz adds the
-    offsets of each lookup that it applies. Their count is at most four per bit of the largest
-    move, however many moves the marks have."""
-    moves = {move for moved in moved_marks.values() for move in moved.values()}
-    glyphs = {sequence[index] for sequence, moved in moved_marks.items() for index in moved}
-    lookup_of = {}
-    for axis, amount in sorted({step for move in moves for step in move_steps(move)}):
-        value = otl.buildValue({axis: amount})
-        subtable = otl.buildSinglePosSubtable(dict.fromkeys(glyphs, value), glyph_map)
-        table.LookupList.Lookup.append(position_lookup([subtable]))
-        lookup_of[(axis, amount)] = len(table.LookupList.Lookup) - 1
-    table.LookupList.LookupCount = len(table.LookupList.Lookup)
-    return {move: [lookup_of[step] for step in move_steps(move)] for move in moves}
-
-
-def borrowed_marks(font, noto, scale, drawn, components_of):
-    """The draft's `mark` and `mkmk` lookups made from the attachments of marks of the borrowed
-    face `noto` under the script `arab` in its default language, so that each mark stands on a
-    letter, a ligature or another mark as it stands in the borrowed face: each lookup of mark to
-    letter, to ligature and to mark with the borrowed face's mark classes and lookup flags, and
-    each anchor of a borrowed glyph moved as the draft's outline drawn from it moves (`drawn`:
-    {draft glyph: ([(borrowed glyph id, x, y)], lift, move, strokes)}, in the borrowed face's
-    units before `scale`). A draft glyph takes the anchors of the first of its borrowed glyphs
-    that the lookup covers: a mark of its first mark, a letter of its last letter (the first from
-    the left). A ligature of `components_of` whose borrowed glyphs are its letters, one glyph each,
-    takes their anchors as its components, its first letter from the right first. The marks of the
-    draft get the borrowed face's classes of marks for the lookup flags. Context lookups are left
-    out. Returns ({feature: [lookup]}, counts)."""
-    table = noto["GPOS"].table
-    order = noto.getGlyphOrder()
-    noto_gdef = noto["GDEF"].table
-    noto_classes = noto_gdef.GlyphClassDef.classDefs
-    attach = noto_gdef.MarkAttachClassDef.classDefs if noto_gdef.MarkAttachClassDef else {}
-    draft_classes = font["GDEF"].table.GlyphClassDef.classDefs
-    glyph_map = font.getReverseGlyphMap(rebuild=True)
-    default = next(
-        record.Script.DefaultLangSys
-        for record in table.ScriptList.ScriptRecord
-        if record.ScriptTag == "arab"
-    )
-    marks_of, letters_of = {}, {}
-    for name, (glyphs, lift, move, _) in drawn.items():
-        placed = [(order[glyph], x, y) for glyph, x, y in glyphs if glyph]
-        if draft_classes.get(name) == MARK:
-            marks_of[name] = ([p for p in placed if noto_classes.get(p[0]) == MARK], lift, move)
-        else:
-            letters_of[name] = ([p for p in placed if noto_classes.get(p[0]) != MARK], lift, move)
-
-    def moved(anchor, x, y, lift, move):
-        return otl.buildAnchor(
-            round(scale * (anchor.XCoordinate + x) + move),
-            round(scale * (anchor.YCoordinate + y - lift)),
-        )
-
-    def draft_marks(records):
-        """{draft mark: (class, anchor)} for the borrowed {glyph: (class, anchor)}."""
-        found = {}
-        for name, (sources, lift, move) in marks_of.items():
-            source = next((s for s in sources if s[0] in records), None)
-            if source is not None:
-                kind, anchor = records[source[0]]
-                found[name] = (kind, moved(anchor, source[1], source[2], lift, move))
-        return found
-
-    def anchors(row, x, y, lift, move, kinds):
-        return {
-            kinds[kind]: moved(anchor, x, y, lift, move)
-            for kind, anchor in enumerate(row)
-            if anchor is not None and kind in kinds
-        }
-
-    counts = collections.Counter()
-    lookups = {"mark": [], "mkmk": []}
-    gdef = font["GDEF"].table
-    if gdef.MarkAttachClassDef is None:
-        gdef.MarkAttachClassDef = ot.MarkAttachClassDef()
-        gdef.MarkAttachClassDef.classDefs = {}
-    for name, (sources, _, _) in marks_of.items():
-        kind = next((attach[s[0]] for s in sources if s[0] in attach), None)
-        if kind is not None:
-            gdef.MarkAttachClassDef.classDefs[name] = kind
-    for index in default.FeatureIndex:
-        record = table.FeatureList.FeatureRecord[index]
-        if record.FeatureTag not in lookups:
-            continue
-        for lookup_index in record.Feature.LookupListIndex:
-            lookup = table.LookupList.Lookup[lookup_index]
-            built, by_letters = [], []
-            for subtable in lookup.SubTable:
-                kind = lookup.LookupType
-                if kind == 9:
-                    kind, subtable = subtable.ExtensionLookupType, subtable.ExtSubTable
-                if kind not in (4, 5, 6):
-                    counts["borrowed context lookups left out"] += 1
-                    continue
-                if kind == 6:
-                    records = {
-                        glyph: (r.Class, r.MarkAnchor)
-                        for glyph, r in zip(
-                            subtable.Mark1Coverage.glyphs, subtable.Mark1Array.MarkRecord
-                        )
-                    }
-                    marks = draft_marks(records)
-                    kinds = {k: f"m{k}" for k in sorted({k for k, _ in marks.values()})}
-                    rows = {
-                        glyph: r.Mark2Anchor
-                        for glyph, r in zip(
-                            subtable.Mark2Coverage.glyphs, subtable.Mark2Array.Mark2Record
-                        )
-                    }
-                    stacking = otl.MarkMarkPosBuilder(font, None)
-                    stacking.lookupflag = lookup.LookupFlag
-                    stacking.extension = True
-                    for name, (sources, lift, move) in marks_of.items():
-                        source = next((s for s in sources if s[0] in rows), None)
-                        if source is not None:
-                            row = anchors(rows[source[0]], *source[1:], lift, move, kinds)
-                            if row:
-                                stacking.baseMarks[name] = row
-                    stacking.marks = {name: (kinds[k], a) for name, (k, a) in marks.items()}
-                    if stacking.marks and stacking.baseMarks:
-                        lookups[record.FeatureTag].append(stacking.build())
-                        counts["borrowed marks on marks"] += len(stacking.baseMarks)
-                    continue
-                records = {
-                    glyph: (r.Class, r.MarkAnchor)
-                    for glyph, r in zip(subtable.MarkCoverage.glyphs, subtable.MarkArray.MarkRecord)
-                }
-                marks = draft_marks(records)
-                kinds = {k: i for i, k in enumerate(sorted({k for k, _ in marks.values()}))}
-                marks = {name: (kinds[k], a) for name, (k, a) in marks.items()}
-                if not marks:
-                    continue
-                if kind == 4:
-                    rows = {
-                        glyph: r.BaseAnchor
-                        for glyph, r in zip(
-                            subtable.BaseCoverage.glyphs, subtable.BaseArray.BaseRecord
-                        )
-                    }
-                    bases, ligatures = {}, {}
-                    for name, (letters, lift, move) in letters_of.items():
-                        count = components_of.get(name, 1)
-                        if (
-                            count > 1
-                            and len(letters) == count
-                            and all(glyph in rows for glyph, _, _ in letters)
-                        ):
-                            ligatures[name] = [
-                                anchors(rows[glyph], x, y, lift, move, kinds)
-                                for glyph, x, y in reversed(letters)
-                            ]
-                            continue
-                        source = next((s for s in letters if s[0] in rows), None)
-                        if source is not None:
-                            row = anchors(rows[source[0]], *source[1:], lift, move, kinds)
-                            if row:
-                                bases[name] = row
-                                counts["ligatures placed on their last letter"] += count > 1
-                    if bases:
-                        built.append(otl.buildMarkBasePosSubtable(marks, bases, glyph_map))
-                        counts["borrowed letters with anchors"] += len(bases)
-                    if ligatures:
-                        by_letters.append(otl.buildMarkLigPosSubtable(marks, ligatures, glyph_map))
-                        counts["ligatures with the anchors of their letters"] += len(ligatures)
-                    continue
-                rows = {
-                    glyph: [c.LigatureAnchor for c in attached.ComponentRecord]
-                    for glyph, attached in zip(
-                        subtable.LigatureCoverage.glyphs, subtable.LigatureArray.LigatureAttach
-                    )
-                }
-                ligatures = {}
-                for name, (letters, lift, move) in letters_of.items():
-                    if len(letters) == 1 and letters[0][0] in rows:
-                        glyph, x, y = letters[0]
-                        ligatures[name] = [
-                            anchors(component, x, y, lift, move, kinds) for component in rows[glyph]
-                        ]
-                if ligatures:
-                    built.append(otl.buildMarkLigPosSubtable(marks, ligatures, glyph_map))
-                    counts["borrowed ligatures with anchors"] += len(ligatures)
-            if built:
-                lookups[record.FeatureTag].append(position_lookup(built, lookup.LookupFlag))
-            if by_letters:
-                lookups[record.FeatureTag].append(position_lookup(by_letters, lookup.LookupFlag))
-    counts["draft marks with a borrowed class for the lookup flags"] = len(
-        [name for name in marks_of if name in gdef.MarkAttachClassDef.classDefs]
-    )
-    return lookups, dict(counts)
-
-
-def alternate_lookup(glyph_ids, lookup_list, contexts, spellings, name_of):
-    """The lookup of the contextual alternates, chained context substitutions of format 3 with a
-    glyph before and after, marks skipped: for each Office glyph and its
-    alternate, the contexts {(glyph before, glyph after)} of `contexts`, grouped by the glyph
-    after and then by the same glyphs before, each group a rule that applies a single
-    substitution of the glyph's spellings by the alternate's draft glyph; None without one. Each
-    single substitution goes to the end of `lookup_list`, before the chained lookup. A context at
-    the start or the end of a run has no rule: a rule without a glyph before or after would also
-    apply where one stands."""
-    rules = []
-    for (glyph, alternate), pairs in sorted(contexts.items()):
-        lookup_list.Lookup.append(
-            otl.buildLookup(
-                [otl.buildSingleSubstSubtable(dict.fromkeys(spellings(glyph), name_of[alternate]))]
-            )
-        )
-        lookup_list.LookupCount = len(lookup_list.Lookup)
-        index = len(lookup_list.Lookup) - 1
-        befores_of = collections.defaultdict(set)
-        for before, after in pairs:
-            befores_of[after].update(spellings(before))
-        afters_of = collections.defaultdict(set)
-        for after, befores in befores_of.items():
-            afters_of[frozenset(befores)].update(spellings(after))
-        for befores, afters in sorted(afters_of.items(), key=lambda item: sorted(item[0])):
-            rules.append(
-                chained("sub", [spellings(glyph)], [(0, index)], glyph_ids, [befores], [afters])
-            )
-    if not rules:
-        return None
-    return otl.buildLookup(rules, IGNORE_MARKS)
-
-
-def common_places(font, office, common):
-    """The draft's glyphs of the common characters of an Arabic run: {Office glyph: [draft glyphs]}
-    (characters such as the space and the no-break space share an Office glyph) and the single
-    places {draft glyph: (advance, x, y)} that give each the advance and place of
-    the Office face's glyph in the run, from `common` ({code: (Office glyph in the run, its own
-    kerning change)}): the Office glyph's advance and ink centre over its glyph of the character
-    outside the run, and its own kerning, on the draft's glyph of the character."""
-    draft_cmap, office_cmap = font.getBestCmap(), office.getBestCmap()
-    office_order, advances = office.getGlyphOrder(), office["hmtx"].metrics
-    names, singles = {}, {}
-    for code, (office_id, (advance, x, y)) in common.items():
-        if code not in draft_cmap or code not in office_cmap:
-            continue
-        names.setdefault(office_id, []).append(draft_cmap[code])
-        run, own = office_order[office_id], office_cmap[code]
-        advance += advances[run][0] - advances[own][0]
-        there, here = arabic_layout.office_box(office, run), arabic_layout.office_box(office, own)
-        if there and here:
-            x += round((there[0] + there[2]) / 2 - (here[0] + here[2]) / 2)
-        if advance or x or y:
-            singles[draft_cmap[code]] = (advance, x, y)
-    return names, singles
-
-
-def set_gpos(
-    font,
-    start,
-    kerning,
-    base_anchors,
-    stack_anchors,
-    component_anchors,
-    components_of,
-    number_places=(),
-    moved_marks=None,
-    borrowed=None,
-):
-    """Points the script `arab` of the draft's `GPOS` at its own `kern`, `mark` and `mkmk`.
-    `kerning` is the pairs {(first, second): (value, value)}, the single places {glyph:
-    (advance, x, y)} of the common characters in an Arabic run, and the pairs that the Office face
-    joins into one body, whose lookup skips marks. The marks
+def set_gpos(font, start, kerning, base_anchors, stack_anchors, component_anchors, components_of, number_places=(), moved_marks=None):
+    """Points the script `arab` of the draft's `GPOS` at its own `kern`, `mark` and `mkmk`. The marks
     attach as on a letter, and those on a ligature's components before its last then again to the
     component, because HarfBuzz applies every lookup of a feature and the last attachment holds.
     The places of the glyphs after a number sign are context rules of `kern`, longest first, and
     the marks of `moved_marks` {(base or ligature, mark, ...): {index: (x, y)}} move by context rules,
-    longest first, after every attachment, because an attachment sets a mark's offset. With
-    `borrowed` ({feature: [lookup]}, from `borrowed_marks`), the marks attach by those lookups
-    alone, and the anchors are not used.
+    longest first, after every attachment, because an attachment sets a mark's offset.
     `start` is the counts of lookups and features before the first call; later calls replace what
     the last one added."""
     table = font["GPOS"].table
-    del table.LookupList.Lookup[start[0] :]
-    del table.FeatureList.FeatureRecord[start[1] :]
+    del table.LookupList.Lookup[start[0]:]
+    del table.FeatureList.FeatureRecord[start[1]:]
     glyph_map = font.getReverseGlyphMap(rebuild=True)
     features = []
-    pairs, singles, joined = kerning
-    # The Office faces' kerning passes over marks, as their ligatures do.
-    kern = (
-        [position_lookup(otl.buildPairPosGlyphs(pairs, glyph_map), IGNORE_MARKS)] if pairs else []
-    )
-    if joined:
-        kern.append(position_lookup(otl.buildPairPosGlyphs(joined, glyph_map), IGNORE_MARKS))
-    if singles:
-        placed = {
-            name: otl.buildValue({"XAdvance": advance, "XPlacement": x, "YPlacement": y})
-            for name, (advance, x, y) in singles.items()
-        }
-        kern.append(position_lookup(otl.buildSinglePos(placed, glyph_map)))
+    kern = [otl.buildLookup(otl.buildPairPosGlyphs(kerning, glyph_map))] if kerning else []
     if number_places:
         rules = []
         for count, slots, moves in sorted(number_places, key=lambda rule: -rule[0]):
             indices = []
             for at, values in moves:
-                placed = {
-                    name: otl.buildValue({"XAdvance": advance, "XPlacement": x, "YPlacement": y})
-                    for name, (advance, x, y) in values.items()
-                }
-                table.LookupList.Lookup.append(
-                    position_lookup(otl.buildSinglePos(placed, glyph_map))
-                )
+                placed = {name: otl.buildValue({"XAdvance": advance, "XPlacement": x, "YPlacement": y}) for name, (advance, x, y) in values.items()}
+                table.LookupList.Lookup.append(otl.buildLookup(otl.buildSinglePos(placed, glyph_map)))
                 indices.append((at, len(table.LookupList.Lookup) - 1))
             rules.append(chained("pos", slots, indices, glyph_map))
         table.LookupList.LookupCount = len(table.LookupList.Lookup)
-        kern.append(position_lookup(rules))
+        kern.append(otl.buildLookup(rules))
     if kern:
         features.append(("kern", kern))
-    if borrowed is not None:
-        features += [(tag, borrowed[tag]) for tag in ("mark", "mkmk") if borrowed[tag]]
-        keep = [record for record in table.ScriptList.ScriptRecord if record.ScriptTag != "arab"]
-        table.ScriptList.ScriptRecord = keep
-        arabic_forms.arab_script(table, features)
-        return
     marks = sorted({mark for _, mark in base_anchors} | {second for _, second in stack_anchors})
     classes = {mark: index for index, mark in enumerate(marks)}
     mark_lookups = []
@@ -2292,48 +900,42 @@ def set_gpos(
             anchors = ligatures.setdefault(ligature, [{} for _ in range(components_of[ligature])])
             anchors[component][on_classes[mark]] = otl.buildAnchor(round(x), round(y))
         mark_records = {mark: (on_classes[mark], otl.buildAnchor(0, 0)) for mark in on_marks}
-        mark_lookups.append(
-            position_lookup([otl.buildMarkLigPosSubtable(mark_records, ligatures, glyph_map)])
-        )
+        mark_lookups.append(otl.buildLookup([otl.buildMarkLigPosSubtable(mark_records, ligatures, glyph_map)]))
     if base_anchors:
         bases = collections.defaultdict(dict)
         for (base, mark), (x, y) in base_anchors.items():
             bases[base][classes[mark]] = otl.buildAnchor(round(x), round(y))
         mark_records = {mark: (classes[mark], otl.buildAnchor(0, 0)) for mark in marks}
-        mark_lookups.append(
-            position_lookup([otl.buildMarkBasePosSubtable(mark_records, dict(bases), glyph_map)])
-        )
+        mark_lookups.append(otl.buildLookup([otl.buildMarkBasePosSubtable(mark_records, dict(bases), glyph_map)]))
     if mark_lookups:
         features.append(("mark", mark_lookups[::-1]))
     if stack_anchors:
         stacking = otl.MarkMarkPosBuilder(font, None)
         for (first, second), (x, y) in stack_anchors.items():
-            stacking.baseMarks.setdefault(first, {})[f"m{classes[second]}"] = otl.buildAnchor(
-                round(x), round(y)
-            )
+            stacking.baseMarks.setdefault(first, {})[f"m{classes[second]}"] = otl.buildAnchor(round(x), round(y))
             stacking.marks[second] = (f"m{classes[second]}", otl.buildAnchor(0, 0))
-        stacking.extension = True
         features.append(("mkmk", [stacking.build()]))
     if moved_marks:
-        lookups_of = move_lookups(table, moved_marks, glyph_map)
+        by_move = collections.defaultdict(set)
+        for sequence, moved in moved_marks.items():
+            for index, move in moved.items():
+                by_move[move].add(sequence[index])
+        lookup_of = {}
+        for move, glyphs in sorted(by_move.items()):
+            value = otl.buildValue({"XPlacement": move[0], "YPlacement": move[1]})
+            table.LookupList.Lookup.append(otl.buildLookup(otl.buildSinglePos({glyph: value for glyph in glyphs}, glyph_map)))
+            lookup_of[move] = len(table.LookupList.Lookup) - 1
+        table.LookupList.LookupCount = len(table.LookupList.Lookup)
         records = collections.defaultdict(list)
         for sequence, moved in moved_marks.items():
-            records[sequence] += [
-                (index, lookup) for index, move in moved.items() for lookup in lookups_of[move]
-            ]
+            records[sequence] += [(index, lookup_of[move]) for index, move in moved.items()]
         table.LookupList.LookupCount = len(table.LookupList.Lookup)
         rules = [
-            (sequence, sorted(records[sequence]))
+            chained("pos", [{name} for name in sequence], sorted(records[sequence]), glyph_map)
             for sequence in sorted(records, key=lambda sequence: (-len(sequence), sequence))
             if records[sequence]
         ]
-        moving = position_lookup(glyph_rules(rules, glyph_map))
-        print(
-            f"rules that move marks: {len(rules)} sequences, {len(lookups_of)} moves, "
-            f"{len(moving.SubTable)} subtables in lookup {len(table.LookupList.Lookup)} and after",
-            file=sys.stderr,
-            flush=True,
-        )
+        moving = otl.buildLookup(rules)
         if features and features[-1][0] in ("mark", "mkmk"):
             features[-1][1].append(moving)
         else:
@@ -2343,165 +945,41 @@ def set_gpos(
     arabic_forms.arab_script(table, features)
 
 
-def letter_span(glyphs, text):
-    """The letter and its marks in a shaping of `text`, a letter with marks between tatweels: the
-    letter as (glyph, cluster, 1, 0, 0), then each mark's glyph; None when the shaper merged the
-    letter with a mark or drew no mark."""
-    at = next(i for i, c in enumerate(text) if c != TATWEEL)
-    count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
-    found = base_and_marks(glyphs, at, count)
-    return None if found is None else [(found[0], at, 1, 0, 0), *found[1]]
-
-
-def ligature_span(glyphs, start, end):
-    """The ligature of the characters `start` to `end` and the marks on it in a shaping, the
-    ligature first; None unless one letter glyph comes first and only marks follow it."""
-    span = [glyph for glyph in glyphs[::-1] if start <= glyph[1] < end]
-    if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
-        return None
-    return span
-
-
-def measured_letters(paths, texts, stacked_pairs):
-    """The draft's mark offsets on letters and of stacked marks on their first mark, in the texts
-    of marks on letters, the later text's where two give one key."""
-    shape, order = worker_shaper(paths[0]), worker_order(paths[0])
-    offsets, stacked = {}, {}
-    for text in texts:
-        span = letter_span(shape(text), text)
-        if span is None:
-            continue
-        base, placed = span[0][0], span[1:]
-        offsets[(order[base], order[placed[0][0]])] = placed[0][3:5]
-        if len(placed) == 2:
-            pair = (order[placed[0][0]], order[placed[1][0]])
-            if pair in stacked_pairs:
-                stacked[pair] = (placed[1][3] - placed[0][3], placed[1][4] - placed[0][4])
-            else:
-                offsets[(order[base], pair[1])] = placed[1][3:5]
-    return offsets, stacked
-
-
-def measured_ligatures(paths, items, stacked_pairs):
-    """The draft's mark offsets on ligature components in the texts of marks on ligatures."""
-    shape, order = worker_shaper(paths[0]), worker_order(paths[0])
-    on_components = {}
-    for text, start, end, component, first_mark in items:
-        span = ligature_span(shape(text), start, end)
-        if span is None:
-            continue
-        ligature = order[span[0][0]]
-        span = span[:1] + [glyph for glyph in span[1:] if glyph[1] >= first_mark]
-        if len(span) < 2:
-            continue
-        on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
-        for first, second in itertools.pairwise(span[1:]):
-            if (order[first[0]], order[second[0]]) not in stacked_pairs:
-                on_components[(ligature, component, order[second[0]])] = second[3:5]
-    return on_components
-
-
-def moved(paths, texts_and_spans):
-    """For each (text, span of a shaping) the differences of the marks' offsets between the
-    Office face (`paths[0]`) and the draft (`paths[1]`): {(the draft's glyphs, index of the
-    mark): Counter of (x, y)}."""
-    office, draft, order = worker_shaper(paths[0]), worker_shaper(paths[1]), worker_order(paths[1])
-    found = {}
-    for text, span_of in texts_and_spans:
-        theirs, ours = span_of(office(text)), span_of(draft(text))
-        if theirs is None or ours is None or len(theirs) != len(ours):
-            continue
-        sequence = tuple(order[glyph[0]] for glyph in ours)
-        for index, (a, b) in enumerate(zip(theirs[1:], ours[1:]), 1):
-            counts = found.setdefault((sequence, index), collections.Counter())
-            counts[(a[3] - b[3], a[4] - b[4])] += 1
-    return found
-
-
-def moved_on_letters(paths, texts, _):
-    return moved(
-        paths, ((text, lambda glyphs, text=text: letter_span(glyphs, text)) for text in texts)
-    )
-
-
-def moved_on_ligatures(paths, items, _):
-    spans = (
-        (text, lambda glyphs, start=start, end=end: ligature_span(glyphs, start, end))
-        for text, start, end, _, _ in items
-    )
-    return moved(paths, spans)
-
-
-def compared(paths, texts, clusters):
-    """How each text's shaping by the draft (`paths[1]`) first differs from the Office face's
-    (`paths[0]`): the count of each first difference (None where they agree) and up to three
-    texts of each, as code points. With `clusters`, each cluster counts as its glyph with an
-    advance, with the cluster's advance (see `clustered`)."""
-    office, draft = worker_shaper(paths[0]), worker_shaper(paths[1])
-    differences, examples = collections.Counter(), {}
-    for text in texts:
-        theirs, ours = office(text), draft(text)
-        if clusters:
-            theirs, ours = clustered(theirs), clustered(ours, {g[1] for g in theirs})
-        found = difference(theirs, ours)
-        differences[found] += 1
-        if found and len(examples.setdefault(found, [])) < 3:
-            examples[found].append(" ".join(f"{c:04X}" for c in text))
-    return differences, examples
-
-
-# The passes on a draft: what a worker does with a piece of texts and the faces of `paths`, and
-# gives back as a small result that this process merges in the texts' order.
-PASSES = {
-    "measure letters": measured_letters,
-    "measure ligatures": measured_ligatures,
-    "moves on letters": moved_on_letters,
-    "moves on ligatures": moved_on_ligatures,
-    "compare": compared,
-}
-# The texts of one task of a pass.
-PASS_PIECE = 2000
-
-
-def pass_piece(task):
-    """The result of the pass `name` (`PASSES`) on a piece of texts, in a worker process or in
-    this one."""
-    name, paths, items, context_path = task
-    return PASSES[name](paths, items, worker_context(context_path))
-
-
-def run_pass(pool, name, paths, items, context, merge):
-    """Runs the pass `name` on `items`, a piece of `PASS_PIECE` at a time, in the worker processes
-    of `pool` or in this one without a pool, and gives each piece's result to `merge` in the
-    items' order, so that the merged result is the one of one pass over all items. The context
-    goes to the workers once, in a file."""
-    with context_file(context) as context_path:
-        tasks = (
-            (name, paths, items[at : at + PASS_PIECE], context_path)
-            for at in range(0, len(items), PASS_PIECE)
-        )
-        for result in map(pass_piece, tasks) if pool is None else pool.imap(pass_piece, tasks):
-            merge(result)
-
-
-def mark_moves(font, seen, office_path, moves, pool=None):
+def mark_moves(font, seen, office_path, moves):
     """Adds to `moves` the differences between the Office face's mark offsets and the draft's on
     the observed texts of marks on letters and on ligatures, keyed by the draft's glyphs of the
     letter or ligature and its marks, and by the index of the mark that moves, where most texts of
     a key give one; returns whether it added any. A mark sequence on a ligature whose marks stand
     on different components in different texts gets the move of most texts, because a context
     rule cannot tell the component and the marks take the ligature's cluster."""
-    found = collections.defaultdict(collections.Counter)
-
-    def merge(piece):
-        for key, counts in piece.items():
-            found[key].update(counts)
-
     with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
         font.save(file.name)
-        paths = (office_path, file.name)
-        run_pass(pool, "moves on letters", paths, seen.mark_texts, None, merge)
-        run_pass(pool, "moves on ligatures", paths, seen.ligature_mark_texts, None, merge)
+        draft = Shaper(file.name)
+        order = TTFont(file.name).getGlyphOrder()
+    office = Shaper(office_path)
+
+    def on_letter(glyphs, text):
+        at = next(i for i, c in enumerate(text) if c != TATWEEL)
+        count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
+        found = base_and_marks(glyphs, at, count)
+        return None if found is None else [(found[0], at, 1, 0, 0)] + found[1]
+
+    def on_ligature(glyphs, start, end):
+        span = [glyph for glyph in glyphs[::-1] if start <= glyph[1] < end]
+        if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
+            return None
+        return span
+
+    found = collections.defaultdict(collections.Counter)
+    spans = [(text, lambda glyphs, text=text: on_letter(glyphs, text)) for text in seen.mark_texts]
+    spans += [(text, lambda glyphs, s=start, e=end: on_ligature(glyphs, s, e)) for text, start, end, _, _ in seen.ligature_mark_texts]
+    for text, span_of in spans:
+        theirs, ours = span_of(office(text)), span_of(draft(text))
+        if theirs is None or ours is None or len(theirs) != len(ours):
+            continue
+        sequence = tuple(order[glyph[0]] for glyph in ours)
+        for index, (a, b) in enumerate(zip(theirs[1:], ours[1:]), 1):
+            found[(sequence, index)][(a[3] - b[3], a[4] - b[4])] += 1
     added = False
     for (sequence, index), counts in found.items():
         move = counts.most_common(1)[0][0]
@@ -2512,49 +990,45 @@ def mark_moves(font, seen, office_path, moves, pool=None):
     return added
 
 
-def measure(font, seen, stacked_pairs, pool=None):
+def measure(font, seen, stacked_pairs):
     """The mark offsets on letters, the offsets of stacked marks on their first mark and the mark
     offsets on ligature components that HarfBuzz gives the draft on the observed texts."""
-    offsets, stacked, on_components = {}, {}, {}
-
-    def merge_letters(piece):
-        offsets.update(piece[0])
-        stacked.update(piece[1])
-
     with tempfile.NamedTemporaryFile(suffix=".ttf") as file:
         font.save(file.name)
-        paths = (file.name,)
-        run_pass(pool, "measure letters", paths, seen.mark_texts, stacked_pairs, merge_letters)
-        run_pass(
-            pool,
-            "measure ligatures",
-            paths,
-            seen.ligature_mark_texts,
-            stacked_pairs,
-            on_components.update,
-        )
+        shape = Shaper(file.name)
+        order = TTFont(file.name).getGlyphOrder()
+    offsets, stacked = {}, {}
+    for text in seen.mark_texts:
+        at = next(i for i, c in enumerate(text) if c != TATWEEL)
+        count = sum(unicodedata.category(chr(c)) == "Mn" for c in text)
+        found = base_and_marks(shape(text), at, count)
+        if found is None:
+            continue
+        base, placed = found
+        offsets[(order[base], order[placed[0][0]])] = placed[0][3:5]
+        if len(placed) == 2:
+            pair = (order[placed[0][0]], order[placed[1][0]])
+            if pair in stacked_pairs:
+                stacked[pair] = (placed[1][3] - placed[0][3], placed[1][4] - placed[0][4])
+            else:
+                offsets[(order[base], pair[1])] = placed[1][3:5]
+    on_components = {}
+    for text, start, end, component, first_mark in seen.ligature_mark_texts:
+        span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
+        if len(span) < 2 or span[0][2] == 0 or any(glyph[2] != 0 for glyph in span[1:]):
+            continue
+        ligature = order[span[0][0]]
+        span = span[:1] + [glyph for glyph in span[1:] if glyph[1] >= first_mark]
+        if len(span) < 2:
+            continue
+        on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
+        for first, second in zip(span[1:], span[2:]):
+            if (order[first[0]], order[second[0]]) not in stacked_pairs:
+                on_components[(ligature, component, order[second[0]])] = second[3:5]
     return offsets, stacked, on_components
 
 
 FIELDS = ("cluster", "advance", "x offset", "y offset")
-
-
-def clustered(glyphs, starts=None):
-    """A shaping with each cluster as one glyph: its first glyph with an advance (else its first
-    glyph), with the advance of the whole cluster, so that a ligature drawn with separate dots
-    compares with one drawn as one glyph. With `starts`, the clusters of the Office face's
-    shaping, each glyph counts in the Office cluster that holds its character, so that two
-    letters that the draft keeps apart compare with the Office face's one body."""
-    if starts:
-        order = sorted(starts)
-        glyphs = [
-            (g[0], order[max(bisect.bisect_right(order, g[1]) - 1, 0)], *g[2:]) for g in glyphs
-        ]
-    found = []
-    for cluster, members in by_cluster(glyphs).items():
-        body = next((g for g in members if g[2]), members[0])
-        found.append((body[0], cluster, sum(g[2] for g in members), *body[3:]))
-    return found
 
 
 def difference(theirs, ours):
@@ -2568,39 +1042,31 @@ def difference(theirs, ours):
     return None
 
 
-def check(office_path, draft_path, seen, why=False, pool=None, marks=True):
+def check(office_path, draft_path, seen, why=False):
     """The observed texts that HarfBuzz shapes for the draft with the Office face's advances and
     offsets: {kind: (equal, texts)}, and with `why` per kind the count of each first difference and
-    up to three of its generated texts as code points. Without `marks`, the texts of marks are left
-    out: their marks stand at the borrowed face's places, not the Office face's."""
+    up to three of its generated texts as code points."""
+    office, draft = Shaper(office_path), Shaper(draft_path)
     kinds = {
-        "forms": [
-            before + [code] + after for code in seen.letters for before, after in FORMS.values()
-        ],
+        "forms": [before + [code] + after for code in seen.letters for before, after in FORMS.values()],
         "ligatures": [text for text, _, _ in seen.ligature_texts.values()],
         "kerning": seen.kerning_texts,
         "number signs": seen.number_sign_texts,
+        "marks": seen.mark_texts,
+        "marks on ligatures": [text for text, _, _, _, _ in seen.ligature_mark_texts],
     }
-    if marks:
-        kinds["marks"] = seen.mark_texts
-        kinds["marks on ligatures"] = [text for text, _, _, _, _ in seen.ligature_mark_texts]
     result = {}
     for kind, texts in kinds.items():
         differences = collections.Counter()
         examples = collections.defaultdict(list)
-
-        def merge(piece, differences=differences, examples=examples):
-            differences.update(piece[0])
-            for found, texts_of_found in piece[1].items():
-                examples[found].extend(texts_of_found[: 3 - len(examples[found])])
-
-        clusters = kind not in ("marks", "marks on ligatures")
-        run_pass(pool, "compare", (office_path, draft_path), texts, clusters, merge)
+        for text in texts:
+            found = difference(office(text), draft(text))
+            differences[found] += 1
+            if found and len(examples[found]) < 3:
+                examples[found].append(" ".join(f"{c:04X}" for c in text))
         result[kind] = (differences[None], len(texts))
         if why:
-            result[f"{kind} differences"] = {
-                found: (count, examples[found]) for found, count in differences.items() if found
-            }
+            result[f"{kind} differences"] = {found: (count, examples[found]) for found, count in differences.items() if found}
     return result
 
 
@@ -2619,10 +1085,7 @@ def empty_replaced(source, font):
     """Empties each glyph with contours that the Arabic characters of the draft `source` reached and
     that no character of `font` reaches any more (the Arabic that this build replaced), so that no
     outline but the drawn ones stays; returns their count."""
-    before = reached(
-        source,
-        [code for code in TTFont(source, lazy=True).getBestCmap() if arabic_ranges.arabic(code)],
-    )
+    before = reached(source, [code for code in TTFont(source, lazy=True).getBestCmap() if arabic_ranges.arabic(code)])
     now = reached(font.reader.file.name, list(font.getBestCmap()))
     glyf, emptied = font["glyf"], 0
     for name in font.getGlyphOrder():
@@ -2644,13 +1107,8 @@ def raise_arabic(font, rise, names):
     table = font["GPOS"].table
     arab = {
         lookup
-        for script in table.ScriptList.ScriptRecord
-        if script.ScriptTag == "arab"
-        for lang in [
-            script.Script.DefaultLangSys,
-            *[r.LangSys for r in script.Script.LangSysRecord],
-        ]
-        if lang is not None
+        for script in table.ScriptList.ScriptRecord if script.ScriptTag == "arab"
+        for lang in [script.Script.DefaultLangSys, *[r.LangSys for r in script.Script.LangSysRecord]] if lang is not None
         for index in lang.FeatureIndex
         for lookup in table.FeatureList.FeatureRecord[index].Feature.LookupListIndex
     }
@@ -2674,28 +1132,9 @@ def raise_arabic(font, rise, names):
 
 
 def main():
-    jobs = int(os.environ.get(JOBS_VARIABLE) or 0) or max(1, (os.cpu_count() or 2) // 2)
-    # The workers start before any face is read, so each holds a small copy of this process.
-    with multiprocessing.get_context("fork").Pool(jobs) as pool:
-        observe(sys.argv[1:], pool)
-
-
-def observe(arguments, pool):
-    """The step for the arguments of `main`, with the worker processes of `pool`."""
+    arguments = sys.argv[1:]
     checking = "--check" in arguments or "--why" in arguments
     why = "--why" in arguments
-    borrowed = False
-    if "--marks" in arguments:
-        at = arguments.index("--marks")
-        if arguments[at + 1] not in ("borrowed", "measured"):
-            sys.exit(f"--marks takes borrowed or measured, not {arguments[at + 1]}")
-        borrowed = arguments[at + 1] == "borrowed"
-        arguments = arguments[:at] + arguments[at + 2 :]
-    moves_path = None
-    if "--moves" in arguments:
-        at = arguments.index("--moves")
-        moves_path = arguments[at + 1]
-        arguments = arguments[:at] + arguments[at + 2 :]
     arguments = [argument for argument in arguments if argument not in ("--check", "--why")]
     out, arabic_base, office_dir, faces = arguments[0], arguments[1], arguments[2], arguments[3:]
     os.makedirs(out, exist_ok=True)
@@ -2705,16 +1144,13 @@ def observe(arguments, pool):
         family, style = own_vdmx.names(face)
         office_face = office[(family, style)]
         target = os.path.join(out, os.path.basename(path))
-        if not any(
-            arabic_ranges.arabic(code) for code in TTFont(office_face.path, lazy=True).getBestCmap()
-        ):
+        if not any(arabic_ranges.arabic(code) for code in TTFont(office_face.path, lazy=True).getBestCmap()):
             TTFont(path).save(target)
             print(f"{os.path.basename(path)}: no Arabic", flush=True)
             continue
         regular, _, bold = arabic_base.partition(",")
         noto = bold if bold and "bold" in style else regular
-        started = time.monotonic()
-        font, counts, seen = build(path, noto, office_face.path, pool, moves_path, borrowed)
+        font, counts, seen = build(path, noto, office_face.path)
         font.save(target)
         font = TTFont(target)
         counts["replaced glyphs emptied"] = empty_replaced(path, font)
@@ -2737,14 +1173,8 @@ def observe(arguments, pool):
                 file.write(f"{name}\t{parts}\t{lift}\t{move}\t{rectangles}\n")
         line = f"{os.path.basename(path)}: {counts}"
         if checking:
-            found = check(office_face.path, target, seen, why, pool, marks=not borrowed)
-            line += f"; as the Office face: {found}"
+            line += f"; as the Office face: {check(office_face.path, target, seen, why)}"
         print(line, flush=True)
-        print(
-            f"{os.path.basename(path)}: {time.monotonic() - started:.0f} s",
-            file=sys.stderr,
-            flush=True,
-        )
 
 
 if __name__ == "__main__":
