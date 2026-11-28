@@ -1,0 +1,438 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Intos CF"
+version = "2.01.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "IntosCF-Bold.ttf"
+sha256 = "9b482786e17e76a3017c4e87dd56a74bcc46a473192f0dc71de0c052cc2a93ce"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "IntosCF-BoldItalic.ttf"
+sha256 = "c3bc7210984fc592a35f5771797c6a3e23f963d6bade13d0b1456718b916f69d"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "IntosCF-Italic.ttf"
+sha256 = "5bdb3747d1832001a04525cc0068097f86d718a8d6bd4e840b13301af1376c68"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "IntosCF-Regular.ttf"
+sha256 = "b6f79536edf086598f9a8eed46717bddcfa49992ee4e60bd32771f642175ba4e"
+
+[matched]
+family_name = "Aptos"
+version = "2.01"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "cloud-Aptos-32483553004.ttf"
+sha256 = "cf4b35ac6d81e0eb42ffa44c3829b710c058de6fa3cf2c7cdad0407e22538877"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "cloud-Aptos-26205970649.ttf"
+sha256 = "7d7ba35b867c5873274466c743a9812c7bca1a0828f137f7697ae311664f41b9"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "cloud-Aptos-26395700251.ttf"
+sha256 = "888909eceb9acd84157078cc097c11f8a94a34ff3bd3fe08194ce7866f5998d1"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "cloud-Aptos-30153066857.ttf"
+sha256 = "95980114fcfd42f2f9c446dae429b70582bf2f03097d68433ea9e7d85a49da0b"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+03E2-U+03EF"
+reason = "no base of this font draws these Coptic letters"
+
+[[not_covered]]
+characters = "U+058F"
+reason = "no base of this font draws this currency sign"
+
+[[not_covered]]
+characters = "U+09F2-U+09F3"
+reason = "no base of this font draws these currency signs"
+
+[[not_covered]]
+characters = "U+0AF1"
+reason = "no base of this font draws this currency sign"
+
+[[not_covered]]
+characters = "U+0BF9"
+reason = "no base of this font draws this currency sign"
+
+[[not_covered]]
+characters = "U+17DB"
+reason = "no base of this font draws this currency sign"
+
+[[not_covered]]
+characters = "U+2502"
+reason = "no base of this font draws this box-drawing line"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 4260
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Arab = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 4260
+differing = 2954
+largest_difference = 367
+
+[items."glyf.xMin".scripts]
+Arab = "equal"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 4260
+differing = 2347
+largest_difference = 1172
+
+[items."glyf.yMin".scripts]
+Arab = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 4260
+differing = 3180
+largest_difference = 828
+
+[items."glyf.xMax".scripts]
+Arab = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 4260
+differing = 2736
+largest_difference = 1172
+
+[items."glyf.yMax".scripts]
+Arab = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 8
+differing = 0
+
+[items.kern]
+result = "equal"
+compared = 42812
+differing = 0
+
+[items.kern.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items."GPOS.kern"]
+result = "differs"
+compared = 1629048
+differing = 2
+largest_difference = 123
+
+[items."GPOS.kern".scripts]
+Cyrl = "differs"
+Grek = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 84
+compared = 4344
+differing = 84
+
+[items.cmap.scripts]
+Arab = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Beng]
+result = "subset"
+missing = 8
+
+[items.cmap.scripts.Copt]
+result = "subset"
+missing = 56
+
+[items.cmap.scripts.Gujr]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Khmr]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Taml]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 4
+
+[items.GSUB]
+result = "differs"
+compared = 2064188
+differing = 71744
+largest_difference = 75
+
+[items.GSUB.scripts]
+Arab = "equal"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "differs"
+compared = 2064188
+differing = 72226
+largest_difference = 919
+
+[items.GPOS.scripts]
+Arab = "equal"
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

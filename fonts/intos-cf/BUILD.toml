@@ -1,0 +1,26 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build intos-cf --draft 1 --epoch 1795844646"
+inputs = { "bases" = "06ed235383008d38c289a93fa3a1767cc71d3191", "fonts/arimo-cf/device" = "613b80b2111b75e202367cef0a15c030ae27947d", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/intos-cf/device" = "e91e7e841f355d94bd1ebde2e5d3b608d02a3387", "fonts/intos-cf/recipe.toml" = "57d249660b9e2632351919263f13f4f265a0f26e", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "19ead9bb8b5dc02a6ba7bc3aa6c4df09b4f3423a", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795844646
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Intos CF"
+recipe = "fonts/intos-cf/recipe.toml"
+recipe_sha256 = "9c1c9b7b625e55885065b4bed0705c0d43d58444826c10741309b8bd36ea919c"
+base = { release = "muglug/intos fef9315c14", files = { "Intos-Regular.ttf" = "4de204b6414d30f9f49b9375dc9b71ccea1683e55ac37de6c8d541abbc760eea", "Intos-Bold.ttf" = "8afd148fff67d6426d0d6906d4c6232886aedc81a7832544806e6c93c44340ab", "Intos-Italic.ttf" = "8ca602e312af876190610b0416fdfc67f58ee38bcf9e01ce2f0fcc1094d8fbe4", "Intos-BoldItalic.ttf" = "dec13afb35718df39f5a422d7ecb2f69bd719c9ae3196508c17021a428578a11" } }
+borrowed = [{ release = "notofonts/latin-greek-cyrillic NotoSans-v2.015", files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" } }, { release = "notofonts/symbols NotoSansSymbols-v2.003", files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" } }, { release = "notofonts/symbols NotoSansSymbols2-v2.008", files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" } }, { release = "notofonts/math NotoSansMath-v3.000", files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" } }, { release = "google/fonts ofl/mirza 1.0010g", files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" } }]
+office = { Regular = { file = "cloud-Aptos-30153066857.ttf", version = "Version 2.01;O365", sha256 = "95980114fcfd42f2f9c446dae429b70582bf2f03097d68433ea9e7d85a49da0b" }, Bold = { file = "cloud-Aptos-32483553004.ttf", version = "Version 2.01;O365", sha256 = "cf4b35ac6d81e0eb42ffa44c3829b710c058de6fa3cf2c7cdad0407e22538877" }, Italic = { file = "cloud-Aptos-26395700251.ttf", version = "Version 2.01;O365", sha256 = "888909eceb9acd84157078cc097c11f8a94a34ff3bd3fe08194ce7866f5998d1" }, BoldItalic = { file = "cloud-Aptos-26205970649.ttf", version = "Version 2.01;O365", sha256 = "7d7ba35b867c5873274466c743a9812c7bca1a0828f137f7697ae311664f41b9" } }
+
+[files]
+"IntosCF-Bold.ttf" = "9b482786e17e76a3017c4e87dd56a74bcc46a473192f0dc71de0c052cc2a93ce"
+"IntosCF-BoldItalic.ttf" = "c3bc7210984fc592a35f5771797c6a3e23f963d6bade13d0b1456718b916f69d"
+"IntosCF-Italic.ttf" = "5bdb3747d1832001a04525cc0068097f86d718a8d6bd4e840b13301af1376c68"
+"IntosCF-Regular.ttf" = "b6f79536edf086598f9a8eed46717bddcfa49992ee4e60bd32771f642175ba4e"
+"borrowed/IntosCF-Bold.tsv" = "ddb4c4d38d942787ac8951e183e3403adf6efc3d1b668a66c5e9f01762100081"
+"borrowed/IntosCF-BoldItalic.tsv" = "56d2ea471e667eebe34b32e161084605162bdc96f65f0bd9625e22bd8c925280"
+"borrowed/IntosCF-Italic.tsv" = "004596b800dc1cd2610a73f4687a4200939152ad3f69b539b58ff4cae39c98f6"
+"borrowed/IntosCF-Regular.tsv" = "a5f4868971cdfa83d789f532c461f881ea5d84c1f9f390dc053ba8a69e5108c9"
