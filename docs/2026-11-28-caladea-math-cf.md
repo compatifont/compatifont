@@ -37,8 +37,9 @@ variants and horizontal constructions, and the `ssty`, `flac` and `dtls` feature
 ## STIX Two Math
 
 STIX Two Math 2.13 (stipub/stixfonts, the release tag v2.13, commit 37308d4458) is under the SIL
-Open Font License 1.1, with the reserved font name "TM Math", which Caladea Math CF does not use.
-Its TrueType face is in `bases/stix-two-math-2.13`, checked against the release's Git objects.
+Open Font License 1.1, with no reserved font name in that release's license (a later license on
+the project's main branch reserves "TM Math", which Caladea Math CF does not use either). Its
+TrueType face is in `bases/stix-two-math-2.13`, checked against the release's Git objects.
 
 - It draws 2,289 of the 2,421 characters that Caladea CF's Regular lacks. The other 132 are the
   Coptic letters U+03E2 to U+03EF, the Armenian letters and signs, the Armenian ligatures U+FB13 to
@@ -93,3 +94,10 @@ Written before the draft is built and checked:
   advances; at least 30 of the 32 `flac` sources and 28 of the 34 `dtls` sources have theirs.
 - P4. `outline_check.py` passes every glyph.
 - P5. `fonts.py check` rebuilds the draft byte for byte.
+
+Added before the glyph sheets were drawn:
+
+- P6. On the sheet of STIX Two Math's characters, each glyph stands about as tall as Cambria
+  Math's ink box beside it. On the sheet of the growing signs, each sign's variants grow from left
+  to right, and each part of an assembly is the piece in its place (an end, a middle or an
+  extender).
