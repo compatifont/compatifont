@@ -1,0 +1,26 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build gelasio-cf --draft 2 --epoch 1795850914"
+inputs = { "bases" = "e6ef78b8a11ca97f2c389ebfa13d64d654906ebf", "fonts/arimo-cf/device" = "548256e32757b1bbeb36af4dcbaab4faadbc74f7", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/caladea-cf/device" = "467aede4cc9baa781b1bfba8c72122e146f3a21c", "fonts/caladea-cf/recipe.toml" = "0e037fe8fb966c4ca953031698faf168e0504562", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/curunir-cf/device" = "0e7ff74d42686b3aaa70786eaafa6aadb0e149ce", "fonts/curunir-cf/recipe.toml" = "fc4224ac3fabaf4e87f253c6a0d887438cb5c5fe", "fonts/gelasio-cf/device" = "11f386b31129d950e02402773ea8f02e821c5d64", "fonts/gelasio-cf/recipe.toml" = "b36a0e30a5477c9633764aa1bfd102854b13d3fb", "fonts/intos-cf/device" = "e91e7e841f355d94bd1ebde2e5d3b608d02a3387", "fonts/intos-cf/recipe.toml" = "57d249660b9e2632351919263f13f4f265a0f26e", "fonts/intos-display-cf/device" = "48413e9d1cb8f94f5f8e7b9ec971e611e5c437ec", "fonts/intos-display-cf/recipe.toml" = "82b2542209f698946ae1ce494f1b00f0ea4e6959", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "b0b7a5c26fdf460617c869d2928a12350939fe5e", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795850914
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Gelasio CF"
+recipe = "fonts/gelasio-cf/recipe.toml"
+recipe_sha256 = "9073cc43bb900f0d72e74f16c1ed819e317b10d7bc62e9ed70361c2ba19253f2"
+base = { release = "SorkinType/Gelasio 7ab20e7e5c", files = { "Gelasio-Regular.ttf" = "48c797fbe0e07c48a18cb962e7bdfa23f19618327dddf54093265328dc9eb39d", "Gelasio-Bold.ttf" = "e0ef3addf1acf35f5c6aef2be00d0a2c01363bf70a5950e16650976051a0c462", "Gelasio-Italic.ttf" = "1d8bda4ff258bb8251eae4f7d7500c8d97d084136192bb264bc2305168765d1b", "Gelasio-BoldItalic.ttf" = "aa87e21b46aef3dcb50a68dc6e1946f0c0a9819d067e4be6a98a6daa8f5b3c16" } }
+borrowed = [{ release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015", files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" } }]
+office = { Regular = { file = "windows-georgia.ttf", version = "Version 5.59", sha256 = "38dffcaf1fac89492f7c56c600a14daf36ae42f7c21985cd4134ae113124a58f" }, Bold = { file = "windows-georgiab.ttf", version = "Version 5.59", sha256 = "72a6cd94fab6c179392075d3fb361e269cdddfad41bb7ab385fa22a37e49a900" }, Italic = { file = "windows-georgiai.ttf", version = "Version 5.59", sha256 = "d3e4bad27651d120ac8f2cea42cf4b4f077264fb243f66b3caffcfd35465f49b" }, BoldItalic = { file = "windows-georgiaz.ttf", version = "Version 5.59", sha256 = "3f9e512f82eaf6f1b7869b82013fb79f6eaf1a41e75a0e7b96f31f35b1022ae4" } }
+
+[files]
+"GelasioCF-Bold.ttf" = "5f7dbbd1bfe43dee8a3a5e48d375b11cc5d326a6f643c29396c2e85b0c58638c"
+"GelasioCF-BoldItalic.ttf" = "a87c740d5058822bebdd314ffc2f7d902634dacc15634df2bd04a97dda0c73c0"
+"GelasioCF-Italic.ttf" = "a89ee0916a51cd3b3185de08a64600f700cc0e0866968c56cb99de7e7decc234"
+"GelasioCF-Regular.ttf" = "08d9e2a36408a55b0869f5253db751d946337a1b745c9914c867d05bcf3912b1"
+"borrowed/GelasioCF-Bold.tsv" = "9a606d162c909ca684e94df037ff5effaa27ddad8c38542b809c57fed27c9030"
+"borrowed/GelasioCF-BoldItalic.tsv" = "fc5ea594675b6139effacabe782bee6df50a0e202d734e2333bf3dc8d5ee024c"
+"borrowed/GelasioCF-Italic.tsv" = "8261d7e50b2bba771fe89c145700f1ed34779ccc5e810f09a070db2d226bb5e8"
+"borrowed/GelasioCF-Regular.tsv" = "c1d6e09858fd1d6bd6d55d197b401bddbb9c2740c08940576bd97fa3f71b5167"

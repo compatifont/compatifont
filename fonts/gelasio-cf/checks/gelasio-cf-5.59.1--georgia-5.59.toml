@@ -1,0 +1,428 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Gelasio CF"
+version = "5.59.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "GelasioCF-Bold.ttf"
+sha256 = "5f7dbbd1bfe43dee8a3a5e48d375b11cc5d326a6f643c29396c2e85b0c58638c"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "GelasioCF-BoldItalic.ttf"
+sha256 = "a87c740d5058822bebdd314ffc2f7d902634dacc15634df2bd04a97dda0c73c0"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "GelasioCF-Italic.ttf"
+sha256 = "a89ee0916a51cd3b3185de08a64600f700cc0e0866968c56cb99de7e7decc234"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "GelasioCF-Regular.ttf"
+sha256 = "08d9e2a36408a55b0869f5253db751d946337a1b745c9914c867d05bcf3912b1"
+
+[matched]
+family_name = "Georgia"
+version = "5.59"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-georgiab.ttf"
+sha256 = "72a6cd94fab6c179392075d3fb361e269cdddfad41bb7ab385fa22a37e49a900"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "windows-georgiaz.ttf"
+sha256 = "3f9e512f82eaf6f1b7869b82013fb79f6eaf1a41e75a0e7b96f31f35b1022ae4"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "windows-georgiai.ttf"
+sha256 = "d3e4bad27651d120ac8f2cea42cf4b4f077264fb243f66b3caffcfd35465f49b"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-georgia.ttf"
+sha256 = "38dffcaf1fac89492f7c56c600a14daf36ae42f7c21985cd4134ae113124a58f"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+2500"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+2502"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+250C"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+2510"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+2514"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+2518"
+reason = "neither Gelasio nor Noto Serif maps this character (Box Drawing)"
+
+[[not_covered]]
+characters = "U+25A1"
+reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
+
+[[not_covered]]
+characters = "U+25AA-U+25AB"
+reason = "neither Gelasio nor Noto Serif maps these characters (Geometric Shapes)"
+
+[[not_covered]]
+characters = "U+25CF"
+reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
+
+[[not_covered]]
+characters = "U+25E6"
+reason = "neither Gelasio nor Noto Serif maps this character (Geometric Shapes)"
+
+[[not_covered]]
+characters = "U+266A"
+reason = "neither Gelasio nor Noto Serif maps this character (Miscellaneous Symbols)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 2430
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 2430
+differing = 2331
+largest_difference = 508
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 2430
+differing = 1633
+largest_difference = 496
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 2430
+differing = 2396
+largest_difference = 1011
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 2430
+differing = 2134
+largest_difference = 506
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "equal"
+compared = 68039
+differing = 0
+
+[items.hdmx.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.LTSH]
+result = "equal"
+compared = 2430
+differing = 0
+
+[items.LTSH.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.gasp]
+result = "equal"
+compared = 16
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 52
+differing = 0
+
+[items."GPOS.kern".scripts]
+Latn = "equal"
+Zyyy = "equal"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 992
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.italicAngle"]
+result = "differs"
+compared = 4
+differing = 2
+largest_difference = 5
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 48
+compared = 2478
+differing = 48
+
+[items.cmap.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 48
+
+[items.GSUB]
+result = "differs"
+compared = 459958
+differing = 88668
+largest_difference = 1024
+
+[items.GSUB.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "differs"
+compared = 459958
+differing = 32516
+largest_difference = 2048
+
+[items.GPOS.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

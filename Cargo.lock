@@ -201,12 +201,17 @@ dependencies = [
  "compatifont-caladea-cf",
  "compatifont-celeborn-cf",
  "compatifont-curunir-cf",
+ "compatifont-gelasio-cf",
  "compatifont-intos-cf",
  "compatifont-intos-display-cf",
  "compatifont-noto-symbols-cf",
  "compatifont-tinos-cf",
  "sha2",
 ]
+
+[[package]]
+name = "compatifont-gelasio-cf"
+version = "0.1.0"
 
 [[package]]
 name = "compatifont-intos-cf"
