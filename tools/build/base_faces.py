@@ -27,8 +27,8 @@ from typing import Any
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
-from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.scaleUpem import scale_upem
+from fontTools.ttLib.tables import otTables
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
