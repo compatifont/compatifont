@@ -97,6 +97,21 @@ def test_squeezes_each_outline_offset_and_advance_across_and_nothing_up(tmp_path
     assert font["hmtx"]["u0042"] == (840, 125)
 
 
+def test_squeezes_the_slant_and_the_caret_with_the_outlines(tmp_path: Path) -> None:
+    base = composite_face(tmp_path / "base.ttf", (1, 0, 0, 1))
+    italic: Any = TTFont(base)
+    italic["post"].italicAngle = -12.0
+    italic["hhea"].caretSlopeRise, italic["hhea"].caretSlopeRun = 2048, 435
+    italic["hhea"].caretOffset = -11
+    italic.save(base)
+    base_faces.prepared(base, str(tmp_path / "Base-Italic.ttf"), 0.82)
+    font: Any = TTFont(tmp_path / "Base-Italic.ttf")
+    # atan(0.82 * tan(12 degrees)) = 9.887 degrees; 435 * 0.82 = 356.7 and -11 * 0.82 = -9.02.
+    assert font["post"].italicAngle == pytest.approx(-9.887, abs=0.001)
+    assert (font["hhea"].caretSlopeRise, font["hhea"].caretSlopeRun) == (2048, 357)
+    assert font["hhea"].caretOffset == -9
+
+
 def test_squeezes_a_flipped_component_and_refuses_a_slanted_one(tmp_path: Path) -> None:
     flipped = composite_face(tmp_path / "flipped.ttf", (-1, 0, 0, 1))
     base_faces.prepared(flipped, str(tmp_path / "Flipped-Regular.ttf"), 0.5)

@@ -118,6 +118,7 @@ FACE_VALUES = {
     "OS/2": (
         "xAvgCharWidth",
         "usWeightClass",
+        "usWidthClass",
         "fsSelection",
         "sTypoAscender",
         "sTypoDescender",
