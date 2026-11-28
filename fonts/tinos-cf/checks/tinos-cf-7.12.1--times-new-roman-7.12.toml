@@ -9,7 +9,7 @@ version = "7.12.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "TinosCF-Bold.ttf"
-sha256 = "7e468163b65344dbf1f934d781306d122f41d3f2b4e9009163515a505f23e3b9"
+sha256 = "06f6bbec31563b645e314ba8cf0dc1abca661be76e9d4c7cb803849d260204e8"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
@@ -24,7 +24,7 @@ sha256 = "2a0a68ddb51c405ccb285b5bb8077c6b296b7e0d7d7f6afe77f90a9132fb5788"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "TinosCF-Regular.ttf"
-sha256 = "a3a8e4ba0234208cd85e7a9cf2e6a582f665bd6857ca319356b25e5fb3e1a6bd"
+sha256 = "ab5926163e0338e69582457180eeeadd2e0888985bf3e8a36ea3d0a9c8c7f762"
 
 [matched]
 family_name = "Times New Roman"
@@ -32,22 +32,22 @@ version = "7.12"
 
 [[matched.fonts]]
 subfamily_name = "Bold"
-filename = "timesbd.ttf"
+filename = "windows-timesbd.ttf"
 sha256 = "54fbe2c70af7c85a97bed0573227e3ccc4b2486012e3ca2a40c6bc77065846f5"
 
 [[matched.fonts]]
 subfamily_name = "Bold Italic"
-filename = "timesbi.ttf"
+filename = "windows-timesbi.ttf"
 sha256 = "3a29d114cb5229e8dbda5bef6c69be4a210a13b7277de4d66e9fc86963226f6c"
 
 [[matched.fonts]]
 subfamily_name = "Italic"
-filename = "timesi.ttf"
+filename = "windows-timesi.ttf"
 sha256 = "e7f7a88b65188328aea58670f955022e23c712f55679524729da1e4e03c49d88"
 
 [[matched.fonts]]
 subfamily_name = "Regular"
-filename = "times.ttf"
+filename = "windows-times.ttf"
 sha256 = "931c5de5c70401d9324d5014c123802b4fb753000360ceb2f56c589403cd58c5"
 
 [subfamilies]
@@ -79,8 +79,8 @@ Zzzz = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 13322
-differing = 12477
-largest_difference = 963
+differing = 12303
+largest_difference = 590
 
 [items."glyf.xMin".scripts]
 Arab = "differs"
@@ -117,7 +117,7 @@ Zzzz = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 13322
-differing = 12829
+differing = 12839
 largest_difference = 3556
 
 [items."glyf.xMax".scripts]
@@ -356,9 +356,9 @@ compared = 4
 differing = 0
 
 [items."OS/2.ulCodePageRange"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
+differing = 0
 
 [items."post.italicAngle"]
 result = "differs"
@@ -411,7 +411,7 @@ Zzzz = "equal"
 [items.GPOS]
 result = "differs"
 compared = 16289208
-differing = 6203002
+differing = 6202922
 largest_difference = 2200
 
 [items.GPOS.scripts]
