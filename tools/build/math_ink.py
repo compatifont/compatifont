@@ -31,6 +31,7 @@ FACTOR [--signs U+XXXX,...] [--each]`
 import argparse
 import collections
 import itertools
+import os
 import sys
 import unicodedata
 from collections.abc import Callable, Iterator, Sequence
