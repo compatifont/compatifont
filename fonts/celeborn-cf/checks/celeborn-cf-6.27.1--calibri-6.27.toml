@@ -9,7 +9,7 @@ version = "6.27.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "CelebornCF-Bold.ttf"
-sha256 = "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb"
+sha256 = "3c98a2fd56fd3b1c717cc80713c62c29ce691ab47fc801a98eb6d470dcad2170"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
@@ -24,7 +24,7 @@ sha256 = "ae0e5df88c0cf6ddcfb6d997b9e003ec5783a28d3fe8dfb65a90c1968ea5175b"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CelebornCF-Regular.ttf"
-sha256 = "b7d0611afcb95ee2ac96887da5219e5d6a4042e3724ba6cf6f133d1bb749c9a2"
+sha256 = "58402995cc7e3d6f5247bb5c9646c218e457e4640925f24a800de6cf44d7e9e1"
 
 [matched]
 family_name = "Calibri"
@@ -282,8 +282,8 @@ Zyyy = "equal"
 
 [items."GPOS.kern"]
 result = "differs"
-compared = 3130388
-differing = 12681
+compared = 3130338
+differing = 8937
 largest_difference = 3060
 
 [items."GPOS.kern".scripts]

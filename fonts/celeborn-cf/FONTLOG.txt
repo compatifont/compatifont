@@ -18,6 +18,8 @@ and its description lists them with the reasons. It is licensed under the SIL Op
 ChangeLog
 ---------
 
+2026-11-29 Calibri's Arabic alternates and kerning beside spaces, punctuation and lam with alef,
+           and its kerning of lam with alef against the next letter, up or down as well.
 2026-11-28 Calibri's Arabic contextual alternates at the start and the end of a word, and lam with alef
            with hamza or maddah one glyph as in Calibri; 8 characters beyond U+FFFF from Noto Sans,
            U+2010 and the soft hyphen drawn with the hyphen, and Calibri's italic angle.
