@@ -80,3 +80,36 @@ Against Calibri 6.27 with `compatifont check`:
 The prediction fails if fewer pairs match than these counts in a context, if a pair that matches
 in draft 21 differs, if an Arabic sample joins the check's list, or if an item other than the
 Arabic shaping and `GPOS.kern` changes its result.
+
+## Result of draft 22
+
+Draft 22, built from this change, measured as above against draft 21 (the Regular and Bold faces
+give the same counts):
+
+| Context | Draft 21 match | Draft 22 match | Lost | Kerning only | Other |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| After a space | 4,859 | 5,444 | 0 | 0 | 4 |
+| Before a space | 5,246 | 5,308 | 136 | 136 | 4 |
+| Before a period | 5,246 | 5,308 | 136 | 136 | 4 |
+| After lam with alef | 850 | 4,987 | 0 | 457 | 4 |
+| After lam with alef with madda | 850 | 4,987 | 0 | 443 | 18 |
+
+"Lost" counts the pairs that match in draft 21 and differ in draft 22. The other contexts are
+unchanged. The Italic and Bold Italic faces equal draft 21's byte for byte.
+
+The prediction failed: 136 pairs that matched before a space or a period now differ, and after lam
+with alef 4,137 pairs that differed now match, 2 fewer than the 4,139 predicted. Draft 22 was not
+checked further and is not committed. Its two causes:
+
+- Calibri puts the kerning of some pairs on their second glyph: after dal with a ring, the
+  alternate of yeh barree at the end of a pair is 290 units narrower, also before a space. In the
+  text of that pair grown by a space, the step gives a glyph's change to its pair with the next
+  glyph, so it took the 290 units for the pair of the alternate and the space. Draft 22 then makes
+  the alternate narrower before every space and period, also after waw with hamza, where Calibri
+  does not: the 136 lost pairs, each ending in yeh barree or a letter drawn on it (U+06D2, U+06D3,
+  U+077A, U+077B).
+- The step sees the kerning of a text of letters only where the face draws no ligature in it, so
+  it never sees lam with alef kerned against a plain letter after it, such as hamza, which Calibri
+  sets 140 units closer. The growth of this change shows the ligature only before the alternates
+  at a pair's start. Of the 457 pairs after lam with alef that still differ in kerning only, 455
+  are of this kind: Calibri moves the ligature, and draft 22 does not.
