@@ -115,3 +115,49 @@ Added before the glyph sheets were drawn:
   glyph that differs has its base's shape, only moved sideways or given another advance, and the
   largest move of a left edge is under 50 units, as Arimo's ink is Arial's and so stands near
   Arial Narrow's after the squeeze.
+
+## Draft 2
+
+Draft 2 was built on 2026-11-28 with device data measured again on it.
+
+- P5 holds. The check gives the level `layout` with 35 values equal, `OS/2.usWidthClass` among
+  them; `post.italicAngle` differs in the italics (-9.887 against -9.7) and `OS/2.ulCodePageRange`
+  differs.
+- P6 holds, with the counts of draft 1.
+- P7 holds: `fonts.py check` rebuilds the six files byte for byte.
+- P8 holds. The cover's letters stand as narrow as Arial Narrow's: a test line of letters, digits
+  and kerned pairs at 48 pixels is 735 pixels wide in Regular in both fonts and 765 in Bold Italic
+  in both, against 896 in Arimo.
+- P9 fails. Each glyph has its base's shape, but the largest move is 572 units, not under 50.
+  The glyphs that move most are box-drawing and block characters, shapes, arrows and math signs,
+  each at an advance of about Arimo's own in a squeezed outline: Arial Narrow does not squeeze
+  every glyph.
+
+Arial Narrow keeps Arial's outline and advance for some characters. Over the characters that both
+map, the ink width and the advance of these are within 5% of Arial's in all four faces, while
+every other glyph is squeezed: 99 characters, the same in the four faces (the degree, plus-minus,
+micro and division signs; U+2126, U+212E; the arrows U+2190 to U+2195 and U+21A8; the math signs
+U+2202 to U+2265 that Arial maps; U+2302, U+2320, U+2321; the box-drawing and block characters;
+the shapes of U+25A0 to U+25D9; and U+263A to U+266B). Six more are so in some faces only: U+03BC,
+U+203E, U+2113, U+25AA, U+25AB and U+25E6. A squeezed glyph in a full cell leaves box-drawing
+lines that do not join.
+
+## Plan and prediction for draft 3
+
+Step 0 keeps Arimo's outline and advance for the 99 characters of all four faces, listed in the
+recipe as `unsqueezed`, and squeezes every other glyph by 0.82. A kept glyph is Arimo's, unchanged,
+as the outline rule asks; the one factor stays the same for every glyph that is squeezed. Where a
+squeezed composite uses a kept glyph as a component (U+2103 and U+2109 use the degree sign), step 0
+writes out the composite's outline in full and squeezes that, so that the kept glyph stays whole.
+The six characters of some faces only stay squeezed, and go on the list of gaps. Written before
+the change is coded:
+
+- P10. The check against Arial Narrow 2.40 gives the level `layout` with the 35 values of draft 2
+  equal; `post.italicAngle` and `OS/2.ulCodePageRange` still differ.
+- P11. `outline_check.py` passes every glyph of the four faces against the faces of step 0, with
+  the counts of draft 2.
+- P12. On the glyph sheets of Regular and Bold Italic against the faces of step 0, no glyph of the
+  99 characters moves by more than 50 units, and the largest move of any glyph is under 300 units.
+- P13. In a line of box-drawing characters at 48 pixels, the lines join in the draft as in Arial
+  Narrow.
+- P14. `fonts.py check` rebuilds draft 3 byte for byte.
