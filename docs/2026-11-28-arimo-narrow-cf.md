@@ -206,3 +206,6 @@ Main moved while draft 3 was built: Comic Relief CF came in, with changes to ste
 
 - P15. The four faces are byte for byte those of draft 3 before the rebase, so the device data
   stay; only `BUILD.toml`'s trees change.
+
+P15 holds: the four faces have the SHA-256 values of draft 3 before the rebase, and only
+`BUILD.toml` changed.
