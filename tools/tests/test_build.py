@@ -22,15 +22,15 @@ FILES = {
 }
 
 
-def office_faces(folder: Path, tables: tuple[str, ...]) -> dict[str, str]:
+def office_faces(folder: Path, tables: tuple[str, ...], gpos: bool = True) -> dict[str, str]:
     """The four Office faces of a test recipe in `folder`, version 6.27, with empty tables
-    `tables`."""
+    `tables`, and an empty `GPOS` unless `gpos` is false."""
     folder.mkdir(exist_ok=True)
     for name in FILES.values():
         path = face(folder / name, 2048, FACES)
         font: Any = TTFont(path)
         font["name"].setName("Version 6.27", 5, 3, 1, 0x409)
-        for tag in tables:
+        for tag in (*tables, "GPOS") if gpos else tables:
             table: Any = DefaultTable(tag)
             table.data = b"\0\0"
             font[tag] = table
@@ -87,11 +87,12 @@ def run(
     monkeypatch: pytest.MonkeyPatch,
     tables: tuple[str, ...],
     measure: tuple[str, str] | None = None,
+    gpos: bool = True,
     **extra: Any,
 ) -> tuple[list[str], list[str]]:
     """The steps of one test recipe's build and the files that it writes."""
     office = tmp_path / "office"
-    office_faces(office, tables)
+    office_faces(office, tables, gpos)
     work, out = tmp_path / "work", tmp_path / "out"
     out.mkdir()
     steps = Steps(work)
@@ -122,6 +123,22 @@ def test_builds_a_font_whose_office_faces_have_device_tables(
     scripts, written = run(tmp_path, monkeypatch, ("LTSH", "hdmx", "VDMX"))
     assert scripts == ["open_draft", "own_outlines", "own_cmap", *DEVICE, *FINISH, "own_names"]
     assert written == ["Test-Regular.ttf"]
+
+
+def test_takes_the_plain_values_for_an_office_font_without_gpos(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, _ = run(tmp_path, monkeypatch, ("LTSH",), gpos=False)
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "own_cmap",
+        "advance_deltas apply",
+        "own_ltsh",
+        "plain_values",
+        *FINISH[1:],
+        "own_names",
+    ]
 
 
 def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(

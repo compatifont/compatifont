@@ -31,7 +31,8 @@ the recipes build at the same time:
    `advance_deltas.py apply`, `own_ltsh.py`, `own_hdmx.py`, `own_vdmx.py` and `office_values.py`:
    the Office face's character coverage, device widths and heights and values; the `LTSH`, `hdmx`
    and `VDMX` steps run only when every Office face of the recipe has that table, so that a draft
-   has a device table only where its Office font has one;
+   has a device table only where its Office font has one; for an Office font without `GPOS`,
+   such as Arial Narrow, `plain_values.py` takes the place of `office_values.py`;
 5. `ink_overlap.py apply`, twice: each glyph outside Arabic moved sideways to its best overlap with
    the Office glyph; with `places = "base"` in the recipe, then `base_places.py`: each glyph whose
    advance is its base glyph's back at the base glyph's place, for a base of another design than
@@ -666,7 +667,8 @@ def finished(font: Font, last: str) -> str:
     """Step 4's values, steps 5 and 6, and last the names; returns the folder of the names."""
     build = font.build
     out = font.folder("9-values")
-    build.each_step("office_values.py", lambda face: (out, font.office, face), faces(last), out=out)
+    values = "office_values.py" if font.office_has("GPOS") else "plain_values.py"
+    build.each_step(values, lambda face: (out, font.office, face), faces(last), out=out)
     last = out
     for number in (11, 12):
         target = font.folder(f"{number}-overlap")
