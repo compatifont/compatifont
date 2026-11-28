@@ -96,3 +96,18 @@ device data stay valid, since the step runs after them.
 | Glyphs back at Gelasio's place | the 3 that the moves made worse by more than 0.01, and a few that they made worse by less | fewer than 3, or more than 30 in a face |
 | Every item of the check against Georgia but the `glyf` boxes | the result and counts of draft 1 | another result or count |
 | The outline check | passes in all four faces | a glyph fails |
+
+## Result of the second draft
+
+Every predicted item held:
+
+- The Bold Italic ß is back at Gelasio's place, and the subscript seven stays where draft 1 has it.
+- 25, 15, 7 and 15 glyphs went back to Gelasio's place (Regular, Bold, Italic, Bold Italic).
+- The check against Georgia has draft 1's result and counts in every item but the left and right
+  edges of the `glyf` boxes, which now differ in 2,331 and 2,396 places (2,322 and 2,397 in draft
+  1). The level is "widths".
+- The outline check passes in all four faces.
+
+The furthest that a glyph of Gelasio's advance reaches outside it beyond Gelasio's own glyph falls
+in the Bold Italic from 492 units (the ß) to 166 (the radical sign). The glyph sheets of the four
+faces, their borrowed sheets and the cover were looked at.
