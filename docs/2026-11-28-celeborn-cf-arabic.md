@@ -102,6 +102,12 @@ Draft 21 against Calibri 6.27, with the numbers of draft 20:
 | `cmap`, characters missing | 1,460 | 1,428 |
 | `glyf.xMin`, differing glyphs | 11,346 | 11,375 |
 | `glyf.xMax`, differing glyphs | 11,772 | 11,803 |
+| `post.italicAngle` | differs | equal |
+
+Draft 21 was built first on the `main` of the prediction and then again on a `main` that had gained
+the build's own italic angle of the Office face. The second build's Regular and Bold faces equal the
+first's byte for byte; its Italic and Bold Italic faces take Calibri's italic angle, −11 degrees
+where the first build had −7. The numbers here are those of the second build.
 
 4,551 samples left the list, and no sample joined it. The samples of letters only, by their
 cause in draft 20:
@@ -135,7 +141,8 @@ The prediction against this result:
   the 8 characters in the 4 faces make 30 more differing glyphs in each box item. Of the glyphs that
   both drafts map, 1 more matches `xMin` (U+1FBE, Bold) and 1 fewer matches `xMax` (U+02C9,
   Regular, which now draws the macron). The Italic and Bold Italic faces change for the same
-  reasons; they have no Arabic glyphs.
+  reasons; they have no Arabic glyphs. A third commit, which `main` gained after the first build,
+  makes `post.italicAngle` equal.
 
 The alternates lookup grows from 642 to 1,010 rules, and the Regular face from 1,992,568 to
 2,046,048 bytes.
