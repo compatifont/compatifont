@@ -1,0 +1,447 @@
+"""math_table.py OUT OFFICE FACE --font NAME FILE FACTOR: the `MATH` table of an open face in the
+place of a math font, such as Caladea Math CF in the place of Cambria Math, with the glyphs that
+the table needs. The table holds the Office face OFFICE's numbers as dimensions, never one of its
+outlines:
+
+- its constants, and for each glyph of FACE whose Office glyph has them, the italic correction,
+  the top accent place, the math kerns and whether it is an extended shape;
+- for each glyph that the Office table makes taller or wider and the borrowed font FILE (NAME, at
+  its one factor FACTOR) makes so too, the variants and the assembly of parts, with the Office
+  sizes, connector lengths and overlap. A variant that FACE lacks is the borrowed font's variant
+  whose size at FACTOR (times FACE's units per em over the font's) is nearest the Office
+  variant's, and a part is the borrowed part in the same place: the first, the last, an extender
+  or one between. Each has the Office glyph's advance and moves sideways only, its ink centered
+  on the Office glyph's ink.
+
+With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
+(`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
+glyph of one component, FACE's glyph of the form's source moved sideways by the Office form's
+change of left side, at the Office form's advance; a dotless form needs a glyph of its own.
+
+OUT gets the face, FACE.math.tsv (each borrowed glyph, in the list format of
+`borrowed_glyphs.py`: name, -, font, the font's glyph, factor, move), FACE.copies.tsv (each
+copied form: name, the glyph that it draws, move) and FACE.math-gaps.tsv (what of the Office
+table and forms the face does not get, and why).
+
+`uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR`
+"""
+
+import argparse
+import copy
+import os
+import sys
+from collections.abc import Iterable, Sequence
+from typing import Any
+
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import otTables
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from borrowed_glyphs import Borrowed, scaled, units_per_em
+
+FEATURES = ("ssty", "flac", "dtls")
+AXES = ("Vert", "Horiz")
+EXTENDER = 1
+Box = tuple[float, float, float, float]
+
+
+def ink(glyph_set: Any, name: str) -> Box | None:  # noqa: ANN401 - a fontTools glyph set
+    """The ink box of the glyph `name` (left, bottom, right, top), or None for no ink."""
+    pen = BoundsPen(glyph_set)
+    glyph_set[name].draw(pen)
+    return pen.bounds
+
+
+def value(number: int) -> Any:  # noqa: ANN401 - fontTools makes these classes at run time
+    """A math value record of `number`, without a device table."""
+    record: Any = otTables.MathValueRecord()
+    record.Value, record.DeviceTable = number, None
+    return record
+
+
+def coverage(glyphs: Iterable[str]) -> Any:  # noqa: ANN401 - a fontTools table
+    found: Any = otTables.Coverage()
+    found.glyphs = list(glyphs)
+    return found
+
+
+def plain(table: Any) -> Any:  # noqa: ANN401 - a fontTools table
+    """A copy of `table` without its device tables, which the build does not take."""
+    found = copy.deepcopy(table)
+    stack = [found]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, list):
+            stack.extend(item)
+        elif hasattr(item, "__dict__"):
+            if hasattr(item, "DeviceTable"):
+                item.DeviceTable = None
+            stack.extend(item.__dict__.values())
+    return found
+
+
+def office_forms(office: TTFont, tag: str) -> dict[str, list[str]]:
+    """The forms that the Office face's feature `tag` gives each glyph, in its lookups' order."""
+    gsub: Any = office["GSUB"].table if "GSUB" in office else None
+    if gsub is None:
+        return {}
+    indices = sorted(
+        {
+            index
+            for record in gsub.FeatureList.FeatureRecord
+            if record.FeatureTag == tag
+            for index in record.Feature.LookupListIndex
+        }
+    )
+    found: dict[str, list[str]] = {}
+    for index in indices:
+        lookup = gsub.LookupList.Lookup[index]
+        for table in lookup.SubTable:
+            for source, targets in substitutions(
+                table.ExtSubTable if lookup.LookupType == 7 else table
+            ):
+                found.setdefault(source, targets)
+    return found
+
+
+def substitutions(table: Any) -> list[tuple[str, list[str]]]:  # noqa: ANN401 - a fontTools table
+    """The glyphs that one single or alternate substitution gives each glyph."""
+    if hasattr(table, "alternates"):
+        return [(source, list(targets)) for source, targets in table.alternates.items()]
+    if hasattr(table, "mapping"):
+        return [(source, [target]) for source, target in table.mapping.items()]
+    return []
+
+
+def office_scripts(office: TTFont) -> list[str]:
+    """The Office face's scripts that have one of FEATURES, the default script first."""
+    gsub: Any = office["GSUB"].table if "GSUB" in office else None
+    if gsub is None:
+        return []
+    tags = {record.FeatureTag for record in gsub.FeatureList.FeatureRecord}
+    found = [record.ScriptTag for record in gsub.ScriptList.ScriptRecord]
+    return sorted(set(found), key=lambda tag: (tag != "DFLT", tag)) if tags & set(FEATURES) else []
+
+
+def matched(parts: Sequence[Any], index: int, theirs: Sequence[Any]) -> Any:  # noqa: ANN401
+    """The borrowed part in the place of the Office part `index`: an extender for an extender, the
+    first for the first, the last for the last, and one between for one between; or None."""
+    extenders = [part for part in theirs if part.PartFlags & EXTENDER]
+    if parts[index].PartFlags & EXTENDER:
+        return extenders[0] if extenders else None
+    if index in (0, len(parts) - 1):
+        return theirs[0] if index == 0 else theirs[-1]
+    between = [part for part in theirs[1:-1] if not part.PartFlags & EXTENDER]
+    return between[len(between) // 2] if between else next(iter(extenders), None)
+
+
+class Math:
+    """The face's `MATH` table and its glyphs, made from the Office face and the borrowed font."""
+
+    def __init__(self, face: TTFont, office: TTFont, borrowed: Borrowed, factor: str) -> None:
+        self.face, self.office, self.borrowed, self.factor = face, office, borrowed, factor
+        self.scale = borrowed.factor * units_per_em(face) / units_per_em(borrowed.font)
+        self.order = list(face.getGlyphOrder())
+        self.office_set, self.their_set = office.getGlyphSet(), borrowed.font.getGlyphSet()
+        office_cmap = office.getBestCmap() or {}
+        self.encoded: dict[str, list[str]] = {}
+        for code, name in sorted((face.getBestCmap() or {}).items()):
+            other = office_cmap.get(code)
+            if other is not None and name not in self.encoded.get(other, []):
+                self.encoded.setdefault(other, []).append(name)
+        self.code = {name: code for code, name in sorted(office_cmap.items(), reverse=True)}
+        self.made: dict[str, str] = {}
+        self.listed: list[str] = []
+        self.copies: list[str] = []
+        self.gaps: list[str] = []
+
+    def ours(self, office: str) -> list[str]:
+        """FACE's glyphs for the Office glyph `office`: those of its characters, or the one made."""
+        return self.encoded.get(office) or ([self.made[office]] if office in self.made else [])
+
+    def add(self, hint: str, glyph: Any, office: str) -> str:  # noqa: ANN401 - a fontTools glyph
+        """Adds `glyph` to FACE at the Office glyph's advance under a new name like `hint`."""
+        name, number = hint, 1
+        while name in self.face["glyf"].glyphs:
+            number += 1
+            name = f"{hint}.{number}"
+        glyf: Any = self.face["glyf"]
+        glyf.glyphs[name] = glyph
+        self.order.append(name)
+        glyph.recalcBounds(glyf)
+        side = glyph.xMin if glyph.numberOfContours else 0
+        self.face["hmtx"].metrics[name] = (self.office["hmtx"].metrics[office][0], side)
+        self.made[office] = name
+        return name
+
+    def take(self, office: str, their: str, hint: str) -> str:
+        """The borrowed glyph `their` for the Office glyph `office`, centered on its ink."""
+        if office in self.made:
+            return self.made[office]
+        glyph = scaled(self.borrowed.font, their, self.scale)
+        glyph.recalcBounds(self.face["glyf"])
+        box, move = ink(self.office_set, office), 0
+        if glyph.numberOfContours > 0 and box is not None:
+            move = round((box[0] + box[2]) / 2 - (glyph.xMin + glyph.xMax) / 2)
+            glyph.coordinates.translate((move, 0))
+        name = self.add(hint, glyph, office)
+        self.listed.append(f"{name}\t-\t{self.borrowed.name}\t{their}\t{self.factor}\t{move}")
+        return name
+
+    def copied(self, office: str, source: str, ours: str, hint: str) -> str:
+        """The form `office` of the Office glyph `source` as FACE's glyph `ours`, moved."""
+        if office in self.made:
+            return self.made[office]
+        metrics = self.office["hmtx"].metrics
+        move = metrics[office][1] - metrics[source][1]
+        pen = TTGlyphPen(self.face["glyf"])
+        if ink(self.face.getGlyphSet(), ours) is not None:
+            pen.addComponent(ours, (1, 0, 0, 1, move, 0))
+        name = self.add(hint, pen.glyph(), office)
+        self.copies.append(f"{name}\t{ours}\t{move}")
+        return name
+
+    def gap(self, office: str, what: str) -> None:
+        code = self.code.get(office)
+        self.gaps.append(f"{f'U+{code:04X}' if code is not None else '-'}\t{what}")
+
+    def construction(self, office: str, base: str, theirs: Any, axis: str) -> Any:  # noqa: ANN401
+        """FACE's construction of `base` from the Office construction of `office` and the borrowed
+        font's construction `theirs` of the same character."""
+        made: Any = otTables.MathGlyphConstruction()
+        variants = getattr(self.office_variants, f"{axis}GlyphConstruction")[
+            self.index(axis, office)
+        ]
+        records = []
+        for number, record in enumerate(variants.MathGlyphVariantRecord):
+            glyph = (
+                base
+                if record.VariantGlyph == office
+                else self.variant(record, theirs, base, axis, number)
+            )
+            if glyph is not None:
+                found: Any = otTables.MathGlyphVariantRecord()
+                found.VariantGlyph, found.AdvanceMeasurement = glyph, record.AdvanceMeasurement
+                records.append(found)
+        made.MathGlyphVariantRecord, made.VariantCount = records, len(records)
+        made.GlyphAssembly = self.assembly(office, variants.GlyphAssembly, theirs, base, axis)
+        return made
+
+    def variant(self, record: Any, theirs: Any, base: str, axis: str, number: int) -> str | None:  # noqa: ANN401
+        """FACE's glyph of the Office variant `record`: the face's own, or the borrowed variant
+        whose scaled size is nearest the Office variant's."""
+        known = self.ours(record.VariantGlyph)
+        if known:
+            return known[0]
+        options = theirs.MathGlyphVariantRecord
+        if not options:
+            self.gap(record.VariantGlyph, f"{axis} variant: the borrowed font has none")
+            return None
+        nearest = min(
+            options,
+            key=lambda option: abs(
+                option.AdvanceMeasurement * self.scale - record.AdvanceMeasurement
+            ),
+        )
+        return self.take(
+            record.VariantGlyph, nearest.VariantGlyph, f"{base}.{axis[0].lower()}{number}"
+        )
+
+    def assembly(self, office: str, parts: Any, theirs: Any, base: str, axis: str) -> Any:  # noqa: ANN401
+        """FACE's assembly from the Office assembly `parts` and the borrowed font's, or None."""
+        if parts is None:
+            return None
+        their_parts = theirs.GlyphAssembly.PartRecords if theirs.GlyphAssembly else []
+        found = [matched(parts.PartRecords, index, their_parts) for index in range(parts.PartCount)]
+        if not their_parts or any(part is None for part in found):
+            self.gap(office, f"{axis} assembly: the borrowed font has no parts in its places")
+            return None
+        made: Any = otTables.GlyphAssembly()
+        made.ItalicsCorrection = value(parts.ItalicsCorrection.Value)
+        made.PartRecords = []
+        for index, (part, their) in enumerate(zip(parts.PartRecords, found, strict=True)):
+            known = self.ours(part.glyph)
+            hint = f"{base}.{axis[0].lower()}p{index}"
+            record = copy.copy(part)
+            record.glyph = known[0] if known else self.take(part.glyph, their.glyph, hint)
+            made.PartRecords.append(record)
+        made.PartCount = len(made.PartRecords)
+        return made
+
+    def index(self, axis: str, office: str) -> int:
+        return getattr(self.office_variants, f"{axis}GlyphCoverage").glyphs.index(office)
+
+    @property
+    def office_variants(self) -> Any:  # noqa: ANN401 - a fontTools table
+        return self.office["MATH"].table.MathVariants
+
+    def constructions(self, axis: str) -> list[tuple[str, Any]]:
+        """FACE's constructions along `axis` (Vert or Horiz), by base glyph."""
+        theirs: Any = self.borrowed.font["MATH"].table.MathVariants
+        by_glyph = dict(
+            zip(
+                getattr(theirs, f"{axis}GlyphCoverage").glyphs,
+                getattr(theirs, f"{axis}GlyphConstruction"),
+                strict=True,
+            )
+        )
+        their_cmap = self.borrowed.font.getBestCmap() or {}
+        found = []
+        for office in getattr(self.office_variants, f"{axis}GlyphCoverage").glyphs:
+            code = self.code.get(office)
+            their = by_glyph.get(their_cmap.get(code)) if code is not None else None
+            if their is None or not self.ours(office):
+                self.gap(office, f"{axis} construction: the borrowed font or the face lacks it")
+                continue
+            found += [
+                (base, self.construction(office, base, their, axis)) for base in self.ours(office)
+            ]
+        return found
+
+    def forms(self, tag: str) -> list[tuple[str, list[str]]]:
+        """FACE's forms of the Office feature `tag`, by source glyph in FACE's glyph order."""
+        found: dict[str, list[str]] = {}
+        for source, targets in office_forms(self.office, tag).items():
+            for ours in self.ours(source):
+                made = [
+                    self.form(tag, source, ours, target, n) for n, target in enumerate(targets, 1)
+                ]
+                if all(made):
+                    found.setdefault(ours, [name for name in made if name])
+                else:
+                    self.gap(source, f"{tag}: a form without a glyph of its own")
+        place = {name: index for index, name in enumerate(self.order)}
+        return sorted(found.items(), key=lambda item: place[item[0]])
+
+    def form(self, tag: str, source: str, ours: str, target: str, number: int) -> str | None:
+        known = self.ours(target)
+        if known:
+            return known[0]
+        if tag == "dtls":
+            return None
+        return self.copied(target, source, ours, f"{ours}.{tag}{number}")
+
+    def glyph_info(self) -> Any:  # noqa: ANN401 - a fontTools table
+        """FACE's italic corrections, top accent places, math kerns and extended shapes."""
+        info: Any = self.office["MATH"].table.MathGlyphInfo
+        made: Any = otTables.MathGlyphInfo()
+        made.MathItalicsCorrectionInfo = self.values(
+            info.MathItalicsCorrectionInfo,
+            otTables.MathItalicsCorrectionInfo(),
+            ("Coverage", "ItalicsCorrection", "ItalicsCorrectionCount"),
+        )
+        made.MathTopAccentAttachment = self.values(
+            info.MathTopAccentAttachment,
+            otTables.MathTopAccentAttachment(),
+            ("TopAccentCoverage", "TopAccentAttachment", "TopAccentAttachmentCount"),
+        )
+        made.MathKernInfo = self.values(
+            info.MathKernInfo,
+            otTables.MathKernInfo(),
+            ("MathKernCoverage", "MathKernInfoRecords", "MathKernCount"),
+        )
+        shapes = info.ExtendedShapeCoverage.glyphs if info.ExtendedShapeCoverage else []
+        names = self.keyed(shapes, shapes)[0]
+        made.ExtendedShapeCoverage = coverage(names) if names else None
+        return made
+
+    def values(self, office: Any, made: Any, fields: tuple[str, str, str]) -> Any:  # noqa: ANN401
+        """`made` with FACE's records of the Office glyph info table `office` (its coverage, records
+        and count in `fields`), without device tables; None without any."""
+        if office is None:
+            return None
+        cover, records, count = fields
+        names, found = self.keyed(getattr(office, cover).glyphs, getattr(office, records))
+        if not names:
+            return None
+        setattr(made, cover, coverage(names))
+        setattr(made, records, [plain(record) for record in found])
+        setattr(made, count, len(names))
+        return made
+
+    def keyed(self, glyphs: Sequence[str], records: Sequence[Any]) -> tuple[list[str], list[Any]]:
+        """FACE's glyphs of the Office `glyphs`, each with its record, in FACE's glyph order."""
+        found: dict[str, Any] = {}
+        for office, record in zip(glyphs, records, strict=True):
+            for ours in self.ours(office):
+                found.setdefault(ours, record)
+        place = {name: index for index, name in enumerate(self.order)}
+        names = sorted(found, key=place.__getitem__)
+        return names, [found[name] for name in names]
+
+    def variants(self, built: dict[str, list[tuple[str, Any]]]) -> Any:  # noqa: ANN401
+        made: Any = otTables.MathVariants()
+        made.MinConnectorOverlap = self.office_variants.MinConnectorOverlap
+        place = {name: index for index, name in enumerate(self.order)}
+        for axis in AXES:
+            found = sorted(dict(built[axis]).items(), key=lambda item: place[item[0]])
+            setattr(made, f"{axis}GlyphCoverage", coverage(name for name, _ in found))
+            setattr(made, f"{axis}GlyphConstruction", [construction for _, construction in found])
+            setattr(made, f"{axis}GlyphCount", len(found))
+        return made
+
+    def build(self) -> None:
+        """Adds the glyphs, the `MATH` table and the forms' `GSUB` to FACE."""
+        if "GSUB" in self.face:
+            raise SystemExit("the face has a GSUB of its own, which the forms would replace")
+        built = {axis: self.constructions(axis) for axis in AXES}
+        forms = {tag: self.forms(tag) for tag in FEATURES}
+        self.face.setGlyphOrder(self.order)
+        table: Any = otTables.MATH()
+        table.Version = 0x00010000
+        table.MathConstants = plain(self.office["MATH"].table.MathConstants)
+        table.MathGlyphInfo = self.glyph_info()
+        table.MathVariants = self.variants(built)
+        self.face["MATH"] = newTable("MATH")
+        self.face["MATH"].table = table
+        features = feature_text(office_scripts(self.office), forms)
+        if features:
+            addOpenTypeFeaturesFromString(self.face, features, tables=["GSUB"])
+
+
+def feature_text(scripts: Sequence[str], forms: dict[str, list[tuple[str, list[str]]]]) -> str:
+    """The features of `forms` in the feature file syntax, in each of `scripts`."""
+    lines = [f"languagesystem {script} dflt;" for script in scripts]
+    for tag, rules in forms.items():
+        if not rules or not scripts:
+            continue
+        lines.append(f"feature {tag} {{")
+        for source, targets in rules:
+            if tag == "ssty":
+                lines.append(f"  sub {source} from [{' '.join(targets)}];")
+            else:
+                lines.append(f"  sub {source} by {targets[0]};")
+        lines.append(f"}} {tag};")
+    return "\n".join(lines) + "\n" if len(lines) > len(scripts) else ""
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="math_table.py")
+    parser.add_argument("out")
+    parser.add_argument("office")
+    parser.add_argument("face")
+    parser.add_argument("--font", nargs=3, required=True, metavar=("NAME", "FILE", "FACTOR"))
+    arguments = parser.parse_args(argv)
+    name, path, factor = arguments.font
+    face = TTFont(arguments.face)
+    math = Math(face, TTFont(arguments.office), Borrowed(name, TTFont(path), float(factor)), factor)
+    math.build()
+    os.makedirs(arguments.out, exist_ok=True)
+    target = os.path.join(arguments.out, os.path.basename(arguments.face))
+    face.save(target)
+    for end, lines in (("math", math.listed), ("copies", math.copies), ("math-gaps", math.gaps)):
+        with open(f"{target}.{end}.tsv", "w") as file:
+            file.write("".join(line + "\n" for line in lines))
+    print(
+        f"{os.path.basename(target)}: {len(math.listed)} from {name}, {len(math.copies)} copied"
+        f" forms, {len(math.gaps)} gaps"
+    )
+
+
+if __name__ == "__main__":
+    main()

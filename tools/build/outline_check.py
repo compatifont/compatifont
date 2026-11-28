@@ -24,6 +24,8 @@ named list of glyphs drawn new.
   the font's, each point rounded, and moved by one x.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
+- Each glyph that a COPIES list (FACE.copies.tsv of `math_table.py`: name, the glyph that it
+  draws, move) names must be that glyph of the draft, components decomposed, moved by one x.
 - Any other glyph with contours fails, unless DRAWN_NEW (a file of glyph names, one per line)
   names it.
 
@@ -31,7 +33,7 @@ Prints the counts and each failing glyph's name, and exits 1 when any glyph fail
 
 `uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--noto NOTO --outlines
 OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE FACTOR...]
-[--drawn-new DRAWN_NEW]`
+[--copies COPIES...] [--drawn-new DRAWN_NEW]`
 """
 
 import argparse
@@ -155,6 +157,7 @@ class Lists:
     hamza: dict[str, tuple[set[int], int]] = field(default_factory=dict)
     marks: dict[str, int] = field(default_factory=dict)
     borrowed: dict[str, tuple[str, str, str]] = field(default_factory=dict)
+    copies: dict[str, str] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
 
 
@@ -169,9 +172,11 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         found.hamza[name] = ({int(index) for index in indices.split(",")}, int(amount))
     for name, amount, *_ in rows(arguments.marks):
         found.marks[name] = int(amount)
-    for path in arguments.borrowed:
-        for name, _, font, glyph, factor, *_ in rows(path):
-            found.borrowed[name] = (font, glyph, factor)
+    for name, _, font, glyph, factor, *_ in (
+        row for path in arguments.borrowed for row in rows(path)
+    ):
+        found.borrowed[name] = (font, glyph, factor)
+    found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
     return found
 
@@ -240,6 +245,9 @@ class Check:
             return "moved outside OUTLINES, or both a hamza and a vowel mark", False
         if name in self.lists.borrowed:
             return self.borrowed(name, ours)
+        if name in self.lists.copies:
+            source = self.lists.copies[name]
+            return f"a copy of {source}", moved_only(ours, drawn(self.draft, source))
         return self.other(name, ours)
 
     def other(self, name: str, ours: Contours) -> tuple[str, bool]:
@@ -260,6 +268,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     for flag in ("--noto", "--outlines", "--hamza", "--marks", "--drawn-new"):
         parser.add_argument(flag)
     parser.add_argument("--borrowed", action="append", default=[])
+    parser.add_argument("--copies", action="append", default=[])
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )
