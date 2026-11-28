@@ -10,7 +10,7 @@ full_name = "Celeborn CF Regular"
 post_script_name = "CelebornCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "b7d0611afcb95ee2ac96887da5219e5d6a4042e3724ba6cf6f133d1bb749c9a2"
+sha256 = "58402995cc7e3d6f5247bb5c9646c218e457e4640925f24a800de6cf44d7e9e1"
 
 [[fonts]]
 filename = "CelebornCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Celeborn CF Bold"
 post_script_name = "CelebornCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb"
+sha256 = "3c98a2fd56fd3b1c717cc80713c62c29ce691ab47fc801a98eb6d470dcad2170"
 
 [[fonts]]
 filename = "CelebornCF-Italic.ttf"
