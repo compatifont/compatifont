@@ -1,0 +1,122 @@
+format = 1
+family_name = "Caladea Math CF"
+version = "6.99.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "CaladeaMathCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Caladea Math CF Regular"
+post_script_name = "CaladeaMathCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "5c17a177667f87c9b8bf969ef05d98a09721b1945a2eb43a429f08b7d5412584"
+
+[[compatible_with]]
+family_name = "Cambria Math"
+version = "6.99"
+basis = "check"
+reference = "fonts/caladea-math-cf/checks/caladea-math-cf-6.99.1--cambria-math-6.99.toml"
+subfamilies = { "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "equal"
+"GPOS.kern" = "differs"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 135 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "differs"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "Copt"
+reason = "no base of this font draws these Coptic letters"
+
+[[compatible_with.not_covered]]
+characters = "Armn"
+reason = "no base of this font draws the Armenian letters, signs and ligatures"
+
+[[compatible_with.not_covered]]
+characters = "U+0E3F"
+reason = "no base of this font draws this currency sign"
+
+[[compatible_with.not_covered]]
+characters = "U+2061-U+2063"
+reason = "Cambria Math draws these invisible operators as visible signs; STIX Two Math has them without ink, and no other base draws them"
+
+[[compatible_with.not_covered]]
+characters = "U+21EB-U+21F3"
+reason = "no base of this font draws these arrows"
+
+[[compatible_with.not_covered]]
+characters = "U+2581"
+reason = "no base of this font draws this block element"
+
+[[compatible_with.not_covered]]
+characters = "U+27CA"
+reason = "no base of this font draws this math symbol"
+
+[[compatible_with.not_covered]]
+characters = "U+27CE-U+27CF"
+reason = "no base of this font draws these math symbols"
+
+[[compatible_with.not_covered]]
+characters = "U+2B04"
+reason = "no base of this font draws this arrow"
+
+[[compatible_with.not_covered]]
+characters = "U+2B06-U+2B07"
+reason = "no base of this font draws these arrows"
+
+[[compatible_with.not_covered]]
+characters = "U+2B0C-U+2B0D"
+reason = "no base of this font draws these arrows"
+
+[[compatible_with.not_covered]]
+characters = "U+3014-U+3017"
+reason = "no base of this font draws these brackets"
+
+[[compatible_with.not_covered]]
+characters = "U+FE00"
+reason = "no base of this font draws this variation selector"

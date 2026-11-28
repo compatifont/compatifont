@@ -18,6 +18,7 @@ arimo-cf = ["dep:compatifont-arimo-cf", "compatifont-arimo-cf/files"]
 tinos-cf = ["dep:compatifont-tinos-cf", "compatifont-tinos-cf/files"]
 celeborn-cf = ["dep:compatifont-celeborn-cf", "compatifont-celeborn-cf/files"]
 caladea-cf = ["dep:compatifont-caladea-cf", "compatifont-caladea-cf/files"]
+caladea-math-cf = ["dep:compatifont-caladea-math-cf", "compatifont-caladea-math-cf/files"]
 intos-cf = ["dep:compatifont-intos-cf", "compatifont-intos-cf/files"]
 intos-display-cf = ["dep:compatifont-intos-display-cf", "compatifont-intos-display-cf/files"]
 curunir-cf = ["dep:compatifont-curunir-cf", "compatifont-curunir-cf/files"]
@@ -30,6 +31,7 @@ compatifont-arimo-cf = { path = "../../fonts/arimo-cf", version = "0.1.0", optio
 compatifont-tinos-cf = { path = "../../fonts/tinos-cf", version = "0.1.0", optional = true }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf", version = "0.1.0", optional = true }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf", version = "0.1.0", optional = true }
+compatifont-caladea-math-cf = { path = "../../fonts/caladea-math-cf", version = "0.1.0", optional = true }
 compatifont-intos-cf = { path = "../../fonts/intos-cf", version = "0.1.0", optional = true }
 compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf", version = "0.1.0", optional = true }
 compatifont-curunir-cf = { path = "../../fonts/curunir-cf", version = "0.1.0", optional = true }
@@ -45,6 +47,7 @@ compatifont-arimo-cf = { path = "../../fonts/arimo-cf" }
 compatifont-tinos-cf = { path = "../../fonts/tinos-cf" }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf" }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf" }
+compatifont-caladea-math-cf = { path = "../../fonts/caladea-math-cf" }
 compatifont-intos-cf = { path = "../../fonts/intos-cf" }
 compatifont-intos-display-cf = { path = "../../fonts/intos-display-cf" }
 compatifont-curunir-cf = { path = "../../fonts/curunir-cf" }

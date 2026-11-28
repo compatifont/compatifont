@@ -169,6 +169,10 @@ name = "compatifont-caladea-cf"
 version = "0.1.0"
 
 [[package]]
+name = "compatifont-caladea-math-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-celeborn-cf"
 version = "0.1.0"
 
@@ -199,6 +203,7 @@ dependencies = [
  "compatifont",
  "compatifont-arimo-cf",
  "compatifont-caladea-cf",
+ "compatifont-caladea-math-cf",
  "compatifont-celeborn-cf",
  "compatifont-curunir-cf",
  "compatifont-gelasio-cf",

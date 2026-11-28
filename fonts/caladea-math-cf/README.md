@@ -1,0 +1,57 @@
+# Caladea Math CF
+
+<p align="center"><img src="cover.svg" alt="Caladea Math CF" width="880"></p>
+
+Caladea Math CF is an open font that tracks the layout of Cambria Math. Its outlines are its own,
+from Caladea, Noto Serif and STIX Two Math, and every value of Cambria Math that a layout reads,
+such as each glyph's advance, the line values, the kerning and the numbers of its math table, is
+Cambria Math's, so that a document set in Cambria Math breaks its lines and pages in the same
+places with Caladea Math CF. Its checks in [`checks/`](checks) name the version of Cambria Math
+that it matches, and its description lists what it does not map.
+
+Its math table holds Cambria Math's numbers: the constants, each glyph's italic correction, top
+accent place and math kerns, and the size of each larger or wider form and of each part of a
+growing sign. The forms and parts are STIX Two Math's nearest ones, so an equation takes Cambria
+Math's places while some signs draw a little larger or smaller than Cambria Math's.
+
+## Credits
+
+Caladea Math CF is drawn from:
+
+- Caladea, designed by Carolina Giovagnoli and Andres Torresi (huertatipografica/Caladea), for the
+  Latin;
+- Noto Serif, designed by the Monotype Design Team and made by Monotype Imaging Inc.
+  (notofonts/latin-greek-cyrillic), for the Latin, Cyrillic and Greek that Caladea lacks;
+- STIX Two Math, of the STIX Fonts Project, designed by Ross Mills, John Hudson and Paul Hanslow
+  of Tiro Typeworks, with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math
+  letters derived from Source Sans, designed by Paul Hunt (stipub/stixfonts), for the math
+  letters, operators, arrows and growing signs that Caladea lacks. STIX Fonts and STIX Two are
+  trademarks of the Institute of Electrical and Electronics Engineers, Inc.
+
+Noto Serif and STIX Two Math are each drawn at one size, so that their signs stand as tall as
+Cambria Math's. Caladea Math CF uses none of its bases' reserved font names.
+[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+
+## Use
+
+The face is in [`files/`](files): `CaladeaMathCF-Regular.ttf`. A Rust program compiles it in with
+the crate `compatifont-fonts` and its feature `caladea-math-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["caladea-math-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build caladea-math-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the bases, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check caladea-math-cf --office DIR` builds it again from that record
+and fails unless every byte is equal. The design notes are in
+[`docs/2026-11-28-caladea-math-cf.md`](../../docs/2026-11-28-caladea-math-cf.md).
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).

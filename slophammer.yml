@@ -38,6 +38,8 @@ rust:
       allow: []
     - from: fonts/caladea-cf
       allow: []
+    - from: fonts/caladea-math-cf
+      allow: []
     - from: fonts/intos-cf
       allow: []
     - from: fonts/intos-display-cf
@@ -57,6 +59,7 @@ rust:
         - fonts/tinos-cf
         - fonts/celeborn-cf
         - fonts/caladea-cf
+        - fonts/caladea-math-cf
         - fonts/intos-cf
         - fonts/intos-display-cf
         - fonts/curunir-cf

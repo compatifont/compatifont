@@ -35,6 +35,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Celeborn CF",
         #[cfg(feature = "caladea-cf")]
         "Caladea CF",
+        #[cfg(feature = "caladea-math-cf")]
+        "Caladea Math CF",
         #[cfg(feature = "intos-cf")]
         "Intos CF",
         #[cfg(feature = "intos-display-cf")]

@@ -101,3 +101,65 @@ Added before the glyph sheets were drawn:
   Math's ink box beside it. On the sheet of the growing signs, each sign's variants grow from left
   to right, and each part of an assembly is the piece in its place (an end, a middle or an
   extender).
+
+## Draft 1
+
+Draft 1 (`fonts/caladea-math-cf/BUILD.toml`, version 6.99.1) was built on 2026-11-28 with Cambria
+Math's device data measured by F-Office's layout engine; the face has no device rows to apply
+(`device/Regular.deltas.tsv`).
+
+Two faults were found and fixed while the draft was built, after the prediction was written and
+before the results below were counted:
+
+- Caladea's `cmap` has no subtable for characters beyond U+FFFF, so the first build dropped the
+  1,131 characters there, the math letters and digits that STIX Two Math gives. `open_draft.py` now
+  adds a format 12 subtable when the Office face maps a character beyond U+FFFF and the base has
+  none.
+- 23 of Cambria Math's dotless math letters (`dtls`) are glyphs without a character, which the
+  first build left out. `math_table.py` now takes STIX Two Math's dotless form of the same letter.
+
+The results against the prediction:
+
+- P1 holds. The level is `widths`; the `kern` table, `gasp` and every `hhea`, `OS/2` and `post`
+  value are equal. `cmap` lacks 135 characters: the 132 above, and U+2061 to U+2063, which Cambria
+  Math draws as visible signs and STIX Two Math without ink. `GPOS.kern` differs in 2,658 of
+  637,246 pairs (at most 280 units, Latin and Greek): the kerning correction of `office_values.py`
+  shapes each pair with Cambria Math's `GSUB`, which breaks some accented letters into a letter and
+  a mark, and corrects the pair to that result, while the check compares the kerning lookups
+  alone. Caladea CF differs in the same way in 230 pairs. `GSUB` and `GPOS` differ in 59,506 and
+  72,184 of 405,384 samples; the draft's `GSUB` holds only the three math features, and these
+  samples were not looked at one by one.
+- P2 holds. The 56 constants are Cambria Math's. The draft has 51 taller constructions (236 of
+  Cambria Math's 265 variants, 20 of its 22 assemblies) and 27 wider ones (73 of 109 variants, 21
+  of 28 assemblies), each with Cambria Math's numbers. All 312 italic corrections and 438 math
+  kerns are kept, and 424 of 439 top accent places and 199 of 227 extended shapes: the others
+  belong to glyphs that the draft does not have. The check's `MATH` item differs in 13 of 1,256
+  places: the constructions and assemblies that STIX Two Math lacks.
+- P3 holds for `ssty` and fails for `flac` and `dtls`. All 248 `ssty` sources of mapped characters
+  have both forms (4 more sources have no character). `flac` has 23 of 32 sources and `dtls` 26 of
+  34, below the 30 and 28 predicted: every source with a character has its form except U+2071,
+  whose dotless form STIX Two Math lacks. The missing sources are Cambria Math glyphs without a
+  character: four wider breves, and 5 `flac` and 7 `dtls` glyphs outside any construction.
+- P4 holds. `outline_check.py` passes all 5,450 glyphs: 415 from Caladea, 1,794 from Noto Serif,
+  2,567 from STIX Two Math, 519 copies and 155 empty glyphs.
+- P5 holds. A second build from the record is equal byte for byte.
+- P6 holds. On a sheet of every tenth STIX Two Math glyph, each stands about as tall as Cambria
+  Math's ink box. On the sheets of the constructions, the parentheses, brackets, braces, integrals,
+  radicals and large operators grow from left to right, the accents and arrows grow wider, and
+  each part of an assembly is the end, middle or extender of its place.
+
+## Gaps
+
+What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
+(`FACE.math-gaps.tsv`) and the check finds it:
+
+- 135 unmapped characters, each listed with its reason in `compatifont.toml`.
+- Taller constructions for U+2044, U+2045, U+2046, U+29FC and U+29FD, and wider ones for U+0306,
+  U+0333, U+033F, U+20E9, U+2906, U+2907 and four glyphs without a character: STIX Two Math does
+  not grow these signs. U+20D0 and U+20D1 grow by their variants only, without an assembly.
+- The dotless form of U+2071, and the `flac` and `dtls` forms of the glyphs above.
+- The flattened accents (`flac`) are copies of the accents and are not flatter.
+- The variants and parts from STIX Two Math keep its heights and places above the baseline. STIX
+  Two Math's math axis is about 528 of the draft's units high at 1.001, against Cambria Math's 585, so some grown
+  delimiters sit a little lower than Cambria Math's around a fraction.
+- The `GSUB` has no features other than `ssty`, `flac` and `dtls`, as Caladea CF has none.
