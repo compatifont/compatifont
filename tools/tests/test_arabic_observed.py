@@ -281,3 +281,14 @@ def test_a_free_side_keeps_the_ink_edge_of_the_office_glyph() -> None:
     assert PLACE(1000, 700, (True, True), (0, 0, 700, 500), (0, 0, 1000, 500)) == (300, None)
     # Without ink, the edges of the advances stand in their place.
     assert PLACE(1000, 700, (False, True), None, (80, 0, 950, 500)) == (300, None)
+
+
+def test_a_required_ligature_stays_one_glyph_when_the_base_is_wider() -> None:
+    lam_alef, beh_meem = (0x0644, 0x0627), (0x0628, 0x0645)
+    # A ligature that the script requires stays one glyph, however wide the base's ink.
+    assert not arabic_observed.kept_apart(lam_alef, "rlig", True)
+    # Another two-letter ligature wider than the Office room keeps its letters apart.
+    assert arabic_observed.kept_apart(beh_meem, "liga", True)
+    assert not arabic_observed.kept_apart(beh_meem, "liga", False)
+    # A ligature of three letters stays one glyph.
+    assert not arabic_observed.kept_apart((0x0644, 0x0644, 0x0647), "liga", True)

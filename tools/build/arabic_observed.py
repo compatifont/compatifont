@@ -128,6 +128,14 @@ STROKE_OVERLAP = 40
 ROOM_LIMIT = 10
 
 
+def kept_apart(components, tag, too_wide):
+    """Whether the draft keeps the letters of an Office ligature apart, at the ligature's advance:
+    a ligature of two letters whose base ink is wider than the Office ligature's room. A ligature
+    that the script requires (`rlig`, such as lam with alef) stays one glyph, as the Office face
+    draws it, and its ink reaches over its joining side as a wider letter's does."""
+    return too_wide and len(components) == 2 and tag != "rlig"
+
+
 def placement(advance, width, sides, ink, office_ink):
     """The move across of a borrowed drawing `width` wide (its advance in the draft's units) with
     `ink` (x min, y min, x max, y max in the draft's units, before the move) in an Office glyph
@@ -1319,8 +1327,8 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return noto_shaper.cluster(plain, int(right), int(right))
 
     ligature_rules = collections.defaultdict(dict)
-    # The two-letter ligatures whose base ink is wider than the Office ligature's: their letters
-    # stay apart, at the ligature's advance, as the joined pairs below.
+    # The ligatures that `kept_apart` names: their letters stay apart, at the ligature's advance,
+    # as the joined pairs below.
     apart = set()
     wide_ligatures = {}
     unnamed = 0
@@ -1334,7 +1342,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             text, start, end = seen.ligature_texts[office_id]
             shaped = noto_shaper.cluster(text, start, end - 1)
             wide_ligatures[office_id] = wider(shaped, office_id) > ROOM_LIMIT
-        if wide_ligatures[office_id] and len(components) == 2:
+        if kept_apart(components, tag, wide_ligatures[office_id]):
             apart.add(components)
             continue
         if office_id not in name_of:
