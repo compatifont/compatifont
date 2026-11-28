@@ -364,13 +364,14 @@ def test_reads_no_forms_from_a_font_without_gsub(tmp_path: Path) -> None:
 
 def test_matches_as_many_variants_as_are_near_and_then_the_nearest() -> None:
     # Both within 15%: b to 2400 (4% off) and a to 3000 (1% off), each once.
-    assert math_table.matching([(1, 2400), (2, 3000)], [("a", 2970), ("b", 2500)]) == {
-        1: "b",
-        2: "a",
-    }
+    slots = [(1, 2400.0, 500.0), (2, 3000.0, 500.0)]
+    assert math_table.matching(slots, [("a", 2970, 500), ("b", 2500, 500)]) == {1: "b", 2: "a"}
     # One option for two slots goes to the slot that it is nearer: 1100, 4.5% off, not 1000.
-    assert math_table.matching([(1, 1000), (2, 1100)], [("x", 1050)]) == {2: "x"}
-    assert math_table.matching([(1, 1000)], [("far", 1200)]) == {}
+    assert math_table.matching([(1, 1000, 0), (2, 1100, 0)], [("x", 1050, 0)]) == {2: "x"}
+    assert math_table.matching([(1, 1000, 0)], [("far", 1200, 0)]) == {}
+    # Of two options within 15% along, the one nearer across: 5% + 0% against 0% + 40%.
+    options = [("narrow", 1000, 300), ("wide", 1050, 500)]
+    assert math_table.matching([(1, 1000, 500)], options) == {1: "wide"}
 
 
 def test_lays_parts_without_extenders_once() -> None:
@@ -381,3 +382,5 @@ def test_lays_parts_without_extenders_once() -> None:
     assert [at for _, at in math_table.laid(parts, 500, 10, 1.0)] == [0.0, 90.0]
     # At 150 they would overlap evenly by 50, but overlap at most by their connectors' 40.
     assert [at for _, at in math_table.laid(parts, 150, 10, 1.0)] == [0.0, 60.0]
+    # The shortest assembly is 100 + 100 - 40.
+    assert math_table.shortest(parts, 10, 1.0) == 160.0

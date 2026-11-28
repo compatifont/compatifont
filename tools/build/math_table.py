@@ -10,10 +10,11 @@ outlines:
   sizes, connector lengths and overlap. The borrowed font's variants other than its base glyph go
   to the Office variants that FACE lacks, each at most once, by the size of their ink along the
   growing axis at FACTOR (times FACE's units per em over the font's): each to a variant whose
-  size is within NEAR of its own, as many as can be and then the nearest. A variant that gets
-  none is the borrowed font's parts assembled to the Office variant's size, a glyph of their
-  glyphs placed end to end with even overlaps of at least the font's own; without parts, it is
-  the borrowed variant nearest its size, and a gap. A part is the borrowed part in the same place:
+  size is within NEAR of its own, as many as can be, and then those nearest along and across. A
+  variant that gets none is the borrowed font's parts assembled to the Office variant's size, a
+  glyph of their glyphs placed end to end with even overlaps of at least the font's own, where
+  the parts' shortest assembly is at most NEAR longer; else it is the borrowed variant nearest its
+  size, and a gap. A part is the borrowed part in the same place:
   the first, the last, an extender or one between. Each has the Office glyph's advance, its ink
   centered across on the Office glyph's ink, and an assembled variant along the axis too.
 
@@ -58,28 +59,41 @@ EXTENDER = 1
 # it stands in for.
 NEAR = 0.15
 Box = tuple[float, float, float, float]
-Slot = tuple[int, float]
+# A slot as its number, its size along the axis and its Office ink's length across; an option as
+# its glyph and its ink's lengths along and across.
+Slot = tuple[int, float, float]
+Option = tuple[str, float, float]
 
 
-def matching(slots: Sequence[Slot], options: Sequence[tuple[str, float]]) -> dict[int, str]:
-    """Each slot (number, size) with the option (glyph, size) that stands in for it: each option at
-    most once and in the order of sizes, as many slots as can be within NEAR, and of those the
-    least sum of shares off."""
+def off(their: float, size: float) -> float:
+    """The share by which `their` differs from `size`, 0 without a size."""
+    return abs(their - size) / size if size else 0.0
+
+
+def matching(slots: Sequence[Slot], options: Sequence[Option]) -> dict[int, str]:
+    """Each slot with the option that stands in for it: each option at most once and in the order
+    of sizes, as many slots as can be with an option within NEAR along the axis, and of those the
+    least sum of shares off along and across."""
     ordered = sorted(options, key=lambda option: option[1])
     best = [[(0, 0.0, ())] * (len(ordered) + 1) for _ in range(len(slots) + 1)]
-    for i, (number, size) in enumerate(slots, 1):
-        for j, (glyph, their) in enumerate(ordered, 1):
+    for i, (number, size, side) in enumerate(slots, 1):
+        for j, (glyph, their, their_side) in enumerate(ordered, 1):
             found = max(best[i - 1][j], best[i][j - 1], key=lambda item: (item[0], -item[1]))
-            share = abs(their - size) / size
-            if share <= NEAR:
-                count, off, pairs = best[i - 1][j - 1]
+            if off(their, size) <= NEAR:
+                count, cost, pairs = best[i - 1][j - 1]
+                cost += off(their, size) + off(their_side, side)
                 found = max(
                     found,
-                    (count + 1, off + share, (*pairs, (number, glyph))),
+                    (count + 1, cost, (*pairs, (number, glyph))),
                     key=lambda item: (item[0], -item[1]),
                 )
             best[i][j] = found
     return dict(best[len(slots)][len(ordered)][2])
+
+
+def across(axis: str) -> str:
+    """The other axis."""
+    return "Horiz" if axis == "Vert" else "Vert"
 
 
 def extent(box: Box | None, axis: str) -> float:
@@ -122,6 +136,16 @@ def laid(
         if index < len(joints):
             at += full[index] - min(max(even, overlap), joints[index])
     return offsets
+
+
+def shortest(parts: Sequence[Any], overlap: float, scale: float) -> float:
+    """The length of the shortest assembly of `parts`: without extenders, at the largest
+    overlaps."""
+    placed = laid(parts, 0.0, overlap, scale)
+    if not placed:
+        return 0.0
+    part, at = placed[-1]
+    return at + part.FullAdvance * scale
 
 
 def ink(glyph_set: Any, name: str) -> Box | None:  # noqa: ANN401 - a fontTools glyph set
@@ -328,16 +352,21 @@ class Math:
         axis: str,
         their_base: str,
     ) -> dict[int, str]:
-        """The borrowed variant that stands in for each Office variant that FACE lacks, by size."""
+        """The borrowed variant that stands in for each Office variant that FACE lacks, by the size
+        of its ink along the axis and then across."""
         slots = [
-            (number, float(record.AdvanceMeasurement))
+            (
+                number,
+                float(record.AdvanceMeasurement),
+                extent(ink(self.office_set, record.VariantGlyph), across(axis)),
+            )
             for number, record in enumerate(records)
             if record.VariantGlyph != office and not self.ours(record.VariantGlyph)
         ]
         options = [
-            (record.VariantGlyph, self.size(record.VariantGlyph, axis))
-            for record in theirs.MathGlyphVariantRecord
-            if record.VariantGlyph != their_base
+            (glyph, self.size(glyph, axis), self.size(glyph, across(axis)))
+            for glyph in (record.VariantGlyph for record in theirs.MathGlyphVariantRecord)
+            if glyph != their_base
         ]
         return matching(slots, [option for option in options if option[1] > 0])
 
@@ -356,7 +385,7 @@ class Math:
             return known[0]
         if pick is not None:
             return self.take(record.VariantGlyph, pick, hint)
-        if theirs.GlyphAssembly is not None:
+        if self.reaches(theirs.GlyphAssembly, record.AdvanceMeasurement):
             return self.assemble(record, theirs.GlyphAssembly, axis, hint)
         options = theirs.MathGlyphVariantRecord
         if not options:
@@ -366,6 +395,13 @@ class Math:
         nearest = min(options, key=lambda option: abs(self.size(option.VariantGlyph, axis) - size))
         self.gap(office, f"{axis} variant of {size}: no borrowed glyph or parts of its size")
         return self.take(record.VariantGlyph, nearest.VariantGlyph, hint)
+
+    def reaches(self, parts: Any, size: float) -> bool:  # noqa: ANN401 - a fontTools table
+        """Whether the borrowed `parts` (or None) assemble as short as `size` and NEAR more."""
+        if parts is None:
+            return False
+        overlap = self.borrowed.font["MATH"].table.MathVariants.MinConnectorOverlap * self.scale
+        return shortest(parts.PartRecords, overlap, self.scale) <= size * (1 + NEAR)
 
     def part(self, their: str, hint: str) -> str:
         """FACE's glyph of the borrowed part `their`, at its own scaled advance, made once."""

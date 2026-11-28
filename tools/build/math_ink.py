@@ -12,10 +12,12 @@ Caladea Math CF, against the Office face's, by the ink of each glyph, in em.
 - The base slot of a construction (the Office glyph of the character itself) is FACE's glyph of
   the character, also where FACE has no construction of it.
 - A sign or a slot that misses a limit (or a slot that FACE lacks) fails only when the borrowed
-  font FILE (NAME, at its one factor FACTOR) could meet the limits: with its glyph of the
-  character for a sign and a base slot; for a larger slot, with a glyph of its construction of
-  the character, or with its assembly when its parts are within L across. Else it is a gap: the
-  build, which scales each borrowed glyph by that one factor only, cannot meet it.
+  font FILE (NAME, at its one factor FACTOR) could meet the limits by the order of
+  `math_table.py`: with its glyph of the character for a sign and a base slot; for a larger slot,
+  with a variant of its construction of the character other than that glyph, which is in the base
+  slot, or, where no such variant is within A along, with its parts, when they assemble as short
+  as the slot and A more and their union is within L across. Else it is a gap: the build, which
+  scales each borrowed glyph by that one factor only, cannot meet it.
 
 Prints a line of each failing slot and sign and each gap (with `--each` of every one) with its
 ratios and the counts that pass, fail and are gaps with the largest share off of those that are
@@ -28,6 +30,7 @@ FACTOR [--signs U+XXXX,...] [--each]`
 
 import argparse
 import collections
+import itertools
 import sys
 import unicodedata
 from collections.abc import Callable, Iterator, Sequence
@@ -41,6 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from face_file import open_face
 
 AXES = ("Vert", "Horiz")
+EXTENDER = 1
 Box = tuple[float, float, float, float]
 
 
@@ -153,26 +157,46 @@ class Check:
             yield Result(f"sign U+{code:04X}", (("width", width), ("height", height)), verdict)
 
     def borrowed_reaches(self, code: int, axis: str, theirs: Box, base: bool) -> bool:
-        """Whether the borrowed font could fill the slot of the Office ink `theirs`: for the base
-        slot with its glyph of `code`; for another with a glyph of its construction of `code`
-        within the limits, or with parts that are within the limit across."""
+        """Whether the borrowed font could fill the slot of the Office ink `theirs` by the order of
+        `math_table.py`: the base slot with its glyph of `code`; a larger slot with a variant of
+        its construction other than that glyph within A along and the limit across, or, where it
+        has no variant within A along, with parts that assemble as short and are within the limit
+        across."""
         name = self.borrowed.cmap.get(code, "")
+        if base:
+            box = self.borrowed.ink(name)
+            return box is not None and self.fits(ratios(box, theirs, axis), self.along)
         construction = self.borrowed.constructions(axis).get(name)
-        if base or construction is None:
-            glyphs = [name] if base else []
-        else:
-            glyphs = [record.VariantGlyph for record in construction.MathGlyphVariantRecord]
-        boxes = [self.borrowed.ink(glyph) for glyph in glyphs]
-        if any(
-            box is not None and self.fits(ratios(box, theirs, axis), self.along) for box in boxes
-        ):
-            return True
-        assembly = None if base else getattr(construction, "GlyphAssembly", None)
-        if assembly is None:
+        if construction is None:
             return False
-        parts = [self.borrowed.ink(part.glyph) for part in assembly.PartRecords]
-        side = max(length(box, across(axis)) for box in parts if box is not None)
+        glyphs = [
+            r.VariantGlyph for r in construction.MathGlyphVariantRecord if r.VariantGlyph != name
+        ]
+        found = [ratios(box, theirs, axis) for box in map(self.borrowed.ink, glyphs) if box]
+        near = [side for along, side in found if abs(along - 1) <= self.along]
+        if near:
+            return any(abs(side - 1) <= self.limit for side in near)
+        assembly = construction.GlyphAssembly
+        if assembly is None or self.shortest(assembly.PartRecords) > length(theirs, axis) * (
+            1 + self.along
+        ):
+            return False
+        boxes = [
+            box for box in map(self.borrowed.ink, (p.glyph for p in assembly.PartRecords)) if box
+        ]
+        low, high = (0, 2) if axis == "Vert" else (1, 3)
+        side = max(box[high] for box in boxes) - min(box[low] for box in boxes)
         return abs(side / length(theirs, across(axis)) - 1) <= self.limit
+
+    def shortest(self, parts: Sequence[Any]) -> float:
+        """The length in em of the shortest assembly of the borrowed `parts`: those that are no
+        extenders, at their connectors' largest overlaps."""
+        kept = [part for part in parts if not part.PartFlags & EXTENDER]
+        overlaps = sum(
+            min(first.EndConnectorLength, then.StartConnectorLength)
+            for first, then in itertools.pairwise(kept)
+        )
+        return (sum(part.FullAdvance for part in kept) - overlaps) * self.borrowed.scale
 
     def slots(self) -> Iterator[Result]:
         reverse = {name: code for code, name in sorted(self.office.cmap.items(), reverse=True)}
