@@ -11,6 +11,11 @@ and So, taken at even steps through the characters that it maps, and the credit 
 that line and the credit are drawn with the last of its merged fonts, the text font that the
 merge falls back to last, which the font's license and credits already name.
 
+Each line's baseline lies LEADING times its size below the one before, or lower when the
+descender of the line before and the line's own ascender, from the `hhea` tables of their faces
+at their sizes, need more room, so that a large name with a descender clears the smaller line
+under it.
+
 Every line is shaped with HarfBuzz in its face and drawn from that face's outlines as SVG paths,
 so the picture needs no installed font: the open font's own Regular face, or a merged font's
 face for the text of a font of symbols. The credit line takes the designer (name ID 9) and the
@@ -80,6 +85,8 @@ class Face:
         self.font: Any = TTFont(path)
         self.order: list[str] = self.font.getGlyphOrder()
         self.upem: int = self.font["head"].unitsPerEm
+        self.ascender: int = self.font["hhea"].ascent
+        self.descender: int = -self.font["hhea"].descent
         self.cmap: dict[int, str] = self.font.getBestCmap() or {}
         with open(path, "rb") as file:
             self.shaper = hb.Font(hb.Face(file.read()))
@@ -183,6 +190,14 @@ def credit(recipe: dict[str, Any], root: str) -> str:
     return f"{recipe['font']} is drawn from {listed(parts)}."
 
 
+def step(above: Line, line: Line) -> float:
+    """The distance in pixels from the baseline of `above` to that of `line`: LEADING times the
+    line's size, or the descender of `above` and the ascender of `line` when they need more."""
+    depth = above.face.descender * above.size / above.face.upem
+    height = line.face.ascender * line.size / line.face.upem
+    return max(line.size * LEADING, depth + height)
+
+
 def fmt(value: float) -> str:
     return f"{value:.4f}".rstrip("0").rstrip(".")
 
@@ -193,10 +208,10 @@ def svg(title: str, lines: list[Line]) -> str:
     rows, y = [], MARGIN
     faces: list[Face] = []
     used: dict[tuple[int, str], str] = {}
-    for line in lines:
+    for at, line in enumerate(lines):
         if line.face not in faces:
             faces.append(line.face)
-        y += line.gap + (line.size * LEADING if rows else line.size)
+        y += line.gap + (step(lines[at - 1], line) if at else line.size)
         scale = fmt(line.size / line.face.upem)
         uses = []
         for placed in line.glyphs:
