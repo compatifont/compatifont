@@ -6,10 +6,11 @@ Each face of a triple is drawn unhinted at 240 pixels per em, as `ink_overlap.py
 Office face, the base face at its own width (`base_faces.py` without --squeeze) and the base face
 squeezed (`base_faces.py --squeeze` without --unsqueezed). For each character that the three map,
 or each of --codes, the measure is the ink that the base glyph and the Office glyph do not share,
-as a share of the Office glyph's ink, with the base glyph moved sideways to its best place within
-0.3 em. Prints for each Office face the characters whose glyph at its own width leaves less ink
-unshared than squeezed, each with both shares, and then a line with their count; nothing of the
-Office glyphs but these shares.
+as a share of the Office glyph's ink, with the base glyph placed as the build places it: its ink
+box centered on the Office glyph's (`ink_centers.py`) and then moved sideways to its best place
+within 0.1 em (`ink_overlap.py`). Prints for each Office face the characters whose glyph at its
+own width leaves less ink unshared than squeezed, each with both shares, and then a line with their
+count; nothing of the Office glyphs but these shares.
 
 `uv run -q --with fonttools --with freetype-py --with numpy python3 -I -B unsqueezed_fit.py ...`
 """
@@ -23,9 +24,7 @@ from fontTools.ttLib import TTFont
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ink_overlap import COARSE, Face, Ink, cmap_of, level_areas
-
-REACH = 0.3
+from ink_overlap import COARSE, REACH, Face, Ink, cmap_of, level_areas
 
 
 class Fit(NamedTuple):
@@ -37,12 +36,14 @@ class Fit(NamedTuple):
 
 
 def share(office: Ink, ours: Ink | None) -> float:
-    """The ink that `ours` at its best sideways place and `office` do not share, as a share of
-    the Office glyph's ink; the whole of both without ink of ours."""
+    """The ink that `ours` at its best place near the Office glyph's ink center and `office` do
+    not share, as a share of the Office glyph's ink; the whole of both without ink of ours."""
     if ours is None:
         return 1.0
+    middle = round(office.left + office.levels.shape[1] / 2 - ours.left - ours.levels.shape[1] / 2)
     reach = round(REACH * COARSE)
-    return float(level_areas(office, ours, range(-reach, reach + 1)).min()) / office.total
+    shifts = range(middle - reach, middle + reach + 1)
+    return float(level_areas(office, ours, shifts).min()) / office.total
 
 
 def fits(office: str, kept: str, squeezed: str, codes: Sequence[int] | None) -> list[Fit]:
