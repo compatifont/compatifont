@@ -3,7 +3,7 @@
 <p align="center"><img src="cover.svg" alt="Caladea Math CF" width="880"></p>
 
 Caladea Math CF is an open font that tracks the layout of Cambria Math. Its outlines are its own,
-from Caladea, Noto Serif and STIX Two Math, and every value of Cambria Math that a layout reads,
+from Caladea, Noto Serif, STIX Two Math, KpMath and Asana Math, and every value of Cambria Math that a layout reads,
 such as each glyph's advance, the line values, the kerning and the numbers of its math table, is
 Cambria Math's, so that a document set in Cambria Math breaks its lines and pages in the same
 places with Caladea Math CF. Its checks in [`checks/`](checks) name the version of Cambria Math
@@ -11,8 +11,10 @@ that it matches, and its description lists what it does not map.
 
 Its math table holds Cambria Math's numbers: the constants, each glyph's italic correction, top
 accent place and math kerns, and the size of each larger or wider form and of each part of a
-growing sign. The forms and parts are STIX Two Math's nearest ones, so an equation takes Cambria
-Math's places while some signs draw a little larger or smaller than Cambria Math's.
+growing sign. The forms and parts are STIX Two Math's nearest ones, and the display forms of ∑ ∏
+∐ ⋃ ⨉ and the integrals Asana Math's and KpMath's, so an equation takes Cambria Math's places
+while some signs draw a little larger or smaller than Cambria Math's. The math signs sit on the
+middles of Cambria Math's signs.
 
 ## Credits
 
@@ -28,7 +30,7 @@ Caladea Math CF is drawn from:
   letters, operators, arrows and growing signs that Caladea lacks. STIX Fonts and STIX Two are
   trademarks of the Institute of Electrical and Electronics Engineers, Inc.
 
-Noto Serif and STIX Two Math are each drawn at one size, so that their signs stand as tall as
+Noto Serif, STIX Two Math, KpMath and Asana Math are each drawn at one size, so that their signs stand as tall as
 Cambria Math's. Caladea Math CF uses none of its bases' reserved font names.
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
