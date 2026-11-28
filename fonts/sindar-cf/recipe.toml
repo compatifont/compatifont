@@ -151,7 +151,7 @@ pattern = "NotoSansGujarati-{}.ttf"
 files = { "NotoSansGujarati-Regular.ttf" = "18727143b8eadade0a59dca80959ef784bf8d55e07285d1b4096594dbf829f0a", "NotoSansGujarati-Bold.ttf" = "3ce0cf6e1d0bfe2ef5823772eeb2f25da28ec0c2c1d99c0fce529025723e61a1" }
 factors = { Regular = 1.185, Bold = 1.2, Italic = "none", BoldItalic = "none" }
 
-# the Tamil digits and rupee sign
+# the Tamil digits and rupee sign; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans Tamil"
 release = "notofonts/tamil NotoSansTamil-v2.004"
@@ -159,7 +159,7 @@ folder = "bases/noto-sans-tamil-2.004"
 license = "bases/noto-sans-tamil-2.004/OFL.txt"
 pattern = "NotoSansTamil-{}.ttf"
 files = { "NotoSansTamil-Regular.ttf" = "6634d9cc97a726e670df41281dd32b167a6b9b71f2036e19671ff08fdde0c292", "NotoSansTamil-Bold.ttf" = "04a472e49fa83b387976756554fe179de631a950d79f652ebba14a39a44f5d71" }
-factors = { Regular = 1.147, Bold = 1.142, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.870, Bold = 0.748, Italic = "none", BoldItalic = "none" }
 
 # the Khmer digits and riel sign
 [[borrowed]]
@@ -171,7 +171,7 @@ pattern = "NotoSansKhmer-{}.ttf"
 files = { "NotoSansKhmer-Regular.ttf" = "60c10dbfae33a44f1897cd939789bd173aedb7c7dc0a9af389a737e33cb7e548", "NotoSansKhmer-Bold.ttf" = "817382a538f299eb809ee9313ef5c52e0049e3487eb4d02678349755ed607ddf" }
 factors = { Regular = 1.104, Bold = 1.121, Italic = "none", BoldItalic = "none" }
 
-# the Devanagari digits
+# the Devanagari digits; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans Devanagari"
 release = "notofonts/devanagari NotoSansDevanagari-v2.007"
@@ -179,7 +179,7 @@ folder = "bases/noto-sans-devanagari-2.007"
 license = "bases/noto-sans-devanagari-2.007/OFL.txt"
 pattern = "NotoSansDevanagari-{}.ttf"
 files = { "NotoSansDevanagari-Regular.ttf" = "9c7d935139ea6a1e6ad9dbac4f6d27ece1e04bca8123c8888d00a0f9df4724cd", "NotoSansDevanagari-Bold.ttf" = "ff2f76a23aad41e0608c2d7dbc4bacd247ff3bec78f0ec2a8fb106b561636e58" }
-factors = { Regular = 1.22, Bold = 1.201, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 1.177, Bold = 1.091, Italic = "none", BoldItalic = "none" }
 
 # the Gurmukhi digits
 [[borrowed]]
@@ -221,7 +221,7 @@ pattern = "NotoSansKannada-{}.ttf"
 files = { "NotoSansKannada-Regular.ttf" = "2870274619c2a4abe5d6b11fcb7c4a372eba765b6b7881d459b0eb0a609a68eb", "NotoSansKannada-Bold.ttf" = "e989c72f6fec5a0b3366af5f90e3ce8b2b8a350fc5286c6374f0353937e513f5" }
 factors = { Regular = 0.837, Bold = 0.865, Italic = "none", BoldItalic = "none" }
 
-# the Malayalam digits
+# the Malayalam digits; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans Malayalam"
 release = "notofonts/malayalam NotoSansMalayalam-v2.104"
@@ -229,7 +229,7 @@ folder = "bases/noto-sans-malayalam-2.104"
 license = "bases/noto-sans-malayalam-2.104/OFL.txt"
 pattern = "NotoSansMalayalam-{}.ttf"
 files = { "NotoSansMalayalam-Regular.ttf" = "cc39bb1f7d63b582a2aec1abf2469a43b805a3523a27e0a0eee8cd32702541d5", "NotoSansMalayalam-Bold.ttf" = "165d635d82b0eb0a04275b92b9334c1ece679b99f263727c24c7c92ebcab51e9" }
-factors = { Regular = 1.259, Bold = 1.241, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.929, Bold = 0.831, Italic = "none", BoldItalic = "none" }
 
 # the Thai digits, and the baht sign in every style
 [[borrowed]]
@@ -252,7 +252,7 @@ pattern = "NotoSansLao-{}.ttf"
 files = { "NotoSansLao-Regular.ttf" = "d3976b0ac08702c54999ff42eae295d1597fd73b44e0c57d7f4917524e18afbe", "NotoSansLao-Bold.ttf" = "6fea2e9f231a4b9cfdeec90e9afaff8818b3d11f74cdb23559275f71eeff1ffd" }
 factors = { Regular = 1.086, Bold = 1.066, Italic = "none", BoldItalic = "none" }
 
-# the Tibetan digits
+# the Tibetan digits; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Serif Tibetan"
 release = "notofonts/tibetan NotoSerifTibetan-v2.103"
@@ -260,9 +260,9 @@ folder = "bases/noto-serif-tibetan-2.103"
 license = "bases/noto-serif-tibetan-2.103/OFL.txt"
 pattern = "NotoSerifTibetan-{}.ttf"
 files = { "NotoSerifTibetan-Regular.ttf" = "7292b2c76cf5c9b81e5362d88e0cb0a16b9d92827f86f945203014b049fd2fc5", "NotoSerifTibetan-Bold.ttf" = "afd580d654e316759a2366c5f19f14a34dfa0b46015a03fc1c42a7782b79d7f0" }
-factors = { Regular = 1.209, Bold = 1.213, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.972, Bold = 0.964, Italic = "none", BoldItalic = "none" }
 
-# the Myanmar digits
+# the Myanmar digits; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans Myanmar"
 release = "notofonts/myanmar NotoSansMyanmar-v2.107"
@@ -270,9 +270,9 @@ folder = "bases/noto-sans-myanmar-2.107"
 license = "bases/noto-sans-myanmar-2.107/OFL.txt"
 pattern = "NotoSansMyanmar-{}.ttf"
 files = { "NotoSansMyanmar-Regular.ttf" = "f4be6ef43871516d8347c5217a2033991b8ecda2dd1200007c2fb431a66d64db", "NotoSansMyanmar-Bold.ttf" = "c40a000f8093de13bdf1379a7c589faa2ea989319f33f244eaaa907033c6889f" }
-factors = { Regular = 0.672, Bold = 0.692, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.816, Bold = 0.815, Italic = "none", BoldItalic = "none" }
 
-# the Mongolian digits
+# the Mongolian digits; the Regular's factor from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans Mongolian"
 release = "notofonts/mongolian NotoSansMongolian-v3.103"
@@ -280,7 +280,7 @@ folder = "bases/noto-sans-mongolian-3.103"
 license = "bases/noto-sans-mongolian-3.103/OFL.txt"
 pattern = "NotoSansMongolian-Regular.ttf"
 files = { "NotoSansMongolian-Regular.ttf" = "2986e50b7c66b7cbc42a0d82cc8143697a25ef56e134fe19adfd685c5f4ea57f" }
-factors = { Regular = 0.954, Bold = 0.942, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.779, Bold = 0.942, Italic = "none", BoldItalic = "none" }
 
 # the Vai digits
 [[borrowed]]
@@ -292,7 +292,7 @@ pattern = "NotoSansVai-Regular.ttf"
 files = { "NotoSansVai-Regular.ttf" = "ea03a953e2c578c56e17c5baa2e717e9ef0218ccb4ab221c11ec0604814377b3" }
 factors = { Regular = 1.192, Bold = 1.188, Italic = "none", BoldItalic = "none" }
 
-# the New Tai Lue digits
+# the New Tai Lue digits; factors from ink widths (`borrowed_scale.py --fit`)
 [[borrowed]]
 name = "Noto Sans New Tai Lue"
 release = "notofonts/new-tai-lue NotoSansNewTaiLue-v2.004"
@@ -300,7 +300,7 @@ folder = "bases/noto-sans-new-tai-lue-2.004"
 license = "bases/noto-sans-new-tai-lue-2.004/OFL.txt"
 pattern = "NotoSansNewTaiLue-{}.ttf"
 files = { "NotoSansNewTaiLue-Regular.ttf" = "8fbdf8c1ad04aad87ba087069db7b7ec6194e251522da01489fe28a73153aec9", "NotoSansNewTaiLue-Bold.ttf" = "1e2b16b63dc070d3ec555205eb84a2b82c7341614e464526824d910ad3043871" }
-factors = { Regular = 0.859, Bold = 0.836, Italic = "none", BoldItalic = "none" }
+factors = { Regular = 0.934, Bold = 0.962, Italic = "none", BoldItalic = "none" }
 
 # the N'Ko digits only, as its other signs that Segoe UI maps are Arabic
 [[borrowed]]
