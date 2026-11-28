@@ -10,7 +10,7 @@ full_name = "Sindar CF Regular"
 post_script_name = "SindarCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "5a2c24aa8f40742750d4c13b74448fc6a3e0d4efa6186d87b093acd2701137e9"
+sha256 = "e8427052091d69f9d2c15c503434d1c6b2940428f4c52dbcc37116edb42020eb"
 
 [[fonts]]
 filename = "SindarCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Sindar CF Bold"
 post_script_name = "SindarCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "9c41327e334fc0d6eddd4dae11f5fea712c3988431edf9a1f6b499ffa760976a"
+sha256 = "3df6f739fb2690d2aa808cb32d5258da7c4dd4a43332bcc12068495fd8844b54"
 
 [[fonts]]
 filename = "SindarCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Sindar CF Italic"
 post_script_name = "SindarCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "58c71126d4402a3cb5fa6f2f37f5737a800bb14d1b7653843ee3e16fa58e8b6f"
+sha256 = "c1a4c7e95dcf8a1dfbed3a54d761939691fa0a832da8c45111eb8a6680fd1c30"
 
 [[fonts]]
 filename = "SindarCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Sindar CF Bold Italic"
 post_script_name = "SindarCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "a54ae5192910c81e86809700a8c4bac23d6d11774be07c541eda88d69ee93fb5"
+sha256 = "9e012ed5985f093c5c87f9d86ad3c59d717146dabb8e2a6bd80212ac3804bc05"
 [[compatible_with]]
 family_name = "Segoe UI"
 version = "5.71"
@@ -84,10 +84,10 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.usWidthClass" = "equal"
 "OS/2.fsSelection" = "equal"
 "OS/2.panose" = "equal"
-"OS/2.ulCodePageRange" = "differs"
+"OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 3246 }
+"cmap" = { result = "subset", missing = 1270 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
@@ -96,313 +96,109 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "VORG" = "absent"
 
 [[compatible_with.not_covered]]
-characters = "U+03E2-U+03EF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Greek and Coptic)"
-
-[[compatible_with.not_covered]]
-characters = "U+0531-U+0556"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+0559-U+058A"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+058D-U+058F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+0591-U+05C7"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Hebrew)"
-
-[[compatible_with.not_covered]]
-characters = "U+05D0-U+05EA"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Hebrew)"
-
-[[compatible_with.not_covered]]
-characters = "U+05EF-U+05F4"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Hebrew)"
-
-[[compatible_with.not_covered]]
 characters = "U+0600-U+0605"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+060B"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Arabic)"
+reason = "no font that Sindar CF draws from maps this character (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+060D-U+0626"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+0629"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Arabic)"
+reason = "no font that Sindar CF draws from maps this character (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+063B-U+0640"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+064B-U+065F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+066D"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Arabic)"
+reason = "no font that Sindar CF draws from maps this character (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+0670-U+06A0"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+06A2-U+06B9"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+06BB-U+06EF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+06FA-U+06FF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic)"
 
 [[compatible_with.not_covered]]
 characters = "U+0750-U+077F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Supplement)"
-
-[[compatible_with.not_covered]]
-characters = "U+07C0-U+07C9"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (NKo)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Supplement)"
 
 [[compatible_with.not_covered]]
 characters = "U+08A0-U+08B4"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Extended-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+08B6-U+08BD"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Extended-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+08D4-U+08FF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Extended-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+0966-U+096F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Devanagari)"
-
-[[compatible_with.not_covered]]
-characters = "U+09E6-U+09EF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Bengali)"
-
-[[compatible_with.not_covered]]
-characters = "U+09F2-U+09F3"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Bengali)"
-
-[[compatible_with.not_covered]]
-characters = "U+0A66-U+0A6F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Gurmukhi)"
-
-[[compatible_with.not_covered]]
-characters = "U+0AE6-U+0AEF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Gujarati)"
-
-[[compatible_with.not_covered]]
-characters = "U+0AF1"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Gujarati)"
-
-[[compatible_with.not_covered]]
-characters = "U+0B66-U+0B6F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Oriya)"
-
-[[compatible_with.not_covered]]
-characters = "U+0BE6-U+0BEF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Tamil)"
-
-[[compatible_with.not_covered]]
-characters = "U+0BF9"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Tamil)"
-
-[[compatible_with.not_covered]]
-characters = "U+0C66-U+0C6F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Telugu)"
-
-[[compatible_with.not_covered]]
-characters = "U+0CE6-U+0CEF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Kannada)"
-
-[[compatible_with.not_covered]]
-characters = "U+0D66-U+0D6F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Malayalam)"
-
-[[compatible_with.not_covered]]
-characters = "U+0E3F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Thai)"
-
-[[compatible_with.not_covered]]
-characters = "U+0E50-U+0E59"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Thai)"
-
-[[compatible_with.not_covered]]
-characters = "U+0ED0-U+0ED9"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Lao)"
-
-[[compatible_with.not_covered]]
-characters = "U+0F20-U+0F29"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Tibetan)"
-
-[[compatible_with.not_covered]]
-characters = "U+1040-U+1049"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Myanmar)"
-
-[[compatible_with.not_covered]]
-characters = "U+10A0-U+10C5"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+10C7"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+10CD"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+10D0-U+10FA"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+10FB"
-reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+10FC-U+10FF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
-
-[[compatible_with.not_covered]]
-characters = "U+17DB"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Khmer)"
-
-[[compatible_with.not_covered]]
-characters = "U+17E0-U+17E9"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Khmer)"
-
-[[compatible_with.not_covered]]
-characters = "U+1810-U+1819"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Mongolian)"
-
-[[compatible_with.not_covered]]
-characters = "U+19D0-U+19DA"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (New Tai Lue)"
-
-[[compatible_with.not_covered]]
-characters = "U+1C90-U+1CBA"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian Extended)"
-
-[[compatible_with.not_covered]]
-characters = "U+1CBD-U+1CBF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian Extended)"
-
-[[compatible_with.not_covered]]
-characters = "U+200C-U+200D"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math draws an outline for these characters (General Punctuation)"
-
-[[compatible_with.not_covered]]
-characters = "U+20C0"
-reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Currency Symbols)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+20C1"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Currency Symbols)"
-
-[[compatible_with.not_covered]]
-characters = "U+2D00-U+2D25"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian Supplement)"
-
-[[compatible_with.not_covered]]
-characters = "U+2D27"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Georgian Supplement)"
-
-[[compatible_with.not_covered]]
-characters = "U+2D2D"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Georgian Supplement)"
-
-[[compatible_with.not_covered]]
-characters = "U+A4D0-U+A4FF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Lisu)"
-
-[[compatible_with.not_covered]]
-characters = "U+A620-U+A629"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Vai)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB13-U+FB17"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB1D-U+FB36"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB38-U+FB3C"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB3E"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB40-U+FB41"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB43-U+FB44"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB46-U+FB4F"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Alphabetic Presentation Forms)"
+reason = "no font that Sindar CF draws from maps this character (Currency Symbols)"
 
 [[compatible_with.not_covered]]
 characters = "U+FB50-U+FBC1"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FBD3-U+FBFF"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FC5E-U+FC63"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FCF2-U+FCF4"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FD3C-U+FD3D"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FDF2"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FDF4"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FDFA-U+FDFD"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-A)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
 
 [[compatible_with.not_covered]]
 characters = "U+FE58"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps this character (Small Form Variants)"
+reason = "no font that Sindar CF draws from maps this character (Small Form Variants)"
 
 [[compatible_with.not_covered]]
 characters = "U+FE70-U+FE74"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-B)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
 
 [[compatible_with.not_covered]]
 characters = "U+FE76-U+FEFC"
-reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Arabic Presentation Forms-B)"
+reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
