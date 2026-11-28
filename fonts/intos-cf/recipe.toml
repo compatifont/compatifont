@@ -1,9 +1,10 @@
 # The recipe of Intos CF, the open font in the place of Aptos: what `python3 tools/fonts.py build`
 # makes it from. The build reads the Office faces from the Office font folder and records them by
 # version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the device
-# data that `python3 tools/fonts.py measure` takes from a layout engine. It draws every glyph from
+# data that `python3 tools/fonts.py measure` takes from a layout engine. It draws its glyphs from
 # Intos, whose own `GSUB` and `GPOS` already hold Aptos's kerning and mark places, at Aptos's
-# advances and values, with Aptos's `kern` table pairs (README.md).
+# advances and values, with Aptos's `kern` table pairs, and the characters that Intos lacks from
+# Noto Sans, the Noto fonts of symbols and Mirza (README.md).
 
 font = "Intos CF"
 office = "Aptos"
@@ -20,6 +21,55 @@ release = "muglug/intos fef9315c14"
 folder = "bases/intos-fef9315c14"
 license = "bases/intos-fef9315c14/OFL.txt"
 files = { "Intos-Regular.ttf" = "4de204b6414d30f9f49b9375dc9b71ccea1683e55ac37de6c8d541abbc760eea", "Intos-Bold.ttf" = "8afd148fff67d6426d0d6906d4c6232886aedc81a7832544806e6c93c44340ab", "Intos-Italic.ttf" = "8ca602e312af876190610b0416fdfc67f58ee38bcf9e01ce2f0fcc1094d8fbe4", "Intos-BoldItalic.ttf" = "dec13afb35718df39f5a422d7ecb2f69bd719c9ae3196508c17021a428578a11" }
+
+# The fonts that give the glyphs that Intos lacks, in order: each glyph comes from the first that
+# draws its character, scaled on both axes by the font's one factor for the style, the median of
+# Aptos's ink height over the font's over the characters that it gives (`tools/borrowed_scale.py`).
+# The fonts of symbols and Mirza have one face, which every style takes.
+[[borrowed]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
+factors = { Regular = 0.899, Bold = 0.877, Italic = 0.902, BoldItalic = 0.877 }
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 0.819, Bold = 0.819, Italic = 0.819, BoldItalic = 0.819 }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 0.912, Bold = 0.912, Italic = 0.912, BoldItalic = 0.912 }
+
+[[borrowed]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-Regular.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+factors = { Regular = 0.897, Bold = 0.897, Italic = 0.897, BoldItalic = 0.897 }
+
+[[borrowed]]
+name = "Mirza"
+release = "google/fonts ofl/mirza 1.0010g"
+folder = "bases/mirza-1.0010g"
+license = "bases/mirza-1.0010g/OFL.txt"
+pattern = "Mirza-Regular.ttf"
+files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" }
+factors = { Regular = 0.829, Bold = 0.829, Italic = 0.829, BoldItalic = 0.829 }
 
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
