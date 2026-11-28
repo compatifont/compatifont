@@ -313,6 +313,19 @@ files = { "NotoSansNKo-Regular.ttf" = "72107ca6885331147fb0ca4d7a71f96e6b3e989a7
 factors = { Regular = 0.998, Bold = 1.0, Italic = "none", BoldItalic = "none" }
 characters = ["U+07C0", "U+07C1", "U+07C2", "U+07C3", "U+07C4", "U+07C5", "U+07C6", "U+07C7", "U+07C8", "U+07C9"]
 
+# the som sign U+20C0 in the italic styles, which Noto Sans's italic faces lack: its upright faces
+# slanted; the upright styles take it from Noto Sans above
+[[borrowed]]
+name = "Noto Sans Upright"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9" }
+styles = { Regular = "NotoSans-Regular.ttf", Bold = "NotoSans-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+characters = ["U+20C0"]
+factors = { Regular = 0.964, Bold = 0.965, Italic = 0.964, BoldItalic = 0.965 }
+
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
 Regular = "windows-segoeui.ttf"
