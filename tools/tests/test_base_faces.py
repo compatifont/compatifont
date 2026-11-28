@@ -5,6 +5,7 @@ import pytest
 from faces import face
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 import base_faces
@@ -68,6 +69,57 @@ def test_writes_each_style_under_the_family_name(tmp_path: Path, capsys: Any) ->
     assert base_faces.main([str(out), str(tmp_path / "base"), "Base", "Italic=Base-It.otf"]) == 0
     assert (out / "Base-Italic.ttf").exists()
     assert capsys.readouterr().out.startswith("Base-Italic.ttf\t1000 to 2048")
+
+
+def composite_face(path: Path, transform: tuple[float, float, float, float]) -> str:
+    """A TrueType face of 2048 units per em with the rectangle A (101 to 301 across, 0 to 700 up,
+    advance 1001) and a composite B (advance 1024) of A at 51 across and 10 up, by `transform`."""
+    face(path, 2048, {0x41: (101, 301, 0, 700), 0x42: None})
+    font: Any = TTFont(path)
+    pen = TTGlyphPen(font["glyf"])
+    pen.addComponent("u0041", (*transform, 51, 10))
+    font["glyf"]["u0042"] = pen.glyph()
+    font["hmtx"]["u0041"] = (1001, 101)
+    font.save(path)
+    return str(path)
+
+
+def test_squeezes_each_outline_offset_and_advance_across_and_nothing_up(tmp_path: Path) -> None:
+    base = composite_face(tmp_path / "base.ttf", (1, 0, 0, 1))
+    line = base_faces.prepared(base, str(tmp_path / "Base-Regular.ttf"), 0.82)
+    assert line.endswith("\t0 glyphs converted\tsqueezed to 0.82 across")
+    font: Any = TTFont(tmp_path / "Base-Regular.ttf")
+    glyph, composite = font["glyf"]["u0041"], font["glyf"]["u0042"]
+    # 101 * 0.82 = 82.82 and 301 * 0.82 = 246.82, each rounded; the heights stay.
+    assert sorted(set(glyph.coordinates)) == [(83, 0), (83, 700), (247, 0), (247, 700)]
+    assert (composite.components[0].x, composite.components[0].y) == (42, 10)
+    assert font["hmtx"]["u0041"] == (821, 83)
+    assert font["hmtx"]["u0042"] == (840, 125)
+
+
+def test_squeezes_a_flipped_component_and_refuses_a_slanted_one(tmp_path: Path) -> None:
+    flipped = composite_face(tmp_path / "flipped.ttf", (-1, 0, 0, 1))
+    base_faces.prepared(flipped, str(tmp_path / "Flipped-Regular.ttf"), 0.5)
+    font: Any = TTFont(tmp_path / "Flipped-Regular.ttf")
+    assert font["glyf"]["u0042"].components[0].x == 26
+    slanted = composite_face(tmp_path / "slanted.ttf", (1, 0, 0.2, 1))
+    with pytest.raises(SystemExit, match="u0041 is turned or slanted"):
+        base_faces.prepared(slanted, str(tmp_path / "Slanted-Regular.ttf"), 0.5)
+
+
+def test_takes_the_squeeze_before_the_styles(tmp_path: Path, capsys: Any) -> None:
+    (tmp_path / "base").mkdir()
+    composite_face(tmp_path / "base" / "Base-R.ttf", (1, 0, 0, 1))
+    out = str(tmp_path / "out")
+    assert (
+        base_faces.main(
+            [out, str(tmp_path / "base"), "B", "--squeeze", "0.82", "Regular=Base-R.ttf"]
+        )
+        == 0
+    )
+    assert capsys.readouterr().out.endswith("squeezed to 0.82 across\n")
+    with pytest.raises(SystemExit):
+        base_faces.main([out, str(tmp_path / "base"), "B", "--squeeze", "0.82"])
 
 
 @pytest.mark.parametrize("pair", ["Oblique=Base-It.otf", "Italic=", "Italic"])

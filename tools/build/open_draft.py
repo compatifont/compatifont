@@ -1,27 +1,30 @@
 """open_draft.py OUT_DIR BASE_DIR OFFICE_DIR [--base BASE] [--draft N | --release N]
 [--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
 preview that is never shipped: a face of the base for each face of the Office font, each with the
-advances, line values and kerning of the matching Office face. BASE is arimo, tinos, carlito,
-caladea, caladea-math, intos, intos-display, cousine, gelasio, selawik or comic-relief.
+advances, line values and kerning of the matching Office face. BASE is arimo, arimo-narrow,
+tinos, carlito, caladea, caladea-math, intos, intos-display, cousine, gelasio, selawik or
+comic-relief.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
-Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
-(`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
-Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's; Caladea Math CF from
-Caladea's Regular (`--base caladea-math`) and takes Cambria Math's, its one face; Intos CF from
-Intos (`--base intos`) and takes Aptos's; Intos Display CF from Intos Display (`--base
-intos-display`) and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos Display has
-no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes Courier New's; Gelasio CF from
-Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from Selawik (`--base selawik`) and takes
-Segoe UI's, in Regular and Bold only, as Selawik has no italic faces; Comic Relief CF from Comic
-Relief (`--base comic-relief`), whose italic faces step 0 of the build slants from its upright
-faces, and takes Comic Sans MS's.
+Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Arimo Narrow CF from
+Arimo's faces squeezed across by step 0 of the build (`--base arimo-narrow`) and takes Arial
+Narrow's; Tinos CF from Tinos (`--base tinos`) and takes Times New Roman's; Celeborn CF from
+Carlito (`--base carlito`) and takes Calibri's; Caladea CF from Caladea (`--base caladea`) and
+takes Cambria's; Caladea Math CF from Caladea's Regular (`--base caladea-math`) and takes Cambria
+Math's, its one face; Intos CF from Intos (`--base intos`) and takes Aptos's; Intos Display CF
+from Intos Display (`--base intos-display`) and takes Aptos Display's, in Regular, Bold and Italic
+only, as Aptos Display has no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes
+Courier New's; Gelasio CF from Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from
+Selawik (`--base selawik`) and takes Segoe UI's, in Regular and Bold only, as Selawik has no italic
+faces; Comic Relief CF from Comic Relief (`--base comic-relief`), whose italic faces step 0 of the
+build slants from its upright faces, and takes Comic Sans MS's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
-names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
-Cambria-Bold, ...; CambriaMath; Aptos, Aptos-Bold, ...; AptosDisplay, AptosDisplay-Bold, ...;
-CourierNewPSMT, CourierNewPS-BoldMT, ...; Georgia, Georgia-Bold, ...; SegoeUI, SegoeUI-Bold, ...;
-ComicSansMS, ComicSansMS-Bold, ...) and only reads. For each face:
+names (ArialMT, Arial-BoldMT, ...; ArialNarrow, ArialNarrow-Bold, ...; TimesNewRomanPSMT, ...;
+Calibri, Calibri-Bold, ...; Cambria, Cambria-Bold, ...; CambriaMath; Aptos, Aptos-Bold, ...;
+AptosDisplay, AptosDisplay-Bold, ...; CourierNewPSMT, CourierNewPS-BoldMT, ...; Georgia,
+Georgia-Bold, ...; SegoeUI, SegoeUI-Bold, ...; ComicSansMS, ComicSansMS-Bold, ...) and only reads.
+For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
@@ -171,6 +174,10 @@ class Base:
 
 OFFICE = {
     "Arial": Office("arial", ("ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT")),
+    "Arial Narrow": Office(
+        "arialn",
+        ("ArialNarrow", "ArialNarrow-Bold", "ArialNarrow-Italic", "ArialNarrow-BoldItalic"),
+    ),
     "Times New Roman": Office(
         "times",
         (
@@ -211,6 +218,7 @@ OFFICE = {
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
+    "arimo-narrow": Base("Arimo-{}.ttf", "Arimo Narrow CF", "Arial Narrow"),
     "tinos": Base("Tinos-{}.ttf", "Tinos CF", "Times New Roman"),
     "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
     "caladea": Base("Caladea-{}.ttf", "Caladea CF", "Cambria", gpos_kerning=True),
