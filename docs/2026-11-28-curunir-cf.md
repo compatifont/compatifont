@@ -109,3 +109,29 @@ Written before the second draft is built:
 | glyphs whose advance is Cousine's and whose ink lies more than 2 units further outside the advance than Cousine's glyph | none in each face | any |
 | every item of the check against Courier New, its level and the 2,052 missing characters | as in the first draft | another result or count |
 | the outline check | passes in each face | any glyph fails |
+
+## Result of the second draft
+
+The step moved each glyph whose advance is Cousine's back to Cousine's place, and no such glyph's
+ink now lies further outside its advance than Cousine's own, in any face, as predicted. The
+outline check passes in each face. The check against Courier New gives the level "widths", every
+item has the result of the first draft, and 2,052 characters are missing. The prediction fails in
+two counts that it named: the glyphs whose ink box differs from Courier New's at the left rose from
+8,650 to 9,014 places, and at the right from 8,966 to 9,062, since the glyphs left Courier New's
+places for Cousine's. The prediction should have expected that.
+
+The glyph sheets now show only the 202 glyphs whose advance changed: the combining marks and
+modifiers that Cousine draws left of their origin with no advance, which the draft draws inside
+Courier New's full advance where Courier New's marks stand. The cover draws the Latin, Greek,
+Cyrillic and Hebrew evenly spaced.
+
+The borrowed sheets show one limit. Noto Sans Mono draws a few letters with a wider advance than
+its other glyphs, and at one factor their ink is 1,470 to 2,070 units wide, more than Courier
+New's advance of 1229: in the Regular 9 of the 64 borrowed glyphs reach past the advance by 136 to
+708 units, in the Bold 11, by up to 688 units: letters of the Cyrillic Supplement,
+two currency signs and U+FFFC. Only a scale of their own, which the outline rule forbids, or
+another source would make them fit. They stay, since their advance is Courier New's.
+
+The description lists the 924 characters that the draft leaves unmapped, in 64 entries, with their
+reasons: the Arabic, the Armenian and the symbols that neither base maps, and in the italic faces
+the characters that only Noto Sans Mono's upright faces draw.

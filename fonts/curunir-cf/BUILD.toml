@@ -1,0 +1,24 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build curunir-cf --draft 2 --epoch 1795849754"
+inputs = { "bases" = "c8c3bea5ca606aaf6cd055beca6eb0f7a976eb24", "fonts/arimo-cf/device" = "548256e32757b1bbeb36af4dcbaab4faadbc74f7", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/caladea-cf/device" = "467aede4cc9baa781b1bfba8c72122e146f3a21c", "fonts/caladea-cf/recipe.toml" = "0e037fe8fb966c4ca953031698faf168e0504562", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/curunir-cf/device" = "0e7ff74d42686b3aaa70786eaafa6aadb0e149ce", "fonts/curunir-cf/recipe.toml" = "f885752ca893022090d96e0a379ba9d0b859a1fe", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "e69e6d3241dba3afeecf19d692afae949849ec17", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795849754
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Curunír CF"
+recipe = "fonts/curunir-cf/recipe.toml"
+recipe_sha256 = "7fa2469a16d20fcb07b20ca81946dcbf10d57c0cfea617def6fa7b3e831cba6d"
+base = { release = "googlefonts/cousine c0fbdb4384", files = { "Cousine-Regular.ttf" = "5a57f0184000371cb22fe3fcea4c500354cab1a69efaf7beaf3e6eca6ecfefea", "Cousine-Bold.ttf" = "331215ec6445f41e98d8971251bb6237e722907f4101faae990583accfe79545", "Cousine-Italic.ttf" = "afb869eee8643d09915c3286edb61dad66278ceb1511c79b474ce21548421bcd", "Cousine-BoldItalic.ttf" = "7f804549c941ceaac0a9635389ed09c4bbc86e4bfe37589191dacd1b5b0e26a5" } }
+borrowed = [{ release = "notofonts/latin-greek-cyrillic NotoSansMono-v2.014", files = { "NotoSansMono-Regular.ttf" = "87f8ce0522a6c99b743ee5fc75b4073cfdd575639119672828b7b9944b65b4f4", "NotoSansMono-Bold.ttf" = "1100772b2f79c102402a1011df5e2226517d0f40ac553a25fb12fdbad8c11b85" } }]
+office = { Regular = { file = "windows-cour.ttf", version = "Version 6.95", sha256 = "e4a66a0259718d0c8f4b6e14319b4803ced45afbddf3abba8b8c3e2006856206" }, Bold = { file = "windows-courbd.ttf", version = "Version 6.95", sha256 = "11e629cef937cd08f942aa1bd994a71302dbe2819c72c6d4c183a623acbb421a" }, Italic = { file = "windows-couri.ttf", version = "Version 6.95", sha256 = "d82eeeb458f661d867f916d691fc6d3c53f8735fe4d5b04b54a5757321ee03e0" }, BoldItalic = { file = "windows-courbi.ttf", version = "Version 6.95", sha256 = "2d61f452de49b57d9ef14ce8896bc1cd2ed8285c2e9fb2e73e78a4b23f91d308" } }
+
+[files]
+"CurunirCF-Bold.ttf" = "31aeff6eb44c2c1361bfb55fff01c3ac1f50fbbe1308a9f02a2cc2e39f59b183"
+"CurunirCF-BoldItalic.ttf" = "3e28c9d51f24718e958dc8e46189b27bff1654267f5fcf3fe5f8fe8e9ba6c262"
+"CurunirCF-Italic.ttf" = "f9aff8692ca26f9c03bf6dfecea0bf9dddd96902c817af842ddad0510d8abea5"
+"CurunirCF-Regular.ttf" = "45e76ea552ee3df7009e8a50e59a16ed3e5634ac5697d0662497225308a9cfae"
+"borrowed/CurunirCF-Bold.tsv" = "9fcc716dc7b9804cf9b1501ee44f8c4567a845373f2e5d57152b7bb9649f00b8"
+"borrowed/CurunirCF-Regular.tsv" = "2a0ddd129671e8e0ff44e797face44aa7a8e5d3226719803828389ae0cc9e7f0"

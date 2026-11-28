@@ -42,6 +42,8 @@ rust:
       allow: []
     - from: fonts/intos-display-cf
       allow: []
+    - from: fonts/curunir-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -53,6 +55,7 @@ rust:
         - fonts/caladea-cf
         - fonts/intos-cf
         - fonts/intos-display-cf
+        - fonts/curunir-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

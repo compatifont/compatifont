@@ -39,6 +39,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Intos CF",
         #[cfg(feature = "intos-display-cf")]
         "Intos Display CF",
+        #[cfg(feature = "curunir-cf")]
+        "Curunír CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];
