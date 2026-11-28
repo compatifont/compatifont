@@ -446,3 +446,51 @@ def test_grows_an_edge_pair_by_punctuation_and_by_a_ligature_drawn_as_one_glyph(
     (lam_alef,) = (glyph[0] for glyph in shape([LAM, ALEF]))
     initial, final_dal = (font.getGlyphID(name) for name in ("uniFEEB", "uniFEAA"))
     assert seen.alternates[(lam_alef, initial, final_dal)] == ids["start"]
+
+
+DAL_RING, YEH_BARREE, HAMZA, LAM_ALEF = 0x0689, 0x06D2, 0x0621, 1
+
+
+def made_up(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
+    """A shaper of a made-up face: each character is one glyph, its code point, 1000 units wide,
+    in the text's order, but lam before alef, which is the glyph LAM_ALEF unless `rlig` is off.
+    With kerning on, yeh barree after dal with a ring is 290 units narrower, a pair's kerning on
+    its second glyph, and LAM_ALEF before hamza is 140 units narrower and moves as much."""
+    features = features or {}
+    glyphs, at = [], 0
+    while at < len(text):
+        if text[at : at + 2] == [LAM, ALEF] and features.get("rlig", True):
+            glyphs.append([LAM_ALEF, at, 1000, 0, 0])
+            at += 2
+        else:
+            glyphs.append([text[at], at, 1000, 0, 0])
+            at += 1
+    if features.get("kern", True):
+        for first, second in itertools.pairwise(glyphs):
+            if (first[0], second[0]) == (DAL_RING, YEH_BARREE):
+                second[2] -= 290
+            if (first[0], second[0]) == (LAM_ALEF, HAMZA):
+                first[2] -= 140
+                first[3] -= 140
+    return [tuple(glyph) for glyph in glyphs]
+
+
+def test_gives_a_letters_kerning_to_the_pair_that_makes_it() -> None:
+    off = arabic_observed.LIGATURES_ALONE
+    text = [DAL_RING, YEH_BARREE, SPACE]
+    letters = arabic_observed.look_letters(made_up, text)
+    assert letters is not None and letters[1][0] == [((YEH_BARREE, SPACE), (-290, 0, 0, 0))]
+    joined = arabic_observed.look_joined(made_up, text, off)
+    assert joined is not None and joined[1][0] == []
+    pair = arabic_observed.look_joined(made_up, [DAL_RING, YEH_BARREE], off)
+    assert pair is not None and pair[1][0] == [((DAL_RING, YEH_BARREE), (0, 0, -290, 0))]
+
+
+def test_sees_a_ligatures_kerning_against_the_letter_after_it() -> None:
+    seen = [
+        found
+        for text, found in arabic_observed.letters_seen(made_up, None, (LAM, ALEF, HAMZA))
+        if text == [LAM, ALEF, HAMZA]
+    ]
+    assert [found[0] for found in seen] == ["ligatures", "kerning"]
+    assert seen[1][1][0] == [((LAM_ALEF, HAMZA), (-140, -140, 0, 0))]

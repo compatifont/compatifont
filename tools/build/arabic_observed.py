@@ -11,10 +11,12 @@ face (OFFICE, the target's font folder) and records what the shaper gives, when 
   ligature found grown by one letter before or after or with one letter changed, until no new
   ligature is found: where the shaper draws several letters with one glyph (a ligature, and the
   feature that makes it), where it moves a glyph's advance or offset against shaping without
-  kerning (kerning), and where its contextual alternates change a glyph, by the glyphs before and
-  after it, none at the text's start or end (and where they keep a glyph); each pair of letters
-  with an alternate at its start or end, again after or before each letter, each common character
-  and each ligature drawn as one glyph that leaves that letter's form;
+  kerning (kerning, in a text with a ligature seen with the ligature on), and where its
+  contextual alternates change a glyph, by the glyphs before and after it, none at the text's
+  start or end (and where they keep a glyph); each pair of letters with an alternate at its start
+  or end, again after or before each letter, each common character and each ligature drawn as
+  one glyph that leaves that letter's form, with a letter's kerning given to the pair that makes
+  it (`look_joined`);
 - each ligature found with each mark and each pair of marks after each component but the last:
   whether the ligature skips them (and their offsets on the component), takes them in as
   components, or leaves its letters apart;
@@ -392,25 +394,53 @@ def look_letters(shape, text):
 
 
 def look_edges(shape, text):
-    """`look_letters` for a text grown from a pair of letters with an alternate at an edge, with
-    one change: in a text whose letters the face joins into a ligature, such as lam with alef
-    before the pair, the kerning and the alternates are seen with the ligatures on, so that their
-    pairs and contexts name the ligature's glyph."""
+    """`look_joined` for a text grown from a pair of letters with an alternate at an edge: with
+    the ligatures on where the face joins letters of the text into one glyph, such as lam with
+    alef before the pair, so that the kerning and the contexts name the ligature's glyph, and else
+    with them off, as `look_letters` sees the text."""
     found = look_letters(shape, text)
-    if found is None or found[0] != "ligatures":
-        return found
-    return look_shaped(
-        shape(text),
-        shape(text, WITHOUT_KERNING),
-        shape(text, WITHOUT_ALTERNATES | WITHOUT_KERNING),
-    )
+    if found is None:
+        return None
+    return look_joined(shape, text, {} if found[0] == "ligatures" else LIGATURES_ALONE)
 
 
-def look_shaped(kerned, plain, unaltered):
+def look_joined(shape, text, off):
+    """The kerning, the alternates and the contexts that keep a glyph of `text`, as
+    `look_letters` gives them, shaped with the features `off` off and the others on. A face can
+    put a pair's kerning on the pair's second glyph, as Calibri does for the alternate of yeh
+    barree after dal with a ring, and then the glyph's change stays in the text cut before its
+    next glyph: a letter's change goes to its pair with the next glyph only by as much as that
+    cut takes away. A common character keeps its whole change, which holds its own place in an
+    Arabic run (`look_common`), and so does a letter whose glyph the cut changes."""
+    kerned, plain = shape(text, off), shape(text, off | WITHOUT_KERNING)
+
+    def own(left, right):
+        at = plain[left][1]
+        change = (kerned[left][2] - plain[left][2], kerned[left][3] - plain[left][3])
+        if text[at] in COMMON:
+            return change
+        cut = text[: plain[right][1]]
+        cut_kerned = [g for g in shape(cut, off) if g[1] == at]
+        cut_plain = [g for g in shape(cut, off | WITHOUT_KERNING) if g[1] == at]
+        if [g[0] for g in cut_kerned] != [plain[left][0]] or [g[0] for g in cut_plain] != [
+            plain[left][0]
+        ]:
+            return change
+        return (
+            change[0] - (cut_kerned[0][2] - cut_plain[0][2]),
+            change[1] - (cut_kerned[0][3] - cut_plain[0][3]),
+        )
+
+    unaltered = shape(text, off | WITHOUT_ALTERNATES | WITHOUT_KERNING)
+    return look_shaped(kerned, plain, unaltered, own)
+
+
+def look_shaped(kerned, plain, unaltered, own=None):
     """The kerning, the alternates and the contexts that keep a glyph of one text, as
     `look_letters` gives them, from its shapings with kerning (`kerned`), without kerning
     (`plain`) and without kerning and alternates (`unaltered`); None when they differ in their
-    count of glyphs."""
+    count of glyphs. `own(left, right)`, when given, is the change of the glyph at `left` that
+    belongs to its pair with the glyph at `right`, for a glyph that kerning moves."""
     if len(kerned) != len(plain) or len(unaltered) != len(plain):
         return None
     order = sorted(range(len(plain)), key=lambda i: plain[i][1])
@@ -433,12 +463,10 @@ def look_shaped(kerned, plain, unaltered):
         a, b = plain[left], plain[right]
         ka, kb = kerned[left], kerned[right]
         last = index == len(order) - 2
-        change = (
-            ka[2] - a[2],
-            ka[3] - a[3],
-            kb[2] - b[2] if last else 0,
-            kb[3] - b[3] if last else 0,
-        )
+        first = (ka[2] - a[2], ka[3] - a[3])
+        if own is not None and any(first):
+            first = own(left, right)
+        change = (*first, kb[2] - b[2] if last else 0, kb[3] - b[3] if last else 0)
         if any(change):
             changes.append(((a[0], b[0]), change))
     return "kerning", (changes, contexts, kept)
@@ -508,11 +536,19 @@ def look_common(shape, codes):
 
 
 def letters_seen(shape, _, sequence):
+    """Each context's text of `sequence` and what `look_letters` sees in it, and for a text in
+    which the face joins letters into a ligature also its kerning and alternates with the
+    ligature on (`look_joined`), so that the ligature's kerning against its neighbours is seen."""
     for before, after in CONTEXTS:
         text = before + list(sequence) + after
         found = look_letters(shape, text)
-        if found is not None:
-            yield text, found
+        if found is None:
+            continue
+        yield text, found
+        if found[0] == "ligatures":
+            joined = look_joined(shape, text, {})
+            if joined is not None:
+                yield text, joined
 
 
 def edges_seen(shape, _, sequence):
@@ -1045,6 +1081,7 @@ OBSERVING = (
     tag_of,
     look_letters,
     look_edges,
+    look_joined,
     look_shaped,
     look_ligature_marks,
     look_marks,
