@@ -224,6 +224,7 @@ counts all hold.
   replaces them. The check compared each empty glyph with Noto Sans Math's outline. It now passes
   a borrowed glyph without contours that no character maps to, as it passes an empty glyph of
   the base, and with that it passes on all four faces.
+- `tools/fonts.py check sindar-cf` rebuilds the 16 files equal from the record.
 - The sheets: lam with alef takes Noto Sans Arabic's two glyphs of its ligature only where Noto's
   alef part fits Segoe UI's alef part. Noto's alef part for the plain alef is 23 units wider than
   Segoe UI's, over the 10 units that the step allows, and the step then draws the plain final
@@ -252,3 +253,28 @@ Only the outlines of the two alef parts of each upright face change, so the devi
 
 The prediction fails if an item other than `glyf` changes, or if lam with an alef does not show
 the ligature.
+
+### Result
+
+The prediction holds. The device data had to be measured again, as the build refuses data measured
+on other faces; only the digests of the faces in their headers changed, and every measured value
+stayed.
+
+- Every item of the check keeps draft 9's result and counts, but `glyf.yMax`, which differs in
+  12,926 of 13,811 glyphs, one fewer. The list of differing Arabic samples equals draft 9's. The
+  level stays "widths": `cmap` misses 12 characters; the `glyf` boxes, `GSUB` and `GPOS` differ;
+  every other item is equal, or absent as in Segoe UI.
+- The italic faces equal draft 9's byte for byte.
+- `outline_check.py` passes on all four faces. In the Regular and Bold faces, 1,703 and 1,704
+  glyphs are Noto Sans Arabic's at their places and the face's one rise, 31 and 30 have their
+  hamza moved up, 41 vowel marks are moved up or down, and 62 glyphs borrowed from Noto Sans
+  Math are empty.
+- `tools/fonts.py check sindar-cf` rebuilds the 16 files equal from the record.
+- The sheets show lam with each of the four alefs, and the presentation forms U+FEF7, U+FEFB and
+  U+FEFC, as Noto Sans Arabic's ligature in both upright faces, at Segoe UI's advances. These were
+  looked at: `tools/build/arabic_view.py` with Segoe UI, draft 10 and Noto Sans Arabic, Regular
+  and Bold; `tools/build/mark_sheet.py` with lam and each alef, seen before reh and yeh, the
+  ornate parentheses and the end of ayah; the first page of the glyph sheet and the sheets of the
+  hamzas and the vowel marks of each upright face; and the cover.
+- What stays for the vowel marks: 168,262 Arabic samples differ, each with a mark, 164,160 of
+  them with the end of ayah U+06DD.
