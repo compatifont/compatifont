@@ -2,7 +2,7 @@
 [--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
 preview that is never shipped: a face of the base for each face of the Office font, each with the
 advances, line values and kerning of the matching Office face. BASE is arimo, tinos, carlito,
-caladea, caladea-math, intos, intos-display, cousine, gelasio or selawik.
+caladea, caladea-math, intos, intos-display, cousine, gelasio, selawik or comic-relief.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
@@ -13,13 +13,15 @@ Intos (`--base intos`) and takes Aptos's; Intos Display CF from Intos Display (`
 intos-display`) and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos Display has
 no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes Courier New's; Gelasio CF from
 Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from Selawik (`--base selawik`) and takes
-Segoe UI's, in Regular and Bold only, as Selawik has no italic faces.
+Segoe UI's, in Regular and Bold only, as Selawik has no italic faces; Comic Relief CF from Comic
+Relief (`--base comic-relief`), whose italic faces step 0 of the build slants from its upright
+faces, and takes Comic Sans MS's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
 names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
 Cambria-Bold, ...; CambriaMath; Aptos, Aptos-Bold, ...; AptosDisplay, AptosDisplay-Bold, ...;
-CourierNewPSMT, CourierNewPS-BoldMT, ...; Georgia, Georgia-Bold, ...; SegoeUI, SegoeUI-Bold, ...)
-and only reads. For each face:
+CourierNewPSMT, CourierNewPS-BoldMT, ...; Georgia, Georgia-Bold, ...; SegoeUI, SegoeUI-Bold, ...;
+ComicSansMS, ComicSansMS-Bold, ...) and only reads. For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
@@ -202,6 +204,10 @@ OFFICE = {
         "georgia", ("Georgia", "Georgia-Bold", "Georgia-Italic", "Georgia-BoldItalic")
     ),
     "Segoe UI": Office("segoeui", ("SegoeUI", "SegoeUI-Bold")),
+    "Comic Sans MS": Office(
+        "comic",
+        ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
+    ),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -216,6 +222,9 @@ BASES = {
     "cousine": Base("Cousine-{}.ttf", "Curunír CF", "Courier New", gpos_kerning=True),
     "gelasio": Base("Gelasio-{}.ttf", "Gelasio CF", "Georgia", gpos_kerning=True),
     "selawik": Base("Selawik-{}.ttf", "Sindar CF", "Segoe UI", gpos_kerning=True),
+    "comic-relief": Base(
+        "ComicRelief-{}.ttf", "Comic Relief CF", "Comic Sans MS", gpos_kerning=True
+    ),
 }
 
 
