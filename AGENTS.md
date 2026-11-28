@@ -105,6 +105,14 @@ crate names as well", "ok good, do it like that".
     font's (Onur, 2026-11-26: "yo ucan do that for vowel marks", and "yes" for maddah and the
     hamza marks).
 
+  One exception for a font whose base lacks the italic styles that the closed font has: its
+  Italic and Bold Italic take the Regular and Bold outlines slanted by one shear for the font,
+  the same for every glyph and recorded in the recipe, with no other change of shape. It holds for
+  Comic Relief CF, whose base Comic Relief has Regular and Bold only, while Comic Sans MS has all
+  four styles (the watch asked on 2026-11-28 whether to slant Regular and Bold into the two italic
+  faces, a recorded exception, or to ship two styles and let a program slant the letters; Onur:
+  "ok that sounds fine").
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
