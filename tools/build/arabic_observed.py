@@ -154,8 +154,9 @@ def skips_marks(shape, sign, count, outputs, marks):
     """Whether the Office face (`shape`) still gives `count` digits after the number sign `sign`
     the glyphs of `outputs` ({digit: [the sign's glyphs, then each digit's]}) with a mark between
     the sign and the digits, as each Office face with these signs does: for each of `marks` before
-    the first digit, and for the first mark before each other digit. The sign's glyphs are then
-    its glyphs of `outputs` and those that the mark takes after the sign alone."""
+    the first digit, and for the first mark before each other digit. The glyphs of the sign's
+    and the mark's clusters are then the sign's glyphs of `outputs` and those that the mark takes
+    after the sign alone."""
     if not marks:
         return False
     digits = list(outputs)
@@ -164,7 +165,7 @@ def skips_marks(shape, sign, count, outputs, marks):
         mark_glyphs -= collections.Counter(g[0] for g in shape([sign]))
         glyphs = shape([sign, mark] + [digit] * count)[::-1]
         found = [[g[0] for g in glyphs if g[1] == at + 1] for at in range(1, count + 1)]
-        first = collections.Counter(g[0] for g in glyphs if g[1] == 0)
+        first = collections.Counter(g[0] for g in glyphs if g[1] < 2)
         if found != outputs[digit][1:] or first != mark_glyphs + collections.Counter(
             outputs[digit][0]
         ):
@@ -172,26 +173,41 @@ def skips_marks(shape, sign, count, outputs, marks):
     return True
 
 
-def combined_places(variants):
-    """The ligatures whose variants with marks (`variants`: {(components, at, count of marks):
-    Counter of the Office glyphs}) give one glyph after whichever component the marks stand, as
-    Arial's lam, lam and heh does, each with marks at two or more of those places at once:
-    [(components, [(at, count)])], from the counts of marks seen at each place. The Office face
-    draws them with the same glyph, as it does with marks at its places one at a time."""
-    glyphs, places = collections.defaultdict(set), collections.defaultdict(dict)
-    for (components, at, count), found in variants.items():
+def marks_anywhere(seen):
+    """The ligatures that the Office face draws with one other glyph whatever marks stand between
+    their letters, as Arial's lam, lam and heh: {components: that glyph}. Their variants with
+    marks (`seen.variants`) give that glyph after each component where marks were seen, and the
+    marks after each other component keep the letters apart only because the letters before or
+    after them join as a ligature of their own (`seen.apart_places`), which comes first; with
+    marks also at another place, those letters take the glyph too (`seen.apart_glyphs`). The
+    draft joins them by a ligature that skips marks, after its plain ligatures."""
+    glyphs, places = collections.defaultdict(set), collections.defaultdict(set)
+    for (components, at, _), found in seen.variants.items():
         glyphs[components].add(found.most_common(1)[0][0])
-        places[components].setdefault(at, set()).add(count)
-    combined = []
-    for components, counts in places.items():
-        if len(glyphs[components]) != 1:
+        places[components].add(at)
+    plain = {
+        components
+        for components, (glyph, _) in seen.ligatures.items()
+        if not isinstance(glyph, tuple)
+    }
+    anywhere = {}
+    for components, found in glyphs.items():
+        apart = {at for joined, at in seen.apart_places if joined == components}
+        if (
+            len(found) != 1
+            or components in seen.skipping
+            or isinstance(seen.ligatures[components][0], tuple)
+            or apart & places[components]
+            or apart | places[components] != set(range(1, len(components)))
+            or any(
+                components[at:] not in plain and components[:at] not in plain
+                or seen.apart_glyphs.get((components, at)) != found
+                for at in apart
+            )
+        ):
             continue
-        choices = [[None, *((at, count) for count in sorted(counts[at]))] for at in sorted(counts)]
-        for choice in itertools.product(*choices):
-            chosen = [place for place in choice if place]
-            if len(chosen) > 1:
-                combined.append((components, chosen))
-    return combined
+        anywhere[components] = next(iter(found))
+    return anywhere
 
 
 def split_shape(shaper, plain_form, text, at):
@@ -605,6 +621,31 @@ def look_trailing(shape, before, codes, between, trailing, after):
     return text, start, end, first, letters[0][0], placed
 
 
+def look_apart(shape, before, codes, after, at, marks, between):
+    """The marks `marks` after a ligature's component `at - 1`, where marks alone keep its letters
+    apart, with the marks `between[1]` after its component `between[0] - 1`: (text, start, end,
+    where the marks `marks` start and stop, the glyph of the letters, those marks' glyphs), or
+    None when the shaper does not draw the letters as one glyph with the marks on it."""
+    later, inside = between
+    start = len(before)
+    places = sorted([(at, marks), (later, inside)], key=lambda place: place[0])
+    text, done = list(before), 0
+    for place, placed_marks in places:
+        if place == at:
+            first = len(text) + place - done
+        text += list(codes[done:place]) + placed_marks
+        done = place
+    text += list(codes[done:]) + after
+    end = start + len(codes) + len(marks) + len(inside)
+    span = [glyph for glyph in shape(text)[::-1] if start <= glyph[1] < end]
+    letters = [glyph for glyph in span if glyph[2] != 0]
+    stop = first + len(marks)
+    placed = [glyph for glyph in span if glyph[2] == 0 and first <= glyph[1] < stop]
+    if len(letters) != 1 or span[0] != letters[0] or len(placed) != len(marks):
+        return None
+    return text, start, end, first, stop, letters[0][0], placed
+
+
 def look_common(shape, codes):
     """Each of `codes` in an Arabic run, after an Arabic letter and a space, as the Office face
     shapes it: {code: (glyph, (advance, x offset, y offset) that kerning adds))}, for the codes that
@@ -656,6 +697,11 @@ def ligature_marks_seen(shape, insides, seed):
         yield components, text, start, end, at, tuple(inside), found
 
 
+def apart_seen(shape, _, seed):
+    components, before, codes, after, at, mark, between = seed
+    yield components, at, look_apart(shape, before, codes, after, at, [mark], between)
+
+
 def marks_seen(shape, marks, code):
     for before, after in CONTEXTS:
         for mark in marks:
@@ -700,6 +746,7 @@ PHASES = {
     "pairs": (pairs_seen, "record_marks", 1),
     "context pairs": (context_pairs_seen, "record_marks", 1),
     "trailing": (trailing_seen, "record_trailing", 64),
+    "apart": (apart_seen, "record_apart", 64),
 }
 # The tasks that wait for their results at most, so that results do not pile up.
 AHEAD = 64
@@ -719,6 +766,8 @@ class Observations:
         self.ligature_mark_cases = []
         self.ligature_mark_texts = []
         self.variant_insides = {}
+        self.apart_places = set()
+        self.apart_glyphs = {}
         self.ligatures_otherwise = 0
         self.variants = collections.defaultdict(collections.Counter)
         self.variant_marks = collections.defaultdict(sets_by_index)
@@ -885,6 +934,23 @@ class Observations:
                     for at in range(1, len(codes))
                 ],
             )
+        # Marks at a place that keeps a ligature's letters apart, with marks where its one
+        # variant stands: whether the letters then take the variant (`marks_anywhere`).
+        variant_glyphs, first_inside = collections.defaultdict(set), {}
+        for (components, _, _), found in self.variants.items():
+            variant_glyphs[components].add(found.most_common(1)[0][0])
+        for (components, at), by_glyph in sorted(self.variant_insides.items()):
+            first_inside.setdefault(components, (at, list(next(iter(by_glyph.values())))))
+        observe(
+            "apart",
+            None,
+            [
+                (components, *self.ligature_codes[components], at, mark, first_inside[components])
+                for components, at in sorted(self.apart_places)
+                if len(variant_glyphs[components]) == 1 and components in first_inside
+                for mark in self.marks
+            ],
+        )
         # A mark after a ligature's last component takes its place on the ligature's glyph, so
         # it is tried after the ligature alone and after one inside for each other glyph that
         # marks inside give the ligature at each of its places, not after every inside.
@@ -1043,6 +1109,7 @@ class Observations:
         or letters that stay apart."""
         if found[0] == "apart":
             self.not_skipping.add(components)
+            self.apart_places.add((components, at))
             return
         if found[0] == "with marks":
             _, glyph, with_marks, tag = found
@@ -1066,13 +1133,30 @@ class Observations:
                 self.variant_marks[key][index].add(mark[0])
             self.ligature_texts.setdefault(glyph, self.ligature_texts[plain])
         self.ligature_mark_cases.append((glyph, at - 1, marks))
-        self.ligature_mark_texts.append((text, start, end, at - 1, start))
+        self.ligature_mark_texts.append((text, start, end, at - 1, start, end))
+
+    def record_apart(self, components, at, found):
+        """Records the glyph that the Office face gives a ligature's letters with marks after its
+        component `at - 1`, where marks alone keep them apart, and marks at a place of its
+        variant (None for letters apart), and, for the variant's glyph, the offsets of the marks
+        after that component on it."""
+        glyph = found[5] if found else None
+        self.apart_glyphs.setdefault((components, at), set()).add(glyph)
+        variants = {
+            counts.most_common(1)[0][0]
+            for (joined, _, _), counts in self.variants.items()
+            if joined == components
+        }
+        if glyph in variants:
+            text, start, end, first, stop, _, placed = found
+            self.ligature_mark_cases.append((glyph, at - 1, placed))
+            self.ligature_mark_texts.append((text, start, end, at - 1, first, stop))
 
     def record_trailing(self, found):
         """Records the offsets of marks after a ligature's last component (-1) on its glyph."""
         text, start, end, first, glyph, placed = found
         self.ligature_mark_cases.append((glyph, -1, placed))
-        self.ligature_mark_texts.append((text, start, end, -1, first))
+        self.ligature_mark_texts.append((text, start, end, -1, first, end))
 
     def record_marks(self, found):
         """Records marks on a letter: each mark's glyph and offset in the buffer's order, the
@@ -1183,6 +1267,7 @@ OBSERVING = (
     look_ligature_marks,
     look_marks,
     look_trailing,
+    look_apart,
     look_common,
     letters_seen,
     edges_seen,
@@ -1191,6 +1276,7 @@ OBSERVING = (
     pairs_seen,
     context_pairs_seen,
     trailing_seen,
+    apart_seen,
     Observations,
 )
 
@@ -1649,7 +1735,9 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         )
         for names in itertools.product(*(form_spellings(c) for c in components)):
             ligature_rules[(tag, group)][names] = name_of[office_id]
-    variant_rules, variant_marks = [], {}
+    variant_rules = []
+    anywhere = marks_anywhere(seen)
+    anywhere_rules = collections.defaultdict(dict)
     for (components, at, count), glyphs in seen.variants.items():
         if isinstance(seen.ligatures[components][0], tuple) or components in apart:
             continue
@@ -1670,25 +1758,15 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             )
             add(office_id, f"lig{len(name_of)}", glyph, BASE)
         spellings = [form_spellings(c) for c in components]
-        variant_marks[(components, at, count)] = [
-            {name_of[m] for m in marks[index]} for index in range(count)
-        ]
-        inputs = [set(n) for n in spellings[:at]] + variant_marks[(components, at, count)]
-        inputs += [set(n) for n in spellings[at:]]
-        variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
-    # Marks at several places of a ligature at once, where its variants agree.
-    for components, chosen in combined_places(seen.variants):
-        if not all((components, at, count) in variant_marks for at, count in chosen):
+        if components in anywhere:
+            for names in itertools.product(*spellings):
+                anywhere_rules[tag][names] = name_of[office_id]
             continue
-        spellings = [form_spellings(c) for c in components]
-        inputs = []
-        for index, names in enumerate(spellings):
-            inputs.append(set(names))
-            for at, count in chosen:
-                inputs += variant_marks[(components, at, count)] if at == index + 1 else []
-        at, count = chosen[0]
-        office_id = seen.variants[(components, at, count)].most_common(1)[0][0]
-        tag = seen.ligatures[components][1]
+        inputs = (
+            [set(n) for n in spellings[:at]]
+            + [{name_of[m] for m in marks[index]} for index in range(count)]
+            + [set(n) for n in spellings[at:]]
+        )
         variant_rules.append((tag, list(itertools.product(*spellings)), name_of[office_id], inputs))
 
     common_names, singles = common_places(font, office, seen.common)
@@ -1921,6 +1999,12 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             for group in ("with marks", "skipping", "letters")
             if ligature_rules.get((tag, group))
         ]
+        if anywhere_rules.get(tag):
+            lookups.append(
+                otl.buildLookup(
+                    [otl.buildLigatureSubstSubtable(anywhere_rules[tag])], flags=IGNORE_MARKS
+                )
+            )
         if lookups:
             gsub.append((tag, lookups))
     alternates = alternate_lookup(
@@ -2742,12 +2826,12 @@ def measured_ligatures(paths, items, stacked_pairs):
     """The draft's mark offsets on ligature components in the texts of marks on ligatures."""
     shape, order = worker_shaper(paths[0]), worker_order(paths[0])
     on_components = {}
-    for text, start, end, component, first_mark in items:
+    for text, start, end, component, first_mark, stop in items:
         span = ligature_span(shape(text), start, end)
         if span is None:
             continue
         ligature = order[span[0][0]]
-        span = span[:1] + [glyph for glyph in span[1:] if glyph[1] >= first_mark]
+        span = span[:1] + [glyph for glyph in span[1:] if first_mark <= glyph[1] < stop]
         if len(span) < 2:
             continue
         on_components[(ligature, component, order[span[1][0]])] = span[1][3:5]
@@ -2783,7 +2867,7 @@ def moved_on_letters(paths, texts, _):
 def moved_on_ligatures(paths, items, _):
     spans = (
         (text, lambda glyphs, start=start, end=end: ligature_span(glyphs, start, end))
-        for text, start, end, _, _ in items
+        for text, start, end, _, _, _ in items
     )
     return moved(paths, spans)
 
@@ -2939,7 +3023,7 @@ def check(office_path, draft_path, seen, why=False, pool=None, marks=True):
     }
     if marks:
         kinds["marks"] = seen.mark_texts
-        kinds["marks on ligatures"] = [text for text, _, _, _, _ in seen.ligature_mark_texts]
+        kinds["marks on ligatures"] = [text for text, *_ in seen.ligature_mark_texts]
     result = {}
     for kind, texts in kinds.items():
         differences = collections.Counter()
