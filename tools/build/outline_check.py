@@ -26,7 +26,8 @@ named list of glyphs drawn new.
   the font's, each point rounded (a font with `CFF ` outlines drawn as `borrowed_glyphs.py` draws
   it), and moved by one x, and for a line with a seventh field moved up by that amount: a math
   sign centered on the Office sign's ink (`borrowed_glyphs.py --center`). FILE may be FILE#N, the
-  N-th face of a collection.
+  N-th face of a collection. A listed glyph without contours that no character maps to passes: a
+  later step emptied it, as the Arabic step empties the Arabic that it replaced.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Each glyph that a COPIES list (FACE.copies.tsv of `math_table.py`: name, the glyph that it
@@ -220,6 +221,7 @@ class Check:
         self.scale = units_per_em(draft) / units_per_em(noto) if noto else 1
         self.base_names = set(base.getGlyphOrder())
         self.noto_names = set(noto.getGlyphOrder()) if noto else set()
+        self.mapped = set(draft.getBestCmap().values())
 
     def noto_name(self, name: str) -> str:
         """Noto's name of a glyph that the merge of Noto's Arabic into the draft renamed: `.N`
@@ -272,6 +274,8 @@ class Check:
         if name in self.lists.hamza or name in self.lists.marks:
             return "moved outside OUTLINES, or both a hamza and a vowel mark", False
         if name in self.lists.borrowed:
+            if not ours and name not in self.mapped:
+                return "borrowed, then emptied", True
             return self.borrowed(name, ours)
         if name in self.lists.copies:
             source = self.lists.copies[name]

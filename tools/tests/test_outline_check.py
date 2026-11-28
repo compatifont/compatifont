@@ -142,6 +142,29 @@ def test_fails_a_borrowed_glyph_at_another_factor_or_without_its_font(tmp_path: 
     )
 
 
+def test_passes_a_borrowed_glyph_emptied_later_only_when_no_character_maps_to_it(
+    tmp_path: Path,
+) -> None:
+    draft, base, borrowed = borrowed_draft(tmp_path)
+    listed = draft + ".borrowed.tsv"
+    drawn_as(Path(draft), "u0301", [])
+    arguments = [draft, base, "--borrowed", listed, "--font", "Marks", borrowed, "0.5"]
+    code, lines = checked(arguments)
+    assert (code, lines[1]) == (1, "fails: u0301")
+    font: Any = TTFont(draft)
+    for table in font["cmap"].tables:
+        table.cmap.pop(0x301, None)
+    font.save(draft)
+    code, lines = checked(arguments)
+    assert (code, lines) == (
+        0,
+        [
+            "{'borrowed, then emptied passes': 1, 'empty passes': 2, 'from the base passes': 2} "
+            "Arabic rise 0"
+        ],
+    )
+
+
 def test_passes_a_borrowed_sign_moved_up_by_its_listed_amount_only(tmp_path: Path) -> None:
     base = face(tmp_path / "base.ttf", EM, BASE)
     face(tmp_path / "Draft-Regular.ttf", EM, {**BASE, 0x301: None})
