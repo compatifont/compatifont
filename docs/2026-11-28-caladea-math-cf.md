@@ -342,6 +342,35 @@ Added before the sheets of draft 2 were drawn (`math_ink.py` exits 0 on the thir
   draft 2, draft 2's variants grow from left to right as Cambria Math's do, up to the slots that
   are gaps: ∑'s from slot 2 stay at STIX Two Math's display size, and ∫'s slot 1 repeats its base.
 
+### Draft 2
+
+Draft 2 as built the third time, its face equal byte for byte when rebuilt from its record:
+
+- P8b holds on this build. `math_ink.py` exits 0: of the 65 signs, 45 pass and 20 are gaps (P7's);
+  of 354 slots, 198 pass and 156 are gaps, none fails. Of the slots that are no gaps, the largest
+  share off is 0.14 along and 0.25 across. Slot 6 of ⟦ and ⟧ is 0.93 and 1.24.
+- P9 holds. `outline_check.py` passes all 5,479 glyphs: 383 from Caladea, 1,792 from Noto Serif,
+  2,597 from STIX Two Math (the 34 replaced characters among them), 33 assembled slots, 519 copies
+  and 155 empty glyphs. The assembled slots' list, `FACE.assembled.tsv`, was not among the build's
+  kept lists; it now is, and the draft is built once more for that, with an equal face.
+- P10 holds. The compatifont check gives the same items as for draft 1, level `widths`; only the
+  counts of differing ink boxes change.
+- P11 holds for the third build: rebuilt from its record, the face and the record are equal byte
+  for byte.
+- P12 holds for the signs and fails for the large operators. On the comparison page's equation
+  sample (rebuilt as lane C built it in F-Office #2532, with draft 2), + − = ± are drawn at Cambria
+  Math's size and the spaces around them no longer look wide. But the displayed ∑ is 0.66 of
+  Cambria Math's height and 0.79 of its width (draft 1: 0.69), and the displayed ∫ is 0.64 of its
+  height (draft 1: 0.69). The layout engine takes the ∑ of Cambria Math's slot 2 and the ∫ of its
+  slot 1, and both slots are gaps: STIX Two Math's largest ∑ (its display glyph) is 0.66 of slot 2
+  and it has no ∑ parts; its two ∫ glyphs are 0.67 and 1.65 of slot 1, and its shortest ∫
+  assembly about 1.9. One uniform factor with STIX Two Math's own glyphs and parts cannot give a
+  display ∑ or ∫ of Cambria Math's size.
+- P13 holds. Draft 2's signs fill their boxes about as Cambria Math's; draft 1's are visibly
+  smaller. The constructions grow from left to right as Cambria Math's, up to the gaps (∑ from
+  slot 2 at STIX Two Math's display size, ∫'s slot 1 its base again). Drawn large, the assembled
+  radicals show faint seams where the parts' stems meet, from the rounding of each part at 0.950.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
@@ -354,6 +383,11 @@ What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
 - The dotless form of U+2071, and the `flac` and `dtls` forms of the glyphs above.
 - The flattened accents (`flac`) are copies of the accents and are not flatter.
 - The variants and parts from STIX Two Math keep its heights and places above the baseline. STIX
-  Two Math's math axis is about 528 of the draft's units high at 1.001, against Cambria Math's
-  585, so some grown delimiters sit a little lower than Cambria Math's around a fraction.
+  Two Math's math axis is about 501 of the draft's units high at 0.950 (528 at draft 1's 1.001),
+  against Cambria Math's 585, so some grown delimiters sit a little lower than Cambria Math's
+  around a fraction.
+- The displayed ∑ and ∫ (and the other large operators) are about two thirds of Cambria Math's
+  height: STIX Two Math has no glyph or parts of the size of Cambria Math's display slots. 20 of
+  the 65 math signs and 156 of the 354 variant slots are gaps of `math_ink.py` (draft 2 above).
+- At 0.950 the math letters from STIX Two Math stand about 6% smaller than Cambria Math's.
 - The `GSUB` has no features other than `ssty`, `flac` and `dtls`, as Caladea CF has none.
