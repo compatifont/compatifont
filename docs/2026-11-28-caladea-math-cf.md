@@ -334,6 +334,14 @@ Predicted before draft 2 is built a third time: `math_ink.py` exits 0, with ⟦ 
 the limits and the other slots and signs as in the run above, give or take a slot of these two
 signs.
 
+Added before the sheets of draft 2 were drawn (`math_ink.py` exits 0 on the third build):
+
+- P13. On a sheet of the signs + − = ± < ≤ × ÷ ≠ ≈ ∑ ∫ √ ( { | in Cambria Math, draft 1 and draft 2,
+  draft 2's signs fill about as much of their boxes as Cambria Math's, where draft 1's are
+  visibly smaller. On a sheet of the taller constructions of ∑ ∫ √ ( { ⟦ in Cambria Math above
+  draft 2, draft 2's variants grow from left to right as Cambria Math's do, up to the slots that
+  are gaps: ∑'s from slot 2 stay at STIX Two Math's display size, and ∫'s slot 1 repeats its base.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
