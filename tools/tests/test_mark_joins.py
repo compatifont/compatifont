@@ -15,8 +15,8 @@ MARKS = (0x301, 0x307, 0x323, 0x327)
 LIGATURES = (0xE000, 0xE001, 0xE002, 0xE003)
 HEAD = """languagesystem DFLT dflt;
 languagesystem latn dflt;
-languagesystem arab dflt;
 @marks = [u0301 u0307 u0323 u0327];
+markClass @marks <anchor 0 0> @all;
 table GDEF {
   GlyphClassDef [u0041 u0066 u0069 u0076 u0131 u0627 u0644], [uE000 uE001 uE002 uE003], @marks, ;
 } GDEF;
@@ -33,10 +33,11 @@ OWN = (
   } joined;
 } ccmp;
 feature liga { sub u0066 u0069 by uE002; } liga;
+feature mark { pos base u0041 <anchor 250 700> mark @all; } mark;
 """
 )
 # Draws i without its dot before a dot above, also with a cedilla between them, joins only A with
-# an acute, and joins f and i also across a mark.
+# an acute, and joins f and i also across a mark, with a mark on each part of the ligature.
 OFFICE = (
     HEAD
     + """feature ccmp {
@@ -45,6 +46,10 @@ OFFICE = (
   lookup joined { sub u0041 u0301 by uE001; } joined;
 } ccmp;
 feature liga { lookupflag IgnoreMarks; sub u0066 u0069 by uE002; } liga;
+feature mark {
+  pos base u0041 <anchor 250 700> mark @all;
+  pos ligature uE002 <anchor 120 700> mark @all ligComponent <anchor 380 650> mark @all;
+} mark;
 """
 )
 TEXTS = (
@@ -56,6 +61,7 @@ TEXTS = (
     [0x41, 0x301],
     [0x66, 0x301, 0x69],
     [0x66, 0x69],
+    [0x66, 0x69, 0x307],
 )
 
 
@@ -80,8 +86,10 @@ def test_takes_the_office_joins_of_letters_and_marks(tmp_path: Path) -> None:
     counts = mark_joins.join_as_office(font, office)
     assert (counts.kept, counts.left_out, counts.unseen) == (1, 1, 1)
     assert (counts.lookups_out, counts.substitutions, counts.skipping) == (0, 2, 1)
+    # Two parts and four marks, but before a dot above the i loses its dot and joins no f.
+    assert counts.ligature_places == 7
     ours = mark_joins.Shaper(font)
-    assert [ours.glyphs(text) for text in TEXTS] == [office.shaper.glyphs(t) for t in TEXTS]
+    assert [ours.placed(text) for text in TEXTS] == [office.shaper.placed(t) for t in TEXTS]
     assert ours.glyphs([0x644, 0x627]) == ["uE003"]
 
 
@@ -99,6 +107,16 @@ def test_stops_when_no_lookup_gives_the_substitutions_a_place(tmp_path: Path) ->
     font = TTFont(made_face(tmp_path / "face.ttf", HEAD))
     office = office_of(made_face(tmp_path / "office.ttf", OFFICE))
     with pytest.raises(SystemExit, match="no chained lookup"):
+        mark_joins.join_as_office(font, office)
+
+
+def test_stops_when_no_gpos_takes_the_places_of_marks_on_ligatures(tmp_path: Path) -> None:
+    font = TTFont(
+        made_face(tmp_path / "face.ttf", HEAD + "feature liga { sub u0066 u0069 by uE002; } liga;")
+    )
+    flagged = HEAD + "feature liga { lookupflag IgnoreMarks; sub u0066 u0069 by uE002; } liga;"
+    office = office_of(made_face(tmp_path / "office.ttf", flagged))
+    with pytest.raises(SystemExit, match="no GPOS"):
         mark_joins.join_as_office(font, office)
 
 
