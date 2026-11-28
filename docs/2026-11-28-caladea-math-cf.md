@@ -356,7 +356,9 @@ Draft 2 as built the third time, its face equal byte for byte when rebuilt from 
 - P10 holds. The compatifont check gives the same items as for draft 1, level `widths`; only the
   counts of differing ink boxes change.
 - P11 holds for the third build: rebuilt from its record, the face and the record are equal byte
-  for byte.
+  for byte. The fourth build, which keeps the assembled list, gives the same face; only its record
+  changes. Predicted before the local checks of the pull request: all 22 pass, `fonts.py check`
+  among them, which rebuilds the fourth build byte for byte.
 - P12 holds for the signs and fails for the large operators. On the comparison page's equation
   sample (rebuilt as lane C built it in F-Office #2532, with draft 2), + − = ± are drawn at Cambria
   Math's size and the spaces around them no longer look wide. But the displayed ∑ is 0.66 of
