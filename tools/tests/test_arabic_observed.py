@@ -398,3 +398,51 @@ def test_sees_alternates_at_a_texts_edges_and_the_contexts_that_keep_a_glyph(
     found = arabic_observed.look_letters(shape, [DAL, HEH, DAL])
     assert found is not None and (dal, initial, final_dal) in found[1][2]
     assert not found[1][1]
+
+
+LAM = 0x0644
+
+
+def test_sees_the_alternates_and_kerning_after_a_ligature_with_the_ligature_on(
+    tmp_path: Path,
+) -> None:
+    font, ids = with_alternates(tmp_path / "alternates.ttf")
+    shape = arabic_observed.Shaper(str(tmp_path / "alternates.ttf"))
+    initial, final_dal = (font.getGlyphID(name) for name in ("uniFEEB", "uniFEAA"))
+    (lam_alef,) = (glyph[0] for glyph in shape([LAM, ALEF]))
+    text = [LAM, ALEF, HEH, DAL]
+    letters = arabic_observed.look_letters(shape, text)
+    assert letters is not None and letters[0] == "ligatures"
+    found = arabic_observed.look_edges(shape, text)
+    assert found is not None and found[0] == "kerning"
+    assert ((lam_alef, initial, final_dal), ids["start"], 2) in found[1][1]
+    assert arabic_observed.look_edges(shape, [HEH, DAL]) == arabic_observed.look_letters(
+        shape, [HEH, DAL]
+    )
+
+
+def test_grows_an_edge_pair_by_punctuation_and_by_a_ligature_drawn_as_one_glyph(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "alternates.ttf"
+    font, ids = with_alternates(path)
+    cmap = font.getBestCmap()
+    codes = [ALEF, DAL, LAM, HEH]
+    observed: dict[str, list[Any]] = {}
+    observe = arabic_observed.Observations.observe
+
+    def keeping(self: Any, office: str, pool: Any, phase: str, context: Any, seeds: Any) -> Any:
+        observed.setdefault(phase, []).extend(seeds)
+        return observe(self, office, pool, phase, context, seeds)
+
+    monkeypatch.setattr(arabic_observed.Observations, "observe", keeping)
+    seen = arabic_observed.Observations(
+        str(path), codes, {code: font.getGlyphID(cmap[code]) for code in codes}
+    )
+    edges = set(observed["edges"])
+    assert {(PERIOD, HEH, DAL), (LAM, ALEF, HEH, DAL), (ALEF, HEH, PERIOD)} <= edges
+    assert (ALEF, HEH, LAM, ALEF) not in edges
+    shape = arabic_observed.Shaper(str(path))
+    (lam_alef,) = (glyph[0] for glyph in shape([LAM, ALEF]))
+    initial, final_dal = (font.getGlyphID(name) for name in ("uniFEEB", "uniFEAA"))
+    assert seen.alternates[(lam_alef, initial, final_dal)] == ids["start"]
