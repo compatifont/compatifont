@@ -116,3 +116,78 @@ CF's draft 24, whose Office font also kerns its Arabic and which the same tools 
 The prediction fails if the level falls below "widths", if a count falls outside its range, if a
 pair of lam and an alef differs, or if an item other than `cmap`, the Arabic shaping, `GPOS.kern`
 and the glyph boxes changes its result.
+
+### Result
+
+The prediction fails in three clauses: `GPOS.kern` differs in more than 1 % of its pairs, the item
+`kern` changes its result, and eight samples of lam before an alef differ. The sheets show a fault
+that no clause named: draft 8 draws lam with alef as two joined letters, not as the lam-alef
+ligature that Segoe UI and Noto Sans Arabic draw. Draft 8 is not committed; the next draft fixes
+the step.
+
+| Against Segoe UI 5.71 | Draft 7 | Draft 8 |
+| --- | ---: | ---: |
+| Arabic characters mapped, Regular and Bold (of 695 each) | 64 and 64 | 694 and 694 |
+| `cmap`, characters missing over the four faces | 1,270 | 10 |
+| Arabic shaping samples that differ (`--list Arab`) | 1,508 | 169,342 |
+| `GSUB`, differing samples | 2,796,931 of 4,483,979 | 2,965,351 of 11,770,376 |
+| `GPOS`, differing samples | 2,898,917 of 4,483,979 | 3,077,318 of 11,770,376 |
+| `GPOS.kern`, differing pairs | 0 of 14,105 | 1,188 of 45,074 |
+| `kern`, differing pairs | 0 of 31,056 | 8 of 31,056 |
+| `glyf.xMin`, largest difference | 676 | 7,928 |
+
+- The level stays "widths". The 10 missing characters are U+061C in each face and U+20C1 and
+  U+FE58 as before.
+- Of the 169,342 differing samples, 162,450 are the end of ayah U+06DD and an Arabic-Indic digit,
+  each with a mark after it, which wait for the vowel marks. 1,080 hold no mark: a letter of the
+  seen and sad groups before a letter of the reh and yeh groups. Segoe UI's `liga` gives both
+  letters other glyphs there, one for each, with a seen 171 units narrower and a yeh 342 units
+  narrower, and the step looked for alternates with the ligature features off. The eight samples of
+  lam before an alef have the same cause: Segoe UI's `rlig` gives lam and alef two glyphs of their
+  own, and so does Noto Sans Arabic's, but the draft keeps the plain forms. The width of the pair is
+  equal, its share between the two glyphs is not, and the plain forms do not make the ligature.
+- `GPOS.kern`: all 1,188 pairs hold a presentation form that Segoe UI kerns, such as reh before
+  the lam-alef U+FEF7. The step shaped no presentation form beside another character.
+- `kern`: Segoe UI draws the ornate parentheses U+FD3E and U+FD3F with the glyphs of its
+  parentheses, which its `kern` table kerns. Draft 7 shared them too; draft 8 draws them from
+  Noto Sans Arabic.
+- `glyf`: Noto Sans Arabic sets the bismillah U+FDFD on one line, about 16,000 units wide, where
+  Segoe UI stacks it in about 2,050 units. Centred on Segoe UI's advance, it reaches about 7,000
+  units into the text on each side. The widest of the open fonts' other Arabic glyphs is under
+  three times as wide as the Office glyph's ink.
+- `LTSH`, `hdmx` and `hmtx` compare more and stay equal; every other item keeps its result. The
+  italic faces gain an empty `arab` script in `GSUB` and `GPOS`, as Celeborn CF's italic faces
+  have, and no glyph.
+
+## Draft 9
+
+### The change
+
+`tools/build/arabic_observed.py`:
+
+- sees the glyphs that the ligature features give one for one, as Segoe UI's two glyphs of lam
+  with alef and its narrower seen, as alternates, which the step draws from the base's shaping of
+  the same text, so lam with alef takes Noto Sans Arabic's two glyphs of its ligature;
+- shapes each presentation form beside each letter, common character and presentation form, so
+  that their kerning is seen;
+- leaves out a character whose Office glyph is the glyph of a character outside the Arabic
+  blocks, which keeps the draft's glyph as the Office face shares it, and a character whose base
+  glyph's ink is more than four times as wide as the Office glyph's.
+
+The device data are measured again, as the faces change.
+
+### Prediction, against Segoe UI 5.71, beside draft 8
+
+- Each of the Regular and Bold faces maps 693 of Segoe UI's 695 Arabic characters, all but U+061C
+  and U+FDFD: `cmap` has 12 characters missing. The level stays "widths".
+- Arabic shaping samples that differ: fewer than draft 8's 169,342. At most 100 of them hold no
+  mark, and none holds lam before an alef without a mark.
+- `GPOS.kern` differs in at most 100 pairs, and `kern` is equal again.
+- `glyf.xMin` and `glyf.xMax` still differ, with a largest difference of at most 2,000 units.
+- Every other item keeps draft 8's result, and the italic faces keep theirs.
+- `outline_check.py` passes on all four faces, and `tools/fonts.py check sindar-cf` rebuilds the
+  files equal from the record.
+- The sheets show lam with each alef as Noto Sans Arabic's lam-alef ligature.
+
+The prediction fails if a count falls outside its range, if `kern` differs, or if lam with alef
+does not show the ligature.
