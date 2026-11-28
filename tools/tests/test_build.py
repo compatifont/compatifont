@@ -125,6 +125,21 @@ def test_builds_a_font_whose_office_faces_have_device_tables(
     assert written == ["Test-Regular.ttf"]
 
 
+def test_takes_the_office_joins_of_letters_and_marks_before_the_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, _ = run(tmp_path, monkeypatch, ("LTSH", "hdmx", "VDMX"), joins="office")
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "own_cmap",
+        *DEVICE,
+        "mark_joins",
+        *FINISH,
+        "own_names",
+    ]
+
+
 def test_takes_the_plain_values_for_an_office_font_without_gpos(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
