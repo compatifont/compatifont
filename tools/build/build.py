@@ -472,7 +472,7 @@ def outlines(font: Font) -> str:
         base,
         font.office,
         "--base",
-        recipe["base"]["name"].lower(),
+        recipe["base"]["name"].lower().replace(" ", "-"),
         "--draft",
         "1",
         "--as-office",
