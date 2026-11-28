@@ -72,3 +72,30 @@ and against the other three faces, since they are two versions.
 | `glyf` boxes, `GSUB`, `GPOS` | differs | equal |
 
 The level of the whole font is then "widths", as for Arimo CF.
+
+## Result of the first draft
+
+Both checks give the level "widths". Every predicted item holds but one: `kern` differs in 356 of
+30,249 pairs against the Regular (1.18 %) and in 1,198 of 105,701 against the other three faces
+(1.13 %), not in under 1 %. The bound was wrong when it was written: Celeborn CF's own check
+counts 1.09 %. `GPOS.kern` differs in 230 of 639,441 pairs (0.04 %) and in 6,297 of 1,884,871
+(0.33 %).
+
+Every differing `kern` pair holds a character that Cambria draws with the glyph of another
+character and the draft with a glyph of its own: the hyphens U+2010 and U+2011, which Cambria
+draws with its hyphen-minus, in every face, and in the other three faces also U+000D and the
+no-break space, which Cambria draws with its space. Caladea lacks these characters, so the first
+step gave each an empty glyph and Noto Serif filled it, without the hyphen's or the space's
+kerning pairs. The first step's sharing rule now maps such a character to the base's glyph of the
+lowest character that shares its Office glyph and that the base maps, also when the base lacks
+it.
+
+## Prediction of the check of the second draft
+
+Written before the second draft is built, for both checks:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `kern` | equal | any pair differs |
+| `GPOS.kern` | differs, in fewer pairs than the first draft (230 and 6,297) | equal, or as many pairs or more differ |
+| every other item, and `cmap`'s missing counts (2,420 and 482) | as in the first draft | another result or count |
