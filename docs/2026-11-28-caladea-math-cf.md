@@ -357,8 +357,12 @@ Draft 2 as built the third time, its face equal byte for byte when rebuilt from 
   counts of differing ink boxes change.
 - P11 holds for the third build: rebuilt from its record, the face and the record are equal byte
   for byte. The fourth build, which keeps the assembled list, gives the same face; only its record
-  changes. Predicted before the local checks of the pull request: all 22 pass, `fonts.py check`
-  among them, which rebuilds the fourth build byte for byte.
+  changes. After the rebase onto the main branch with Caladea CF's and Gelasio CF's third drafts
+  and the shared reader of `FILE#N` faces (`face_file.py`, which `math_ink.py` now uses), the draft
+  is built once more. Predicted before that build: the face is equal byte for byte to the fourth
+  build's and only the record's inputs change, as main's new steps and bases do not reach this
+  recipe. Predicted before the local checks of the pull request: all 22 pass, `fonts.py check`
+  among them, which rebuilds the draft byte for byte.
 - P12 holds for the signs and fails for the large operators. On the comparison page's equation
   sample (rebuilt as lane C built it in F-Office #2532, with draft 2), + − = ± are drawn at Cambria
   Math's size and the spaces around them no longer look wide. But the displayed ∑ is 0.66 of
