@@ -1,6 +1,8 @@
 Copyright 2026 The Curunír CF Project Authors (https://github.com/osolmaz/compatifont)
 Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)
+Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
