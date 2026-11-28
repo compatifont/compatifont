@@ -34,6 +34,8 @@ ChangeLog
            Noto draws wider than Segoe UI at the size of their ink widths; the italic faces
            draw the arrows and signs of Noto Sans Symbols at the size of the upright faces,
            and the som sign from Noto Sans slanted.
+2026-11-28 The Nuskhuri letters of the Georgian from Noto Sans Georgian slanted by 9.5 degrees
+           in every face, as Segoe UI draws them slanted in its upright faces too.
 
 Acknowledgements
 ----------------
