@@ -66,7 +66,7 @@ FONT = '[[matched.fonts]]\nsubfamily_name = "{}"\n'
 FONTS_TABLE = [
     "| Font | Replaces | Base | License |",
     "|---|---|---|---|",
-    "| [Built CF](fonts/built-cf/) | Closed | Open (example/open 1.0) | OFL-1.1 |",
+    "| [Built CF](fonts/built-cf/) | Closed | [Open](https://github.com/example/open) | OFL-1.1 |",
 ]
 
 
@@ -137,3 +137,10 @@ def test_refuses_a_readme_without_the_marks(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("no marks\n")
     with pytest.raises(SystemExit, match="no mark"):
         readme_table.main([str(tmp_path), "--write"])
+
+
+def test_links_a_base_in_one_folder_of_a_repository() -> None:
+    base = {"name": "Carlito", "release": "google/fonts ofl/carlito 83c62e30d8"}
+    assert readme_table.base_link(base) == (
+        "[Carlito](https://github.com/google/fonts/tree/main/ofl/carlito)"
+    )

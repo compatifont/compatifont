@@ -120,15 +120,24 @@ def widths_table(root: str, fonts: dict[str, Font]) -> list[str]:
     return lines
 
 
+def base_link(base: dict[str, Any]) -> str:
+    """The base's name linked to its source on GitHub, from its release: `OWNER/REPOSITORY
+    COMMIT`, or `OWNER/REPOSITORY PATH COMMIT` for a font in one folder of a repository."""
+    parts = base["release"].split()
+    url = f"https://github.com/{parts[0]}"
+    if len(parts) == 3:
+        url += f"/tree/main/{parts[1]}"
+    return f"[{base['name']}]({url})"
+
+
 def fonts_table(fonts: dict[str, Font]) -> list[str]:
     lines = ["| Font | Replaces | Base | License |", "|---|---|---|---|"]
     built = sorted((font for font in fonts.values() if font.recipe), key=lambda font: font.key)
     for font in built:
         recipe: dict[str, Any] = font.recipe or {}
         name = f"[{font.description['family_name']}]({font.link})"
-        base = f"{recipe['base']['name']} ({recipe['base']['release']})"
         license_ = font.description["spdx_license"]
-        lines.append(f"| {name} | {recipe['office']} | {base} | {license_} |")
+        lines.append(f"| {name} | {recipe['office']} | {base_link(recipe['base'])} | {license_} |")
     return lines
 
 
