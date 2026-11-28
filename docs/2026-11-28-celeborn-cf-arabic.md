@@ -87,3 +87,88 @@ draft 20:
 The prediction fails if fewer than 2,040 of the edge samples are fixed in a face, if a sample
 without marks that draft 20 shapes as Calibri differs, or if an item other than the Arabic
 shaping, `GPOS.kern` and the glyph boxes changes its result.
+
+## Result
+
+Draft 21 against Calibri 6.27, with the numbers of draft 20:
+
+| Item | Draft 20 | Draft 21 |
+| --- | ---: | ---: |
+| Arabic samples that differ | 23,259,068 | 23,254,517 |
+| `GSUB`, differing samples | 5,962,522 | 5,958,897 |
+| `GPOS`, differing samples | 29,496,204 | 29,494,509 |
+| `GPOS.kern`, differing pairs | 12,722 | 12,681 |
+| `kern`, differing pairs | 1,144 | equal |
+| `cmap`, characters missing | 1,460 | 1,428 |
+| `glyf.xMin`, differing glyphs | 11,346 | 11,375 |
+| `glyf.xMax`, differing glyphs | 11,772 | 11,803 |
+
+4,551 samples left the list, and no sample joined it. The samples of letters only, by their
+cause in draft 20:
+
+| Cause | Left, Regular | Left, Bold | Stayed, Regular | Stayed, Bold |
+| --- | ---: | ---: | ---: | ---: |
+| Contextual alternate at the start or end | 2,267 | 2,267 | 0 | 0 |
+| Contextual alternate in the middle | 5 | 5 | 32 | 32 |
+| Lam with alef kept apart | 1 | 2 | 0 | 0 |
+| Body with the dots apart | 0 | 0 | 3,414 | 3,414 |
+| Ligature kept apart | 0 | 0 | 49 | 51 |
+| Other | 0 | 0 | 49 | 49 |
+
+The two samples with marks that left the list in each face are reh with a dot below, and reh with
+a dot below and a dot above, each with the empty centre low stop.
+
+The prediction against this result:
+
+- Held: every one of the 2,267 samples with an alternate at an edge, in each face, no longer
+  differs; the lam-alef samples left the list; the bodies with the dots apart and the ligatures
+  kept apart stayed; no sample joined the list, with marks or without; `GSUB`, `GPOS` and
+  `GPOS.kern` fell; the level stays "widths".
+- Failed: "every other item keeps its result" and "`glyf.xMin` and `glyf.xMax` each change by
+  fewer than 20 glyphs". Draft 20 was built before about 50 commits of the build tools on `main`,
+  and the prediction counted only the change of the Arabic step. Two of those commits change other
+  items. The first gives a base a character map beyond U+FFFF, so the faces map 8 more characters
+  (U+10783, U+1078E, U+107A5, U+1DF00 to U+1DF04), drawn from Noto Sans at its factor; the
+  description no longer lists them as not covered. The second gives a character that
+  the base lacks the glyph of the character whose Calibri glyph it shares, so U+2010 and U+00AD
+  take the hyphen, and every pair of the `kern` table now equals Calibri's. The 32 new glyphs of
+  the 8 characters in the 4 faces make 30 more differing glyphs in each box item. Of the glyphs that
+  both drafts map, 1 more matches `xMin` (U+1FBE, Bold) and 1 fewer matches `xMax` (U+02C9,
+  Regular, which now draws the macron). The Italic and Bold Italic faces change for the same
+  reasons; they have no Arabic glyphs.
+
+The alternates lookup grows from 642 to 1,010 rules, and the Regular face from 1,992,568 to
+2,046,048 bytes.
+
+Beyond the check: its samples hold no space and no ligature before a pair of letters. Each of the
+2,268 pairs of letters that left the list in the Regular face was shaped again after or before a
+space, a period, alef, and lam with alef. No pair that draft 20 shaped as Calibri differs in draft
+21:
+
+| Context | Fixed | Still differs |
+| --- | ---: | ---: |
+| After a space | 1,636 | 585 |
+| Before a space | 2,051 | 193 |
+| After a period | 2,268 | 0 |
+| Before a period | 2,075 | 193 |
+| After alef | 2,221 | 0 |
+| After lam with alef | 744 | 1,524 |
+
+- After lam with alef, 822 pairs differ only in their kerning against the ligature, and 702 in
+  their glyphs. The pair follows the ligature's glyph, which the step does not observe before a
+  pair, so the rule for the start of a run applies where Calibri takes another form.
+- Beside a space or a period, every difference is kerning. Calibri kerns a space before the
+  alternates at a pair's start by −200 units, in all 585 pairs that differ, each of a letter
+  beyond U+064A. It kerns the alternates at a pair's end by −50 units against a space or a period
+  after them, in 193 pairs.
+
+These are the next change of the Arabic step.
+
+Checks:
+
+- `outline_check.py` passes on all four faces.
+- `arabic_view.py` (Calibri, draft 20 and draft 21 one above the other), a sheet of 24 seeded
+  samples that left the list and of longer generated sequences in the same three faces, the glyph
+  sheets of the Regular and Bold faces, and the cover were looked at.
+- `tools/fonts.py check celeborn-cf`: the files are equal, rebuilt from the record.
+- `compatifont validate .` and `verify` pass, with the repository's Rust and Python checks.
