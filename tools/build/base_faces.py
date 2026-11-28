@@ -10,7 +10,9 @@ base folder BASE is written to OUT as FAMILY-STYLE.ttf:
   quadratic curves within one unit of the 2048 (fontTools' `cu2qu`), with the outer contours
   turned clockwise as TrueType draws them, and each left side bearing the outline's left edge, as
   a CFF renderer places it (a TrueType renderer places the outline by the side bearing, which a
-  CFF face may hold otherwise); the glyph names stay, stored as `post` format 2.
+  CFF face may hold otherwise); the glyph names stay, stored as `post` format 2;
+- a face without a `GDEF` table takes an empty one (version 1.2, no glyph classes and no mark
+  glyph sets), to which the later steps add their mark glyph sets.
 
 Prints each file with its units per em before and after and its count of converted glyphs.
 
@@ -25,6 +27,7 @@ from typing import Any
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.scaleUpem import scale_upem
 
 UPEM = 2048
@@ -78,6 +81,20 @@ def truetype(font: Any) -> int:  # noqa: ANN401 - a fontTools face
     return len(order)
 
 
+def empty_gdef() -> Any:  # noqa: ANN401 - a fontTools table
+    """A `GDEF` table of version 1.2 with nothing in it."""
+    gdef: Any = otTables.GDEF()
+    gdef.Version = 0x00010002
+    for field in ("GlyphClassDef", "AttachList", "LigCaretList", "MarkAttachClassDef"):
+        setattr(gdef, field, None)
+    gdef.MarkGlyphSetsDef = otTables.MarkGlyphSetsDef()
+    gdef.MarkGlyphSetsDef.MarkSetTableFormat = 1
+    gdef.MarkGlyphSetsDef.Coverage = []
+    table: Any = newTable("GDEF")
+    table.table = gdef
+    return table
+
+
 def prepared(path: str, out: str) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines; returns
     its line of the output."""
@@ -86,6 +103,8 @@ def prepared(path: str, out: str) -> str:
     if units != UPEM:
         scale_upem(font, UPEM)
     converted = truetype(font) if "CFF " in font else 0
+    if "GDEF" not in font:
+        font["GDEF"] = empty_gdef()
     font.save(out)
     return f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
 
