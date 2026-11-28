@@ -10,7 +10,7 @@ full_name = "Caladea Math CF Regular"
 post_script_name = "CaladeaMathCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "5c17a177667f87c9b8bf969ef05d98a09721b1945a2eb43a429f08b7d5412584"
+sha256 = "e77d663692f7ea26ae0e0cec56a478d2907626f22e69255de42e5a645b5d7ac0"
 
 [[compatible_with]]
 family_name = "Cambria Math"
