@@ -17,21 +17,21 @@ pub const FILES: &[FontFile] = &[
     FontFile {
         name: "ArimoCF-Regular.ttf",
         bytes: include_bytes!("../files/ArimoCF-Regular.ttf"),
-        sha256: "a8b031a3bbfc2d6bb59850645e5a6e4c66fbb4f2de6335208d9f14e1296db21f",
+        sha256: "455018ee266b43488897c07e9715ebb23ce45a6054df6ce65e89919540c0fa87",
     },
     FontFile {
         name: "ArimoCF-Bold.ttf",
         bytes: include_bytes!("../files/ArimoCF-Bold.ttf"),
-        sha256: "f4d4a00de54f7c0358ce3d60e683fb4c533d675fd65ee3946e627e1f29f627eb",
+        sha256: "13683147dca490948febe71a7b8fc494c0832a59281307bba65fd4aaaabe5762",
     },
     FontFile {
         name: "ArimoCF-Italic.ttf",
         bytes: include_bytes!("../files/ArimoCF-Italic.ttf"),
-        sha256: "8a52538e4e9668844b5dd0610ca9c9548cde83f2d994f5a90389c26ae1571ecc",
+        sha256: "240863854b6266daf5bb9efdf32527907b73157a22d5acc6097663828bac320d",
     },
     FontFile {
         name: "ArimoCF-BoldItalic.ttf",
         bytes: include_bytes!("../files/ArimoCF-BoldItalic.ttf"),
-        sha256: "8aa3830029dd15f844b84274372f3c563f5d72498203166c5d18e325351fb8c6",
+        sha256: "d672e4430df584aeedc1b8b9bbe8b7b49f42ac3aba394ed069cbc6f91ab4655f",
     },
 ];
