@@ -142,3 +142,11 @@ Every predicted item held, save one count: the check now compares 42,519 `GPOS.k
   unscaled; the maddah of the Regular face's isolated lam-alef with maddah reaches over its left
   side.
 - `tools/fonts.py check arimo-cf` rebuilds the 16 files equal from the record.
+
+## Draft 19 again, on the current main
+
+After Caladea CF, Caladea Math CF, Gelasio CF, Intos CF and Curunír CF joined `main`, the branch
+was rebased; `main` changed `tools/build` (a shared reader of faces, the borrowed and math steps,
+the outline check), and the record must name trees of its history. Prediction: the build with the
+same command gives the four faces equal byte for byte, so the device data still fit, and only the
+record's input trees change.
