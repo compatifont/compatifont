@@ -126,3 +126,26 @@ changes.
 | `hhea.caretSlopeRise` and `caretSlopeRun` of the Italic and Bold Italic | 2048 and 324 | other values |
 | the check against Comic Sans MS | every item and count as in draft 1, `post.italicAngle` still differing (-9 against -10) | another item or count changes |
 | the outlines of the Italic and Bold Italic | equal to draft 1's | a glyph differs |
+
+## Result of the second draft
+
+Every predicted item held. The Regular and Bold faces are equal to draft 1's byte for byte. The
+Italic and Bold Italic have `post.italicAngle` -9 and the caret rise 2048 and run 324, draft 1's
+outlines and advances, and new device data whose values are draft 1's: only the SHA-256 of the
+measured faces changed. The check against Comic Sans MS has draft 1's items and counts; in
+`post.italicAngle`, which differs in the two italic faces, the largest difference fell from 10
+degrees to 1. The outline check passes in all four faces as in draft 1, and the step of
+`places = "closer"` put back the same 35, 25, 7 and 3 glyphs.
+
+The glyph sheets of the four faces (page 1, the glyphs that moved most), the borrowed sheet of the
+Italic and the cover were looked at. The largest moves follow Comic Sans MS's own italic ink: its
+italic fraction slash reaches 719 units left of the origin, where its upright one starts right of
+it, and the moves put the slanted slash there. Three differences remain:
+
+- Comic Sans MS keeps its six box-drawing characters upright in its italic faces, at the upright
+  faces' ink, so that their lines join from row to row; the draft slants them with every other
+  glyph, as the exception says.
+- Noto Sans's subscript digits sit about 200 units, a tenth of an em, below Comic Sans MS's in all
+  four faces (the median of their bottom edges), as borrowed glyphs only move sideways; its
+  superscript digits sit 13 to 32 units higher.
+- The tops of Noto Sans's seven currency signs lie about 90 to 116 units below Comic Sans MS's.
