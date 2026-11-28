@@ -163,3 +163,48 @@ a character beyond U+FFFF, which Comic Sans MS does not (its highest is U+FB17).
 
 This held: the four faces, `src/files.rs`, `SHA256SUMS` and the cover are the same, and of the
 record only the four predicted inputs changed.
+
+## Gaps closed in draft 3
+
+The watch gave lane C the gaps of this note on 2026-11-28: the Armenian, the box-drawing
+characters upright in the italics as in Comic Sans MS, and the subscript digits that sit about a
+tenth of an em low. Draft 3 closes the first two and the low currency signs. No open font that
+the repository has, nor Comic Neue, draws the subscript digits at Comic Sans MS's height: their
+bottom edges sit 130 to 375 units low at each font's own factor, or the font lacks them. Borrowed
+glyphs move only sideways, so the subscripts stay as they are until the owner allows a move up.
+
+### Plan and prediction of draft 3
+
+Draft 3 adds four borrowed fonts and measures Noto Sans's factors again over the characters that
+it still gives:
+
+- "Comic Relief Regular" and "Comic Relief Bold", the base's own upright faces, give the six
+  box-drawing characters U+2500, U+2502, U+250C, U+2510, U+2514 and U+2518 to the Italic and the
+  Bold Italic, in place of the slanted glyphs that step 0 draws for them (`replaces`), at the
+  base's own size, factor 1. `borrowed_scale.py` over these six against Comic Sans MS's italic
+  faces measures 0.998 for the Regular and 0.969 for the Bold.
+- Arimo gives the seven currency signs U+20B8 to U+20BE, from its own four faces. At Noto Sans's
+  factors their tops sit 90 to 116 units low, because Noto Sans's one factor fits its digits and
+  is too small for these signs. `borrowed_scale.py --fit` over the seven gives Arimo 1.100
+  (Regular, height), 1.060 (Bold, width), 1.100 (Italic, height) and 1.005 (Bold Italic, width).
+  At these factors Arimo's signs leave 0.475, 0.371, 0.481 and 0.362 of Comic Sans MS's ink
+  unshared, where Noto Sans's leave 0.530, 0.455, 0.499 and 0.437 now.
+- Noto Sans keeps the other 19 characters, and its factors, the median over these, become 0.963,
+  0.980, 0.969 and 0.984, where they were 0.984, 0.984, 0.993 and 0.989.
+- Noto Sans Armenian, after Noto Sans so that Noto Sans keeps U+2010, gives the Armenian. Its
+  upright faces give the upright styles and the italic styles take them slanted by Comic Relief
+  CF's one angle, 9 degrees. `borrowed_scale.py --fit` gives 1.046, 1.010, 1.031 and 0.997, each
+  by the width, which leaves 0.532, 0.402, 0.513 and 0.406 unshared, against 0.609, 0.472, 0.607
+  and 0.471 by the height. Noto Sans Armenian lacks U+058B and U+058C, which stay unmapped.
+
+Written before the build:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `cmap` in the check against Comic Sans MS | subset, 8 characters missing (U+058B and U+058C in each face), where 384 were | another count |
+| the other items of the check | the results of draft 2 | another result |
+| the changed glyphs | in each face the Armenian, the seven currency signs and Noto Sans's 19 glyphs, and in the Italic and Bold Italic the six box-drawing glyphs | another glyph changes |
+| the unshared ink of the six box-drawing glyphs in the Italic and Bold Italic | falls from 0.460 and 0.728 to about the upright faces' 0.013 and 0.519 | it does not fall |
+| the unshared ink of the currency signs and of Noto Sans's 19 glyphs | falls in each face | it rises in a face |
+| `outline_check.py` | passes every glyph of the four faces | a glyph fails |
+| the rebuild from the record | the same bytes | a byte differs |
