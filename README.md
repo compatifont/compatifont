@@ -22,11 +22,13 @@ outlines come from an open base; the section [Open fonts](#open-fonts) tells how
 | Font | Replaces | Base | License | State |
 |---|---|---|---|---|
 | [Arimo CF](fonts/arimo-cf/) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 16, not released |
+| [Celeborn CF](fonts/celeborn-cf/) | Calibri 6.27 | Carlito (google/fonts ofl/carlito 83c62e30d8) | OFL-1.1 | draft 20, not released |
 | [Tinos CF](fonts/tinos-cf/) | Times New Roman 7.12 | Tinos (googlefonts/tinos 4106aab86d) | OFL-1.1 | draft 16, not released |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
 <p align="center"><a href="fonts/arimo-cf/"><img src="fonts/arimo-cf/cover.svg" alt="Arimo CF, with the layout of Arial" width="880"></a></p>
+<p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
 <p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <!-- readme_table.py: end -->
 
@@ -72,6 +74,7 @@ with Microsoft Windows and Office:
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
+| [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
 | [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
 | [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
