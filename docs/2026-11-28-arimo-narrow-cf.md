@@ -261,3 +261,45 @@ is coded:
   and height. Rejected when one is shorter or longer than that.
 - P19. `outline_check.py` passes every glyph of the four faces, and `fonts.py check` rebuilds
   draft 4 byte for byte.
+
+## Draft 4
+
+Draft 4 was built on 2026-11-28 with device data measured again on it. Its faces were not
+committed, as a sheet showed a fault of the fit tool that draft 5 fixes; its device data and these
+results are.
+
+- P16 holds. The check gives the level `layout`, with `post.italicAngle` and
+  `OS/2.ulCodePageRange` now equal in all four faces; the other values keep their results, and only
+  the four glyph boxes differ.
+- P17 holds. The mean unshared ink falls in each face, from 0.313 to 0.304 in the Regular, 0.254
+  to 0.246 in the Bold, 0.323 to 0.314 in the Italic and 0.264 to 0.256 in the Bold Italic, and
+  rises in no script; 27 to 34 glyphs of each face are better and 2 worse. The two worse glyphs
+  are the same in each face: U+21A8 and the right half block U+2590.
+- P18 holds. Each of the seven arrows stands within 11.1% of Arial Narrow's length and height in
+  each face: the leftwards and rightwards arrows are 11.1% shorter, the upwards and downwards
+  arrows 5% lower, U+21A8 8.9% lower, and the others within 0.7%. On a sheet at 96 pixels per em
+  the arrows have Arial Narrow's size in the Regular and the Italic, with strokes a little heavier.
+  Noto Sans Math draws the base of U+21A8 just below the arrowhead, where Arial Narrow leaves a
+  gap; this is why its ink is worse, though its size is much nearer.
+- P19 was not tested, as the faces were replaced.
+
+The sheet showed the right half block squeezed, and narrower than Arial Narrow's, though draft 3
+kept it at Arimo's width and covered Arial Narrow's ink to 0.029. The fit tool searched the best
+place within 0.3 em of the glyph's own place, but the build first centers each glyph's ink box on
+the Office glyph's and then searches within 0.1 em. Arial Narrow draws the right half block's ink
+from the origin, about 0.35 em left of Arimo's, so the tool never saw the glyph where the build
+puts it.
+
+## Plan and prediction for draft 5
+
+The fit tool now places each glyph as the build does: its ink box centered on the Office glyph's,
+then its best place within 0.1 em. Run again on the same faces, it adds U+2590 in each face and
+drops nothing, so the lists grow to 93, 94, 90 and 92 characters. Nothing else changes; the device
+data are measured again, as step 0 changes. Written before the build:
+
+- P20. The check gives the same results as draft 4's.
+- P21. `ink_overlap.py measure` with draft 4 as before and draft 5 as after gives U+2590 better in
+  each face, with about draft 3's share, and no other glyph better or worse by more than 0.001.
+  Rejected when another glyph moves more than that.
+- P22. `outline_check.py` passes every glyph of the four faces, and `fonts.py check` rebuilds
+  draft 5 byte for byte.
