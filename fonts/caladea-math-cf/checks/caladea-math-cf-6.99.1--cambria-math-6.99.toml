@@ -9,7 +9,7 @@ version = "6.99.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "CaladeaMathCF-Regular.ttf"
-sha256 = "5c17a177667f87c9b8bf969ef05d98a09721b1945a2eb43a429f08b7d5412584"
+sha256 = "e77d663692f7ea26ae0e0cec56a478d2907626f22e69255de42e5a645b5d7ac0"
 
 [matched]
 family_name = "Cambria Math"
@@ -93,7 +93,7 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 4515
-differing = 4170
+differing = 4210
 largest_difference = 422
 
 [items."glyf.xMin".scripts]
@@ -107,7 +107,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 4515
-differing = 3578
+differing = 3575
 largest_difference = 1048
 
 [items."glyf.yMin".scripts]
@@ -121,8 +121,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 4515
-differing = 4409
-largest_difference = 1486
+differing = 4405
+largest_difference = 1329
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"
@@ -135,8 +135,8 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 4515
-differing = 4454
-largest_difference = 2124
+differing = 4458
+largest_difference = 2257
 
 [items."glyf.yMax".scripts]
 Bopo = "differs"
