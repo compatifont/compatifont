@@ -150,3 +150,6 @@ was rebased; `main` changed `tools/build` (a shared reader of faces, the borrowe
 the outline check), and the record must name trees of its history. Prediction: the build with the
 same command gives the four faces equal byte for byte, so the device data still fit, and only the
 record's input trees change.
+
+Result: the prediction held. The four faces are equal byte for byte, and the record names the
+trees of the current main.
