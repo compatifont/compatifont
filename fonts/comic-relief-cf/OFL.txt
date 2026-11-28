@@ -1,6 +1,8 @@
 Copyright 2026 The Comic Relief CF Project Authors (https://github.com/osolmaz/compatifont)
 Copyright 2013 The Comic Relief Project Authors (https://github.com/loudifier/Comic-Relief)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)
+Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/Arimo)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

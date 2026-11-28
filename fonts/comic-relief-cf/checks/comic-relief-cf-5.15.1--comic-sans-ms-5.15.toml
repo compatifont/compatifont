@@ -9,22 +9,22 @@ version = "5.15.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "ComicReliefCF-Bold.ttf"
-sha256 = "99d518ce12c584ed084cc2ce8c398cc0a8dd7231bbb16e040c91fc49de8bf10d"
+sha256 = "95ecf5421a34b3066692688e19094e04d4b2ba27b25be05b177aa99d5e245c5d"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "ComicReliefCF-BoldItalic.ttf"
-sha256 = "e9df497f52cf09b3e335658d0ddde0f73eaa93b8c0ebad8388119daece05ebff"
+sha256 = "118ef074b8ed03dfe2140df82f8fed0a0eb3a28722cdcd807a3f0a3d76cb4d92"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "ComicReliefCF-Italic.ttf"
-sha256 = "a636195ee6be0a281f64dc78d49208c5e558f36a6cf19964b0eb9c0b257b14ee"
+sha256 = "35dce45e3dff354aa6c23e12566e2904c26a3666ff62b1887c803ced5c5b16a6"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ComicReliefCF-Regular.ttf"
-sha256 = "aaac2b112902777afcb40f3092c672b34e8fbdc706a73d2e575963b00cb8150c"
+sha256 = "4a85fa65fc3259168d7279688cac7d06a8134d6c1e69c85b97c5fd950a7d55fa"
 
 [matched]
 family_name = "Comic Sans MS"
@@ -59,31 +59,16 @@ Regular = "Regular"
 [uncovered]
 
 [[not_covered]]
-characters = "U+0531-U+0556"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0559-U+055F"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0561-U+0587"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+0589-U+058F"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[not_covered]]
-characters = "U+FB13-U+FB17"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Alphabetic Presentation Forms)"
+characters = "U+058B-U+058C"
+reason = "no font that Comic Relief CF draws from maps these characters (Armenian)"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 2436
+compared = 2812
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
+Armn = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
@@ -91,11 +76,12 @@ Zyyy = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 2436
-differing = 2290
-largest_difference = 237
+compared = 2812
+differing = 2659
+largest_difference = 422
 
 [items."glyf.xMin".scripts]
+Armn = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -103,11 +89,12 @@ Zyyy = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 2436
-differing = 2309
+compared = 2812
+differing = 2686
 largest_difference = 516
 
 [items."glyf.yMin".scripts]
+Armn = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -115,11 +102,12 @@ Zyyy = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 2436
-differing = 2376
+compared = 2812
+differing = 2751
 largest_difference = 730
 
 [items."glyf.xMax".scripts]
+Armn = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -127,11 +115,12 @@ Zyyy = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 2436
-differing = 2362
+compared = 2812
+differing = 2738
 largest_difference = 545
 
 [items."glyf.yMax".scripts]
+Armn = "differs"
 Cyrl = "differs"
 Grek = "differs"
 Latn = "differs"
@@ -139,10 +128,11 @@ Zyyy = "differs"
 
 [items.hdmx]
 result = "equal"
-compared = 58464
+compared = 67488
 differing = 0
 
 [items.hdmx.scripts]
+Armn = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
@@ -150,10 +140,11 @@ Zyyy = "equal"
 
 [items.LTSH]
 result = "equal"
-compared = 2436
+compared = 2812
 differing = 0
 
 [items.LTSH.scripts]
+Armn = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
@@ -171,10 +162,11 @@ differing = 0
 
 [items."GPOS.kern"]
 result = "equal"
-compared = 32
+compared = 324
 differing = 0
 
 [items."GPOS.kern".scripts]
+Armn = "equal"
 Latn = "equal"
 
 [items."hhea.ascender"]
@@ -323,10 +315,9 @@ compared = 4
 differing = 0
 
 [items."post.italicAngle"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
-largest_difference = 1
+differing = 0
 
 [items."post.isFixedPitch"]
 result = "equal"
@@ -335,9 +326,9 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 384
+missing = 8
 compared = 2820
-differing = 384
+differing = 8
 
 [items.cmap.scripts]
 Cyrl = "equal"
@@ -347,25 +338,27 @@ Zyyy = "equal"
 
 [items.cmap.scripts.Armn]
 result = "subset"
-missing = 384
+missing = 8
 
 [items.GSUB]
-result = "equal"
-compared = 340564
-differing = 0
+result = "differs"
+compared = 372980
+differing = 20
 
 [items.GSUB.scripts]
+Armn = "differs"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
 Zyyy = "equal"
 
 [items.GPOS]
-result = "equal"
-compared = 340564
-differing = 0
+result = "differs"
+compared = 372980
+differing = 20
 
 [items.GPOS.scripts]
+Armn = "differs"
 Cyrl = "equal"
 Grek = "equal"
 Latn = "equal"
