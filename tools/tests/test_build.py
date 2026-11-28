@@ -289,6 +289,35 @@ def test_makes_the_math_table_last_from_the_borrowed_font_that_it_names(
     ]
 
 
+def test_squeezes_the_base_in_step_0_and_needs_its_styles_for_that(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    inputs = build.Inputs(
+        {"base": "b"},
+        {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
+    )
+    base = dict(recipe()["base"], styles={"Regular": "Base-R.ttf"}, squeeze=0.82)
+    work = str(tmp_path / "work")
+    font = build.prepared(str(tmp_path / "recipe.toml"), recipe(base=base), inputs, work, 1, None)
+    build.outlines(font)
+    assert steps.commands[0][4:] == (
+        font.folder("0-base"),
+        "b",
+        "Base",
+        "--squeeze",
+        "0.82",
+        "Regular=Base-R.ttf",
+    )
+    del base["styles"]
+    other = str(tmp_path / "other")
+    font = build.prepared(str(tmp_path / "recipe.toml"), recipe(base=base), inputs, other, 1, None)
+    with pytest.raises(SystemExit, match="needs the base's styles"):
+        build.outlines(font)
+
+
 def test_gives_the_fonts_of_added_characters_their_files_and_characters(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

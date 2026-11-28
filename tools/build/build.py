@@ -12,7 +12,8 @@ recipe's `styles` when the Office font has fewer, such as Aptos Display without 
 the recipes build at the same time:
 
 0. with `styles` in the recipe's base (the file of each style), `base_faces.py`: the base's
-   faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read;
+   faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read,
+   with `squeeze` in the base squeezed across by that one factor (the exception of `AGENTS.md`);
    with `slant` (degrees) and `slanted` (each italic style's upright style) in the base too, for a
    base without the Office font's italic styles, those styles as the upright faces slanted;
 1. `open_draft.py --as-office --fill --share`: the base without its hinting, with the Office
@@ -489,14 +490,18 @@ def outlines(font: Font) -> str:
     build, recipe = font.build, font.recipe
     if "slant" in recipe["base"] and "styles" not in recipe["base"]:
         raise SystemExit(f"{recipe['font']}: a base with `slant` needs `styles`")
+    if "squeeze" in recipe["base"] and "styles" not in recipe["base"]:
+        raise SystemExit(f"{recipe['font']}: a squeeze of the base needs the base's styles")
     if "styles" in recipe["base"]:
         styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
         name = recipe["base"]["name"].replace(" ", "")
+        squeeze = recipe["base"].get("squeeze")
         build.step(
             "base_faces.py",
             font.folder("0-base"),
             font.inputs.folders["base"],
             name,
+            *(() if squeeze is None else ("--squeeze", str(squeeze))),
             *styles,
             *slanted(recipe["base"]),
             out=font.folder("0-base"),

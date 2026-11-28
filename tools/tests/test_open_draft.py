@@ -14,6 +14,7 @@ import open_draft
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 CALIBRI = ("Calibri", "Calibri-Bold", "Calibri-Italic", "Calibri-BoldItalic")
 ARIAL = ("ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT")
+NARROW = ("ArialNarrow", "ArialNarrow-Bold", "ArialNarrow-Italic", "ArialNarrow-BoldItalic")
 COURIER = (
     "CourierNewPSMT",
     "CourierNewPS-BoldMT",
@@ -307,6 +308,24 @@ def test_writes_the_kern_pairs_as_a_gpos_feature_for_arimo(tmp_path: Path, capsy
     assert font["name"].getDebugName(6) == "Arial-BoldItalicMT"
     assert font["name"].getDebugName(5) == "Version 7.06"
     assert font["head"].unitsPerEm == 2048
+
+
+def test_finds_arial_narrow_by_its_files_in_capitals_for_arimo_narrow(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", NARROW, word="ARIALN")
+    for path in office.iterdir():
+        path.rename(path.with_name(path.name.upper()))
+    lines: list[str] = []
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--base", "arimo-narrow"], lines.append
+    )
+    assert [line.split("\t")[0] for line in lines] == [
+        "ArimoNarrowCFDraft1-Regular.ttf",
+        "ArimoNarrowCFDraft1-Bold.ttf",
+        "ArimoNarrowCFDraft1-Italic.ttf",
+        "ArimoNarrowCFDraft1-BoldItalic.ttf",
+    ]
+    font: Any = TTFont(tmp_path / "out" / "ArimoNarrowCFDraft1-Bold.ttf")
+    assert font["name"].getDebugName(1) == "Arimo Narrow CF"
 
 
 def test_names_a_release_by_the_office_version(tmp_path: Path) -> None:

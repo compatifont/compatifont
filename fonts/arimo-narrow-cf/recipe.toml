@@ -1,0 +1,29 @@
+# The recipe of Arimo Narrow CF, the open font in the place of Arial Narrow: what `python3
+# tools/fonts.py build` makes it from. The build reads the Office faces from the Office font folder
+# and records them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it
+# holds the device data that `python3 tools/fonts.py measure` takes from a layout engine.
+
+font = "Arimo Narrow CF"
+office = "Arial Narrow"
+office_version = "2.40"
+target = "word-win"
+
+# Arimo's faces, squeezed across by one factor for the whole font in step 0 (`squeeze`): Arial
+# Narrow is Arial at 0.82 across, and Arimo has Arial's advances. The exception of the outline
+# rule in AGENTS.md; nothing else of a glyph changes, and nothing moves up or down.
+[base]
+name = "Arimo"
+release = "googlefonts/arimo 22e482e2ce"
+folder = "bases/arimo-22e482e2ce"
+license = "bases/arimo-22e482e2ce/OFL.txt"
+open_draft = "arimo-narrow"
+squeeze = 0.82
+styles = { Regular = "Arimo-Regular.ttf", Bold = "Arimo-Bold.ttf", Italic = "Arimo-Italic.ttf", BoldItalic = "Arimo-BoldItalic.ttf" }
+files = { "Arimo-Regular.ttf" = "41b22bc8f0b51f932825d37bc55b5eb6ba67dfe599a626e4aff2b43b624f9f8c", "Arimo-Bold.ttf" = "d7a8b187cf8444d4cfee102e8eae9e3043682fd5106d5d33ed677fe268a0e2ba", "Arimo-Italic.ttf" = "ffdf690e4357a392e4edcc3df0b3adb0302920f75e54f2e6eec355afbe7edcba", "Arimo-BoldItalic.ttf" = "77c967d49d4ef4a63c39fbcd1e27892102e503e35a20983cb058430c4f268b34" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-ARIALN.TTF"
+Bold = "windows-ARIALNB.TTF"
+Italic = "windows-ARIALNI.TTF"
+BoldItalic = "windows-ARIALNBI.TTF"
