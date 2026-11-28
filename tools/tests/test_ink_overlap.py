@@ -131,6 +131,10 @@ def test_needs_the_faces_in_pairs_and_threes(tmp_path: Path) -> None:
 def test_measures_only_the_glyphs_whose_key_the_cache_has_not_seen(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    # The builds compare byte for byte: fix the `head` table's modified time, which fontTools
+    # takes from SOURCE_DATE_EPOCH as every step of a build does, or two builds that fall in
+    # different seconds differ.
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1")
     office = font(tmp_path / "office.ttf", 100, composite=False)
     (tmp_path / "draft").mkdir()
     draft = font(tmp_path / "draft" / "Face-Regular.ttf", 140, composite=True)
