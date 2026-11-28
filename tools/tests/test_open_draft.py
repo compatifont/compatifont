@@ -314,6 +314,14 @@ def test_finds_arial_narrow_by_its_files_in_capitals_for_arimo_narrow(tmp_path: 
     base, office = faces(tmp_path, "Arimo", NARROW, word="ARIALN")
     for path in office.iterdir():
         path.rename(path.with_name(path.name.upper()))
+    for path in base.glob("*.ttf"):
+        layout: Any = TTFont(path, lazy=False)
+        addOpenTypeFeaturesFromString(
+            layout,
+            "feature liga { sub A V by accA; } liga;\n@A = [A];\ntable GDEF {\n"
+            "GlyphClassDef @A, , , ;\n} GDEF;\n",
+        )
+        layout.save(path)
     lines: list[str] = []
     open_draft.main(
         [str(tmp_path / "out"), str(base), str(office), "--base", "arimo-narrow"], lines.append
@@ -326,6 +334,8 @@ def test_finds_arial_narrow_by_its_files_in_capitals_for_arimo_narrow(tmp_path: 
     ]
     font: Any = TTFont(tmp_path / "out" / "ArimoNarrowCFDraft1-Bold.ttf")
     assert font["name"].getDebugName(1) == "Arimo Narrow CF"
+    # Arial Narrow has a kern table and no GSUB, GPOS or GDEF; the draft follows.
+    assert [tag in font for tag in ("kern", "GSUB", "GPOS", "GDEF")] == [True, False, False, False]
 
 
 def test_takes_the_older_os2_version_of_the_office_face(tmp_path: Path) -> None:

@@ -27,8 +27,9 @@ Georgia-Bold, ...; SegoeUI, SegoeUI-Bold, ...; ComicSansMS, ComicSansMS-Bold, ..
 For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
-  tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
-  `vmtx`) go when the Office face has none (Intos has them, Aptos not);
+  tables that depend on them, `hdmx`, `LTSH` and `VDMX`), the vertical metrics (`vhea`,
+  `vmtx`) go when the Office face has none (Intos has them, Aptos not), and so do `GSUB`, `GPOS`
+  and `GDEF` (Arial Narrow has none of them and lays out by its `kern` table alone);
 - each glyph of a character that the Office font maps takes its advance for it, its outline moved
   by half the change so that its side bearings share it, a composite glyph's components moved by
   the difference of the two halves;
@@ -146,6 +147,9 @@ FACE_VALUES = {
 OS2_FIELDS_COMPLETE = 2
 # The vertical metrics tables, which a face keeps only when its Office face has them.
 VERTICAL = ("vhea", "vmtx")
+# The layout tables, which a face keeps only when its Office face has them: a face without them
+# lays out by its `kern` table alone, as Arial Narrow does.
+LAYOUT = ("GSUB", "GPOS", "GDEF")
 # The lookup types of pair positioning in `GPOS`, alone and inside an extension.
 PAIR, EXTENSION = 2, 9
 NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
@@ -435,7 +439,8 @@ def set_kern_table(font: TTFont, pairs: dict[tuple[str, str], int]) -> None:
 def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
     """The Office font's kern table pairs by character as a kern table, and as the GPOS kern
     feature, or for a base with `gpos_kerning` the Office font's own GPOS pair lookups, or for a
-    base with `own_layout` its own `GPOS`; returns the count of the kern table's pairs."""
+    base with `own_layout` its own `GPOS`, or no `GPOS` when the Office font has none; returns the
+    count of the kern table's pairs."""
     pairs = kern_pairs(font, office)
     if "kern" in office:
         set_kern_table(font, pairs)
@@ -445,6 +450,8 @@ def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
         return len(pairs)
     if "GPOS" in font:
         del font["GPOS"]
+    if "GPOS" not in office:
+        return len(pairs)
     if base.gpos_kerning:
         font["GPOS"] = gpos_kerning(font, office)
         return len(pairs)
@@ -734,8 +741,8 @@ def add_wide_map(font: TTFont, office: TTFont) -> None:
 
 def drop_vertical(font: TTFont, office: TTFont) -> None:
     """The face without the vertical metrics tables that the Office face lacks, which the later
-    steps would leave short of their added glyphs."""
-    for tag in VERTICAL:
+    steps would leave short of their added glyphs, and without the layout tables that it lacks."""
+    for tag in (*VERTICAL, *LAYOUT):
         if tag in font and tag not in office:
             del font[tag]
 
