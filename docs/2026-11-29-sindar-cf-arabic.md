@@ -1,0 +1,118 @@
+# Sindar CF's Arabic from Noto Sans Arabic
+
+Segoe UI has Arabic in its Regular and Bold faces, and Sindar CF draws only the Arabic letters and
+digits that Noto Sans Math maps, in their mathematical forms, which do not join. On 2026-11-28 the
+watch asked lane B to give Curunír CF and Sindar CF Arabic at the Office places by the steps of the
+other fonts' Arabic, from Mirza or another open Arabic font that fits, and to say why. Curunír CF
+took Mirza (`docs/2026-11-29-curunir-cf-arabic.md`). This note records the choice of the base for
+Sindar CF, the prediction for its first draft with Arabic and its result.
+
+## Draft 7 against Segoe UI 5.71
+
+The check of draft 7 with the checker of `main` equals the committed check, at the level "widths".
+
+- Segoe UI maps 695 Arabic characters in each of the Regular and Bold faces, 377 of them in U+0600
+  to U+08FF and 318 presentation forms. Its italic faces map one, the Arabic letter mark U+061C.
+  All four map U+FEFF too. HarfBuzz hides U+061C as it hides other default ignorable characters,
+  so the Arabic step leaves it unmapped, as in Celeborn CF.
+- Draft 7 maps 64 of the 695 in each upright face, from Noto Sans Math. `cmap` is a subset with
+  1,270 characters missing: 631 Arabic, U+20C1 and U+FE58 in each upright face, and U+061C and
+  U+20C1 in each italic face.
+- `compatifont check --list Arab` lists 1,508 samples that differ, 754 in each upright face. The
+  checker compares only the samples whose characters the draft maps: Segoe UI Regular checked
+  against itself gives 5,652,971 samples, and draft 7's Regular face compares 1,999,941. So about
+  3.65 million samples of each upright face hold Arabic that draft 7 lacks.
+- Segoe UI's Arabic uses Calibri's features but its stylistic sets, swashes and number forms:
+  `ccmp`, `isol`, `init`, `medi`, `fina`, `rlig`, `liga`, `calt`, `rclt`, `dlig`, `locl`, and
+  `kern`, `mark` and `mkmk`. Like Calibri, and unlike Arial and Courier New, it kerns Arabic
+  letters. Turning `kern` off changes the shaping of 252 of 4,802 texts of two Arabic letters,
+  alone and between spaces, in Segoe UI, and of 1,326 in Calibri.
+
+## The base
+
+The Arabic step never scales its base, so the base's own size, weight and width decide how it fits
+Segoe UI's advances. Each candidate was shaped with HarfBuzz beside Segoe UI, letter by letter in
+each joining form (alone, and with a tatweel after, on both sides and before):
+
+- how many of Segoe UI's 377 Arabic characters of U+0600 to U+08FF it maps;
+- how many forms have ink wider than Segoe UI's advance and its own ink by more than 0.03 em;
+- the median of the forms' ink height over Segoe UI's;
+- the darkness: the share of inked pixels in the boxes of the basic letters alone, drawn by
+  FreeType at 200 pixels per em.
+
+| Candidate, against Segoe UI Regular | Maps, of 377 | Forms wider than Segoe UI's | Ink height | Darkness |
+| --- | ---: | ---: | ---: | ---: |
+| Segoe UI Regular itself | 377 | | | 0.277 |
+| Noto Sans Arabic Regular | 377 | 290 of 908 | 1.00 | |
+| Noto Sans Arabic SemiCondensed | 377 | 142 of 908 | 1.00 | |
+| Noto Sans Arabic Condensed | 377 | 38 of 908 | 0.99 | 0.310 |
+| Noto Sans Arabic ExtraCondensed | 377 | 28 of 908 | 0.99 | 0.312 |
+| Noto Sans Arabic ExtraCondensed Light | 377 | 20 of 908 | 0.97 | 0.228 |
+| Mirza Regular | 315 | 25 of 824 | 0.79 | 0.284 |
+
+| Candidate, against Segoe UI Bold | Forms wider than Segoe UI's | Ink height | Darkness |
+| --- | ---: | ---: | ---: |
+| Segoe UI Bold itself | | | 0.384 |
+| Noto Sans Arabic Bold | 488 of 908 | 1.05 | |
+| Noto Sans Arabic ExtraCondensed Bold | 219 of 908 | 1.04 | 0.447 |
+| Noto Sans Arabic Condensed SemiBold | 207 of 908 | 1.00 | 0.401 |
+| Noto Sans Arabic ExtraCondensed SemiBold | 76 of 908 | 1.00 | 0.402 |
+| Noto Sans Arabic ExtraCondensed Medium | 33 of 908 | 0.97 | 0.358 |
+| Mirza Bold | 115 of 824 | 0.85 | 0.376 |
+
+Noto Sans Arabic is the base, ExtraCondensed for the Regular face and ExtraCondensed SemiBold for
+the Bold:
+
+- It maps all 695 of Segoe UI's Arabic characters, the presentation forms too. Each character
+  that the font maps takes Segoe UI's advance, and each one that it lacks falls back to another
+  font with other widths.
+- It is a sans, as Segoe UI's Arabic is, at Segoe UI's height: the median ink height is within 1 %
+  of Segoe UI's in both faces.
+- At its narrowest width, few of its forms are wider than Segoe UI's: 28 in the Regular and 76 in
+  the Bold. At its normal width, 290 and 488 are.
+- Its weights nearest Segoe UI's strokes are the Regular for the Regular face (0.312 against
+  0.277; the Light is lighter by more, 0.228) and the SemiBold for the Bold (0.402 against 0.384;
+  the Medium is lighter by more, 0.358).
+
+Mirza, the base of the other fonts' Arabic, is nearer Segoe UI's darkness, but it is a fifth
+smaller than Segoe UI's Arabic and maps 315 of the 377 characters. The faces are Noto Sans
+Arabic's `unhinted/ttf` faces of its release 2.013, as the other Noto bases are, and the measures
+above are of those faces.
+
+## The change
+
+The recipe takes the Arabic step with Noto Sans Arabic as Arimo CF's and Curunír CF's recipes do
+with Mirza: the Office face's widths, forms, joining, kerning and places of the marks, one rise of
+the Arabic per face, the hamza up, and the vowel marks up or down onto Segoe UI's ink. The step
+maps each Arabic character that the base draws to its own glyph and empties the glyphs of the
+Arabic that the draft had before and that no character reaches any more, here Noto Sans Math's
+Arabic letters. The base goes into `bases/noto-sans-arabic-2.013/` with its license. The device
+data are measured again, with F-Office's `xtask` at `39097fcc` (draft 7's were measured at
+`2e955a67`), at draft 7's epoch.
+
+## Draft 8
+
+### Prediction, against Segoe UI 5.71, beside draft 7
+
+From Arimo CF and Curunír CF, whose marks the step measures as it will here, and from Celeborn
+CF's draft 24, whose Office font also kerns its Arabic and which the same tools built:
+
+- Each of the Regular and Bold faces maps from 680 to 694 of Segoe UI's 695 Arabic characters,
+  each with Segoe UI's advance: the level stays "widths". `cmap` stays a subset, with from 10 to
+  38 characters missing over the four faces.
+- Arabic shaping samples that differ (`--list Arab`): from 100,000 to 2,000,000 in the two faces
+  together, of about 7.3 million new Arabic samples. At most 12,000 of them hold no mark, the count
+  of Celeborn CF's draft 20 before its fixes. No pair of lam and an alef differs.
+- `GSUB` and `GPOS` still differ. `GPOS.kern` is equal or differs in at most 1 % of the pairs that
+  it compares (Celeborn CF's draft 24: 0.29 %).
+- `glyf.xMin`, `yMin`, `xMax` and `yMax` compare more glyphs and still differ.
+- Every other item keeps its result. The Italic and Bold Italic faces gain no Arabic and keep every
+  item's result.
+- `outline_check.py` passes on all four faces, and `tools/fonts.py check sindar-cf` rebuilds the
+  files equal from the record.
+- The sheets show Noto Sans Arabic's shapes moved sideways and up or down only, each form at Segoe
+  UI's advance by its joining strokes.
+
+The prediction fails if the level falls below "widths", if a count falls outside its range, if a
+pair of lam and an alef differs, or if an item other than `cmap`, the Arabic shaping, `GPOS.kern`
+and the glyph boxes changes its result.
