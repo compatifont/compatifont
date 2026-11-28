@@ -15,6 +15,8 @@ down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OF
 ChangeLog
 ---------
 
+2026-11-28 Characters that Arial lacks, such as the check mark of a list, came in from Inter,
+           with Inter's own outlines and advances, not scaled.
 2026-11-27 The font moved into its own folder fonts/arimo-cf/, with its faces in files/ and the
            record of its build beside them; the faces stayed byte-equal.
 2026-11-27 The first draft under the name Arimo CF, built in this repository from the
@@ -36,3 +38,6 @@ D: Mirza, Latin design
 
 N: Lasse Fister
 D: Mirza, engineering
+
+N: Rasmus Andersson
+D: Inter, the outlines of the characters that Arial lacks and the recipe adds (rsms/inter), copyright The Inter Project Authors

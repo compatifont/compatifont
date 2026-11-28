@@ -48,8 +48,10 @@ python:
     paths:
       - tools
     exclude:
-      - pattern: "tools/build/a*"
-        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py, own_vdmx.py, build.py and unmapped.py have joined, so the patterns are prefixes of the others)
+      - pattern: "tools/build/adv*"
+        reason: &moved build scripts moved here from another repository; each joins the checks in the change that edits it, the rest one group at a time (added_glyphs.py is new; open_draft.py, borrowed_glyphs.py, outline_check.py, own_names.py, own_vdmx.py, build.py and unmapped.py have joined, so the patterns are prefixes of the others)
+      - pattern: "tools/build/ar*"
+        reason: *moved
       - pattern: "tools/build/c*"
         reason: *moved
       - pattern: "tools/build/d*"

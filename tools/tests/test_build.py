@@ -68,7 +68,7 @@ class Steps:
             if argument.startswith(self.root) and not os.path.exists(argument):
                 os.makedirs(argument)
                 Path(argument, "Test-Regular.ttf").write_text("face")
-                for end in ("outlines", "borrowed", "hamza", "marks"):
+                for end in ("outlines", "borrowed", "hamza", "marks", "added"):
                     Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
 
     def scripts(self) -> list[str]:
@@ -96,7 +96,7 @@ def run(
     steps = Steps(work)
     monkeypatch.setattr(build.Build, "run", steps)
     inputs = build.Inputs(
-        {"base": "bases/base", "arabic": "bases/arabic", "Lato": "bases/lato"},
+        {"base": "bases/base", "arabic": "bases/arabic", "Lato": "bases/lato", "Inter": "bases/i"},
         {style: (str(office / name), "Version 6.27", "") for style, name in FILES.items()},
     )
     written = build.build_font(
@@ -164,6 +164,64 @@ def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
         "hamza/Test-Regular.tsv",
         "marks/Test-Regular.tsv",
     ]
+
+
+ADDED = {
+    "name": "Inter",
+    "release": "inter 1",
+    "folder": "bases/i",
+    "pattern": "Inter-{}.ttf",
+    "files": {"Inter-Regular.ttf": ""},
+    "characters": ["U+2713", "U+2756"],
+}
+
+
+def test_adds_the_characters_after_the_device_tables_and_the_moves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, written = run(tmp_path, monkeypatch, ("LTSH",), added=[ADDED], moves=["marks"])
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "own_cmap",
+        "advance_deltas apply",
+        "own_ltsh",
+        *FINISH,
+        "vowel_marks",
+        "added_glyphs",
+        "own_names",
+    ]
+    assert written == ["Test-Regular.ttf", "marks/Test-Regular.tsv", "added/Test-Regular.tsv"]
+
+
+def test_gives_the_fonts_of_added_characters_their_files_and_characters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    inputs = build.Inputs(
+        {"base": "b", "Inter": "bases/i"},
+        {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
+    )
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"),
+        recipe(added=[ADDED]),
+        inputs,
+        str(tmp_path / "work"),
+        1,
+        None,
+    )
+    Path(tmp_path / "last").mkdir()
+    Path(tmp_path / "last" / "Test-Bold.ttf").write_text("face")
+    build.added(font, str(tmp_path / "last"))
+    assert steps.commands[0][5:] == (
+        str(tmp_path / "last" / "Test-Bold.ttf"),
+        "--font",
+        "Inter",
+        "bases/i/Inter-{}.ttf",
+        "U+2713,U+2756",
+    )
 
 
 def test_gives_the_borrowed_fonts_their_files_and_factors(
@@ -240,7 +298,7 @@ def test_knows_the_style_of_a_face() -> None:
 def write_inputs(root: Path, extra: dict[str, Any]) -> dict[str, Any]:
     """A recipe with its base and borrowed files under `root`, by their SHA-256."""
     found = recipe(**extra)
-    for entry in [found["base"], *found.get("borrowed", [])]:
+    for entry in [found["base"], *found.get("borrowed", []), *found.get("added", [])]:
         folder = root / entry["folder"]
         folder.mkdir(parents=True)
         for name in list(entry["files"]):
@@ -256,12 +314,15 @@ def test_checks_the_files_and_the_office_version(tmp_path: Path) -> None:
         "folder": "bases/lato",
         "files": {"Lato-Regular.ttf": ""},
     }
-    found = write_inputs(tmp_path, {"borrowed": [lato]})
+    found = write_inputs(
+        tmp_path, {"borrowed": [lato], "added": [dict(ADDED, files={"I.ttf": ""})]}
+    )
     office_faces(tmp_path / "office", ())
     inputs = build.checked(found, str(tmp_path), str(tmp_path / "office"))
     assert inputs.folders == {
         "base": str(tmp_path / "bases/base"),
         "Lato": str(tmp_path / "bases/lato"),
+        "Inter": str(tmp_path / "bases/i"),
     }
     assert inputs.office["Regular"][1] == "Version 6.27"
     with pytest.raises(SystemExit, match="not 7"):
@@ -284,7 +345,8 @@ def test_builds_and_records_a_draft(
         "files": {"Lato-Regular.ttf": ""},
         "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
     }
-    found = write_inputs(tmp_path, {"borrowed": [lato]})
+    inter = dict(ADDED, files={"Inter-Regular.ttf": ""})
+    found = write_inputs(tmp_path, {"borrowed": [lato], "added": [inter]})
     path = tmp_path / "recipe.toml"
     path.write_text(toml(found))
     office_faces(tmp_path / "office", ())
@@ -306,12 +368,17 @@ def test_builds_and_records_a_draft(
     assert record["inputs"] == {"bases": "abc", "recipes": "def"}
     assert record["epoch"] == 7
     assert record["fonts"][0]["borrowed"] == [{"release": "lato 1", "files": lato["files"]}]
+    assert record["fonts"][0]["added"] == [{"release": "inter 1", "files": inter["files"]}]
     assert record["fonts"][0]["base"]["release"] == "base 1"
     assert record["fonts"][0]["office"]["Regular"]["version"] == "Version 6.27"
-    assert set(record["files"]) == {"Test-Regular.ttf", "borrowed/Test-Regular.tsv"}
+    assert set(record["files"]) == {
+        "Test-Regular.ttf",
+        "borrowed/Test-Regular.tsv",
+        "added/Test-Regular.tsv",
+    }
     sums = (tmp_path / "out" / "SHA256SUMS").read_text()
     assert sums == f"{record['files']['Test-Regular.ttf']}  Test-Regular.ttf\n"
-    assert capsys.readouterr().out.splitlines()[-1].endswith("2 files and BUILD.toml")
+    assert capsys.readouterr().out.splitlines()[-1].endswith("3 files and BUILD.toml")
 
 
 def test_measures_without_a_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

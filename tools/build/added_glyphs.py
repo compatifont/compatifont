@@ -31,7 +31,7 @@ from fontTools.ttLib import TTFont
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from borrowed_glyphs import scaled, style_of, units_per_em  # noqa: E402
+from borrowed_glyphs import scaled, style_of, units_per_em
 
 
 def characters_of(text: str) -> list[int]:
@@ -54,6 +54,29 @@ def free_name(face: TTFont, name: str) -> str:
     return found
 
 
+def device_rows(face: TTFont, name: str, advance: int) -> None:
+    """Gives the new glyph `name` its rows of `hdmx` and `LTSH` where the face has them: its
+    advance at each size, rounded, and a yPel of 1, since the draft has no hinting."""
+    if "hdmx" in face:
+        hdmx: Any = face["hdmx"]
+        em = units_per_em(face)
+        for size, widths in hdmx.hdmx.items():
+            widths[name] = int(advance * size / em + 0.5)
+    if "LTSH" in face:
+        ltsh: Any = face["LTSH"]
+        ltsh.yPels[name] = 1
+
+
+def named_widths(face: TTFont) -> None:
+    """Turns the widths of the face's `hdmx`, a list by glyph ID, into a mapping by name, which
+    takes a new glyph too."""
+    if "hdmx" in face:
+        hdmx: Any = face["hdmx"]
+        order = face.getGlyphOrder()
+        for size, widths in list(hdmx.hdmx.items()):
+            hdmx.hdmx[size] = {glyph_name: widths[glyph_name] for glyph_name in order}
+
+
 def add(face: TTFont, font: TTFont, font_name: str, code: int) -> str:
     """Adds the glyph of `code` from `font` to `face`; returns the line of the list."""
     their = (font.getBestCmap() or {}).get(code)
@@ -63,13 +86,8 @@ def add(face: TTFont, font: TTFont, font_name: str, code: int) -> str:
     glyph = scaled(font, their, 1.0)
     glyf: Any = face["glyf"]
     glyph.recalcBounds(glyf)
-    before = face.getGlyphOrder()
-    if "hdmx" in face:
-        # The widths are a list by glyph ID; a mapping by name takes the new glyph too.
-        hdmx: Any = face["hdmx"]
-        for size, widths in list(hdmx.hdmx.items()):
-            hdmx.hdmx[size] = {glyph_name: widths[glyph_name] for glyph_name in before}
-    order = [*before, name]
+    named_widths(face)
+    order = [*face.getGlyphOrder(), name]
     face.setGlyphOrder(order)
     glyf.setGlyphOrder(order)
     glyf.glyphs[name] = glyph
@@ -81,13 +99,7 @@ def add(face: TTFont, font: TTFont, font_name: str, code: int) -> str:
     for table in cmap.tables:
         if table.isUnicode() and (code <= 0xFFFF or table.format in (12, 13)):
             table.cmap[code] = name
-    if "hdmx" in face:
-        em = units_per_em(face)
-        for size, widths in face["hdmx"].hdmx.items():
-            widths[name] = int(advance * size / em + 0.5)
-    if "LTSH" in face:
-        ltsh: Any = face["LTSH"]
-        ltsh.yPels[name] = 1
+    device_rows(face, name, advance)
     return f"{name}\t{code:04X}\t{font_name}\t{their}\t1.0\t0"
 
 
