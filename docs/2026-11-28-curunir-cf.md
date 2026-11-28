@@ -47,8 +47,8 @@ median over the characters that it gives of Courier New's ink height over Noto S
 | Bold | 64 | 0.829 | 0.818 to 0.838 |
 
 Noto Sans Mono has no italic faces, so the italic faces borrow nothing: a recipe's borrowed font
-now gives a style nothing when it has no factor for that style. Upright letters in an italic face
-would look wrong, and a program takes the characters from another font.
+now gives a style nothing when its factor for that style is "none". Upright letters in an italic
+face would look wrong, and a program takes the characters from another font.
 
 The other characters stay unmapped: the Arabic and its marks and punctuation, the Armenian, the
 Latin ligatures U+FB00 and U+FB03 to U+FB06, and a few symbols. An Arabic base and Armenian are
