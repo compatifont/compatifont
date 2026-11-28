@@ -1,7 +1,7 @@
-"""base_faces.py OUT BASE FAMILY STYLE=FILE...: the faces of an open base in the form that the
-later steps of the build read, for a base whose faces are not TrueType faces of 2048 units per em
-named FAMILY-STYLE.ttf. For each STYLE (Regular, Bold, Italic, BoldItalic), the file FILE of the
-base folder BASE is written to OUT as FAMILY-STYLE.ttf:
+"""base_faces.py OUT BASE FAMILY STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]: the faces of an
+open base in the form that the later steps of the build read, for a base whose faces are not
+TrueType faces of 2048 units per em named FAMILY-STYLE.ttf. For each STYLE (Regular, Bold, Italic,
+BoldItalic), the file FILE of the base folder BASE is written to OUT as FAMILY-STYLE.ttf:
 
 - a face of another units per em takes 2048 in one change of units: every coordinate and value
   times 2048 over its units per em (fontTools' `scale_upem`), which keeps each outline's shape
@@ -15,17 +15,29 @@ base folder BASE is written to OUT as FAMILY-STYLE.ttf:
   and no mark glyph sets), to which the later steps add the Office face's classes and their mark
   glyph sets.
 
-Prints each file with its units per em before and after and its count of converted glyphs.
+With --slant, for a base that lacks the italic styles of its Office font (AGENTS.md, the exception
+for a base without italic styles), each STYLE is then written as the face of the style UPRIGHT
+written above, slanted to the right by DEGREES: each glyph, components decomposed, with each point
+(x, y) at (x + y tan DEGREES, y), rounded, and its left side bearing its new left edge; the
+advances and every other table stay. `outline_check.py --slant` checks a draft against the upright
+base in the same way.
 
-`uv run -q --with fonttools python3 -I -B tools/build/base_faces.py OUT BASE FAMILY STYLE=FILE...`
+Prints each file with its units per em before and after and its count of converted glyphs, and
+each slanted file with its upright file, the angle and its count of glyphs.
+
+`uv run -q --with fonttools python3 -I -B tools/build/base_faces.py OUT BASE FAMILY STYLE=FILE...
+[--slant DEGREES STYLE=UPRIGHT...]`
 """
 
+import math
 import os
 import sys
 from collections.abc import Sequence
 from typing import Any
 
 from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
@@ -112,17 +124,69 @@ def prepared(path: str, out: str) -> str:
     return f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
 
 
+def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
+    """The shear that slants an outline to the right by `degrees`, as an affine transform."""
+    return (1, 0, math.tan(math.radians(degrees)), 1, 0, 0)
+
+
+def slanted(path: str, out: str, degrees: float) -> str:
+    """The face at `path` written to `out` with each glyph slanted to the right by `degrees`;
+    returns its line of the output."""
+    font: Any = TTFont(path)
+    glyphs = font.getGlyphSet()
+    drawn = {}
+    for name in font.getGlyphOrder():
+        recording = DecomposingRecordingPen(glyphs)
+        glyphs[name].draw(recording)
+        pen = TTGlyphPen(None)
+        recording.replay(TransformPen(pen, slant(degrees)))
+        drawn[name] = pen.glyph()
+    glyf, hmtx = font["glyf"], font["hmtx"].metrics
+    for name, glyph in drawn.items():
+        glyph.recalcBounds(glyf)
+        glyf[name] = glyph
+        hmtx[name] = (hmtx[name][0], glyph.xMin if glyph.numberOfContours else 0)
+    font.save(out)
+    upright, name = os.path.basename(path), os.path.basename(out)
+    return f"{name}\t{upright} slanted by {degrees:g} degrees\t{len(drawn)} glyphs"
+
+
+def write_slanted(out: str, family: str, written: set[str], arguments: Sequence[str]) -> None:
+    """The styles of `--slant DEGREES STYLE=UPRIGHT...`, each from a style in `written`."""
+    if len(arguments) < 2:
+        sys.exit("--slant needs DEGREES and at least one STYLE=UPRIGHT")
+    try:
+        degrees = float(arguments[0])
+    except ValueError:
+        sys.exit(f"--slant {arguments[0]}: not a number of degrees")
+    for pair in arguments[1:]:
+        style, _, upright = pair.partition("=")
+        if style not in STYLES or style in written or upright not in written:
+            sys.exit(f"{pair}: not STYLE=UPRIGHT, UPRIGHT a style written above, STYLE another")
+        face = os.path.join(out, f"{family}-{{}}.ttf")
+        print(slanted(face.format(upright), face.format(style), degrees))
+        written.add(style)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
+    slants: list[str] | None = None
+    if "--slant" in arguments:
+        at = arguments.index("--slant")
+        arguments, slants = arguments[:at], arguments[at + 1 :]
     if len(arguments) < 4:
         sys.exit(__doc__)
     out, base, family, pairs = arguments[0], arguments[1], arguments[2], arguments[3:]
     os.makedirs(out, exist_ok=True)
+    written = set()
     for pair in pairs:
         style, _, name = pair.partition("=")
         if style not in STYLES or not name:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         print(prepared(os.path.join(base, name), os.path.join(out, f"{family}-{style}.ttf")))
+        written.add(style)
+    if slants is not None:
+        write_slanted(out, family, written, slants)
     return 0
 
 

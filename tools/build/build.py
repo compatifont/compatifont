@@ -13,6 +13,8 @@ the recipes build at the same time:
 
 0. with `styles` in the recipe's base (the file of each style), `base_faces.py`: the base's
    faces as TrueType faces of 2048 units per em named BASE-STYLE.ttf, which the next steps read;
+   with `slant` (degrees) and `slanted` (each italic style's upright style) in the base too, for a
+   base without the Office font's italic styles, those styles as the upright faces slanted;
 1. `open_draft.py --as-office --fill --share`: the base without its hinting, with the Office
    face's advances, kerning and face values and an empty glyph for each character that the base
    lacks;
@@ -473,10 +475,20 @@ def base_faces(font: Font) -> str:
     return font.inputs.folders["base"]
 
 
+def slanted(base: dict[str, Any]) -> list[str]:
+    """The options of `base_faces.py` for the base's slanted styles: none without `slant`."""
+    if "slant" not in base:
+        return []
+    pairs = [f"{style}={upright}" for style, upright in base["slanted"].items()]
+    return ["--slant", str(base["slant"]), *pairs]
+
+
 def outlines(font: Font) -> str:
     """Steps 1 to 3: the faces with the base's outlines, the borrowed glyphs and the Arabic;
     returns the folder of the last."""
     build, recipe = font.build, font.recipe
+    if "slant" in recipe["base"] and "styles" not in recipe["base"]:
+        raise SystemExit(f"{recipe['font']}: a base with `slant` needs `styles`")
     if "styles" in recipe["base"]:
         styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
         name = recipe["base"]["name"].replace(" ", "")
@@ -486,6 +498,7 @@ def outlines(font: Font) -> str:
             font.inputs.folders["base"],
             name,
             *styles,
+            *slanted(recipe["base"]),
             out=font.folder("0-base"),
         )
     base = base_faces(font)

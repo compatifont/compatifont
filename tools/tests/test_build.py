@@ -196,6 +196,37 @@ def test_gives_the_office_faces_when_only_the_closer_places_go_back(
     assert command[-2:] == ("--office", moves[6])
 
 
+def test_slants_the_upright_faces_of_a_base_into_its_italic_styles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = {
+        **recipe()["base"],
+        "styles": {"Regular": "base.ttf", "Bold": "baseb.ttf"},
+        "slant": 9.0,
+        "slanted": {"Italic": "Regular", "BoldItalic": "Bold"},
+    }
+    scripts, _ = run(tmp_path, monkeypatch, ("LTSH",), base=base)
+    assert scripts[:2] == ["base_faces", "open_draft"]
+    steps: Any = build.Build.run
+    command = steps.commands[0]
+    assert command[-6:] == (
+        "Regular=base.ttf",
+        "Bold=baseb.ttf",
+        "--slant",
+        "9.0",
+        "Italic=Regular",
+        "BoldItalic=Bold",
+    )
+
+
+def test_needs_the_files_of_the_styles_to_slant_a_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = {**recipe()["base"], "slant": 9.0, "slanted": {"Italic": "Regular"}}
+    with pytest.raises(SystemExit, match="needs `styles`"):
+        run(tmp_path, monkeypatch, ("LTSH",), base=base)
+
+
 ADDED = {
     "name": "Inter",
     "release": "inter 1",
