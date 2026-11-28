@@ -26,6 +26,7 @@ built.
 | [Arimo CF](fonts/arimo-cf/) | Arial | [Arimo](https://github.com/googlefonts/arimo) | OFL-1.1 |
 | [Tinos CF](fonts/tinos-cf/) | Times New Roman | [Tinos](https://github.com/googlefonts/tinos) | OFL-1.1 |
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri | [Carlito](https://github.com/google/fonts/tree/main/ofl/carlito) | OFL-1.1 |
+| [Caladea CF](fonts/caladea-cf/) | Cambria | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
@@ -33,6 +34,7 @@ built.
 <p align="center"><a href="fonts/arimo-cf/"><img src="fonts/arimo-cf/cover.svg" alt="Arimo CF, with the layout of Arial" width="880"></a></p>
 <p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
+<p align="center"><a href="fonts/caladea-cf/"><img src="fonts/caladea-cf/cover.svg" alt="Caladea CF, with the layout of Cambria" width="880"></a></p>
 <p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <!-- readme_table.py: end -->
 
@@ -77,6 +79,8 @@ with Microsoft Windows and Office:
 | [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 | no claim | equal in all 12,634 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,481 places |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 2,229 places |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
 | [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |

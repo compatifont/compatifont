@@ -1,0 +1,26 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build caladea-cf --draft 2 --epoch 1795847192"
+inputs = { "bases" = "f91a633aefafc6955cd19b2027be7bc54f75c392", "fonts/arimo-cf/device" = "548256e32757b1bbeb36af4dcbaab4faadbc74f7", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/caladea-cf/device" = "467aede4cc9baa781b1bfba8c72122e146f3a21c", "fonts/caladea-cf/recipe.toml" = "0e037fe8fb966c4ca953031698faf168e0504562", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "ef6a333cc58a27624139e71cc002a803f33a3fda", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795847192
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Caladea CF"
+recipe = "fonts/caladea-cf/recipe.toml"
+recipe_sha256 = "aa7d34fe2aefec6a55fd9c98607bc9aaff4bcc57e0d853ae6cf5a32e0fa157dd"
+base = { release = "huertatipografica/Caladea c45d50451d", files = { "Caladea-Regular.otf" = "5d8f3c822e2fabf783d29d409704c41701dd46c12f39e3d9f47b9d1bcf793b1c", "Caladea-Bold.otf" = "76ae091e61adef46648b861d2eadcbd27568edb0cfd36ce4b93774547b79c7bf", "Caladea-RegularIt.otf" = "80ff8e11262e34a537fcc2942923efd70afd3895e7ea6e1778dae474c8885467", "Caladea-BoldIt.otf" = "686ea0fd1fbf87ddcd75b6e6c0d444c42fdd437578b7bdb9c8b70d7ef93f55cd" } }
+borrowed = [{ release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015", files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" } }]
+office = { Regular = { file = "windows-cambria.ttc#0", version = "Version 6.99", sha256 = "84e70ccc1664482f4a960442c7a166c91a1b2cf98ff88c33cb73f79403f66d7b" }, Bold = { file = "windows-cambriab.ttf", version = "Version 6.98", sha256 = "6685c657a7e292083e28f19bbf1a1e90509ce3e1130dbc4ed1c62ba3f9140543" }, Italic = { file = "windows-cambriai.ttf", version = "Version 6.98", sha256 = "6905f0ac846d1ec4326cd14a46cb7379204940aa293b098ee4c1a69723bbd165" }, BoldItalic = { file = "windows-cambriaz.ttf", version = "Version 6.98", sha256 = "fa90f376ad37f308a819b341c8185f788d30a1012829278592eab45a41818d1a" } }
+
+[files]
+"CaladeaCF-Bold.ttf" = "771bcdc73d33f43a618994822290c985832f897ce5e053ea5791dcf728dccd6a"
+"CaladeaCF-BoldItalic.ttf" = "20fae9afdabd50e983d8f726d55f88ab767d21431d3c01b3c7c2cf451a77557d"
+"CaladeaCF-Italic.ttf" = "c1bb01f6732d7f18e3192b041ddae234448914392bbdb8442f8730c4a3c1cf14"
+"CaladeaCF-Regular.ttf" = "45eb9fe521d9c7520cc4087a2423c580d1856536daa37eb3b75222045ddfe22a"
+"borrowed/CaladeaCF-Bold.tsv" = "9d3507091b4b5492ef8bd281400cc85bbdf79dd96a3fd2467152ae9aaaa8ae27"
+"borrowed/CaladeaCF-BoldItalic.tsv" = "5685b5a6af65642a58d85693b6805e84282896dd55e998fbe9a45291b1eb8979"
+"borrowed/CaladeaCF-Italic.tsv" = "5f4b7c94ee51743f12eade0e37c79c8920142c654511aa213f57fa2485d4180d"
+"borrowed/CaladeaCF-Regular.tsv" = "b2981dc3a73e400d197e6a784a1e1d3604e560942191343af2ddcb1f57dfd8c4"

@@ -99,3 +99,18 @@ Written before the second draft is built, for both checks:
 | `kern` | equal | any pair differs |
 | `GPOS.kern` | differs, in fewer pairs than the first draft (230 and 6,297) | equal, or as many pairs or more differ |
 | every other item, and `cmap`'s missing counts (2,420 and 482) | as in the first draft | another result or count |
+
+## Result of the second draft
+
+Both checks give the level "widths". `kern` is equal in every pair, as predicted, and every other
+item and the missing counts are as in the first draft. The `GPOS.kern` prediction fails: it still
+differs in 230 and 6,297 pairs. These are the pairs whose shaped kerning differs from Cambria's
+before step 4 (`office_values.py`), 230 in the Regular and 1,929, 2,184 and 2,184 in the other
+three faces, which step 4 corrects with pair lookups of its own, so that no shaped kerning pair
+differs after it. `GPOS.kern` compares the values of the lookups, not the shaped kerning, so it
+counts the corrected pairs.
+
+The second draft borrows 1,794, 1,725, 1,724 and 1,724 glyphs from Noto Serif. The characters
+that it leaves unmapped, 2,420 of the Regular and 160 or 161 of each other face, are listed with
+their reasons in its description: Armenian, the Coptic letters of the Greek block, combining marks
+for symbols, and symbols, most of them mathematical, that neither base maps.

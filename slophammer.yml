@@ -36,6 +36,8 @@ rust:
       allow: []
     - from: fonts/celeborn-cf
       allow: []
+    - from: fonts/caladea-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -44,6 +46,7 @@ rust:
         - fonts/arimo-cf
         - fonts/tinos-cf
         - fonts/celeborn-cf
+        - fonts/caladea-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

@@ -33,6 +33,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Tinos CF",
         #[cfg(feature = "celeborn-cf")]
         "Celeborn CF",
+        #[cfg(feature = "caladea-cf")]
+        "Caladea CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];
