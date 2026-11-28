@@ -494,3 +494,18 @@ def test_sees_a_ligatures_kerning_against_the_letter_after_it() -> None:
     ]
     assert [found[0] for found in seen] == ["ligatures", "kerning"]
     assert seen[1][1][0] == [((LAM_ALEF, HAMZA), (-140, -140, 0, 0))]
+
+
+def test_keeps_the_whole_change_of_a_glyph_whose_next_glyph_is_of_its_character() -> None:
+    def dotted(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
+        """lam with alef as a body and its dots, both of the lam's character, the body 140 units
+        narrower with kerning on; no empty text, which `Shaper` cannot shape."""
+        assert text
+        kern = (features or {}).get("kern", True)
+        if text[:2] == [LAM, ALEF]:
+            glyphs = [(LAM_ALEF, 0, 860 if kern else 1000, 0, 0), (2, 0, 0, 0, 0)]
+            return glyphs + [(code, at, 1000, 0, 0) for at, code in enumerate(text) if at > 1]
+        return [(code, at, 1000, 0, 0) for at, code in enumerate(text)]
+
+    found = arabic_observed.look_joined(dotted, [LAM, ALEF, HAMZA], {})
+    assert found is not None and found[1][0] == [((LAM_ALEF, 2), (-140, 0, 0, 0))]
