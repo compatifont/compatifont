@@ -9,17 +9,17 @@ version = "2.01.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "IntosDisplayCF-Bold.ttf"
-sha256 = "8d33ad67d974255ddd99073ee0688d00f63a27a4b06e1c649dddbe2095a75af8"
+sha256 = "99ba5f15c493fce0be474f94976df04815128bcaca537879f9ae2f858c52f2a6"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "IntosDisplayCF-Italic.ttf"
-sha256 = "c003595a747db48a0b85752a611e4550734f4a8e0f1deb93f316427b5bd86ac6"
+sha256 = "5cd63df4c2770f55a6d18bc87b9902dfa8e91fed8f909958c3ed925b386cbd8d"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "IntosDisplayCF-Regular.ttf"
-sha256 = "598cc0205ff2ea0458089cd370e29542e3c1c454b0104d5873559a5d5c7c9d89"
+sha256 = "e61ea3feb16b943008ab5487e3d060493b608556729d27b5730c200616108b81"
 
 [matched]
 family_name = "Aptos Display"
@@ -361,8 +361,8 @@ Zyyy = "equal"
 
 [items.GSUB]
 result = "differs"
-compared = 1550211
-differing = 53551
+compared = 1473654
+differing = 21
 largest_difference = 75
 
 [items.GSUB.scripts]
@@ -370,28 +370,28 @@ Arab = "equal"
 Armn = "equal"
 Beng = "equal"
 Copt = "equal"
-Cyrl = "differs"
+Cyrl = "equal"
 Grek = "differs"
 Gujr = "equal"
 Khmr = "equal"
-Latn = "differs"
+Latn = "equal"
 Taml = "equal"
 Zinh = "equal"
 Zyyy = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 1550211
-differing = 54285
-largest_difference = 900
+compared = 1473654
+differing = 256
+largest_difference = 794
 
 [items.GPOS.scripts]
 Arab = "equal"
 Armn = "equal"
 Beng = "equal"
 Copt = "equal"
-Cyrl = "differs"
-Grek = "differs"
+Cyrl = "equal"
+Grek = "equal"
 Gujr = "equal"
 Khmr = "equal"
 Latn = "differs"

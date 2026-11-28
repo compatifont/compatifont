@@ -10,13 +10,14 @@ Basic font information
 Intos Display CF is an open font that tracks the layout of Aptos Display: each glyph's advance, the
 line values and the kerning that a layout reads are Aptos Display's, and the outlines are its own.
 Its glyphs come from Intos Display, which its makers drew from Inter for Aptos Display's metrics,
-with its own kerning and mark places. The characters of Aptos Display that Intos Display lacks come
-from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math, Mirza, Arimo and five Noto
-Sans fonts of other scripts, each drawn at one size for each style. Each glyph keeps its base's
-outline and moves only sideways. The characters of Aptos Display that no base draws yet stay
-unmapped, so that a program draws them with another font, and its description lists them with the
-reasons. Like Aptos Display, it has a Regular, a Bold and an Italic face and no Bold Italic. It is
-licensed under the SIL Open Font License 1.1 (OFL.txt).
+with its own kerning and mark places, and with Aptos Display's joins of letters and marks in the
+place of its own. The characters of Aptos Display that Intos Display lacks come from Noto Sans, Noto
+Sans Symbols, Noto Sans Symbols 2, Noto Sans Math, Mirza, Arimo and five Noto Sans fonts of other
+scripts, each drawn at one size for each style. Each glyph keeps its base's outline and moves only
+sideways. The characters of Aptos Display that no base draws yet stay unmapped, so that a program
+draws them with another font, and its description lists them with the reasons. Like Aptos Display,
+it has a Regular, a Bold and an Italic face and no Bold Italic. It is licensed under the SIL Open
+Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
@@ -27,6 +28,9 @@ ChangeLog
            currency signs from Noto Sans Armenian, Bengali, Gujarati, Tamil and Khmer, whose
            glyphs the italics take slanted by Aptos Display's own slant. Every character of
            Aptos Display is mapped.
+2026-11-28 Aptos Display's joins of letters and marks: no ligature of a letter and its marks that
+           Aptos Display does not draw, its forms of i and j before marks, the ligatures of f
+           across a mark, and the marks on the parts of those ligatures where it places them.
 
 Acknowledgements
 ----------------

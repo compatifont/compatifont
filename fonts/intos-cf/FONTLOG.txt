@@ -9,12 +9,12 @@ Basic font information
 Intos CF is an open font that tracks the layout of Aptos: each glyph's advance, the line values and
 the kerning that a layout reads are Aptos's, and the outlines are its own. Its glyphs come from
 Intos, which its makers drew from Inter for Aptos's metrics, with Intos's own kerning and mark
-places, which already shape as Aptos does. The characters of Aptos that Intos lacks come from Noto
-Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math, Mirza, Arimo and five Noto Sans fonts
-of other scripts, each drawn at one size for each style. Each glyph keeps its base's outline and
-moves only sideways. The characters of Aptos that no base draws yet stay unmapped, so that a
-program draws them with another font, and its description lists them with the reasons. It is
-licensed under the SIL Open Font License 1.1 (OFL.txt).
+places, and with Aptos's joins of letters and marks in the place of Intos's own. The characters of
+Aptos that Intos lacks come from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math,
+Mirza, Arimo and five Noto Sans fonts of other scripts, each drawn at one size for each style. Each
+glyph keeps its base's outline and moves only sideways. The characters of Aptos that no base draws
+yet stay unmapped, so that a program draws them with another font, and its description lists them
+with the reasons. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
@@ -25,6 +25,9 @@ ChangeLog
            currency signs from Noto Sans Armenian, Bengali, Gujarati, Tamil and Khmer, whose
            glyphs the italics take slanted by Aptos's own slant. Every character of
            Aptos is mapped.
+2026-11-28 Aptos's joins of letters and marks: no ligature of a letter and its marks that Aptos
+           does not draw, Aptos's forms of i and j before marks, the ligatures of f across a
+           mark, and the marks on the parts of those ligatures where Aptos places them.
 
 Acknowledgements
 ----------------
