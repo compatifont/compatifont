@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 import arabic_observed
@@ -523,3 +524,68 @@ def test_sees_and_builds_a_pairs_kerning_up_or_down() -> None:
     up = arabic_observed.pair_value((0, 0, 15))
     assert (up.getFormat(), up.YPlacement) == (0x0007, 15)
     assert arabic_observed.pair_value((-40, 0, 0)).getFormat() == 0x0005
+
+
+LAM_PART, ALEF_PART = 2, 3
+
+
+def in_parts(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
+    """A shaper of a made-up face that draws lam before alef, with `rlig` on, as two glyphs of its
+    own, one for each character, as Segoe UI does; each other character is its code point. Each
+    glyph is 1000 units wide, in the text's order."""
+    rlig = (features or {}).get("rlig", True)
+    glyphs = []
+    for at, code in enumerate(text):
+        glyph = code
+        if rlig and code == LAM and text[at + 1 : at + 2] == [ALEF]:
+            glyph = LAM_PART
+        elif rlig and code == ALEF and at > 0 and text[at - 1] == LAM:
+            glyph = ALEF_PART
+        glyphs.append((glyph, at, 1000, 0, 0))
+    return glyphs
+
+
+def test_sees_the_glyphs_that_a_ligature_feature_gives_one_for_one_as_alternates() -> None:
+    found = arabic_observed.look_letters(in_parts, [LAM, ALEF])
+    assert found is not None and found[0] == "kerning"
+    assert ((None, LAM, ALEF), LAM_PART, 0) in found[1][1]
+    assert ((LAM_PART, ALEF, None), ALEF_PART, 1) in found[1][1]
+    assert arabic_observed.look_edges(in_parts, [LAM, ALEF]) == found
+
+
+def test_sets_each_presentation_form_beside_each_letter_common_character_and_form(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    font: Any = TTFont(MIRZA)
+    cmap = font.getBestCmap()
+    form = 0xFEEB
+    codes = [ALEF, form]
+    observed: dict[str, list[Any]] = {}
+    observe = arabic_observed.Observations.observe
+
+    def keeping(self: Any, office: str, pool: Any, phase: str, context: Any, seeds: Any) -> Any:
+        observed.setdefault(phase, []).extend(seeds)
+        return observe(self, office, pool, phase, context, seeds)
+
+    monkeypatch.setattr(arabic_observed.Observations, "observe", keeping)
+    arabic_observed.Observations(
+        str(MIRZA), codes, {code: font.getGlyphID(cmap[code]) for code in codes}
+    )
+    letters = set(observed["letters"])
+    assert {(form, ALEF), (ALEF, form), (form, form), (form, PERIOD), (PERIOD, form)} <= letters
+
+
+def test_leaves_out_a_character_sharing_a_glyph_outside_arabic_or_drawn_too_wide() -> None:
+    noto: Any = TTFont(MIRZA)
+    office: Any = TTFont(MIRZA)
+    for table in office["cmap"].tables:
+        if table.isUnicode():
+            table.cmap[0xFD3E] = table.cmap[0x28]
+    pen = TTGlyphPen(None)
+    for point in ((0, 0), (0, 100), (20, 100), (20, 0)):
+        (pen.lineTo if point != (0, 0) else pen.moveTo)(point)
+    pen.closePath()
+    office["glyf"][office.getBestCmap()[0x062A]] = pen.glyph()
+    kept, left_out = arabic_observed.drawn_codes(office, noto, [ALEF, 0x062A, 0xFD3E])
+    assert kept == [ALEF]
+    assert sorted(left_out.values()) == [1, 1]

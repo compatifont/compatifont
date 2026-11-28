@@ -5,18 +5,21 @@ No table of the Office face enters the draft. The script shapes generated texts 
 face (OFFICE, the target's font folder) and records what the shaper gives, when it runs:
 
 - each Arabic code point that the face maps, alone, first, middle and last (the forms), and the
-  glyph of its character map entry (its nominal glyph);
-- every sequence of two letters, of three basic letters (U+0621 to U+064A) and of the
-  compatibility decomposition of each mapped ligature, alone and between tatweels, and each
-  ligature found grown by one letter before or after or with one letter changed, until no new
-  ligature is found: where the shaper draws several letters with one glyph (a ligature, and the
-  feature that makes it), where it moves a glyph's advance or offset against shaping without
-  kerning (kerning, in a text with a ligature seen with the ligature on), and where its
-  contextual alternates change a glyph, by the glyphs before and after it, none at the text's
-  start or end (and where they keep a glyph); each pair of letters with an alternate at its start
-  or end, again after or before each letter, each common character and each ligature drawn as
-  one glyph that leaves that letter's form, with a letter's kerning given to the pair that makes
-  it (`look_joined`);
+  glyph of its character map entry (its nominal glyph), but a character whose glyph a character
+  outside Arabic shares, which keeps the draft's glyph, and one that Noto draws more than
+  `WIDEST_INK` times as wide as the Office glyph's ink, which stays out;
+- every sequence of two letters, of three basic letters (U+0621 to U+064A) and of the compatibility
+  decomposition of each mapped ligature, each presentation form beside each letter, common character
+  and presentation form, alone and between tatweels, and each ligature found grown by one letter
+  before or after or with one letter changed, until no new ligature is found: where the shaper draws
+  several letters with one glyph (a ligature, and the feature that makes it), where it moves a
+  glyph's advance or offset against shaping without kerning (kerning, in a text with a ligature seen
+  with the ligature on), and where its contextual alternates, or in a text that it draws with a
+  glyph for each character its ligature features, change a glyph, by the glyphs before and after it,
+  none at the text's start or end (and where they keep a glyph); each pair of letters with an
+  alternate at its start or end, again after or before each letter, each common character and each
+  ligature drawn as one glyph that leaves that letter's form, with a letter's kerning given to the
+  pair that makes it (`look_joined`);
 - each ligature found with each mark and each pair of marks after each component but the last:
   whether the ligature skips them (and their offsets on the component), takes them in as
   components, or leaves its letters apart;
@@ -126,6 +129,11 @@ FIXED_SIDES = {
 # A presentation form drawn from its decomposition stays empty when the base draws it wider than
 # this many Office advances: its ink would reach over half its own advance into each neighbour.
 WIDEST_DECOMPOSED = 2
+# A character stays out of the step when the base's ink is more than this many times as wide as the
+# Office glyph's ink: the step never scales its base, and such a drawing, such as a bismillah set
+# on one line where the Office face stacks it, covers its neighbours. The widest of the open fonts'
+# other Arabic glyphs is under three times as wide as the Office glyph's ink.
+WIDEST_INK = 4
 BASE, MARK = 1, 3
 STROKE_OVERLAP = 40
 # Font units by which the base's ink for an Office ligature or contextual alternate may be wider
@@ -372,10 +380,12 @@ def look_letters(shape, text):
     that one first, as `glyph`), else ("kerning", [((first, second), change)]) for the
     neighbours whose advances or offsets kerning changes, `change` the first glyph's and then the
     second's advance, x offset and y offset (`kerning_change`); None when the kerned shaping has
-    another count of glyphs. Kerning is seen with the contextual alternates on, so that its pairs
-    name them, and with it the alternates: [((glyph before, glyph, glyph after), alternate,
-    cluster)], the glyph before as the alternates leave it, the others as they find them, None for
-    the glyph before the text's first glyph and after its last; and the contexts (glyph before,
+    another count of glyphs. Kerning is seen with the contextual alternates and the ligature
+    features on, so that its pairs name the glyphs that they give, and with it the alternates, the
+    glyphs that those features give one for one, as Segoe UI's two glyphs of lam with alef:
+    [((glyph before, glyph, glyph after), alternate, cluster)], the glyph before as the alternates
+    leave it, the others as they find them, None for the glyph before the text's first glyph and
+    after its last; and the contexts (glyph before,
     glyph, glyph after) in the text's middle in which the alternates keep the glyph. Each glyph's
     change counts once, for the pair in which it comes first in the text's order, and the last
     glyph's for the pair in which it comes second, so that a glyph that kerning moves for its next
@@ -402,25 +412,27 @@ def look_letters(shape, text):
                 if len(components) == end - start:
                     found.append((start, end, components, glyph, tag_of(shape, text, start, end)))
         return "ligatures", found
-    return look_shaped(
-        shape(text, LIGATURES_ALONE), shape(text, LIGATURES_ALONE | WITHOUT_KERNING), plain
-    )
+    return look_shaped(full, shape(text, WITHOUT_KERNING), plain)
 
 
 def look_edges(shape, text):
-    """`look_joined` for a text grown from a pair of letters with an alternate at an edge: with
-    the ligatures on where the face joins letters of the text into one glyph, such as lam with
-    alef before the pair, so that the kerning and the contexts name the ligature's glyph, and else
-    with them off, as `look_letters` sees the text."""
+    """`look_joined` for a text grown from a pair of letters with an alternate at an edge, with
+    the ligatures on, so that the kerning and the contexts name the glyphs that they give. Where
+    the face joins letters of the text into one glyph, such as lam with alef before the pair, the
+    alternates are what the contextual alternates change; else they are what every ligature
+    feature changes, as `look_letters` sees the text."""
     found = look_letters(shape, text)
     if found is None:
         return None
-    return look_joined(shape, text, {} if found[0] == "ligatures" else LIGATURES_ALONE)
+    if found[0] == "ligatures":
+        return look_joined(shape, text, {})
+    return look_joined(shape, text, {}, WITHOUT_LIGATURES)
 
 
-def look_joined(shape, text, off):
+def look_joined(shape, text, off, plain_off=WITHOUT_ALTERNATES):
     """The kerning, the alternates and the contexts that keep a glyph of `text`, as
-    `look_letters` gives them, shaped with the features `off` off and the others on. A face can
+    `look_letters` gives them, shaped with the features `off` off and the others on; the
+    alternates are the glyphs that the features `plain_off` change. A face can
     put a pair's kerning on the pair's second glyph, as Calibri does for the alternate of yeh
     barree after dal with a ring, and then the glyph's change stays in the text cut before its
     next glyph: a letter's change goes to its pair with the next glyph only by as much as that
@@ -446,7 +458,7 @@ def look_joined(shape, text, off):
             for value, k, p in zip(change, cut_kerned[0][2:], cut_plain[0][2:], strict=True)
         )
 
-    unaltered = shape(text, off | WITHOUT_ALTERNATES | WITHOUT_KERNING)
+    unaltered = shape(text, off | plain_off | WITHOUT_KERNING)
     return look_shaped(kerned, plain, unaltered, own)
 
 
@@ -677,6 +689,14 @@ class Observations:
         self.common = look_common(shape, common)
         sequences = [(a, b) for a in joining for b in joining]
         sequences += [pair for a in joining for n in common for pair in ((a, n), (n, a))]
+        # A presentation form is a form of its own, which a face can kern against its neighbours
+        # as it kerns the letters: each stands beside each letter, common character and
+        # presentation form.
+        presentation = [code for code in self.letters if code >= PRESENTATION_FORMS]
+        sequences += [
+            pair for a in presentation for b in (*joining, *common) for pair in ((a, b), (b, a))
+        ]
+        sequences += [(a, b) for a in presentation for b in presentation]
         sequences += [
             triple for a in basic for b in basic for triple in ((a, b, 0x20), (0x20, a, b))
         ]
@@ -1185,12 +1205,46 @@ def arabic_codes(office_path, office):
     )
 
 
+def drawn_codes(office, noto, codes):
+    """The code points of `codes` that the step draws from the base `noto`, and the count of
+    each kind that it leaves out. A character whose Office glyph is also the glyph of a character
+    outside the Arabic blocks keeps the draft's glyph, as the Office face shares it, such as Segoe
+    UI's ornate parentheses, which are its parentheses and take their kerning. A character whose
+    base glyph's ink is more than `WIDEST_INK` times as wide as the Office glyph's stays out too."""
+    office_cmap, noto_cmap = office.getBestCmap(), noto.getBestCmap()
+    elsewhere = {glyph for code, glyph in office_cmap.items() if not arabic_ranges.arabic(code)}
+    scale = office["head"].unitsPerEm / noto["head"].unitsPerEm
+    kept, left_out = [], collections.Counter()
+    for code in codes:
+        if office_cmap[code] in elsewhere:
+            left_out["characters that keep the glyph of a character outside Arabic"] += 1
+            continue
+        office_ink = arabic_layout.office_box(office, office_cmap[code])
+        ink = (
+            arabic_layout.bounds(
+                arabic_layout.outline(noto, [(noto.getGlyphID(noto_cmap[code]), 0, 0)])
+            )
+            if code in noto_cmap
+            else None
+        )
+        if (
+            office_ink
+            and ink
+            and (ink[2] - ink[0]) * scale > WIDEST_INK * (office_ink[2] - office_ink[0])
+        ):
+            left_out["characters left out because the base draws them too wide"] += 1
+            continue
+        kept.append(code)
+    return kept, left_out
+
+
 def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=False):
     font = TTFont(path)
     office = TTFont(office_path)
     office_order = office.getGlyphOrder()
     office_cmap = office.getBestCmap()
-    codes = arabic_codes(office_path, office)
+    noto = TTFont(noto_path)
+    codes, left_out = drawn_codes(office, noto, arabic_codes(office_path, office))
     started = time.monotonic()
     seen = observed(
         office_path, codes, {code: office.getGlyphID(office_cmap[code]) for code in codes}, pool
@@ -1203,7 +1257,6 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         file=sys.stderr,
         flush=True,
     )
-    noto = TTFont(noto_path)
     noto_order = noto.getGlyphOrder()
     noto_shaper = arabic_forms.Shaper(noto_path)
     office_shaper = arabic_forms.Shaper(office_path)
@@ -2012,6 +2065,7 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         "stacked pairs placed by letter": seen.stacked_by_letter,
         "mark sequences whose marks move after the attachments": len(moves),
         **borrowed_counts,
+        **left_out,
     }
     named = lambda key: key if isinstance(key, str) else name_of.get(key)
     seen.ratios = {named(key): value for key, value in ratios.items() if named(key)}
