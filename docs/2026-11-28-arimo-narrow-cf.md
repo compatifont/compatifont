@@ -108,3 +108,10 @@ these changes are coded:
 - P6. `outline_check.py` passes every glyph of the four faces, with the same counts as draft 1.
 - P7. `fonts.py check` rebuilds draft 2 byte for byte.
 - P8. On the cover, the letters stand as narrow as Arial Narrow's, with Arimo's heights.
+
+Added before the glyph sheets were drawn:
+
+- P9. On the glyph sheets of Regular and Bold Italic against Arimo's faces after step 0, each
+  glyph that differs has its base's shape, only moved sideways or given another advance, and the
+  largest move of a left edge is under 50 units, as Arimo's ink is Arial's and so stands near
+  Arial Narrow's after the squeeze.
