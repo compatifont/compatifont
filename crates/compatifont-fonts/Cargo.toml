@@ -15,6 +15,7 @@ workspace = true
 [features]
 # Each family with its font files. Off by default, since each adds megabytes to a program.
 arimo-cf = ["dep:compatifont-arimo-cf", "compatifont-arimo-cf/files"]
+arimo-narrow-cf = ["dep:compatifont-arimo-narrow-cf", "compatifont-arimo-narrow-cf/files"]
 tinos-cf = ["dep:compatifont-tinos-cf", "compatifont-tinos-cf/files"]
 celeborn-cf = ["dep:compatifont-celeborn-cf", "compatifont-celeborn-cf/files"]
 caladea-cf = ["dep:compatifont-caladea-cf", "compatifont-caladea-cf/files"]
@@ -29,6 +30,7 @@ noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-
 
 [dependencies]
 compatifont-arimo-cf = { path = "../../fonts/arimo-cf", version = "0.1.0", optional = true }
+compatifont-arimo-narrow-cf = { path = "../../fonts/arimo-narrow-cf", version = "0.1.0", optional = true }
 compatifont-tinos-cf = { path = "../../fonts/tinos-cf", version = "0.1.0", optional = true }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf", version = "0.1.0", optional = true }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf", version = "0.1.0", optional = true }
@@ -46,6 +48,7 @@ compatifont.workspace = true
 sha2.workspace = true
 # Each family's description, without its font files, which a test reads.
 compatifont-arimo-cf = { path = "../../fonts/arimo-cf" }
+compatifont-arimo-narrow-cf = { path = "../../fonts/arimo-narrow-cf" }
 compatifont-tinos-cf = { path = "../../fonts/tinos-cf" }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf" }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf" }

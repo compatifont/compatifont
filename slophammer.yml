@@ -32,6 +32,8 @@ rust:
         - crates/compatifont
     - from: fonts/arimo-cf
       allow: []
+    - from: fonts/arimo-narrow-cf
+      allow: []
     - from: fonts/tinos-cf
       allow: []
     - from: fonts/celeborn-cf
@@ -58,6 +60,7 @@ rust:
       allow:
         - crates/compatifont
         - fonts/arimo-cf
+        - fonts/arimo-narrow-cf
         - fonts/tinos-cf
         - fonts/celeborn-cf
         - fonts/caladea-cf

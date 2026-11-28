@@ -1,0 +1,42 @@
+# Arimo Narrow CF
+
+<p align="center"><img src="cover.svg" alt="Arimo Narrow CF" width="880"></p>
+
+Arimo Narrow CF is an open font that tracks the layout of Arial Narrow. Its outlines are Arimo's,
+squeezed across by one factor, 0.82, for the whole font, as Arial Narrow is Arial at 0.82 across,
+but for the box-drawing characters, blocks, shapes and other signs that Arial Narrow keeps at
+Arial's width, which keep Arimo's width too. Every value of Arial Narrow that a layout reads, such as each glyph's advance, the line values
+and the kerning, is Arial Narrow's, so that a document set in Arial Narrow breaks its lines and
+pages in the same places with Arimo Narrow CF. Its checks in [`checks/`](checks) name the version
+of Arial Narrow that it matches.
+
+## Credits
+
+Arimo Narrow CF is drawn from Arimo, designed by Steve Matteson and made by Monotype Imaging Inc.
+(googlefonts/arimo), whose license reserves no font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
+this repository changed in it.
+
+## Use
+
+The four faces are in [`files/`](files): `ArimoNarrowCF-Regular.ttf`, `ArimoNarrowCF-Bold.ttf`,
+`ArimoNarrowCF-Italic.ttf` and `ArimoNarrowCF-BoldItalic.ttf`. A Rust program compiles them in
+with the crate `compatifont-fonts` and its feature `arimo-narrow-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-narrow-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build arimo-narrow-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the base, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check arimo-narrow-cf --office DIR` builds it again from that record
+and fails unless every byte is equal. The design notes are in
+[`docs/2026-11-28-arimo-narrow-cf.md`](../../docs/2026-11-28-arimo-narrow-cf.md).
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).

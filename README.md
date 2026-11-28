@@ -31,6 +31,7 @@ built.
 | [Caladea Math CF](fonts/caladea-math-cf/) | Cambria Math | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Intos CF](fonts/intos-cf/) | Aptos | [Intos](https://github.com/muglug/intos) | OFL-1.1 |
 | [Curunír CF](fonts/curunir-cf/) | Courier New | [Cousine](https://github.com/googlefonts/cousine) | OFL-1.1 |
+| [Arimo Narrow CF](fonts/arimo-narrow-cf/) | Arial Narrow | [Arimo](https://github.com/googlefonts/arimo) | OFL-1.1 |
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 | [Gelasio CF](fonts/gelasio-cf/) | Georgia | [Gelasio](https://github.com/SorkinType/Gelasio) | OFL-1.1 |
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
@@ -46,6 +47,7 @@ built.
 <p align="center"><a href="fonts/caladea-math-cf/"><img src="fonts/caladea-math-cf/cover.svg" alt="Caladea Math CF, with the layout of Cambria Math" width="880"></a></p>
 <p align="center"><a href="fonts/intos-cf/"><img src="fonts/intos-cf/cover.svg" alt="Intos CF, with the layout of Aptos" width="880"></a></p>
 <p align="center"><a href="fonts/curunir-cf/"><img src="fonts/curunir-cf/cover.svg" alt="Curunír CF, with the layout of Courier New" width="880"></a></p>
+<p align="center"><a href="fonts/arimo-narrow-cf/"><img src="fonts/arimo-narrow-cf/cover.svg" alt="Arimo Narrow CF, with the layout of Arial Narrow" width="880"></a></p>
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <p align="center"><a href="fonts/gelasio-cf/"><img src="fonts/gelasio-cf/cover.svg" alt="Gelasio CF, with the layout of Georgia" width="880"></a></p>
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
@@ -91,6 +93,7 @@ with Microsoft Windows and Office:
 |---|---|---|---|
 | [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
 | [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 | no claim | equal in all 12,634 places |
+| [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 | no claim | equal in all 2,624 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
 | [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,481 places |

@@ -1,8 +1,8 @@
 //! The open fonts of Compatifont: families with the layout of another font, and a family for the
 //! symbols of symbol fonts, compiled into the program, each behind its own feature (`arimo-cf`,
-//! `tinos-cf`, `celeborn-cf`, `caladea-cf`, `caladea-math-cf`, `intos-cf`, `intos-display-cf`,
-//! `curunir-cf`, `gelasio-cf`, `sindar-cf`, `comic-relief-cf`, `noto-symbols-cf`), with their
-//! descriptions in the Compatifont format.
+//! `arimo-narrow-cf`, `tinos-cf`, `celeborn-cf`, `caladea-cf`, `caladea-math-cf`, `intos-cf`,
+//! `intos-display-cf`, `curunir-cf`, `gelasio-cf`, `sindar-cf`, `comic-relief-cf`,
+//! `noto-symbols-cf`), with their descriptions in the Compatifont format.
 
 /// An open font: a family compiled into the program that carries the layout of another family,
 /// or stands in for other families by a map of their characters.
@@ -63,6 +63,8 @@ impl OpenFont {
         vec![
             #[cfg(feature = "arimo-cf")]
             open_font!(compatifont_arimo_cf),
+            #[cfg(feature = "arimo-narrow-cf")]
+            open_font!(compatifont_arimo_narrow_cf),
             #[cfg(feature = "tinos-cf")]
             open_font!(compatifont_tinos_cf),
             #[cfg(feature = "celeborn-cf")]
@@ -92,6 +94,7 @@ impl OpenFont {
 /// The open font of a font crate, which gives the same constants for each family.
 #[cfg(any(
     feature = "arimo-cf",
+    feature = "arimo-narrow-cf",
     feature = "tinos-cf",
     feature = "celeborn-cf",
     feature = "caladea-cf",
@@ -117,6 +120,7 @@ macro_rules! open_font {
 }
 #[cfg(any(
     feature = "arimo-cf",
+    feature = "arimo-narrow-cf",
     feature = "tinos-cf",
     feature = "celeborn-cf",
     feature = "caladea-cf",

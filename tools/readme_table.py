@@ -52,6 +52,7 @@ ORDER = (
     "caladea-math-cf",
     "intos-cf",
     "curunir-cf",
+    "arimo-narrow-cf",
     "intos-display-cf",
     "gelasio-cf",
     "sindar-cf",

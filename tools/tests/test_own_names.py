@@ -22,6 +22,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "aptos": "Intos CF",
         "aptos display": "Intos Display CF",
         "arial": "Arimo CF",
+        "arial narrow": "Arimo Narrow CF",
         "calibri": "Celeborn CF",
         "cambria": "Caladea CF",
         "cambria math": "Caladea Math CF",
