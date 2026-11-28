@@ -113,6 +113,14 @@ crate names as well", "ok good, do it like that".
   faces, a recorded exception, or to ship two styles and let a program slant the letters; Onur:
   "ok that sounds fine").
 
+  One exception for a base with `CFF ` outlines: step 0 of the build (`tools/build/base_faces.py`)
+  draws each cubic curve of the base as quadratic curves within one unit of an em of 2048, the
+  TrueType outlines that the later steps and the fonts use, after one change of the face's units
+  per em to 2048 that keeps each outline's shape and its size in the em. It holds for Caladea CF,
+  whose base Caladea has CFF outlines (asked on 2026-11-28: "Cambria: keep (a) and add the curve
+  conversion to the rules as an exception?"; Onur: "Yeah, do all those"). The outline check
+  compares each glyph with the base's face after this step.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
