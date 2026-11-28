@@ -17,11 +17,11 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "CelebornCF-Italic.ttf",
         include_bytes!("../files/CelebornCF-Italic.ttf"),
-        "02566c493bf5e5bad772a7a447487df6bbda5271622427f8c5ac2b9ddc5c21ba",
+        "ae0e5df88c0cf6ddcfb6d997b9e003ec5783a28d3fe8dfb65a90c1968ea5175b",
     ),
     (
         "CelebornCF-BoldItalic.ttf",
         include_bytes!("../files/CelebornCF-BoldItalic.ttf"),
-        "25ddf291be91ce8c8ef9bc80d2cd598944714b8b577544aa87695e710d088f0d",
+        "b0993170bc03e89d36e367ef6ee94a0368467fc92f2cb437270dded27776764b",
     ),
 ];
