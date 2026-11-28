@@ -426,3 +426,14 @@ def test_refuses_a_release_with_the_office_names(tmp_path: Path) -> None:
         open_draft.main(
             [str(tmp_path), str(tmp_path), str(tmp_path), "--release", "1", "--as-office"]
         )
+
+
+def test_takes_both_code_page_ranges_of_the_office_face(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        font: Any = TTFont(path, lazy=False)
+        font["OS/2"].ulCodePageRange1, font["OS/2"].ulCodePageRange2 = 0x400001FF, 0xFFFF0000
+        font.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    os2: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")["OS/2"]
+    assert (os2.ulCodePageRange1, os2.ulCodePageRange2) == (0x400001FF, 0xFFFF0000)
