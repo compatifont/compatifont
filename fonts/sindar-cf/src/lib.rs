@@ -3,7 +3,7 @@
 //! the kerning, is Segoe UI's, so that a document set in Segoe UI breaks its lines and pages in the
 //! same places with Sindar CF.
 //!
-//! Behind the feature `files`, the crate holds the two faces of one build of Sindar CF as bytes
+//! Behind the feature `files`, the crate holds the four faces of one build of Sindar CF as bytes
 //! compiled into the program, from its own folder, with the build's version and each file's
 //! SHA-256. Without it, the crate holds Sindar CF's description.
 

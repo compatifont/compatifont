@@ -11,9 +11,12 @@ and the line values that a layout reads are Segoe UI's, and the outlines are its
 comes from Selawik, with the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans
 and the Noto fonts of symbols and mathematics, drawn at one size for each style. Each glyph keeps
 its base's outline and moves only sideways. The characters of Segoe UI that no base draws stay
-unmapped, so that a program draws them with another font. Selawik has no italic faces, so Sindar
-CF has a Regular and a Bold face only. Selawik reserves its name, so this font is not named after
-it. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+unmapped, so that a program draws them with another font. Selawik has a Regular and a Bold face
+only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle, 12 degrees,
+the angle of Segoe UI's italic faces; the borrowed glyphs of those styles come from Noto Sans's own
+italic faces and from the one face of each Noto font of symbols and mathematics. Selawik reserves
+its name, so this font is not named after it. It is licensed under the SIL Open Font License 1.1
+(OFL.txt).
 
 ChangeLog
 ---------
@@ -21,6 +24,9 @@ ChangeLog
 2026-11-28 The first build: the Latin from Selawik, and the Latin, Greek, Cyrillic and signs that
            Selawik lacks from Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 and Noto Sans
            Math, in the Regular and the Bold.
+2026-11-28 The Italic and Bold Italic: Selawik's Regular and Bold slanted by 12 degrees, at Segoe
+           UI's italic advances, kerning and line values, with the signs that Selawik lacks from
+           the same fonts.
 
 Acknowledgements
 ----------------

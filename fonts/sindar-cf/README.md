@@ -8,10 +8,11 @@ advance, the kerning and the line values, is Segoe UI's, so that a document set 
 its lines and pages in the same places with Sindar CF. Its checks in [`checks/`](checks) name the
 versions of Segoe UI that it matches, and its description lists what it does not map.
 
-Selawik has no italic faces, so Sindar CF has a Regular and a Bold face; a program slants them for
-italic text. The slanted faces keep the upright advances, and Segoe UI's italic faces have other
-advances for most characters, so italic text can break its lines in other places than with Segoe
-UI. Segoe UI's Light and Semilight families have no Sindar CF faces yet.
+Selawik has no italic faces, so the Italic and Bold Italic of Sindar CF are its Regular and Bold
+slanted by one angle, the angle that Segoe UI's own italic faces declare, at the advances, kerning
+and line values of Segoe UI's italic faces. Segoe UI's italic faces are true italics, with shapes of
+their own; Sindar CF's are slanted upright shapes. Segoe UI's Light and Semilight families have no
+Sindar CF faces yet.
 
 ## Credits
 
@@ -31,8 +32,9 @@ Segoe UI's. Selawik reserves its name, so Sindar CF does not use it; the Noto fo
 
 ## Use
 
-The two faces are in [`files/`](files): `SindarCF-Regular.ttf` and `SindarCF-Bold.ttf`. A Rust
-program compiles them in with the crate `compatifont-fonts` and its feature `sindar-cf`:
+The four faces are in [`files/`](files): `SindarCF-Regular.ttf`, `SindarCF-Bold.ttf`,
+`SindarCF-Italic.ttf` and `SindarCF-BoldItalic.ttf`. A Rust program compiles them in with the
+crate `compatifont-fonts` and its feature `sindar-cf`:
 
 ```toml
 compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["sindar-cf"] }
@@ -47,7 +49,8 @@ The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUI
 repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
 `python3 -I -B tools/fonts.py check sindar-cf --office DIR` builds it again from that record and
 fails unless every byte is equal. The design notes are in
-[`docs/2026-11-28-sindar-cf.md`](../../docs/2026-11-28-sindar-cf.md).
+[`docs/2026-11-28-sindar-cf.md`](../../docs/2026-11-28-sindar-cf.md) and, for the italic faces,
+[`docs/2026-11-28-sindar-cf-italics.md`](../../docs/2026-11-28-sindar-cf-italics.md).
 
 ## License
 

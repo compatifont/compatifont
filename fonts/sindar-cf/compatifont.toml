@@ -20,12 +20,30 @@ post_script_name = "SindarCF-Bold"
 weight = 700
 style = "normal"
 sha256 = "9c41327e334fc0d6eddd4dae11f5fea712c3988431edf9a1f6b499ffa760976a"
+
+[[fonts]]
+filename = "SindarCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Sindar CF Italic"
+post_script_name = "SindarCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "58c71126d4402a3cb5fa6f2f37f5737a800bb14d1b7653843ee3e16fa58e8b6f"
+
+[[fonts]]
+filename = "SindarCF-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Sindar CF Bold Italic"
+post_script_name = "SindarCF-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "a54ae5192910c81e86809700a8c4bac23d6d11774be07c541eda88d69ee93fb5"
 [[compatible_with]]
 family_name = "Segoe UI"
 version = "5.71"
 basis = "check"
 reference = "fonts/sindar-cf/checks/sindar-cf-5.71.1--segoe-ui-5.71.toml"
-subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
 
 [compatible_with.items]
 "hmtx.advanceWidth" = "equal"
@@ -66,10 +84,10 @@ subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
 "OS/2.usWidthClass" = "equal"
 "OS/2.fsSelection" = "equal"
 "OS/2.panose" = "equal"
-"OS/2.ulCodePageRange" = "equal"
+"OS/2.ulCodePageRange" = "differs"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 2574 }
+"cmap" = { result = "subset", missing = 3246 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
@@ -254,6 +272,10 @@ characters = "U+10D0-U+10FA"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
 
 [[compatible_with.not_covered]]
+characters = "U+10FB"
+reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Georgian)"
+
+[[compatible_with.not_covered]]
 characters = "U+10FC-U+10FF"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
 
@@ -284,6 +306,10 @@ reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 
 [[compatible_with.not_covered]]
 characters = "U+200C-U+200D"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math draws an outline for these characters (General Punctuation)"
+
+[[compatible_with.not_covered]]
+characters = "U+20C0"
+reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Currency Symbols)"
 
 [[compatible_with.not_covered]]
 characters = "U+20C1"
