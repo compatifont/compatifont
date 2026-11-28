@@ -9,22 +9,22 @@ version = "7.12.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "TinosCF-Bold.ttf"
-sha256 = "06f6bbec31563b645e314ba8cf0dc1abca661be76e9d4c7cb803849d260204e8"
+sha256 = "fd6f575460701d87ba47fc7d19261a38331f1b38b32c10d2be41bdf5de16c420"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "TinosCF-BoldItalic.ttf"
-sha256 = "1f759281a6cdcbce84a7ec9695d12d93fa6fc85dbcaca2958e90674282e50388"
+sha256 = "631585897cf30ad23e1fa325b4e34cf098d8902d342b72fdccd34f8aecf41ac4"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "TinosCF-Italic.ttf"
-sha256 = "2a0a68ddb51c405ccb285b5bb8077c6b296b7e0d7d7f6afe77f90a9132fb5788"
+sha256 = "9202bfc2234c7bba6002f07572288ce7884d6c3a884b211f62532b6870720719"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "TinosCF-Regular.ttf"
-sha256 = "ab5926163e0338e69582457180eeeadd2e0888985bf3e8a36ea3d0a9c8c7f762"
+sha256 = "c51e7af4ca59eab985ee4195a28c17a4e42b060ee64e55b11ed26a721e4de8f0"
 
 [matched]
 family_name = "Times New Roman"
@@ -361,10 +361,9 @@ compared = 4
 differing = 0
 
 [items."post.italicAngle"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
-largest_difference = 1
+differing = 0
 
 [items."post.isFixedPitch"]
 result = "equal"
@@ -392,11 +391,11 @@ Zzzz = "equal"
 [items.GSUB]
 result = "differs"
 compared = 16289208
-differing = 5521856
+differing = 5163136
 largest_difference = 1217
 
 [items.GSUB.scripts]
-Arab = "differs"
+Arab = "equal"
 Armn = "equal"
 Bopo = "equal"
 Copt = "equal"
@@ -411,7 +410,7 @@ Zzzz = "equal"
 [items.GPOS]
 result = "differs"
 compared = 16289208
-differing = 6202922
+differing = 5844978
 largest_difference = 2200
 
 [items.GPOS.scripts]

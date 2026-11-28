@@ -15,6 +15,10 @@ down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OF
 ChangeLog
 ---------
 
+2026-11-29 Times New Roman's ligature of lam, lam and heh, alef too, also where vowel
+           marks stand between its letters, and the number signs' small digits also after a
+           mark. The italic faces take Times New Roman's italic angle. Against Times New
+           Roman, 2,088 Arabic shaping samples differ, from 360,032.
 2026-11-28 The Arabic built again with the build tools that Celeborn CF's Arabic changed:
            Arabic letters placed closer to Times New Roman's ink, with lam and alef one
            glyph as in Times New Roman. Against Times New Roman, 80 more Arabic shaping
