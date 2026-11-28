@@ -65,7 +65,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Light = "Light", Semibold = 
 family_name = "Segoe UI"
 version = "5.71"
 basis = "check"
-reference = "fonts/selawik/checks/selawik-1.01--segoe-ui-5.71.toml"
+reference = "examples/selawik/checks/selawik-1.01--segoe-ui-5.71.toml"
 subfamilies = { "Bold" = "Bold", "Light" = "Light", "Regular" = "Regular", "Semibold" = "Semibold", "Semilight" = "Semilight" }
 
 [compatible_with.items]

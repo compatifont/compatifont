@@ -54,7 +54,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 family_name = "Calibri"
 version = "6.27"
 basis = "check"
-reference = "fonts/carlito/checks/carlito-1.104--calibri-6.27.toml"
+reference = "examples/carlito/checks/carlito-1.104--calibri-6.27.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
 
 [compatible_with.items]

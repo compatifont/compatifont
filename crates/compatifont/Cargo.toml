@@ -12,8 +12,8 @@ default = ["toml"]
 # The TOML reader and writer of descriptions and checks (`from_toml`, `to_toml`). A program that
 # reads them in another form, such as JSON in a browser, can leave it out.
 toml = ["dep:toml"]
-# The descriptions of the folder `fonts` of this repository, compiled in (`known`), which the
-# build turns into JSON, so that they need no TOML reader.
+# The descriptions of the folders `fonts` and `examples` of this repository, compiled in
+# (`known`), which the build turns into JSON, so that they need no TOML reader.
 known = ["dep:serde_json"]
 
 [dependencies]

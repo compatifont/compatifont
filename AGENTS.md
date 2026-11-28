@@ -34,15 +34,17 @@
 ## Repository layout
 
 Everything of one font lives in `fonts/<font>/`; a new font starts by copying an existing folder
-(Onur, 2026-11-27: "make sure to document it so that it will be followed by future work"). The
-top level holds five folders and no others:
+(Onur, 2026-11-27: "make sure to document it so that it will be followed by future work").
+`fonts/` holds only the fonts that this repository publishes, and the descriptions of other
+makers' fonts live in `examples/` (Onur, 2026-11-28: "why does this dir contain fonts that we
+havent designed???? migrate that info out of this. they could be just examples", "like make it
+contain only the fonts we are publishing"). The top level holds six folders and no others:
 
 ```text
 crates/              the format's crates: compatifont, compatifont-cli, compatifont-fonts
-fonts/<font>/        one folder for every font, ours and others'
+fonts/<font>-cf/     a font that this repository publishes, which is also its own crate:
   compatifont.toml   the font's description
   checks/            the checks of the font against each closed font
-fonts/<font>-cf/     a font that this repository builds is also its own crate:
   recipe.toml        what the build takes and does
   device/            the device data that a layout engine measured
   files/             the four faces of the last build
@@ -53,13 +55,15 @@ fonts/<font>-cf/     a font that this repository builds is also its own crate:
   README.md          the cover, what the font replaces, the credits and how to use it
   cover.svg          the cover, drawn by tools/cover.py
   Cargo.toml, src/   the crate compatifont-<font>, a member of the workspace
+examples/<font>/     another maker's font, such as Carlito: compatifont.toml and checks/ only
 bases/<base>/        each base release that a build reads, with its OFL.txt
 tools/               the build, the checks of the README and the other scripts, with their tests
 docs/                the format's specification and the notes
 ```
 
-`tools/tests/test_layout.py` fails when a top-level folder other than these five appears, when a
-folder of `fonts/` lacks `compatifont.toml`, or when a font with a recipe lacks one of its files.
+`tools/tests/test_layout.py` fails when a top-level folder other than these six appears, when a
+folder of `fonts/` lacks one of its files, or when a folder of `examples/` lacks
+`compatifont.toml` or holds a recipe.
 
 ## Open fonts
 
@@ -152,6 +156,6 @@ uvx slophammer-py@0.6.0 check .
   time.
 - Mutation tests are off: `slophammer.yml` keeps `mutation.enabled: false`. Do not add
   cargo-mutants to CI or run it.
-- After a change to a description, run `compatifont verify fonts/<font>/compatifont.toml <folder
+- After a change to a description, run `compatifont verify <fonts or examples>/<font>/compatifont.toml <folder
   of its files>` against the published files.
 - Tests build their fonts in memory (`src/testfont.rs`); no test reads a font file.

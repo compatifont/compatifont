@@ -90,7 +90,7 @@ with Microsoft Windows and Office:
 
 Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build
 changed. Each count adds up all subfamilies. The checks in each font's folder, such as
-[`fonts/carlito/checks/`](fonts/carlito/checks), give every item, and for
+[`examples/carlito/checks/`](examples/carlito/checks), give every item, and for
 each item the result in each script. `python3 -I -B tools/readme_table.py --write` writes both tables and the covers of this README
 from them.
 
@@ -105,13 +105,13 @@ cargo install --path crates/compatifont-cli
 ## Measuring a font
 
 `compatifont check` compares a described font with the font that it claims to replace, item by
-item, and writes the result as a check file in the described font's folder. Run it in the folder
-that holds `fonts/`:
+item, and writes the result as a check file in the described font's folder. Run it at the top of
+the repository:
 
 ```sh
-compatifont check fonts/carlito/compatifont.toml --family Calibri \
+compatifont check examples/carlito/compatifont.toml --family Calibri \
   --described carlito/ --matched calibri.ttf calibrib.ttf calibrii.ttf calibriz.ttf \
-  --out fonts/carlito/checks/carlito-1.104--calibri-6.27.toml
+  --out examples/carlito/checks/carlito-1.104--calibri-6.27.toml
 ```
 
 `--described` is the folder with the files of the described font, and `--matched` takes the files
@@ -122,7 +122,7 @@ outlines, so you can publish it even when the license of the matched font forbid
 font. `--tolerance` sets the largest difference, in units of the matched font's em, that still
 counts as equal within a tolerance.
 
-Two more commands check the descriptions themselves. `compatifont verify fonts/carlito/compatifont.toml
+Two more commands check the descriptions themselves. `compatifont verify examples/carlito/compatifont.toml
 carlito/` checks that the files in a folder have the names, version, weight, style and SHA-256
 that the description gives. `compatifont validate` reads every description and check in the
 repository, and it fails when an entry with basis `check` does not list exactly the results of its
@@ -150,7 +150,7 @@ compatifont = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>"
 ```
 
 ```rust
-let text = std::fs::read_to_string("fonts/carlito/compatifont.toml")?;
+let text = std::fs::read_to_string("examples/carlito/compatifont.toml")?;
 let descriptions = [compatifont::Description::from_toml(&text)?];
 if let Some(best) = compatifont::choose(&descriptions, "Calibri", None).first() {
     println!("{} replaces Calibri at level {:?}", best.description.family_name, best.level);
@@ -183,15 +183,18 @@ description and, behind its feature `files`, its four faces.
 
 ## Repository layout
 
-Everything of one font lives in `fonts/<font>/`, and a new font starts as a copy of an existing
-folder. [AGENTS.md](AGENTS.md) has the full tree, and `tools/tests/test_layout.py` keeps it.
+`fonts/` holds only the fonts that this repository publishes, each with everything of it in
+`fonts/<font>/`; a new font starts as a copy of an existing folder. `examples/` holds the
+descriptions and checks of other makers' fonts, such as Carlito and Liberation Sans.
+[AGENTS.md](AGENTS.md) has the full tree, and `tools/tests/test_layout.py` keeps it.
 
 ```text
 crates/          the format's crates and the command compatifont
-fonts/<font>/    compatifont.toml (the description) and checks/, for every font
-fonts/<font>-cf/ also recipe.toml, device/, files/ (the faces), BUILD.toml and SHA256SUMS
+fonts/<font>/    a font that this repository publishes: compatifont.toml (the description),
+                 checks/, recipe.toml, device/, files/ (the faces), BUILD.toml and SHA256SUMS
                  (the record of the last build), OFL.txt, FONTLOG.txt, README.md, cover.svg,
                  Cargo.toml and src/: the font's crate
+examples/<font>/ another maker's font: compatifont.toml and checks/
 bases/<base>/    the base releases that the builds read, each with its OFL.txt
 tools/           the build (fonts.py, build/), the README's tables and the covers
 docs/            the format's specification

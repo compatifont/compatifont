@@ -71,15 +71,18 @@ FONTS_TABLE = [
 
 
 def repository(root: Path) -> None:
-    """A repository with the font Open and the font Built CF, each in its folder with a check;
-    Built CF with a recipe and a cover."""
-    for key, description in (("open", DESCRIPTION), ("built-cf", BUILT)):
-        (root / "fonts" / key / "checks").mkdir(parents=True)
-        (root / "fonts" / key / "compatifont.toml").write_text(description)
+    """A repository with the font Open in examples/ and the font Built CF in fonts/, each in its
+    folder with a check; Built CF with a recipe and a cover."""
+    for place, key, description in (
+        ("examples", "open", DESCRIPTION),
+        ("fonts", "built-cf", BUILT),
+    ):
+        (root / place / key / "checks").mkdir(parents=True)
+        (root / place / key / "compatifont.toml").write_text(description)
     (root / "fonts" / "built-cf" / "recipe.toml").write_text(RECIPE)
     (root / "fonts" / "built-cf" / "cover.svg").write_text("<svg/>")
     two = FONT.format("Regular") + FONT.format("Bold")
-    (root / "fonts" / "open" / "checks" / "a.toml").write_text(
+    (root / "examples" / "open" / "checks" / "a.toml").write_text(
         CHECK.format(described="Open", fonts=two, compared=1200, differing=3, hebrew="differs")
     )
     (root / "fonts" / "built-cf" / "checks" / "b.toml").write_text(

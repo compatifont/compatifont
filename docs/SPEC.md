@@ -34,8 +34,9 @@ which of its values and tables give the same result as the other font's.
 ## Description
 
 A description is a TOML file. A description shipped beside its font files is named
-`compatifont.toml`. In this repository, each family has a folder in `fonts/`, named after the
-family in lowercase with hyphens, and its description is the folder's `compatifont.toml`.
+`compatifont.toml`. In this repository, each family has a folder named after the family in
+lowercase with hyphens, in `fonts/` for a font that the repository publishes and in `examples/`
+for another maker's font, and its description is the folder's `compatifont.toml`.
 
 ```toml
 format = 1

@@ -44,7 +44,7 @@ sha256 = "3cefbe4a602a08a0400798fc4aba2d48f7b7e05fa6ed54c2009d68adc6eccef9"
 family_name = "Arial Narrow"
 version = "2.40"
 basis = "check"
-reference = "fonts/nimbus-sans-narrow/checks/nimbus-sans-narrow-1.00--arial-narrow-2.40.toml"
+reference = "examples/nimbus-sans-narrow/checks/nimbus-sans-narrow-1.00--arial-narrow-2.40.toml"
 subfamilies = { "Bold" = "Bold", "Bold Oblique" = "Bold Italic", "Oblique" = "Italic", "Regular" = "Regular" }
 
 [compatible_with.items]

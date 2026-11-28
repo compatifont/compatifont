@@ -1,50 +1,49 @@
 format = 1
-family_name = "Liberation Serif"
-version = "2.1.5"
+family_name = "Tinos"
+version = "1.340"
 spdx_license = "OFL-1.1"
-homepage = "https://github.com/liberationfonts/liberation-fonts"
-fontist_formula = "liberation"
+homepage = "https://github.com/googlefonts/tinos"
 
 [[fonts]]
-filename = "LiberationSerif-Regular.ttf"
+filename = "Tinos-Regular.ttf"
 subfamily_name = "Regular"
-full_name = "Liberation Serif"
-post_script_name = "LiberationSerif"
+full_name = "Tinos Regular"
+post_script_name = "Tinos-Regular"
 weight = 400
 style = "normal"
-sha256 = "058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74"
+sha256 = "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61"
 
 [[fonts]]
-filename = "LiberationSerif-Bold.ttf"
+filename = "Tinos-Bold.ttf"
 subfamily_name = "Bold"
-full_name = "Liberation Serif Bold"
-post_script_name = "LiberationSerif-Bold"
+full_name = "Tinos Bold"
+post_script_name = "Tinos-Bold"
 weight = 700
 style = "normal"
-sha256 = "d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce"
+sha256 = "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b"
 
 [[fonts]]
-filename = "LiberationSerif-Italic.ttf"
+filename = "Tinos-Italic.ttf"
 subfamily_name = "Italic"
-full_name = "Liberation Serif Italic"
-post_script_name = "LiberationSerif-Italic"
+full_name = "Tinos Italic"
+post_script_name = "Tinos-Italic"
 weight = 400
 style = "italic"
-sha256 = "0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e"
+sha256 = "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91"
 
 [[fonts]]
-filename = "LiberationSerif-BoldItalic.ttf"
+filename = "Tinos-BoldItalic.ttf"
 subfamily_name = "Bold Italic"
-full_name = "Liberation Serif Bold Italic"
-post_script_name = "LiberationSerif-BoldItalic"
+full_name = "Tinos Bold Italic"
+post_script_name = "Tinos-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7"
+sha256 = "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e"
 
 [[compatible_with]]
 family_name = "Times New Roman"
 basis = "maker"
-reference = "https://github.com/liberationfonts/liberation-fonts"
+reference = "https://github.com/googlefonts/tinos"
 subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Italic" = "Bold Italic" }
 
 [compatible_with.items]
@@ -54,7 +53,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 family_name = "Times New Roman"
 version = "7.12"
 basis = "check"
-reference = "fonts/liberation-serif/checks/liberation-serif-2.1.5--times-new-roman-7.12.toml"
+reference = "examples/tinos/checks/tinos-1.340--times-new-roman-7.12.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
 
 [compatible_with.items]
@@ -80,26 +79,26 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.xAvgCharWidth" = "differs"
 "OS/2.sxHeight" = "differs"
 "OS/2.sCapHeight" = "differs"
-"post.underlinePosition" = "differs"
+"post.underlinePosition" = "equal"
 "post.underlineThickness" = "equal"
 "OS/2.yStrikeoutPosition" = "differs"
 "OS/2.yStrikeoutSize" = "differs"
-"OS/2.ySubscriptXSize" = "equal"
-"OS/2.ySubscriptYSize" = "equal"
-"OS/2.ySubscriptXOffset" = "equal"
-"OS/2.ySubscriptYOffset" = "equal"
-"OS/2.ySuperscriptXSize" = "equal"
-"OS/2.ySuperscriptYSize" = "equal"
-"OS/2.ySuperscriptXOffset" = "equal"
-"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.ySubscriptXSize" = "differs"
+"OS/2.ySubscriptYSize" = "differs"
+"OS/2.ySubscriptXOffset" = "differs"
+"OS/2.ySubscriptYOffset" = "differs"
+"OS/2.ySuperscriptXSize" = "differs"
+"OS/2.ySuperscriptYSize" = "differs"
+"OS/2.ySuperscriptXOffset" = "differs"
+"OS/2.ySuperscriptYOffset" = "differs"
 "OS/2.usWeightClass" = "equal"
 "OS/2.usWidthClass" = "equal"
 "OS/2.fsSelection" = "equal"
-"OS/2.panose" = "equal"
+"OS/2.panose" = "differs"
 "OS/2.ulCodePageRange" = "differs"
 "post.italicAngle" = "differs"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 4090 }
+"cmap" = { result = "subset", missing = 2170 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"

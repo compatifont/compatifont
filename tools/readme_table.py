@@ -1,6 +1,7 @@
 """readme_table.py [ROOT] [--write]: the README's two tables and its covers, from the folders of
-ROOT/fonts: each font's description `compatifont.toml`, its checks in `checks/` and, for a font
-that this repository builds, its recipe and its cover.
+ROOT/fonts (the fonts that this repository builds) and ROOT/examples (other makers' fonts): each
+font's description `compatifont.toml`, its checks in `checks/` and, for a font that this
+repository builds, its recipe and its cover.
 
 - `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`):
   its name linked to its folder, the font that it replaces, its base with the base's release, and
@@ -35,6 +36,7 @@ SCRIPTS = {
     "Zinh": "combining marks", "Zyyy": "common signs", "Zzzz": "unassigned",
 }  # fmt: skip
 ITEMS = {"GPOS.kern": "kerning", WIDTHS: "widths"}
+PLACES = ("fonts", "examples")
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")
 
@@ -54,10 +56,15 @@ class Font:
     key: str
 
 
+def in_places(root: str, *parts: str) -> list[str]:
+    """The paths that `parts` match in each font's folder of ROOT/fonts and ROOT/examples."""
+    return [path for place in PLACES for path in glob.glob(os.path.join(root, place, "*", *parts))]
+
+
 def fonts_of(root: str) -> dict[str, Font]:
-    """The description of each font folder of ROOT/fonts, by its family name."""
+    """The description of each font folder of ROOT/fonts and ROOT/examples, by its family name."""
     found = {}
-    for path in glob.glob(os.path.join(root, "fonts", "*", "compatifont.toml")):
+    for path in in_places(root, "compatifont.toml"):
         description = load(path)
         folder = os.path.dirname(path)
         recipe_path = os.path.join(folder, "recipe.toml")
@@ -113,8 +120,7 @@ def row(check: dict[str, Any], font: Font) -> str:
 
 def widths_table(root: str, fonts: dict[str, Font]) -> list[str]:
     lines = ["| Font | Replaces | Claimed | Measured advance widths |", "|---|---|---|---|"]
-    paths = glob.glob(os.path.join(root, "fonts", "*", "checks", "*.toml"))
-    for path in sorted(paths, key=os.path.basename):
+    for path in sorted(in_places(root, "checks", "*.toml"), key=os.path.basename):
         check = load(path)
         lines.append(row(check, fonts[check["described"]["family_name"]]))
     return lines

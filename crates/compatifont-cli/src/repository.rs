@@ -1,6 +1,7 @@
-//! A repository of fonts such as this one: one folder for each font in `fonts`, which holds the
-//! font's description `compatifont.toml` and, in its folder `checks`, the checks that measured
-//! it.
+//! A repository of fonts such as this one: one folder in `fonts` for each font that the repository
+//! publishes and one in `examples` for each font of another maker that it describes. Each folder
+//! holds the font's description `compatifont.toml` and, in its folder `checks`, the checks that
+//! measured it.
 
 use std::path::{Path, PathBuf};
 
@@ -24,9 +25,17 @@ fn entries(folder: &Path, keep: impl Fn(&Path) -> bool) -> Result<Vec<PathBuf>, 
     Ok(paths)
 }
 
-/// The folder of each font in `root`/fonts.
+/// The folders of a repository that hold one folder for each font: its own fonts, then the fonts
+/// of other makers.
+const FONT_PLACES: [&str; 2] = ["fonts", "examples"];
+
+/// The folder of each font in `root`/fonts, then in `root`/examples.
 fn font_folders(root: &Path) -> Result<Vec<PathBuf>, Failure> {
-    entries(&root.join("fonts"), Path::is_dir)
+    let mut folders = Vec::new();
+    for place in FONT_PLACES {
+        folders.extend(entries(&root.join(place), Path::is_dir)?);
+    }
+    Ok(folders)
 }
 
 /// The description of each font of `root` that has one.
@@ -61,7 +70,7 @@ pub fn description(path: &Path) -> Result<Description, Failure> {
         .map_err(|error| Failure::input(format!("{}: {error}", path.display())))
 }
 
-/// Every description in `root`/fonts, with its path.
+/// Every description of `root`, with its path.
 pub fn descriptions(root: &Path) -> Result<Vec<(PathBuf, Description)>, Failure> {
     description_files(root)?
         .into_iter()
@@ -196,12 +205,20 @@ mod tests {
         std::fs::write(root.join("fonts/broken/compatifont.toml"), "format = 2\n").unwrap();
         std::fs::write(root.join("fonts/broken/checks/broken.toml"), "format = 1\n").unwrap();
         std::fs::create_dir_all(root.join("fonts/no-description")).unwrap();
+        std::fs::create_dir_all(root.join("examples/other/checks")).unwrap();
+        std::fs::write(
+            root.join("examples/other/checks/other.toml"),
+            "format = 1\n",
+        )
+        .unwrap();
         let message = validate(&root).err().unwrap().message;
         for part in [
             "fonts/broken/compatifont.toml",
             "fonts/broken/checks/broken.toml",
             "fonts/test-sans/checks/test.toml",
             "fonts/no-description: no compatifont.toml",
+            "examples/other: no compatifont.toml",
+            "examples/other/checks/other.toml",
         ] {
             assert!(message.contains(part), "{part}: {message}");
         }

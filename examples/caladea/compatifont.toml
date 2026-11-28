@@ -55,7 +55,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 family_name = "Cambria"
 version = "6.99"
 basis = "check"
-reference = "fonts/caladea/checks/caladea-1.001--cambria-6.99.toml"
+reference = "examples/caladea/checks/caladea-1.001--cambria-6.99.toml"
 subfamilies = { "Regular" = "Regular" }
 
 [compatible_with.items]
@@ -112,7 +112,7 @@ subfamilies = { "Regular" = "Regular" }
 family_name = "Cambria"
 version = "6.98"
 basis = "check"
-reference = "fonts/caladea/checks/caladea-1.001--cambria-6.98.toml"
+reference = "examples/caladea/checks/caladea-1.001--cambria-6.98.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic" }
 
 [compatible_with.items]

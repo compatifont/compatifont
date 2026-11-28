@@ -54,7 +54,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 family_name = "Arial"
 version = "7.06"
 basis = "check"
-reference = "fonts/liberation-sans/checks/liberation-sans-2.1.5--arial-7.06.toml"
+reference = "examples/liberation-sans/checks/liberation-sans-2.1.5--arial-7.06.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
 
 [compatible_with.items]

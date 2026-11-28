@@ -1,13 +1,13 @@
-//! The descriptions of the fonts that this repository describes, in its folder `fonts`,
-//! compiled in.
+//! The descriptions of the fonts that this repository describes, its own in its folder `fonts`
+//! and other makers' in its folder `examples`, compiled in.
 
 use crate::{Description, Error};
 
 /// The descriptions as the build wrote them: one JSON array.
 const KNOWN: &str = include_str!(concat!(env!("OUT_DIR"), "/known.json"));
 
-/// The descriptions of the fonts that this repository describes, such as Carlito and
-/// Liberation Sans, with their entries, in the order of their file names.
+/// The descriptions of the fonts that this repository describes, such as Arimo CF, Carlito and
+/// Liberation Sans, with their entries, in the order of their folders' names.
 ///
 /// # Errors
 ///
@@ -30,6 +30,10 @@ mod tests {
         assert!(names.contains(&"Carlito"), "{names:?}");
         assert!(names.contains(&"Liberation Sans"), "{names:?}");
         let chosen = crate::choose(&known, "Calibri", Some("6.27"));
-        assert_eq!(chosen[0].description.family_name, "Carlito");
+        let order: Vec<&str> = chosen
+            .iter()
+            .map(|choice| choice.description.family_name.as_str())
+            .collect();
+        assert_eq!(order[..2], ["Celeborn CF", "Carlito"], "{order:?}");
     }
 }
