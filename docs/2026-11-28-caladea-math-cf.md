@@ -635,6 +635,10 @@ least 94%, and `fonts.py check` gives the face and the record equal, rebuilt fro
 This holds: all 22 pass, `pytest` with 262 tests at 94.31%, `cargo llvm-cov` at 96.14% of lines,
 and `fonts.py check` gives 8 files equal.
 
+Predicted before F-Office's checks with draft 4 pinned: its test of an equation set in Caladea Math
+CF where Cambria Math is missing passes (P27); and the aggregate gate on word-win passes with 0 of
+its documents different, as the suite draws with the target fonts, not the open fonts (P28).
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
