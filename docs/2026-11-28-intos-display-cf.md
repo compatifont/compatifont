@@ -9,7 +9,7 @@ documents, and Word draws it for the major font of the default template, such as
 
 | Part | Base | License | Reserved font names |
 | --- | --- | --- | --- |
-| Latin, Greek, Cyrillic, digits, punctuation | Intos Display (muglug/intos, `bases/intos-fef9315c14`), Intos with the change from Aptos to Aptos Display applied by its maker | SIL Open Font License 1.1 | none |
+| Latin, Greek, Cyrillic, digits, punctuation | Intos Display (muglug/intos, `bases/intos-display-fef9315c14`), Intos with the change from Aptos to Aptos Display applied by its maker | SIL Open Font License 1.1 | none |
 
 Intos Display is in the same commit of Intos as Intos CF's base, and its maker states the same
 claim for the family: text set in Aptos keeps its line breaks and pages
