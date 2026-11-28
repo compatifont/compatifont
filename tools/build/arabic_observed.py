@@ -28,7 +28,9 @@ face (OFFICE, the target's font folder) and records what the shaper gives, when 
   substitution (the mark sequences that the face draws with other glyphs), and whether a second
   mark stands where it stands alone on the letter or at one offset from the first; then each
   letter form with each pair that the face draws with other glyphs or stacks by letter (a mark's
-  offset on a letter is taken from the texts with that mark alone where there are any);
+  offset on a letter is taken from the texts with that mark alone where there are any), and each
+  basic letter with each pair that the face draws as one glyph and each mark after or before it:
+  where the third mark stands on that glyph, or that glyph on the third mark;
 - each ligature found with each mark after its last component, and each ligature that has another
   glyph with marks between also with each mark or such pair between and each mark after.
 
@@ -721,6 +723,28 @@ def pairs_seen(shape, marks, code):
                 yield (found,)
 
 
+def joined_triples(mark_sequences, pair_codes, marks):
+    """The texts of three marks in which a pair of marks that the Office face draws as one glyph
+    (a key of `mark_sequences` with one glyph, its characters in `pair_codes`) has each mark of
+    `marks` after it and before it, sorted."""
+    triples = set()
+    for nominals, results in mark_sequences.items():
+        if len(nominals) != 2 or len(results.most_common(1)[0][0]) != 1:
+            continue
+        for pair in pair_codes.get(nominals, ()):
+            for mark in marks:
+                triples.add((*pair, mark))
+                triples.add((mark, *pair))
+    return sorted(triples)
+
+
+def joined_stacks_seen(shape, triples, code):
+    for marks in triples:
+        found = look_marks(shape, [], code, list(marks), [])
+        if found is not None:
+            yield (found,)
+
+
 def context_pairs_seen(shape, pairs, seed):
     before, code, after = seed
     for first, second in pairs:
@@ -747,6 +771,7 @@ PHASES = {
     "ligature marks": (ligature_marks_seen, "record_ligature_marks", 8),
     "marks": (marks_seen, "record_marks", 4),
     "pairs": (pairs_seen, "record_marks", 1),
+    "joined stacks": (joined_stacks_seen, "record_stacks", 1),
     "context pairs": (context_pairs_seen, "record_marks", 1),
     "trailing": (trailing_seen, "record_trailing", 64),
     "apart": (apart_seen, "record_apart", 64),
@@ -911,6 +936,8 @@ class Observations:
         ]
         observe("marks", self.marks + presentation_marks, self.letters)
         observe("pairs", self.marks, basic)
+        triples = joined_triples(self.mark_sequences, self.pair_codes, self.marks)
+        observe("joined stacks", triples, basic)
         pairs = {
             pair
             for glyphs, codes in self.pair_codes.items()
@@ -1176,6 +1203,17 @@ class Observations:
         for first, second in zip(placed, placed[1:]):
             self.stack_cases[(first[0], second[0])].append((base, first[3:5], second[3:5]))
 
+    def record_stacks(self, found):
+        """Records three marks on a letter of which the shaper drew two as one glyph: the text,
+        and each two neighbouring glyphs as a stacked pair, as `record_marks` records two marks. A
+        text in which no two marks gave one glyph adds nothing."""
+        text, base, placed, _, marks = found
+        if len(placed) == len(marks):
+            return
+        self.mark_texts.append(text)
+        for first, second in zip(placed, placed[1:]):
+            self.stack_cases[(first[0], second[0])].append((base, first[3:5], second[3:5]))
+
     def base_forms(self, shape, basic):
         """One letter in one context (before, letter, after) for each glyph that a letter of the
         face takes in a context, in the order of the letters and contexts, without the glyphs of
@@ -1277,6 +1315,8 @@ OBSERVING = (
     ligature_marks_seen,
     marks_seen,
     pairs_seen,
+    joined_triples,
+    joined_stacks_seen,
     context_pairs_seen,
     trailing_seen,
     apart_seen,

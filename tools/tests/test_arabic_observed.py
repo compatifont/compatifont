@@ -728,3 +728,75 @@ def test_sees_whether_a_number_signs_digits_take_their_forms_with_a_mark_after_t
     # A face that draws the digit full size after one of the marks does not skip them.
     assert not arabic_observed.skips_marks(shaper({fatha}), sign, 1, outputs, [fatha, kasra])
     assert not arabic_observed.skips_marks(shaper({fatha, kasra}), sign, 1, outputs, [])
+
+
+HAMZA, FATHATAN, JOINED = 0x0654, 0x064B, 3417
+ROOM = {0x0628: 300, 0x062C: 100}
+
+
+def joining_marks(
+    text: list[int], features: dict[str, bool] | None = None
+) -> list[tuple[int, ...]]:
+    """A face that draws hamza with fathatan as one glyph, with substitutions on, and places the
+    first mark on a letter at ROOM across and 100 up; a mark after that glyph stands 200 across
+    and 590 up from it, and a glyph after any other mark 15 back and 640 up from the mark."""
+    glyphs: list[tuple[int, ...]] = [(text[0], 0, 1000, 0, 0)]
+    marks = [(code, at) for at, code in enumerate(text[1:], 1)]
+    for at in range(len(marks) - 1):
+        if features is None and [code for code, _ in marks[at : at + 2]] == [HAMZA, FATHATAN]:
+            marks[at : at + 2] = [(JOINED, marks[at][1])]
+            break
+    x, y = ROOM[text[0]], 100
+    for index, (code, at) in enumerate(marks):
+        if index and marks[index - 1][0] == JOINED:
+            x, y = x + 200, y + 590
+        elif index:
+            x, y = x - 15, y + 640
+        glyphs.append((code, at, 0, x, y))
+    return glyphs[::-1]
+
+
+def test_stacks_a_mark_on_a_pair_of_marks_that_the_face_draws_as_one_glyph() -> None:
+    hamza, fathatan, mark, joined, room, shape = (
+        HAMZA,
+        FATHATAN,
+        0x0610,
+        JOINED,
+        ROOM,
+        joining_marks,
+    )
+    sequences = {
+        (hamza, fathatan): collections.Counter({(joined,): 2}),
+        (fathatan, hamza): collections.Counter({(fathatan, hamza): 2}),
+    }
+    codes = {(hamza, fathatan): {(hamza, fathatan)}, (fathatan, hamza): {(fathatan, hamza)}}
+    triples = arabic_observed.joined_triples(sequences, codes, [fathatan, mark])
+    assert triples == sorted(
+        [
+            (fathatan, hamza, fathatan),
+            (hamza, fathatan, fathatan),
+            (hamza, fathatan, mark),
+            (mark, hamza, fathatan),
+        ]
+    )
+    seen: Any = types.SimpleNamespace(
+        stack_cases=collections.defaultdict(list),
+        mark_texts=[],
+        mark_offsets={(letter, mark): collections.Counter({(553, -10): 1}) for letter in room},
+        in_pairs=collections.defaultdict(collections.Counter),
+        stacked={},
+        stacked_by_letter=0,
+        ligature_mark_cases=[],
+    )
+    seen.stack_kind = lambda pair: arabic_observed.Observations.stack_kind(seen, pair)
+    for letter in room:
+        for (found,) in arabic_observed.joined_stacks_seen(shape, triples, letter):
+            arabic_observed.Observations.record_stacks(seen, found)
+    arabic_observed.Observations.settle_stacks(seen)
+    assert seen.stacked[(joined, mark)] == (200, 590)
+    assert seen.stacked[(mark, joined)] == (-15, 640)
+    assert len(seen.mark_texts) == len(triples) * len(room)
+    # A text in which no two marks give one glyph is not kept.
+    found = arabic_observed.look_marks(shape, [], 0x0628, [fathatan, mark, hamza], [])
+    arabic_observed.Observations.record_stacks(seen, found)
+    assert len(seen.mark_texts) == len(triples) * len(room)
