@@ -25,11 +25,18 @@ Intos CF is drawn from:
   made by Monotype Imaging Inc. and Delve Fonts LLC (notofonts/math), for the mathematical signs
   and the box-drawing lines;
 - Mirza, with Arabic design by Kourosh Beigpour, Latin design by Eduardo Tunni and engineering by
-  Lasse Fister (google/fonts, ofl/mirza), for the two Arabic signs.
+  Lasse Fister (google/fonts, ofl/mirza), for the two Arabic signs;
+- Arimo, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/arimo), for
+  the Coptic letters of the Greek block and a box-drawing line;
+- Noto Sans Armenian, Noto Sans Bengali, Noto Sans Gujarati, Noto Sans Tamil and Noto Sans
+  Khmer, designed by the Monotype Design Team and made by Monotype Imaging Inc.
+  (notofonts/armenian, notofonts/bengali, notofonts/gujarati, notofonts/tamil and
+  notofonts/khmer), for six currency signs.
 
-Each borrowed font is drawn at one size for each style, so that its signs stand as tall as
-Aptos's. Intos CF uses none of its bases' reserved font names. [`FONTLOG.txt`](FONTLOG.txt) tells
-what this repository changed in them.
+Each borrowed font is drawn at one size for each style, so that its signs stand as tall as Aptos's.
+The five Noto Sans fonts of currency signs have upright faces only; the italics take their glyphs
+slanted by Aptos's own slant. Intos CF uses none of its bases' reserved font names.
+[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
 ## Use
 

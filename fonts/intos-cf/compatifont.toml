@@ -10,7 +10,7 @@ full_name = "Intos CF Regular"
 post_script_name = "IntosCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "b6f79536edf086598f9a8eed46717bddcfa49992ee4e60bd32771f642175ba4e"
+sha256 = "9680d99ae0b06c63bde5b54b3681ef836be58f91f0473023568c637bea9ca0f4"
 
 [[fonts]]
 filename = "IntosCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Intos CF Bold"
 post_script_name = "IntosCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "9b482786e17e76a3017c4e87dd56a74bcc46a473192f0dc71de0c052cc2a93ce"
+sha256 = "9192862a0a59906ad7b04f68f252a902a854a14706c933a302d509e801582792"
 
 [[fonts]]
 filename = "IntosCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Intos CF Italic"
 post_script_name = "IntosCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "5bdb3747d1832001a04525cc0068097f86d718a8d6bd4e840b13301af1376c68"
+sha256 = "9cd4def6e567c196936fc98785f0247ed4130852642106672eaee4328fe80c6a"
 
 [[fonts]]
 filename = "IntosCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Intos CF Bold Italic"
 post_script_name = "IntosCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "c3bc7210984fc592a35f5771797c6a3e23f963d6bade13d0b1456718b916f69d"
+sha256 = "199a56acb41562cf22bd02642a6dfef3550bd7ee4fb807a7929a8ea551914458"
 
 [[compatible_with]]
 family_name = "Aptos"
@@ -88,38 +88,10 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 84 }
+"cmap" = "equal"
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
-
-[[compatible_with.not_covered]]
-characters = "U+03E2-U+03EF"
-reason = "no base of this font draws these Coptic letters"
-
-[[compatible_with.not_covered]]
-characters = "U+058F"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+09F2-U+09F3"
-reason = "no base of this font draws these currency signs"
-
-[[compatible_with.not_covered]]
-characters = "U+0AF1"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+0BF9"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+17DB"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+2502"
-reason = "no base of this font draws this box-drawing line"

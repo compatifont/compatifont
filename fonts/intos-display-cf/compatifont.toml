@@ -10,7 +10,7 @@ full_name = "Intos Display CF Regular"
 post_script_name = "IntosDisplayCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "2b67d39d3ea13f124136dee1d58923b2b9692f8fe9efe3c17f9af05d62890b76"
+sha256 = "598cc0205ff2ea0458089cd370e29542e3c1c454b0104d5873559a5d5c7c9d89"
 
 [[fonts]]
 filename = "IntosDisplayCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Intos Display CF Bold"
 post_script_name = "IntosDisplayCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "b19b2d1d75d0e3e788231745eebd2949e1722715960e458882e21dce12ea2dfa"
+sha256 = "8d33ad67d974255ddd99073ee0688d00f63a27a4b06e1c649dddbe2095a75af8"
 
 [[fonts]]
 filename = "IntosDisplayCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Intos Display CF Italic"
 post_script_name = "IntosDisplayCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "d9ec37e7d36d9406777acb9fcc2b01ac019cc8f5d9fa3f79000660cb88fab92e"
+sha256 = "c003595a747db48a0b85752a611e4550734f4a8e0f1deb93f316427b5bd86ac6"
 
 [[compatible_with]]
 family_name = "Aptos Display"
@@ -79,38 +79,10 @@ subfamilies = { "Bold" = "Bold", "Italic" = "Italic", "Regular" = "Regular" }
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 63 }
+"cmap" = "equal"
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
-
-[[compatible_with.not_covered]]
-characters = "U+03E2-U+03EF"
-reason = "no base of this font draws these Coptic letters"
-
-[[compatible_with.not_covered]]
-characters = "U+058F"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+09F2-U+09F3"
-reason = "no base of this font draws these currency signs"
-
-[[compatible_with.not_covered]]
-characters = "U+0AF1"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+0BF9"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+17DB"
-reason = "no base of this font draws this currency sign"
-
-[[compatible_with.not_covered]]
-characters = "U+2502"
-reason = "no base of this font draws this box-drawing line"
