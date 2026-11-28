@@ -9,7 +9,8 @@ factor for the face's style times the face's units per em over the font's, each 
 a whole unit, and moved across only, so that its left edge is the Office glyph's left side
 bearing; the advance stays. PATTERN is the font's file with `{}` for the style (Regular, Bold,
 Italic or BoldItalic) and FACTORS its four factors in that order, the ratio of sizes in em that
-`borrowed_scale.py` measures, `-` for a style that the font being built has no face of. The
+`borrowed_scale.py` measures, `-` for a style that the font being built has no face of, or
+`none` for a style that the borrowed font has no face of, which then gives that style nothing. The
 style of FACE is the end of its file name.
 
 Writes the face to OUT under its file name and FACE.borrowed.tsv beside it, one line per glyph:
@@ -136,7 +137,8 @@ def fonts_of(options: Sequence[Sequence[str]], style: str) -> list[Borrowed]:
         value = values[STYLES.index(style)]
         if value == "-":
             raise SystemExit(f"{name}: no factor for {style}")
-        found.append(Borrowed(name, TTFont(pattern.format(style)), float(value)))
+        if value != "none":
+            found.append(Borrowed(name, TTFont(pattern.format(style)), float(value)))
     return found
 
 

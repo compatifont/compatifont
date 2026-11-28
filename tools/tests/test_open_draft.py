@@ -14,6 +14,12 @@ import open_draft
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 CALIBRI = ("Calibri", "Calibri-Bold", "Calibri-Italic", "Calibri-BoldItalic")
 ARIAL = ("ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT")
+COURIER = (
+    "CourierNewPSMT",
+    "CourierNewPS-BoldMT",
+    "CourierNewPS-ItalicMT",
+    "CourierNewPS-BoldItalicMT",
+)
 
 
 def built(
@@ -169,6 +175,23 @@ def test_takes_the_office_gpos_pair_lookups_for_carlito(tmp_path: Path, capsys: 
     assert font["name"].getDebugName(6) == "CelebornCFDraft1-Regular"
     assert font["hmtx"]["A"][0] == 1300
     assert font["OS/2"].sCapHeight == 1400
+
+
+def test_gives_no_kern_table_when_the_office_font_has_none(tmp_path: Path, capsys: Any) -> None:
+    base, office = faces(tmp_path, "Cousine", COURIER, GPOS)
+    for path in office.glob("*.ttf"):
+        face: Any = TTFont(path)
+        del face["kern"]
+        face.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office), "--base", "cousine"])
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "CurunirCFDraft1-Regular.ttf\t4 advances\t0 kerning pairs"
+    )
+    font: Any = TTFont(tmp_path / "out" / "CurunirCFDraft1-Regular.ttf")
+    assert "kern" not in font
+    assert kerned(font)["latn/dflt"][0] == ("A", "V", "-90")
+    assert font["name"].getDebugName(1) == "Curunír CF"
+    assert font["name"].getDebugName(6) == "CurunirCFDraft1-Regular"
 
 
 def test_shares_the_glyph_of_the_office_font_also_for_a_character_that_the_face_lacks(

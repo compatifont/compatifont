@@ -46,6 +46,11 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
+# `python3 -I` leaves the script's folder off the path that imports search; `names` imports only
+# the standard library.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
+import names
+
 PYTHON = "3.14.7"
 # The command that runs the build script: the pinned Python with the pinned packages.
 PYTHON_COMMAND = [
@@ -155,7 +160,7 @@ def faces_of(font: str) -> list[str]:
     """The file names of the faces of the font of `fonts/<font>`, from its recipe: its `styles`,
     else the four."""
     recipe = recipe_of(font)
-    stem = recipe["font"].replace(" ", "")
+    stem = names.plain(recipe["font"])
     return [f"{stem}-{style}.ttf" for style in recipe.get("styles", STYLES)]
 
 
@@ -252,8 +257,8 @@ def extract(inputs: dict[str, str], root: str) -> None:
 def files_under(folder: str) -> list[str]:
     """Every file under `folder`, by its path from it."""
     found = []
-    for parent, _, names in os.walk(folder):
-        found += [os.path.relpath(os.path.join(parent, name), folder) for name in names]
+    for parent, _, files in os.walk(folder):
+        found += [os.path.relpath(os.path.join(parent, name), folder) for name in files]
     return sorted(found)
 
 

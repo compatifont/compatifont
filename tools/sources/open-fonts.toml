@@ -316,6 +316,20 @@ files = [
 ]
 
 [[release]]
+id = "noto-sans-mono-2.014"
+family = "Noto Sans Mono"
+version = "2.014"
+folder = "noto-sans-mono/2.014"
+source = "the release NotoSansMono-v2.014 of notofonts/latin-greek-cyrillic on GitHub, the unhinted static faces, upright only; the source of Curunir CF's characters that Cousine lacks"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSansMono-v2.014/NotoSansMono-v2.014.zip", sha256 = "090cf6c5e03f337a755630ca888b1fef463e64ae7b33ee134e9309c05f978732" }
+files = [
+  { file = "NotoSansMono-Regular.ttf", member = "NotoSansMono/unhinted/ttf/NotoSansMono-Regular.ttf", sha256 = "87f8ce0522a6c99b743ee5fc75b4073cfdd575639119672828b7b9944b65b4f4", office = "windows-cour.ttf" },
+  { file = "NotoSansMono-Bold.ttf", member = "NotoSansMono/unhinted/ttf/NotoSansMono-Bold.ttf", sha256 = "1100772b2f79c102402a1011df5e2226517d0f40ac553a25fb12fdbad8c11b85", office = "windows-courbd.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a" },
+]
+
+[[release]]
 id = "noto-sans-hebrew-3.001"
 family = "Noto Sans Hebrew"
 version = "3.001"
