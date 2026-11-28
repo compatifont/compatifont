@@ -38,6 +38,9 @@ the recipes build at the same time:
    with `[[added]]` fonts in the recipe, `added_glyphs.py`: the characters of each that the
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
    has the faces' units per em), after the device steps, so that their measured data stay valid;
+   with `[math]` in the recipe, `math_table.py`: the Office face's `MATH` table as dimensions, its
+   variants and parts that the base lacks from the borrowed font that `[math]` names, and its
+   script forms, flattened accents and dotless forms in a `GSUB`, after the device steps too;
 7. `own_names.py`: the font's own names, last, so that a change of names runs no other step again.
 
 The device widths of step 4 come from the recipe's folder `device`, which holds for each face the
@@ -97,6 +100,9 @@ LISTS = (
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
     ("added", "1-merged", ".ttf.added.tsv"),
+    ("math", "14c-math", ".ttf.math.tsv"),
+    ("copies", "14c-math", ".ttf.copies.tsv"),
+    ("math-gaps", "14c-math", ".ttf.math-gaps.tsv"),
 )
 # The parts of a recipe whose files the build checks and records, with one table each or a list.
 PARTS = ("base", "arabic")
@@ -489,7 +495,7 @@ def outlines(font: Font) -> str:
         base,
         font.office,
         "--base",
-        recipe["base"]["name"].lower().replace(" ", "-"),
+        recipe["base"].get("open_draft", recipe["base"]["name"].lower().replace(" ", "-")),
         "--draft",
         "1",
         "--as-office",
@@ -669,6 +675,8 @@ def finished(font: Font, last: str) -> str:
             last = font.folder(step)
     if font.recipe.get("added"):
         last = added(font, last)
+    if font.recipe.get("math"):
+        last = math(font, last)
     names = font.folder("15-names")
     build.step("own_names.py", names, font.office, font.recipe["font"], *faces(last), out=names)
     return names
@@ -684,6 +692,31 @@ def added(font: Font, last: str) -> str:
     out = font.folder("14b-added")
     font.build.each_step(
         "added_glyphs.py", lambda face: (out, face, *options), faces(last), out=out
+    )
+    return out
+
+
+def math(font: Font, last: str) -> str:
+    """Step 6c: the `MATH` table, its glyphs and the forms' `GSUB` from the Office face, with the
+    glyphs that the base lacks from the borrowed font that the recipe's `[math]` names, at that
+    font's factor for the style, after the device tables, as the added glyphs."""
+    name = font.recipe["math"]["font"]
+    entry = next(entry for entry in font.recipe["borrowed"] if entry["name"] == name)
+    folder = font.inputs.folders[name]
+    out = font.folder("14c-math")
+    font.build.each_step(
+        "math_table.py",
+        lambda face: (
+            out,
+            font.office_of[style_of(face)],
+            face,
+            "--font",
+            name,
+            os.path.join(folder, entry["pattern"].format(style_of(face))),
+            str(entry["factors"][style_of(face)]),
+        ),
+        faces(last),
+        out=out,
     )
     return out
 
