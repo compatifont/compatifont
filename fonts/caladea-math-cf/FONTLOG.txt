@@ -49,3 +49,9 @@ D: Noto Serif, the Latin, Cyrillic and Greek that Caladea lacks (notofonts/latin
 
 N: Ross Mills, John Hudson and Paul Hanslow, Tiro Typeworks Ltd
 D: STIX Two Math, the math that Caladea lacks (stipub/stixfonts), with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math letters derived from Source Sans, designed by Paul Hunt
+
+N: Christophe Caignaert and Daniel Flipo
+D: KpMath, the displayed integrals (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts
+
+N: Apostolos Syropoulos
+D: Asana Math, the displayed ∑ ∏ ∐ ⋃ ⨉ (CTAN Asana-Math), with prior portions by Young Ryu and Claudio Beccari

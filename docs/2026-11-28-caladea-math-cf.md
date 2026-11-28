@@ -477,6 +477,13 @@ Draft 3, built with the device data measured on its own face:
 - Predicted before the local checks of the pull request: all 22 pass, `pytest` with a coverage of
   at least 94%, and `fonts.py check` gives the face and the record equal, rebuilt from the record
   (P19).
+  This holds, and P19 with it: all 22 pass, `pytest` with 253 tests at 94.53%, and `fonts.py
+  check` gives 8 files equal.
+- The owner approved the notices of the two new fonts on 2026-11-28 ("yeah just add them"): their
+  licenses beside them in `bases/`, their copyright lines in the font's `OFL.txt`, and their
+  credits in `FONTLOG.txt` and `README.md`. Predicted before the local checks of that commit, as
+  the build reads no license file of a borrowed font: all 22 pass again, with the same counts.
+  This holds.
 
 The display slots, the ink of draft 3's glyph over Cambria Math's (along / across), and draft 2's:
 
