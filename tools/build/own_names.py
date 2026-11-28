@@ -1,13 +1,12 @@
 """own_names.py OUT OFFICE FAMILY FACE...: gives each face of a draft that carries an Office font's
 names (open_draft.py --as-office) the open font's own names and version, as `open_draft.py
 --release 1` names a build: the family FAMILY (the recipe's font, such as Arimo CF), the
-PostScript name FAMILY-STYLE without spaces, and the version string "Version V.1" with V the
-highest version of the Office faces of the same family in OFFICE (the Office font folder), the
-same for every face, since one family has one version: for Arial's "Version 7.06", "Version
-7.06.1"; for Cambria, whose Regular is 6.99 and whose other faces are 6.98, "Version 6.99.1" in
-every face. Everything
-but the names and the `head` revision stays. Writes FAMILY-STYLE.ttf into OUT and prints each
-file's names and version.
+PostScript name FAMILY-STYLE without spaces and accents (`names.plain`), and the version string
+"Version V.1" with V the highest version of the Office faces of the same family in OFFICE (the
+Office font folder), the same for every face, since one family has one version: for Arial's
+"Version 7.06", "Version 7.06.1"; for Cambria, whose Regular is 6.99 and whose other faces are
+6.98, "Version 6.99.1" in every face. Everything but the names and the `head` revision stays.
+Writes FAMILY-STYLE.ttf into OUT and prints each file's names and version.
 
 `OWN` maps each Office family, in lower case, to the open family that takes its place, from the
 recipes beside the tools (`fonts/*/recipe.toml`, their `office` and `font`), so that a later
@@ -28,6 +27,7 @@ from fontTools.ttLib import TTFont
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import names
 import open_draft
 import own_vdmx
 
@@ -81,7 +81,7 @@ def main(argv: Sequence[str]) -> None:
                 f"{os.path.basename(path)}: no Office face of its family and style in {office_dir}"
             )
         style_name = font["name"].getDebugName(2).strip()
-        postscript = f"{own.replace(' ', '')}-{style_name.replace(' ', '')}"
+        postscript = f"{names.plain(own)}-{style_name.replace(' ', '')}"
         open_draft.set_names(font, own, style_name, postscript, own)
         version = versions[family]
         open_draft.set_version(font, version, RELEASE, postscript)

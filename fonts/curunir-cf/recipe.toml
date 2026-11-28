@@ -1,0 +1,42 @@
+# The recipe of Curunír CF, the open font in the place of Courier New: what `python3 tools/fonts.py
+# build` makes it from. The build reads the Office faces from the Office font folder and records
+# them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
+# device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
+# Greek, Cyrillic and Hebrew from Cousine and the further Latin, Cyrillic and Greek of the upright
+# faces from Noto Sans Mono at Courier New's places (README.md).
+
+font = "Curunír CF"
+office = "Courier New"
+office_version = "6.95"
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Cousine"
+release = "googlefonts/cousine c0fbdb4384"
+folder = "bases/cousine-c0fbdb4384"
+license = "bases/cousine-c0fbdb4384/OFL.txt"
+files = { "Cousine-Regular.ttf" = "5a57f0184000371cb22fe3fcea4c500354cab1a69efaf7beaf3e6eca6ecfefea", "Cousine-Bold.ttf" = "331215ec6445f41e98d8971251bb6237e722907f4101faae990583accfe79545", "Cousine-Italic.ttf" = "afb869eee8643d09915c3286edb61dad66278ceb1511c79b474ce21548421bcd", "Cousine-BoldItalic.ttf" = "7f804549c941ceaac0a9635389ed09c4bbc86e4bfe37589191dacd1b5b0e26a5" }
+
+# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
+# character, scaled on both axes by its one factor for the style, the median of Courier New's ink
+# height over the font's over the characters that it gives (`tools/borrowed_scale.py`). It has no
+# italic faces, so the italic styles take nothing from it ("none").
+[[borrowed]]
+name = "Noto Sans Mono"
+release = "notofonts/latin-greek-cyrillic NotoSansMono-v2.014"
+folder = "bases/noto-sans-mono-2.014"
+license = "bases/noto-sans-mono-2.014/OFL.txt"
+pattern = "NotoSansMono-{}.ttf"
+files = { "NotoSansMono-Regular.ttf" = "87f8ce0522a6c99b743ee5fc75b4073cfdd575639119672828b7b9944b65b4f4", "NotoSansMono-Bold.ttf" = "1100772b2f79c102402a1011df5e2226517d0f40ac553a25fb12fdbad8c11b85" }
+factors = { Regular = 0.800, Bold = 0.829, Italic = "none", BoldItalic = "none" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-cour.ttf"
+Bold = "windows-courbd.ttf"
+Italic = "windows-couri.ttf"
+BoldItalic = "windows-courbi.ttf"

@@ -19,7 +19,8 @@ the recipes build at the same time:
 2. `own_outlines.py`: each glyph with its base's outline, moved sideways to the Office left side
    bearing; with `[[borrowed]]` fonts in the recipe, `borrowed_glyphs.py`: each glyph that is
    still empty where the Office glyph has an outline drawn from the first borrowed font that has
-   the character, at the font's factor for the style;
+   the character, at the font's factor for the style (a font whose factor for a style is "none",
+   since it has no face of that style, gives that style nothing);
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
    base at the Office face's places, raised by one amount per face, one face at a time;
 4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves

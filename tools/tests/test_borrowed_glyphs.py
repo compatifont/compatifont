@@ -85,6 +85,27 @@ def test_leaves_a_glyph_that_no_font_draws(tmp_path: Path, capsys: Any) -> None:
     assert font["glyf"]["u0400"].numberOfContours == 0
 
 
+def test_takes_nothing_from_a_font_without_a_face_of_the_style(tmp_path: Path, capsys: Any) -> None:
+    draft, office, folder = fonts(tmp_path)
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft,
+            "--font",
+            "Upright",
+            f"{folder}/Missing-{{}}.ttf",
+            "0.5,none,0.5,none",
+            "--font",
+            "Letters",
+            f"{folder}/Letters-{{}}.ttf",
+            "0.9,0.8,0.9,0.9",
+        ]
+    )
+    # The missing file of the Bold is never opened, and Letters gives both glyphs.
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 2 from Letters\n"
+
+
 def test_needs_a_factor_for_each_style(tmp_path: Path) -> None:
     draft, office, folder = fonts(tmp_path)
     with pytest.raises(SystemExit, match="Marks: 2 factors"):

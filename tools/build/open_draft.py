@@ -2,19 +2,20 @@
 [--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
 preview that is never shipped: a face of the base for each face of the Office font, each with the
 advances, line values and kerning of the matching Office face. BASE is arimo, tinos, carlito,
-caladea, intos or intos-display.
+caladea, intos, intos-display or cousine.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Tinos CF from Tinos
 (`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and takes
 Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's; Intos CF from Intos
 (`--base intos`) and takes Aptos's; Intos Display CF from Intos Display (`--base intos-display`)
-and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos Display has no Bold Italic.
+and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos Display has no Bold Italic;
+Curunír CF from Cousine (`--base cousine`) and takes Courier New's.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
 widths. OFFICE_DIR holds the Office font's faces, which the script finds by their PostScript
 names (ArialMT, Arial-BoldMT, ...; TimesNewRomanPSMT, ...; Calibri, Calibri-Bold, ...; Cambria,
-Cambria-Bold, ...; Aptos, Aptos-Bold, ...; AptosDisplay, AptosDisplay-Bold, ...) and only reads.
-For each face:
+Cambria-Bold, ...; Aptos, Aptos-Bold, ...; AptosDisplay, AptosDisplay-Bold, ...; CourierNewPSMT,
+CourierNewPS-BoldMT, ...) and only reads. For each face:
 
 - the base's outlines lose their hinting (`fpgm`, `prep`, `cvt `, the glyphs' programs and the
   tables that depend on them, `hdmx`, `LTSH` and `VDMX`), and the vertical metrics (`vhea`,
@@ -31,8 +32,9 @@ For each face:
   to the face's glyph of the lowest of them that the face maps, also when the face lacks it, so
   that it takes the same outline and kerning pairs;
 - the kerning becomes the Office font's `kern` table pairs whose two characters the face maps, as
-  a `kern` table, and the `GPOS` (the base's goes) either the `kern` feature of those pairs
-  (Arimo, Tinos) or, for a base whose Office font kerns most pairs only in `GPOS` (Carlito), the
+  a `kern` table (none when the Office font has no `kern` table, such as Courier New), and the
+  `GPOS` (the base's goes) either the `kern` feature of those pairs (Arimo, Tinos) or, for a base
+  whose Office font kerns most pairs only in `GPOS` (Carlito), the
   Office font's own pair lookups of the feature `kern` in each script and language, each glyph in
   them replaced by the face's glyphs of the same characters (a face glyph stands for the Office
   glyph of its lowest character that both map; glyphs of characters that the face lacks drop out);
@@ -43,7 +45,8 @@ For each face:
   not gets an empty glyph with the Office font's advance, so that the face lays out with its width
   before it has a shape;
 - the names become the font's family (`Arimo CF`, `Tinos CF`, `Celeborn CF`), with the full name
-  `FAMILY draft N` and the style, and the PostScript name `FAMILYDraftN-STYLE` without spaces;
+  `FAMILY draft N` and the style, and the PostScript name `FAMILYDraftN-STYLE` without spaces
+  and accents (`names.plain`);
   with --as-office the Office font's family and PostScript names and its version string, for the
   measuring steps, whose layout engine reads the device widths of the program of a face only when
   it counts the face as the Office font's own; the copyright, the license and every other name
@@ -81,6 +84,10 @@ from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
 from fontTools.ttLib.tables.ttProgram import Program
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import names
 
 UPEM = 2048
 HINTING = ("fpgm", "prep", "cvt ", "hdmx", "LTSH", "VDMX")
@@ -173,6 +180,15 @@ OFFICE = {
     "Aptos Display": Office(
         "aptos-display", ("AptosDisplay", "AptosDisplay-Bold", "AptosDisplay-Italic")
     ),
+    "Courier New": Office(
+        "cour",
+        (
+            "CourierNewPSMT",
+            "CourierNewPS-BoldMT",
+            "CourierNewPS-ItalicMT",
+            "CourierNewPS-BoldItalicMT",
+        ),
+    ),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -183,6 +199,7 @@ BASES = {
     "intos-display": Base(
         "IntosDisplay-{}.ttf", "Intos Display CF", "Aptos Display", own_layout=True
     ),
+    "cousine": Base("Cousine-{}.ttf", "Curunír CF", "Courier New", gpos_kerning=True),
 }
 
 
@@ -355,7 +372,7 @@ def kern_pairs(font: TTFont, office: TTFont) -> dict[tuple[str, str], int]:
     for code, name in best_cmap(office).items():
         by_glyph.setdefault(name, code)
     pairs = {}
-    for subtable in table(office, "kern").kernTables:
+    for subtable in table(office, "kern").kernTables if "kern" in office else ():
         for (left, right), value in subtable.kernTable.items():
             a, b = by_glyph.get(left), by_glyph.get(right)
             if a in cmap and b in cmap:
@@ -378,7 +395,10 @@ def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
     feature, or for a base with `gpos_kerning` the Office font's own GPOS pair lookups, or for a
     base with `own_layout` its own `GPOS`; returns the count of the kern table's pairs."""
     pairs = kern_pairs(font, office)
-    set_kern_table(font, pairs)
+    if "kern" in office:
+        set_kern_table(font, pairs)
+    elif "kern" in font:
+        del font["kern"]
     if base.own_layout:
         return len(pairs)
     if "GPOS" in font:
@@ -615,7 +635,7 @@ class Draft:
     @property
     def postscript(self) -> str:
         draft = "" if self.release is not None else f"Draft{self.number}"
-        return self.base.family.replace(" ", "") + draft
+        return names.plain(self.base.family) + draft
 
 
 def parsed(argv: Sequence[str]) -> Draft:

@@ -235,16 +235,24 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
         "files": {},
         "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
     }
+    upright = {
+        "name": "Mono",
+        "release": "mono 1",
+        "folder": "bases/mono",
+        "pattern": "Mono-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 0.5, "Bold": 0.4, "Italic": "none", "BoldItalic": "none"},
+    }
     steps = Steps(tmp_path / "work")
     monkeypatch.setattr(build.Build, "run", steps)
     office_faces(tmp_path / "office", ())
     inputs = build.Inputs(
-        {"base": "b", "Lato": "bases/lato"},
+        {"base": "b", "Lato": "bases/lato", "Mono": "bases/mono"},
         {style: (str(tmp_path / "office" / name), "", "") for style, name in FILES.items()},
     )
     font = build.prepared(
         str(tmp_path / "recipe.toml"),
-        recipe(borrowed=[borrowed]),
+        recipe(borrowed=[borrowed, upright]),
         inputs,
         str(tmp_path / "work"),
         1,
@@ -260,6 +268,10 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
         "Lato",
         "bases/lato/Lato-{}.ttf",
         "0.9,0.8,0.7,0.6",
+        "--font",
+        "Mono",
+        "bases/mono/Mono-{}.ttf",
+        "0.5,0.4,none,none",
     )
 
 
