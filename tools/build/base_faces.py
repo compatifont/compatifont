@@ -1,4 +1,4 @@
-"""base_faces.py OUT BASE FAMILY [--squeeze FACTOR] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT...]:
+"""base_faces.py OUT BASE FAMILY [--squeeze FACTOR] STYLE=FILE... [--slant DEGREES STYLE=UPRIGHT]:
 the faces of an open base in the form that the later steps of the build read, for a base whose
 faces are not TrueType faces of 2048 units per em named FAMILY-STYLE.ttf, or whose outlines a
 recipe squeezes across or slants. For each STYLE (Regular, Bold, Italic, BoldItalic), the file FILE
