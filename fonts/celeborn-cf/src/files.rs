@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "CelebornCF-Regular.ttf",
         include_bytes!("../files/CelebornCF-Regular.ttf"),
-        "2c3d1c4ab5432c44336fc65c68301af2ff7c0a062a3ce3a47a8412f999d8e6fb",
+        "b7d0611afcb95ee2ac96887da5219e5d6a4042e3724ba6cf6f133d1bb749c9a2",
     ),
     (
         "CelebornCF-Bold.ttf",
         include_bytes!("../files/CelebornCF-Bold.ttf"),
-        "b9ebb41c64caa1d8f1d7839d70aad0a443352c081cc9c562f8ef63fa84cd6637",
+        "e73343b9eafe9f88cd8735c3b0e484edcebfb1454486b25ca861762c4ff4c9cb",
     ),
     (
         "CelebornCF-Italic.ttf",
         include_bytes!("../files/CelebornCF-Italic.ttf"),
-        "11109332fb8ec52847eec1f902b6d1d81dae6c4a35cf4360e926d59659e8b764",
+        "02566c493bf5e5bad772a7a447487df6bbda5271622427f8c5ac2b9ddc5c21ba",
     ),
     (
         "CelebornCF-BoldItalic.ttf",
         include_bytes!("../files/CelebornCF-BoldItalic.ttf"),
-        "f83bf3a4475cf20b44b1a761f08e3cd5e33c5149ce7287e1354a62f0365fc11d",
+        "25ddf291be91ce8c8ef9bc80d2cd598944714b8b577544aa87695e710d088f0d",
     ),
 ];
