@@ -7,6 +7,6 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "CaladeaMathCF-Regular.ttf",
         include_bytes!("../files/CaladeaMathCF-Regular.ttf"),
-        "8bb565a3f35dfc98298196c17027e05899921656c57628f3d8766923282bc4ec",
+        "552133b1bef94ac404a4fb7593bc5843064faa9e82fbaf6b7125ea48c04a337a",
     ),
 ];
