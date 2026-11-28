@@ -109,3 +109,36 @@ F-Office's `xtask` at `39097fcc` (draft 18's were measured at `3063d7c4`).
 
 The prediction fails if a `GPOS.kern` pair still differs, if a lam-alef sample stays in the list,
 or if a sample that draft 18 shapes as Arial differs.
+
+### Result
+
+Every predicted item held, save one count: the check now compares 42,519 `GPOS.kern` pairs, not
+42,530, as the 11 pairs are kerned in neither face.
+
+| Item, against Arial 7.06 | Draft 18 | Draft 19 |
+| --- | ---: | ---: |
+| `GPOS.kern`, differing pairs | 11 of 42,530 | 0 of 42,519 |
+| Arabic shaping samples that differ (`--list Arab`) | 360,043 | 360,032 |
+| `GSUB`, differing samples | 5,528,579 | 5,528,568 |
+| `GPOS`, differing samples | 6,206,567 | 6,206,556 |
+| `glyf.xMin`, `glyf.xMax`, differing glyphs | 10,969, 11,964 | 10,969, 11,964 |
+| Glyphs, Regular and Bold | 5,785, 5,767 | 5,786, 5,786 |
+
+- The 11 samples that left the list are the 11 lam-alef pairs; no sample joined it, so the 80
+  samples that draft 18 fixed stay fixed. The whole-font entry has `"GPOS.kern" = "equal"`; every
+  other item is unchanged, at the level "widths".
+- The Regular face gained 1 glyph and the Bold face 19, the lam-alef ligatures, so both have
+  draft 17's count again.
+- The Italic and Bold Italic faces differ from draft 18's only in `OS/2.usLastCharIndex` and the
+  `head` checksum, and the device data measured at `39097fcc` equal draft 18's in all four faces,
+  save `hdmx` of the Regular and Bold faces, which lists widths by glyph and so moves with the new
+  glyphs.
+- `outline_check.py` passes on all four faces: every Arabic glyph is Mirza's at the face's one
+  rise, with the listed hamza and vowel mark moves, and the two characters from Inter at 1.0.
+- `arabic_view.py` at 48 pixels per em shows Arial, draft 18 and draft 19 one above the other: in
+  draft 18, lam and alef stand as two joined letters; in draft 19 they are one ligature, as in
+  Arial, in both weights, with the hamza and maddah over the alef and the joining stroke of the
+  medial forms. The glyph sheets of the Regular and Bold faces show the ligatures whole and
+  unscaled; the maddah of the Regular face's isolated lam-alef with maddah reaches over its left
+  side.
+- `tools/fonts.py check arimo-cf` rebuilds the 16 files equal from the record.
