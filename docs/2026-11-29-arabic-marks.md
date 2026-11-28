@@ -185,3 +185,36 @@ draft 21.
 ### Prediction
 
 The prediction of draft 22, for Arimo CF draft 23 and Tinos CF draft 18.
+
+### Result for Arimo CF draft 23
+
+The prediction failed by a little: 2,088 Arabic shaping samples differ, from 360,032.
+
+- 1,312 are U+0674 with two marks, as predicted.
+- 776 are lam, lam and heh or heh goal after alef with shadda (U+0651) after alef or after a lam
+  and another mark after the other lam, which the prediction said would not differ. Their glyphs
+  are equal, and shadda stands 40 to 100 units off. The draft places shadda on the four letters
+  with a rule that moves it by the glyphs of the ligature and its marks. Shadda after alef and
+  after a lam have the same glyphs there, so the rule takes the move of most texts, as
+  `mark_moves` says of marks on ligatures. This change leaves it so.
+- Every other sample of lam, lam and heh or heh goal with marks is equal, wherever its marks
+  stand.
+- `sign_marks.py`: no text differs in either upright face, with one, two or three digits.
+- `OS/2.ulCodePageRange` is equal, the device data differ only in the face digests of their
+  headers, and every other item keeps its result.
+
+### Prediction for Tinos CF draft 18, revised after Arimo CF draft 23 and before its build
+
+Times New Roman has the same Arabic lookups as Arial, so Tinos CF follows Arimo CF draft 23:
+
+- Arabic shaping samples that differ: from 1,500 to 3,000. All of them are U+0674 with two marks
+  or hold shadda in lam, lam and heh or heh goal after alef.
+- `sign_marks.py`: no text differs in either upright face, with one, two or three digits.
+- `GSUB` and `GPOS` still differ, in fewer samples; `GPOS.kern` stays equal. Every other item keeps
+  its result, and the italic faces change in no item.
+- The device data, measured again, differ from the old only in the face digests of their headers.
+- `outline_check.py` passes on all four faces, and `tools/fonts.py check tinos-cf` rebuilds the
+  font equal from its record.
+
+The prediction fails if a count falls outside its range, if a sample of another kind differs, or
+if an item other than the Arabic shaping changes its result.
