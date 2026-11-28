@@ -1,0 +1,54 @@
+# The recipe of Comic Relief CF, the open font in the place of Comic Sans MS: what `python3
+# tools/fonts.py build` makes it from. The build reads the Office faces from the Office font folder
+# and records them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it
+# holds the device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws
+# the Latin, Greek and Cyrillic from Comic Relief and the signs that Comic Relief lacks from Noto
+# Sans at Comic Sans MS's places (README.md).
+
+font = "Comic Relief CF"
+office = "Comic Sans MS"
+office_version = "5.15"
+target = "word-win"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# After the moves toward Comic Sans MS's ink, each glyph of Comic Relief's advance whose ink covers
+# Comic Sans MS's better at Comic Relief's own place goes back there (`tools/build/base_places.py`).
+places = "closer"
+
+# Comic Relief has a Regular and a Bold face only. The build writes them as ComicRelief-STYLE.ttf
+# (`styles`), and the Italic and Bold Italic as the Regular and the Bold slanted to the right by
+# `slant` degrees, Comic Sans MS's own slant measured on its faces (`tools/slant_angle.py`), with no
+# other change of shape: AGENTS.md's exception for a base without the italic styles of its Office
+# font (`tools/build/base_faces.py --slant`).
+[base]
+name = "Comic Relief"
+release = "loudifier/Comic-Relief v1.300"
+folder = "bases/comic-relief-1.300"
+license = "bases/comic-relief-1.300/OFL.txt"
+files = { "ComicRelief-Regular.ttf" = "be384e0328ee9623a4d39676314d7b99df81cd7320932e6adcfc4f821f13e98e", "ComicRelief-Bold.ttf" = "6d2160d7eb68523cc26afe77d295a1b8cc104112cdf931fb0eb5cbac4cea3ed9" }
+styles = { Regular = "ComicRelief-Regular.ttf", Bold = "ComicRelief-Bold.ttf" }
+slant = 9.0
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+
+# The font that gives the glyphs that the base lacks: each glyph comes from it when it draws the
+# character, scaled on both axes by its one factor for the style, the median of Comic Sans MS's ink
+# height over the font's over the characters that it gives (`tools/borrowed_scale.py`). Its own
+# italic faces give the italic styles.
+[[borrowed]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
+factors = { Regular = 0.984, Bold = 0.984, Italic = 0.993, BoldItalic = 0.989 }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-comic.ttf"
+Bold = "windows-comicbd.ttf"
+Italic = "windows-comici.ttf"
+BoldItalic = "windows-comicz.ttf"
