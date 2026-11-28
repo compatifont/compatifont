@@ -6,18 +6,20 @@ This file tells the history of Sindar CF and the credits of the fonts that it is
 Basic font information
 ----------------------
 
-Sindar CF is an open font that tracks the layout of Segoe UI: each glyph's advance, the kerning
-and the line values that a layout reads are Segoe UI's, and the outlines are its own. Its Latin
-comes from Selawik, with the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans
-and the Noto fonts of symbols and mathematics, and the letters, digits and currency signs of other
-scripts from the Noto font made for each script, drawn at one size for each style. Each glyph keeps
-its base's outline and moves only sideways. The characters of Segoe UI that no base draws stay
-unmapped, so that a program draws them with another font. Selawik has a Regular and a Bold face
-only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle, 12 degrees,
-the angle of Segoe UI's italic faces; the borrowed glyphs of those styles come from Noto Sans's own
-italic faces, from the one face of each Noto font of symbols and mathematics, and from the
-upright faces of the Noto fonts of other scripts slanted by the same angle. Selawik reserves
-its name, so this font is not named after it. It is licensed under the SIL Open Font License 1.1
+Sindar CF is an open font that tracks the layout of Segoe UI: each glyph's advance, the kerning and
+the line values that a layout reads are Segoe UI's, and the outlines are its own. Its Latin comes
+from Selawik, with the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans and the
+Noto fonts of symbols and mathematics, and the letters, digits and currency signs of other scripts
+from the Noto font made for each script, drawn at one size for each style. Its Arabic, in the
+Regular and Bold faces as in Segoe UI, follows Segoe UI's places with Noto Sans Arabic's outlines,
+at Noto Sans Arabic's own size. Each glyph keeps its base's outline and moves only sideways; the
+Arabic glyphs also move up or down by measured amounts. The characters of Segoe UI that no base
+draws stay unmapped, so that a program draws them with another font. Selawik has a Regular and a
+Bold face only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle, 12
+degrees, the angle of Segoe UI's italic faces; the borrowed glyphs of those styles come from Noto
+Sans's own italic faces, from the one face of each Noto font of symbols and mathematics, and from
+the upright faces of the Noto fonts of other scripts slanted by the same angle. Selawik reserves its
+name, so this font is not named after it. It is licensed under the SIL Open Font License 1.1
 (OFL.txt).
 
 ChangeLog
@@ -36,6 +38,8 @@ ChangeLog
            and the som sign from Noto Sans slanted.
 2026-11-28 The Nuskhuri letters of the Georgian from Noto Sans Georgian slanted by 9.5 degrees
            in every face, as Segoe UI draws them slanted in its upright faces too.
+2026-11-29 The Arabic of the Regular and Bold faces from Noto Sans Arabic, at Segoe UI's places
+           and advances, in the place of the Arabic letters and digits of Noto Sans Math.
 
 Acknowledgements
 ----------------
@@ -78,6 +82,19 @@ D: Noto Sans Georgian
 
 N: Ben Nathan
 D: Noto Sans Hebrew (notofonts/hebrew), the Hebrew and the joiners, made by Google LLC
+
+N: Monotype Design Team
+D: Noto Sans Arabic (notofonts/arabic), the Arabic of the Regular and Bold faces, made by
+D: Monotype Imaging Inc.
+
+N: Nadine Chahine
+D: Noto Sans Arabic
+
+N: Nizar Qandah
+D: Noto Sans Arabic
+
+N: Khaled Hosny
+D: Noto Sans Arabic
 
 N: David Williams
 D: Noto Sans Lisu

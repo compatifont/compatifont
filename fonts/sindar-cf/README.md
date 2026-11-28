@@ -31,15 +31,20 @@ Sindar CF is drawn from:
   Imaging Inc., Google LLC and Universal Thirst ehf. with the designers that
   [`FONTLOG.txt`](FONTLOG.txt) names (notofonts/armenian and the other repositories of
   notofonts named after each script), for the Armenian, Georgian, Hebrew, Lisu and Coptic letters
-  and the digits and currency signs of the other scripts.
+  and the digits and currency signs of the other scripts;
+- Noto Sans Arabic, designed by the Monotype Design Team, Nadine Chahine, Nizar Qandah and
+  Khaled Hosny and made by Monotype Imaging Inc. (notofonts/arabic), for the Arabic of the Regular
+  and Bold faces.
 
-The Noto fonts are drawn at one size for each style, so that their letters stand as tall as
-Segoe UI's. The fonts of other scripts have upright faces only; the italic faces take the
-Armenian, Georgian, Lisu, Coptic and the baht sign from them slanted by Sindar CF's one angle, as
-Segoe UI's italic faces slant their own. Segoe UI draws the Nuskhuri letters of the Georgian
-slanted in every face, so every face of Sindar CF takes Noto's Nuskhuri slanted by one angle of
-its own. Selawik reserves its name, so Sindar CF does not use it; the Noto fonts reserve none.
-[`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+The Noto fonts are drawn at one size for each style, so that their letters stand as tall as Segoe
+UI's. Noto Sans Arabic is the exception: it keeps its own size, as tall as Segoe UI's Arabic, at
+Segoe UI's places and advances; Segoe UI's italics have no Arabic letters. The fonts of other
+scripts have upright faces only; the italic faces take the Armenian, Georgian, Lisu, Coptic and the
+baht sign from them slanted by Sindar CF's one angle, as Segoe UI's italic faces slant their own.
+Segoe UI draws the Nuskhuri letters of the Georgian slanted in every face, so every face of Sindar
+CF takes Noto's Nuskhuri slanted by one angle of its own. Selawik reserves its name, so Sindar CF
+does not use it; the Noto fonts reserve none. [`FONTLOG.txt`](FONTLOG.txt) tells what this
+repository changed in them.
 
 ## Use
 
@@ -60,8 +65,9 @@ The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUI
 repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
 `python3 -I -B tools/fonts.py check sindar-cf --office DIR` builds it again from that record and
 fails unless every byte is equal. The design notes are in
-[`docs/2026-11-28-sindar-cf.md`](../../docs/2026-11-28-sindar-cf.md) and, for the italic faces,
-[`docs/2026-11-28-sindar-cf-italics.md`](../../docs/2026-11-28-sindar-cf-italics.md).
+[`docs/2026-11-28-sindar-cf.md`](../../docs/2026-11-28-sindar-cf.md), for the italic faces
+[`docs/2026-11-28-sindar-cf-italics.md`](../../docs/2026-11-28-sindar-cf-italics.md), and for the
+Arabic [`docs/2026-11-29-sindar-cf-arabic.md`](../../docs/2026-11-29-sindar-cf-arabic.md).
 
 ## License
 
