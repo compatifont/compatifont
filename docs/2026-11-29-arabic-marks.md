@@ -237,3 +237,39 @@ range, of the two kinds that it named, but `post.italicAngle` changed from "diff
   Regular and Bold, was looked at: lam, lam and heh join as in the Office face with marks after
   either lam, with alef or another letter before them and with heh goal, and the number signs take
   the small digits after a mark. The Office faces draw those small digits larger than Mirza's.
+
+## Sindar CF draft 11 and Curunír CF draft 5
+
+Arimo CF draft 23 and Tinos CF draft 18 merged with the change above. Sindar CF and Curunír CF are
+built again with it. Curunír CF draft 4 was also built before two changes of the Arabic step that
+merged with Sindar CF: the ligature features' one-for-one glyphs and the presentation forms'
+kerning (`304b641`), and both glyphs of a shape that the base splits in two (`e6e425a`).
+
+Before the builds, `sign_marks.py` finds 9,500 of the 15,200 texts with one digit different in
+each upright face of Sindar CF draft 10 (9,500 with two and with three digits too), and none in
+Curunír CF draft 4: Courier New's digits after a sign with a mark are the drafts' already.
+
+### Prediction, each against its Office font beside its draft on main
+
+- Sindar CF: Arabic shaping samples that differ, from 168,262 to between 2,000 and 6,000. None of
+  the 164,160 samples of U+06DD with a mark before its digit differs. The other samples may stay:
+  U+08BA with a mark before U+08BA (2,790), lam, lam and heh with three marks after the second lam
+  (1,212), and 100 others.
+- Curunír CF: Arabic shaping samples that differ, from 186,946 to between 155,000 and 159,000.
+  None of the 29,768 samples of lam, lam and heh with a mark after each lam, alone or after alef,
+  differs. The 152,660 samples of marks without a letter stay, and so may the others: U+0674 with
+  marks, and alef, alef, lam, lam and heh with a mark.
+- `sign_marks.py`, in each upright face: Sindar CF, no text with one digit differs, and with two or
+  with three digits at most 1,235 and 6,935, the texts whose sign and digits without the mark
+  differ already; Curunír CF, no text differs.
+- `GSUB` and `GPOS` still differ, in fewer samples; `GPOS.kern` stays equal where it is equal.
+  Every other item keeps its result, and the italic faces change in no item.
+- The device data, measured again, differ from the old only in the face digests of their headers.
+- `outline_check.py` passes on all four faces of each font, and `tools/fonts.py check` rebuilds
+  each font equal from its record.
+- `tools/build/mark_sheet.py` with the Office face, the new draft and the draft of `main` shows
+  the end of ayah with a mark and digits, and lam, lam and heh with marks, as the Office face
+  draws them.
+
+The prediction fails if a count falls outside its range, if a sample of the kinds that it says
+are gone differs, or if an item other than the Arabic shaping changes its result.
