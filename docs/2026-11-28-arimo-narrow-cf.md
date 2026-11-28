@@ -209,3 +209,55 @@ Main moved while draft 3 was built: Comic Relief CF came in, with changes to ste
 
 P15 holds: the four faces have the SHA-256 values of draft 3 before the rebase, and only
 `BUILD.toml` changed.
+
+## Plan and prediction for draft 4
+
+The watch gave lane C the gaps of this font on 2026-11-28, from the owner's "lets finish font
+work first": the italic angle, the code page bits, the six characters that Arial Narrow keeps at
+Arial's width in some faces only, and the shorter arrows. Draft 4 takes all four.
+
+The code pages need no change of this font: main's step 1 now takes the Office face's second code
+page range too.
+
+The italic angle is a value of `post` that a layout can read, and step 1 takes it from the Office
+face, as it takes the underline's place and thickness. The angle of the squeezed outlines stays
+as it is: the italics' glyphs keep Arimo's slant squeezed by 0.82. The change reaches every font
+at its next draft, and seven checks show the angle differing today.
+
+The six characters show that the list of draft 3 rests on the wrong question. Arial Narrow keeps
+Arial's glyph where its ink width is Arial's, but the draft's glyph is Arimo's, and Arimo draws some
+of these characters otherwise than Arial. Its arrows, for one, stand at about 0.64 of Arial's size.
+The new `tools/build/unsqueezed_fit.py` asks the question directly. For each character and face, it
+measures the ink that Arimo's glyph and Arial Narrow's glyph do not share, as a share of Arial
+Narrow's ink, at the glyph's best sideways place, once at Arimo's own width and once squeezed by
+0.82. Run on the faces of step 0 without and with the squeeze, it finds 100, 100, 95 and 99
+characters in the Regular, Bold, Italic and Bold Italic that fit better at their own width. Of draft
+3's 99, 81 to 83 fit better at their own width in each face, and 14 to 19 other characters do too.
+Among them are ℓ in all four faces, μ in the Italic and the white bullet U+25E6 in all four. The
+small squares U+25AA and U+25AB fit better squeezed, as Arimo draws them larger than Arial does, and
+so does U+203E. The recipe's `unsqueezed` becomes one list for each style: each face keeps at its
+own width the characters that fit better so, but for the five whose glyph is a composite (U+00BE,
+U+017C, U+0390, U+203C, U+215E), as its components serve other glyphs, and the arrows below. That
+gives 92, 93, 89 and 91 characters, of which 76, 78, 76 and 78 are of draft 3's list.
+
+The arrows U+2190 to U+2195 and U+21A8 come from Noto Sans Math, which draws them in about
+Arial's proportions, through the `replaces` of a borrowed font. Arial Narrow has the same arrows
+in all four faces, at Arial's width. `tools/borrowed_scale.py` with `--shared --range
+2190-2195,21A8-21A8` gives Noto Sans Math's factor over the seven arrows as 0.901 (quartiles 0.900
+to 0.949). At that factor its leftwards arrow is 1,679 units long and 720 high, against Arial
+Narrow's 1,889 and 719 and Arimo's 1,212 and 480. The white square U+25A1 stays a gap: Noto Sans
+Math draws it larger still than Arimo.
+
+The faces of every step change, so the device data are measured again. Written before the change
+is coded:
+
+- P16. The check against Arial Narrow 2.40 gives the level `layout`, with `post.italicAngle` and
+  `OS/2.ulCodePageRange` now equal in all four faces and every value of draft 3 that is equal
+  still equal. Rejected when either of the two differs or another value stops being equal.
+- P17. `ink_overlap.py measure` of each face with draft 3 as before and draft 4 as after gives a
+  lower mean of unshared ink after than before in each face and script that the change touches,
+  and makes more glyphs better than worse in each face. Rejected when a face's mean rises.
+- P18. On a sheet of the arrows, each arrow of draft 4 stands within 12% of Arial Narrow's length
+  and height. Rejected when one is shorter or longer than that.
+- P19. `outline_check.py` passes every glyph of the four faces, and `fonts.py check` rebuilds
+  draft 4 byte for byte.
