@@ -197,3 +197,12 @@ What draft 3 does not match in Arial Narrow 2.40:
   U+2195 are shorter, and the white square U+25A1 larger. A glyph keeps its place and advance, so
   this changes no layout.
 - Glyph boxes (`glyf.xMin` and the other three) differ, as each outline is Arimo's.
+
+## Draft 3 on the current main
+
+Main moved while draft 3 was built: Comic Relief CF came in, with changes to step 0 and
+`open_draft.py` that run only for its own recipe. The record pins the trees of `tools/build` and
+`bases`, so draft 3 is built again on the rebased branch. Written before that build:
+
+- P15. The four faces are byte for byte those of draft 3 before the rebase, so the device data
+  stay; only `BUILD.toml`'s trees change.
