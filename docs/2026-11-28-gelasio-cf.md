@@ -111,3 +111,26 @@ Every predicted item held:
 The furthest that a glyph of Gelasio's advance reaches outside it beyond Gelasio's own glyph falls
 in the Bold Italic from 492 units (the ß) to 166 (the radical sign). The glyph sheets of the four
 faces, their borrowed sheets and the cover were looked at.
+
+## The last gaps from Tinos
+
+The watch gave lane C the gaps of the open fonts outside Arabic on 2026-11-28, from the owner:
+best effort from OFL bases, with one uniform factor per borrowed font and style. Gelasio CF's
+gaps were the 12 characters of each face that neither Gelasio nor Noto Serif maps: six box-drawing
+characters, five geometric shapes and the eighth note. `tools/coverage_gap.py` finds all twelve
+in Tinos, in each of its four faces. Tinos follows Noto Serif in the recipe, at one factor per
+style, the median of Georgia's ink height over Tinos's over the twelve (`tools/borrowed_scale.py`):
+1.011 in every style, with quartiles 0.934 to 1.012.
+
+## Prediction of the third draft
+
+Written before the third draft is built:
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| `cmap` against Georgia | equal in each face: nothing missing | any character missing |
+| the description's `not_covered` | empty, so it goes | a character left |
+| every other item of the check | the second draft's result and counts, but the boxes of `glyf`, which change with the twelve glyphs | another result, or a count off the second draft's outside `glyf` |
+| the level | "widths" | another level |
+| `outline_check.py` | every glyph passes, Tinos's twelve at 1.011 moved by one x | any glyph fails |
+| the borrowed sheets | the box-drawing lines reach the edges of Georgia's cells, so that boxes join; the shapes and the note at Georgia's height | a line short of its cell's edge, or a glyph visibly off Georgia's box |

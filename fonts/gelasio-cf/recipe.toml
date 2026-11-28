@@ -39,6 +39,17 @@ pattern = "NotoSerif-{}.ttf"
 files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" }
 factors = { Regular = 0.970, Bold = 0.970, Italic = 0.966, BoldItalic = 0.970 }
 
+# Tinos gives the box drawing, the geometric shapes and the eighth note that Noto Serif lacks too,
+# at its one factor per style measured after Noto Serif (`tools/borrowed_scale.py`).
+[[borrowed]]
+name = "Tinos"
+release = "googlefonts/tinos 4106aab86d"
+folder = "bases/tinos-4106aab86d"
+license = "bases/tinos-4106aab86d/OFL.txt"
+pattern = "Tinos-{}.ttf"
+files = { "Tinos-Regular.ttf" = "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", "Tinos-Bold.ttf" = "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", "Tinos-Italic.ttf" = "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", "Tinos-BoldItalic.ttf" = "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e" }
+factors = { Regular = 1.011, Bold = 1.011, Italic = 1.011, BoldItalic = 1.011 }
+
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
 Regular = "windows-georgia.ttf"
