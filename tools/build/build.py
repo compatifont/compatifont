@@ -24,7 +24,8 @@ the recipes build at the same time:
    bearing; with `[[borrowed]]` fonts in the recipe, `borrowed_glyphs.py`: each glyph that is
    still empty where the Office glyph has an outline drawn from the first borrowed font that has
    the character, at the font's factor for the style (a font whose factor for a style is "none",
-   since it has no face of that style, gives that style nothing); a borrowed font with `styles`
+   since it has no face of that style, gives that style nothing; a font with `characters` gives
+   those characters only); a borrowed font with `styles`
    (the file of each upright style) and `slanted` (each italic style's upright style), which lacks
    the italic styles of the Office font, gets its faces from `base_faces.py` first, the italic ones
    as the upright faces slanted by the font's one slant: its base's `slant`, or for a font whose
@@ -604,8 +605,8 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
 
 
 def borrowed(font: Font, last: str) -> str:
-    """Step 2b: the glyphs that the recipe's borrowed fonts give, and those of the characters that
-    an entry `replaces`."""
+    """Step 2b: the glyphs that the recipe's borrowed fonts give, each of an entry with
+    `characters` only those, and those of the characters that an entry `replaces`."""
     options: list[str] = []
     for entry in font.recipe["borrowed"]:
         if "slanted" in entry:
@@ -614,6 +615,8 @@ def borrowed(font: Font, last: str) -> str:
         options += ["--font", entry["name"], borrowed_pattern(font, entry), factors]
         if entry.get("replaces"):
             options += ["--replace", entry["name"], ",".join(entry["replaces"])]
+        if entry.get("characters"):
+            options += ["--only", entry["name"], ",".join(entry["characters"])]
     out = font.folder("2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",

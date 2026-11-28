@@ -418,6 +418,7 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
         "files": {},
         "factors": {"Regular": 0.5, "Bold": 0.4, "Italic": "none", "BoldItalic": "none"},
         "replaces": ["U+002B", "U+2211"],
+        "characters": ["U+002B", "U+2211", "U+2212"],
     }
     steps = Steps(tmp_path / "work")
     monkeypatch.setattr(build.Build, "run", steps)
@@ -451,6 +452,9 @@ def test_gives_the_borrowed_fonts_their_files_and_factors(
         "--replace",
         "Mono",
         "U+002B,U+2211",
+        "--only",
+        "Mono",
+        "U+002B,U+2211,U+2212",
     )
 
 

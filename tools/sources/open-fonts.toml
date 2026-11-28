@@ -422,3 +422,251 @@ files = [
   { file = "NotoSansKhmer-Bold.ttf", member = "NotoSansKhmer/unhinted/ttf/NotoSansKhmer-Bold.ttf", sha256 = "817382a538f299eb809ee9313ef5c52e0049e3487eb4d02678349755ed607ddf", office = "cloud-Aptos-32483553004.ttf" },
   { file = "OFL.txt", member = "OFL.txt", sha256 = "be0407f060aea48787ff9e75d8d3aedef70aef113b3ce9aca26fdaacd10b1870" },
 ]
+
+[[release]]
+id = "noto-sans-georgian-2.005"
+family = "Noto Sans Georgian"
+version = "2.005"
+folder = "noto-sans-georgian/2.005"
+source = "the release NotoSansGeorgian-v2.005 of notofonts/georgian on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Georgian and the Georgian paragraph separator"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/georgian/releases/download/NotoSansGeorgian-v2.005/NotoSansGeorgian-v2.005.zip", sha256 = "10e85011008108308e6feab0408242acb07804da61ede3d3ff236461ae07ab1b" }
+files = [
+  { file = "NotoSansGeorgian-Regular.ttf", member = "NotoSansGeorgian/unhinted/ttf/NotoSansGeorgian-Regular.ttf", sha256 = "f4b229b126859725b75031dd8c051335d20c85e4eb6d525af28f3e83e471baa4", office = "windows-segoeui.ttf" },
+  { file = "NotoSansGeorgian-Bold.ttf", member = "NotoSansGeorgian/unhinted/ttf/NotoSansGeorgian-Bold.ttf", sha256 = "517722454bbe6587ada79a0509db8c9b292b6a40b025eebe69c151a6508efc7e", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df" },
+]
+
+[[release]]
+id = "noto-sans-hebrew-3.001"
+family = "Noto Sans Hebrew"
+version = "3.001"
+folder = "noto-sans-hebrew/3.001"
+source = "the release NotoSansHebrew-v3.001 of notofonts/hebrew on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Hebrew and the joiners U+200C and U+200D"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/hebrew/releases/download/NotoSansHebrew-v3.001/NotoSansHebrew-v3.001.zip", sha256 = "df0a71814b4e63644cf40fcc4529111b61266b7a2dafbe95068b29a7520cc3cb" }
+files = [
+  { file = "NotoSansHebrew-Regular.ttf", member = "NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Regular.ttf", sha256 = "04272f5600d0ec816d31d0df73b23aa8d3501ea359ebe820da31c11ffcf00853", office = "windows-segoeui.ttf" },
+  { file = "NotoSansHebrew-Bold.ttf", member = "NotoSansHebrew/unhinted/ttf/NotoSansHebrew-Bold.ttf", sha256 = "dfdb3056de1f4542b888c77a1a8a750548a802e271479f56e52152423b64dde8", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47" },
+]
+
+[[release]]
+id = "noto-sans-lisu-2.102"
+family = "Noto Sans Lisu"
+version = "2.102"
+folder = "noto-sans-lisu/2.102"
+source = "the release NotoSansLisu-v2.102 of notofonts/lisu on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Lisu"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/lisu/releases/download/NotoSansLisu-v2.102/NotoSansLisu-v2.102.zip", sha256 = "b12a1ff762680681b7ce4d98dd29a7f54d90f5bcadd10c955afc640a27b3a268" }
+files = [
+  { file = "NotoSansLisu-Regular.ttf", member = "NotoSansLisu/unhinted/ttf/NotoSansLisu-Regular.ttf", sha256 = "61bbab80b823643a4db2ec31c1f64167dd023fc85b245f0f53de4cdbb853e849", office = "windows-segoeui.ttf" },
+  { file = "NotoSansLisu-Bold.ttf", member = "NotoSansLisu/unhinted/ttf/NotoSansLisu-Bold.ttf", sha256 = "f64556472f540d1f545efb19d4f76dec3cc10aade42fc17f90e44ef831ef4c29", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "1f65bfdc26d6bd6e57249c60a86ea355761fb9150694e50206175d3fa8d3c166" },
+]
+
+[[release]]
+id = "noto-sans-coptic-2.004"
+family = "Noto Sans Coptic"
+version = "2.004"
+folder = "noto-sans-coptic/2.004"
+source = "the release NotoSansCoptic-v2.004 of notofonts/coptic on GitHub, the unhinted static faces, one Regular face; the source of Sindar CF's Coptic letters of the Greek block"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/coptic/releases/download/NotoSansCoptic-v2.004/NotoSansCoptic-v2.004.zip", sha256 = "ee1c939cf5542bea106752041976e5ec4db1b9cc00f6c3f14b3f70ba45e0d968" }
+files = [
+  { file = "NotoSansCoptic-Regular.ttf", member = "NotoSansCoptic/unhinted/ttf/NotoSansCoptic-Regular.ttf", sha256 = "37712bf2c7e2d0b9597769663a7b7db97a7845a34ae1bff85d8285a45a4771c0", office = "windows-segoeui.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "322570ceef6e9935b2422470682e42481903eb444fc416455c32c2c3c888c78c" },
+]
+
+[[release]]
+id = "noto-sans-devanagari-2.007"
+family = "Noto Sans Devanagari"
+version = "2.007"
+folder = "noto-sans-devanagari/2.007"
+source = "the release NotoSansDevanagari-v2.007 of notofonts/devanagari on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Devanagari digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/devanagari/releases/download/NotoSansDevanagari-v2.007/NotoSansDevanagari-v2.007.zip", sha256 = "820c7da45b1e63562cb41c0a8cac5d9a4202312043a3a040ed1325857ef469b1" }
+files = [
+  { file = "NotoSansDevanagari-Regular.ttf", member = "NotoSansDevanagari/unhinted/ttf/NotoSansDevanagari-Regular.ttf", sha256 = "9c7d935139ea6a1e6ad9dbac4f6d27ece1e04bca8123c8888d00a0f9df4724cd", office = "windows-segoeui.ttf" },
+  { file = "NotoSansDevanagari-Bold.ttf", member = "NotoSansDevanagari/unhinted/ttf/NotoSansDevanagari-Bold.ttf", sha256 = "ff2f76a23aad41e0608c2d7dbc4bacd247ff3bec78f0ec2a8fb106b561636e58", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331" },
+]
+
+[[release]]
+id = "noto-sans-gurmukhi-2.004"
+family = "Noto Sans Gurmukhi"
+version = "2.004"
+folder = "noto-sans-gurmukhi/2.004"
+source = "the release NotoSansGurmukhi-v2.004 of notofonts/gurmukhi on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Gurmukhi digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/gurmukhi/releases/download/NotoSansGurmukhi-v2.004/NotoSansGurmukhi-v2.004.zip", sha256 = "a55ee5ee831ce3a4bb73bdc46bd0a02db6eb9445c370a0afbc529379ed8cea52" }
+files = [
+  { file = "NotoSansGurmukhi-Regular.ttf", member = "NotoSansGurmukhi/unhinted/ttf/NotoSansGurmukhi-Regular.ttf", sha256 = "2454c944fda799d2861f11c03e492c453e33083dd1e8d99bd6baac8de71ad0f0", office = "windows-segoeui.ttf" },
+  { file = "NotoSansGurmukhi-Bold.ttf", member = "NotoSansGurmukhi/unhinted/ttf/NotoSansGurmukhi-Bold.ttf", sha256 = "d16804da302ecb2a7defe0502e65136870445fd88f9fddaef60b68d5f1ee7386", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "3f7451b7e2c8381be0c5712f7b0dd5c2d75fe787ae16a99f18b7fa45627a0fde" },
+]
+
+[[release]]
+id = "noto-sans-oriya-2.007"
+family = "Noto Sans Oriya"
+version = "2.007"
+folder = "noto-sans-oriya/2.007"
+source = "the release NotoSansOriya-v2.007 of notofonts/oriya on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Oriya digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/oriya/releases/download/NotoSansOriya-v2.007/NotoSansOriya-v2.007.zip", sha256 = "025b637e2d391f422ae12f4eb365876ce3b195283025ababb74ecf6baae35442" }
+files = [
+  { file = "NotoSansOriya-Regular.ttf", member = "NotoSansOriya/unhinted/ttf/NotoSansOriya-Regular.ttf", sha256 = "a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415", office = "windows-segoeui.ttf" },
+  { file = "NotoSansOriya-Bold.ttf", member = "NotoSansOriya/unhinted/ttf/NotoSansOriya-Bold.ttf", sha256 = "1c575e8aba40d6baf200e8abac534e9517f431d38cc8131715643037eec149da", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "c90ff15ade263a49148e35af34e9c177c6d56881e81260b29f10123e9e227eca" },
+]
+
+[[release]]
+id = "noto-sans-telugu-2.005"
+family = "Noto Sans Telugu"
+version = "2.005"
+folder = "noto-sans-telugu/2.005"
+source = "the release NotoSansTelugu-v2.005 of notofonts/telugu on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Telugu digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/telugu/releases/download/NotoSansTelugu-v2.005/NotoSansTelugu-v2.005.zip", sha256 = "3553e00ca341dc06f4a143c604dd93a1342553169b5a06dc8b0ff50ab6eba0a2" }
+files = [
+  { file = "NotoSansTelugu-Regular.ttf", member = "NotoSansTelugu/unhinted/ttf/NotoSansTelugu-Regular.ttf", sha256 = "dcb86a5da09365a2d73d725e429403dca988e6d50c1b1d564579a25dbc18bd29", office = "windows-segoeui.ttf" },
+  { file = "NotoSansTelugu-Bold.ttf", member = "NotoSansTelugu/unhinted/ttf/NotoSansTelugu-Bold.ttf", sha256 = "44393b05a863057cc2cbfe86623fc20b906b00cf19a2ae9304cdd0f3608889db", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102" },
+]
+
+[[release]]
+id = "noto-sans-kannada-2.006"
+family = "Noto Sans Kannada"
+version = "2.006"
+folder = "noto-sans-kannada/2.006"
+source = "the release NotoSansKannada-v2.006 of notofonts/kannada on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Kannada digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/kannada/releases/download/NotoSansKannada-v2.006/NotoSansKannada-v2.006.zip", sha256 = "902b1b92018f7c96862d68d0a39ef03b978203cd4c3f55d6760f597657b51c44" }
+files = [
+  { file = "NotoSansKannada-Regular.ttf", member = "NotoSansKannada/unhinted/ttf/NotoSansKannada-Regular.ttf", sha256 = "2870274619c2a4abe5d6b11fcb7c4a372eba765b6b7881d459b0eb0a609a68eb", office = "windows-segoeui.ttf" },
+  { file = "NotoSansKannada-Bold.ttf", member = "NotoSansKannada/unhinted/ttf/NotoSansKannada-Bold.ttf", sha256 = "e989c72f6fec5a0b3366af5f90e3ce8b2b8a350fc5286c6374f0353937e513f5", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "e01ae2ea75d7bc6fccb13c48a2f442b32e4bc4be46810fb52a4a1a095320801a" },
+]
+
+[[release]]
+id = "noto-sans-malayalam-2.104"
+family = "Noto Sans Malayalam"
+version = "2.104"
+folder = "noto-sans-malayalam/2.104"
+source = "the release NotoSansMalayalam-v2.104 of notofonts/malayalam on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Malayalam digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/malayalam/releases/download/NotoSansMalayalam-v2.104/NotoSansMalayalam-v2.104.zip", sha256 = "2ebd31e79f2893025d659def7784e0ec3557e7ff9ac105adcc82d35782913bf2" }
+files = [
+  { file = "NotoSansMalayalam-Regular.ttf", member = "NotoSansMalayalam/unhinted/ttf/NotoSansMalayalam-Regular.ttf", sha256 = "cc39bb1f7d63b582a2aec1abf2469a43b805a3523a27e0a0eee8cd32702541d5", office = "windows-segoeui.ttf" },
+  { file = "NotoSansMalayalam-Bold.ttf", member = "NotoSansMalayalam/unhinted/ttf/NotoSansMalayalam-Bold.ttf", sha256 = "165d635d82b0eb0a04275b92b9334c1ece679b99f263727c24c7c92ebcab51e9", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "1df18163a0bf60f02131401ba1609df90051f40c4047684dda1c8a2e9586f7f2" },
+]
+
+[[release]]
+id = "noto-sans-thai-2.002"
+family = "Noto Sans Thai"
+version = "2.002"
+folder = "noto-sans-thai/2.002"
+source = "the release NotoSansThai-v2.002 of notofonts/thai on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Thai digits and the baht sign"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/thai/releases/download/NotoSansThai-v2.002/NotoSansThai-v2.002.zip", sha256 = "af889cc673fc714060ce5e4e088fbad32aa4c0571a19958efeaff128a22da485" }
+files = [
+  { file = "NotoSansThai-Regular.ttf", member = "NotoSansThai/unhinted/ttf/NotoSansThai-Regular.ttf", sha256 = "d4303fe9c63ebb72759ca8b6d2040c8ae81689f7d08d7b91c656154382b49313", office = "windows-segoeui.ttf" },
+  { file = "NotoSansThai-Bold.ttf", member = "NotoSansThai/unhinted/ttf/NotoSansThai-Bold.ttf", sha256 = "5227602d7f9108252cfb7d75d6f7b2a26bdb2fc2fa89a702f9063758fb2f86c7", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0" },
+]
+
+[[release]]
+id = "noto-sans-lao-2.003"
+family = "Noto Sans Lao"
+version = "2.003"
+folder = "noto-sans-lao/2.003"
+source = "the release NotoSansLao-v2.003 of notofonts/lao on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Lao digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/lao/releases/download/NotoSansLao-v2.003/NotoSansLao-v2.003.zip", sha256 = "5a87c31b1a40ef8147c1e84437e5f0ceba2d4dbbfc0b56a65821ad29870da8c0" }
+files = [
+  { file = "NotoSansLao-Regular.ttf", member = "NotoSansLao/unhinted/ttf/NotoSansLao-Regular.ttf", sha256 = "d3976b0ac08702c54999ff42eae295d1597fd73b44e0c57d7f4917524e18afbe", office = "windows-segoeui.ttf" },
+  { file = "NotoSansLao-Bold.ttf", member = "NotoSansLao/unhinted/ttf/NotoSansLao-Bold.ttf", sha256 = "6fea2e9f231a4b9cfdeec90e9afaff8818b3d11f74cdb23559275f71eeff1ffd", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "a42993999944845fb5af693ea678a372a053db1f0981d55e911dcfa9d330f279" },
+]
+
+[[release]]
+id = "noto-serif-tibetan-2.103"
+family = "Noto Serif Tibetan"
+version = "2.103"
+folder = "noto-serif-tibetan/2.103"
+source = "the release NotoSerifTibetan-v2.103 of notofonts/tibetan on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Tibetan digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/tibetan/releases/download/NotoSerifTibetan-v2.103/NotoSerifTibetan-v2.103.zip", sha256 = "4fba4a43cd61e68bc5b3a496f708ebce2c1937df02f2c8e81c4272b2b060a896" }
+files = [
+  { file = "NotoSerifTibetan-Regular.ttf", member = "NotoSerifTibetan/unhinted/ttf/NotoSerifTibetan-Regular.ttf", sha256 = "7292b2c76cf5c9b81e5362d88e0cb0a16b9d92827f86f945203014b049fd2fc5", office = "windows-segoeui.ttf" },
+  { file = "NotoSerifTibetan-Bold.ttf", member = "NotoSerifTibetan/unhinted/ttf/NotoSerifTibetan-Bold.ttf", sha256 = "afd580d654e316759a2366c5f19f14a34dfa0b46015a03fc1c42a7782b79d7f0", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "0077789fc3cb20f358278ba4c6437eb14ade97d4d3e3281eaa42853efcd9dc8b" },
+]
+
+[[release]]
+id = "noto-sans-myanmar-2.107"
+family = "Noto Sans Myanmar"
+version = "2.107"
+folder = "noto-sans-myanmar/2.107"
+source = "the release NotoSansMyanmar-v2.107 of notofonts/myanmar on GitHub, the unhinted static faces, upright only; the source of Sindar CF's Myanmar digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/myanmar/releases/download/NotoSansMyanmar-v2.107/NotoSansMyanmar-v2.107.zip", sha256 = "c4995ee97f1f267b46cf83734dbf18a3cfd431e387b6fe38e90279546f260c4b" }
+files = [
+  { file = "NotoSansMyanmar-Regular.ttf", member = "NotoSansMyanmar/unhinted/ttf/NotoSansMyanmar-Regular.ttf", sha256 = "f4be6ef43871516d8347c5217a2033991b8ecda2dd1200007c2fb431a66d64db", office = "windows-segoeui.ttf" },
+  { file = "NotoSansMyanmar-Bold.ttf", member = "NotoSansMyanmar/unhinted/ttf/NotoSansMyanmar-Bold.ttf", sha256 = "c40a000f8093de13bdf1379a7c589faa2ea989319f33f244eaaa907033c6889f", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "246a75859267af7da466823969d2e2b407ed8455ee5f74f4c8d63d8783be9b57" },
+]
+
+[[release]]
+id = "noto-sans-mongolian-3.103"
+family = "Noto Sans Mongolian"
+version = "3.103"
+folder = "noto-sans-mongolian/3.103"
+source = "the release NotoSansMongolian-v3.103 of notofonts/mongolian on GitHub, the unhinted static faces, one Regular face; the source of Sindar CF's Mongolian digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/mongolian/releases/download/NotoSansMongolian-v3.103/NotoSansMongolian-v3.103.zip", sha256 = "ab4ef0e294a7784e4a418523b0b214cda27dc876c03f7501f49ca8a8ba36756c" }
+files = [
+  { file = "NotoSansMongolian-Regular.ttf", member = "NotoSansMongolian/unhinted/ttf/NotoSansMongolian-Regular.ttf", sha256 = "2986e50b7c66b7cbc42a0d82cc8143697a25ef56e134fe19adfd685c5f4ea57f", office = "windows-segoeui.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "b0158b3c0b16c20e22ea662850503a7980111c5c704501e942cc1a7ed12dc011" },
+]
+
+[[release]]
+id = "noto-sans-vai-2.001"
+family = "Noto Sans Vai"
+version = "2.001"
+folder = "noto-sans-vai/2.001"
+source = "the release NotoSansVai-v2.001 of notofonts/vai on GitHub, the unhinted static faces, one Regular face; the source of Sindar CF's Vai digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/vai/releases/download/NotoSansVai-v2.001/NotoSansVai-v2.001.zip", sha256 = "03c1d3dbb60fcaaf17ed8824a32e9176b3ab7b5537e2f738114c7bf40e1c0f75" }
+files = [
+  { file = "NotoSansVai-Regular.ttf", member = "NotoSansVai/unhinted/ttf/NotoSansVai-Regular.ttf", sha256 = "ea03a953e2c578c56e17c5baa2e717e9ef0218ccb4ab221c11ec0604814377b3", office = "windows-segoeui.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "765206100bc8ad011be3a0976323394c28f335c69c49de152c3bd8bd27cdb803" },
+]
+
+[[release]]
+id = "noto-sans-new-tai-lue-2.004"
+family = "Noto Sans New Tai Lue"
+version = "2.004"
+folder = "noto-sans-new-tai-lue/2.004"
+source = "the release NotoSansNewTaiLue-v2.004 of notofonts/new-tai-lue on GitHub, the unhinted static faces, upright only; the source of Sindar CF's New Tai Lue digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/new-tai-lue/releases/download/NotoSansNewTaiLue-v2.004/NotoSansNewTaiLue-v2.004.zip", sha256 = "381a3bdea4adc9a45ab80b3b917c78ec7ca3ba6aaff4f6aad592c3d5c2515686" }
+files = [
+  { file = "NotoSansNewTaiLue-Regular.ttf", member = "NotoSansNewTaiLue/unhinted/ttf/NotoSansNewTaiLue-Regular.ttf", sha256 = "8fbdf8c1ad04aad87ba087069db7b7ec6194e251522da01489fe28a73153aec9", office = "windows-segoeui.ttf" },
+  { file = "NotoSansNewTaiLue-Bold.ttf", member = "NotoSansNewTaiLue/unhinted/ttf/NotoSansNewTaiLue-Bold.ttf", sha256 = "1e2b16b63dc070d3ec555205eb84a2b82c7341614e464526824d910ad3043871", office = "windows-segoeuib.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "c689158356ee339a27b56c95a802dc5980b7d654586fa44b5ccdd3d5c7230c2f" },
+]
+
+[[release]]
+id = "noto-sans-nko-2.004"
+family = "Noto Sans NKo"
+version = "2.004"
+folder = "noto-sans-nko/2.004"
+source = "the release NotoSansNKo-v2.004 of notofonts/nko on GitHub, the unhinted static faces, one Regular face; the source of Sindar CF's N'Ko digits"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/nko/releases/download/NotoSansNKo-v2.004/NotoSansNKo-v2.004.zip", sha256 = "8324d3c34a9006a22e121fbe7454ddd0006513a715de027005e894c8a2dafbb2" }
+files = [
+  { file = "NotoSansNKo-Regular.ttf", member = "NotoSansNKo/unhinted/ttf/NotoSansNKo-Regular.ttf", sha256 = "72107ca6885331147fb0ca4d7a71f96e6b3e989a75d66ef979a96966b28f8526", office = "windows-segoeui.ttf" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "ddddb5913f75b8f4af1e50386b5ecdfa909b58685994f120b116a3ae5a1c8c48" },
+]

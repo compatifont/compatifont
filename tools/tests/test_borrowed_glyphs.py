@@ -137,6 +137,21 @@ def test_takes_no_factor_for_a_style_without_a_face_but_needs_one_for_the_face(
         )
 
 
+def test_draws_only_the_listed_characters_of_a_font_and_the_others_from_the_next(
+    tmp_path: Path, capsys: Any
+) -> None:
+    draft, office, folder = fonts(tmp_path)
+    face(tmp_path / "Both-Bold.ttf", 1000, {0x301: (0, 100, 600, 700), 0x400: (0, 500, 0, 700)})
+    arguments = [str(tmp_path / "out"), office, draft, "--font", "Both", f"{folder}/Both-{{}}.ttf"]
+    letters = ["--font", "Letters", f"{folder}/Letters-{{}}.ttf", "0.9,0.8,0.9,0.9"]
+    borrowed_glyphs.main([*arguments, "1,1,1,1", *letters, "--only", "Both", "U+0400"])
+    assert capsys.readouterr().out == "Draft-Bold.ttf: 1 from Letters, 1 from Both\n"
+    listed = (tmp_path / "out" / "Draft-Bold.ttf.borrowed.tsv").read_text().splitlines()
+    assert [line.split("\t")[2] for line in listed] == ["Letters", "Both"]
+    with pytest.raises(SystemExit, match="--only Other: no such --font"):
+        borrowed_glyphs.main([*arguments, "1,1,1,1", "--only", "Other", "U+0400"])
+
+
 def test_needs_the_style_in_the_file_name(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="no style"):
         borrowed_glyphs.style_of(str(tmp_path / "Draft.ttf"))

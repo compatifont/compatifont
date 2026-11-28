@@ -24,10 +24,20 @@ Sindar CF is drawn from:
   made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/symbols), for the Latin,
   Greek, Cyrillic and signs that Selawik lacks;
 - Noto Sans Math, designed by Delve Withrington and Jeff Kellem (notofonts/math), for the
-  mathematical signs that Selawik lacks.
+  mathematical signs that Selawik lacks;
+- the Noto fonts made for other scripts: Noto Sans Armenian, Bengali, Coptic, Devanagari,
+  Georgian, Gujarati, Gurmukhi, Hebrew, Kannada, Khmer, Lao, Lisu, Malayalam, Mongolian, Myanmar,
+  New Tai Lue, NKo, Oriya, Tamil, Telugu, Thai and Vai, and Noto Serif Tibetan, made by Monotype
+  Imaging Inc., Google LLC and Universal Thirst ehf. with the designers that
+  [`FONTLOG.txt`](FONTLOG.txt) names (notofonts/armenian and the other repositories of
+  notofonts named after each script), for the Armenian, Georgian, Hebrew, Lisu and Coptic letters
+  and the digits and currency signs of the other scripts.
 
 The Noto fonts are drawn at one size for each style, so that their letters stand as tall as
-Segoe UI's. Selawik reserves its name, so Sindar CF does not use it; the Noto fonts reserve none.
+Segoe UI's. The fonts of other scripts have upright faces only; the italic faces take the
+Armenian, Georgian, Lisu, Coptic and the baht sign from them slanted by Sindar CF's one angle, as
+Segoe UI's italic faces slant their own. Selawik reserves its name, so Sindar CF does not use
+it; the Noto fonts reserve none.
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
 ## Use
