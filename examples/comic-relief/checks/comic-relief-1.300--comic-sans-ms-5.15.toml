@@ -1,0 +1,372 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Comic Relief"
+version = "1.300"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "ComicRelief-Bold.ttf"
+sha256 = "6d2160d7eb68523cc26afe77d295a1b8cc104112cdf931fb0eb5cbac4cea3ed9"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "ComicRelief-Regular.ttf"
+sha256 = "be384e0328ee9623a4d39676314d7b99df81cd7320932e6adcfc4f821f13e98e"
+
+[matched]
+family_name = "Comic Sans MS"
+version = "5.15"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-comicbd.ttf"
+sha256 = "128fdcfdfdd358e1624c15dd1f84a4d0689e59afcdefb81f8105efb2253b9c00"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-comic.ttf"
+sha256 = "fc7fbc3fb456a363f1f719b0ec62ae093c78124bb6da046006ae7e217a6b8575"
+
+[subfamilies]
+Bold = "Bold"
+Regular = "Regular"
+
+[uncovered]
+Armn = 96
+Zyyy = 26
+
+[items."hmtx.advanceWidth"]
+result = "differs"
+compared = 1166
+differing = 12
+largest_difference = 183
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 1166
+differing = 1110
+largest_difference = 742
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 1166
+differing = 1124
+largest_difference = 322
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 1166
+differing = 1112
+largest_difference = 199
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 1166
+differing = 1130
+largest_difference = 496
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "differs"
+compared = 22154
+differing = 22154
+
+[items.hdmx.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.LTSH]
+result = "differs"
+compared = 1166
+differing = 1166
+
+[items.LTSH.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.gasp]
+result = "differs"
+compared = 6
+differing = 4
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "differs"
+compared = 16
+differing = 16
+largest_difference = 150
+
+[items."GPOS.kern".scripts]
+Latn = "differs"
+
+[items."hhea.ascender"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 97
+
+[items."hhea.descender"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 100
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 522
+
+[items."OS/2.sTypoDescender"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 133
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 44
+
+[items.VDMX]
+result = "differs"
+compared = 2
+differing = 2
+
+[items."OS/2.xAvgCharWidth"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 283
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlinePosition"]
+result = "differs"
+compared = 2
+differing = 2
+largest_difference = 87
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "differs"
+compared = 2
+differing = 2
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 244
+compared = 1632
+differing = 244
+
+[items.cmap.scripts]
+Cyrl = "equal"
+Grek = "equal"
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 192
+
+[items.cmap.scripts.Latn]
+result = "superset"
+extra = 186
+
+[items.cmap.scripts.Zinh]
+result = "superset"
+extra = 36
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 52
+
+[items.GSUB]
+result = "differs"
+compared = 170230
+differing = 4034
+largest_difference = 183
+
+[items.GSUB.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 170230
+differing = 2
+largest_difference = 50
+
+[items.GPOS.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Latn = "differs"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0
