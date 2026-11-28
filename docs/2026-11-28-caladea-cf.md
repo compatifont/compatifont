@@ -162,3 +162,47 @@ Written before the third draft is built:
 | the level of each check | "widths" | another level |
 | `outline_check.py` | every glyph passes, the borrowed glyphs against their fonts' faces after step 0 or 2a | any glyph fails |
 | the sheets | the Armenian at Cambria's size, slanted in the italics; the math signs at the size of the Latin | a glyph visibly off its Office glyph's box or slant |
+
+## Result of the third draft
+
+The third draft was built on 2026-11-28 with the device data measured by F-Office's `xtask` at
+907bf33c6c. The checks against Cambria 6.99 and 6.98 hold the predicted results of every item,
+but the sheets show three groups of borrowed glyphs off Cambria's boxes.
+
+- **Held:** `cmap` against the Regular is a subset that misses 5 characters, the four tortoise
+  shell brackets and U+FE00, against 2,420 in the second draft. Cambria draws U+FE00 with ink,
+  and the fonts that map it here (Noto Serif among them) draw it empty. `cmap` against the other
+  three faces is equal, against 482 missing characters in all three before.
+- **Held:** every other item keeps the second draft's result. The counts of the items that
+  compare glyph by glyph rose with the new characters, from 2,229 to 4,644 places in the Regular
+  and from 6,481 to 6,963 in the other three faces, and the new scripts Armenian and Coptic join
+  the items: Armenian is equal in `GSUB`, `GPOS` and `GPOS.kern`; Coptic differs in `GPOS`, and in the
+  other three faces in `GSUB` too.
+- **Held:** both checks reach the level "widths".
+- **Held:** the outline check passes in all four faces: each glyph from Caladea and Noto Serif
+  as before, each glyph of Tinos, STIX Two Math, Noto Sans Math, Noto Sans Symbols 2 and Gelasio
+  at its font's factor, and each glyph of Noto Serif Armenian and Noto Sans Mono against their
+  faces of step 2a, slanted by 9.5 degrees in the italics.
+- **Held:** the Armenian stands at Cambria's size, slanted in the italics as Cambria's: of its 94
+  glyphs in each face, 53 to 64 lie within 100 units of Cambria's ink box on every side, and 4 to
+  6 more than 300 units off, the abbreviation mark (U+055F), the two eternity signs (U+058D,
+  U+058E) and the small letter eh (U+0567), which Noto Serif Armenian draws in other proportions.
+- **Failed:** three groups stand visibly off Cambria's box.
+  - The box drawing from Tinos: Cambria's vertical line spans the whole line, −455 to 2,075
+    units, and its horizontal line lies at 743 to 878; Tinos's at its factor spans −628 to 1,885
+    and lies at 555 to 702. In text set solid, a frame drawn with these characters leaves a gap
+    of 190 units at the top of each line.
+  - The circled numbers of the Regular from STIX Two Math: the factor of the Regular, 1.002,
+    fits the 995 math letters, and Cambria draws the 43 circled numbers 1.46 times as tall. In the
+    other three faces the circled numbers are the font's only glyphs, and the factor 1.461 fits
+    them.
+  - Signs from STIX Two Math in the Regular whose size Cambria draws otherwise: of 2,255 glyphs,
+    921 lie within 100 units of Cambria's box on every side and 496 more than 300 units off,
+    most among the technical signs (90 of 204, with the parts of the tall brackets, which Cambria
+    draws 4,732 units high and STIX Two Math 2,610), the operators (135 of 495), the geometric
+    shapes (59 of 80) and the arrows (95 of 240). The math letters fit: 24 of 995 lie more than
+    300 units off.
+
+A borrowed font takes one factor per style and moves only sideways, so these groups can only
+come closer from other fonts in the recipe's order. Each glyph keeps Cambria's advance, so text
+breaks its lines as with Cambria.

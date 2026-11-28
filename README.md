@@ -96,8 +96,8 @@ with Microsoft Windows and Office:
 | [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 | no claim | equal in all 2,624 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
-| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,481 places |
-| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 2,229 places |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,963 places |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 4,644 places |
 | [Caladea Math CF 6.99.1](fonts/caladea-math-cf/) | Cambria Math 6.99 (Regular only) | no claim | equal in all 4,515 places |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |

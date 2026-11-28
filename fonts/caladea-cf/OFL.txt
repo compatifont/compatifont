@@ -1,6 +1,12 @@
 Copyright 2026 The Caladea CF Project Authors (https://github.com/osolmaz/compatifont)
 Copyright 2012 Caladea font family Authors (https://github.com/huertatipografica/Caladea)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
+Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
+Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
