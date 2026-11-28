@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 from fontTools.ttLib import TTCollection, TTFont
-from test_math_table import built, display_font
+from test_math_table import built, close, wide, with_nary
 
 import math_ink
 
@@ -149,29 +149,61 @@ def test_checks_the_middles_of_the_signs_and_fails_one_that_the_build_could_move
     assert "middles: 1 pass, 1 fail, 1 gaps; largest off: off 0.100" in lines
 
 
-def test_fails_a_display_slot_that_a_display_font_could_fill(tmp_path: Path) -> None:
-    built(tmp_path)
-    shown = display_font(tmp_path, 2400)
+def nary_check(
+    tmp_path: Path, face: Path, fonts: list[tuple[str, str]], weight: str
+) -> tuple[list[str], int]:
+    """The n-ary lines and the exit status of the check of `face` with the n-ary `fonts`."""
+    options = [item for name, path in fonts for item in ("--nary", name, path)]
     lines: list[str] = []
-    arguments = [
-        str(tmp_path / "office.ttf"),
-        str(tmp_path / "out" / "Draft-Regular.ttf"),
-        "--limit",
-        "0.5",
-        "--along",
-        "0.15",
-        "--font",
-        "Borrowed",
-        str(tmp_path / "Borrowed-Regular.ttf"),
-        "0.5",
-        "--operators",
-        "U+0028",
-    ]
-    with pytest.raises(SystemExit, match="1"):
-        math_ink.main([*arguments, "--display", "Display", shown, "0.5"], lines.append)
-    # The assembled display variant is 0.342 as wide; the display font's variant would fit.
-    assert "slot U+0028 Vert 1\talong 1.000\tacross 0.342\tfails" in lines
-    lines.clear()
-    with pytest.raises(SystemExit, match="0"):
-        math_ink.main(arguments, lines.append)
-    assert "slot U+0028 Vert 1\talong 1.000\tacross 0.342\tgap" in lines
+    with pytest.raises(SystemExit) as status:
+        math_ink.main(
+            [
+                str(tmp_path / "office.ttf"),
+                str(face),
+                "--limit",
+                "0.5",
+                "--along",
+                "0.15",
+                "--font",
+                "Borrowed",
+                str(tmp_path / "Borrowed-Regular.ttf"),
+                "0.5",
+                *options,
+                "--weight",
+                weight,
+                "--operators",
+                "U+0028",
+            ],
+            lines.append,
+        )
+    return [line for line in lines if line.startswith("nary")], int(status.value.code or 0)
+
+
+def test_checks_the_box_and_the_stroke_of_each_n_ary_glyph(tmp_path: Path) -> None:
+    fonts = [("Wide", wide(tmp_path)), ("Close", close(tmp_path))]
+    with_nary(tmp_path, fonts, "0.1")
+    face = tmp_path / "nary" / "Draft-Regular.ttf"
+    # Both glyphs sit on the Office boxes; the display variant's stroke is 0.078 off.
+    lines, status = nary_check(tmp_path, face, fonts, "0.1")
+    assert (lines, status) == (
+        ["nary: 2 pass, 0 fail, 0 gaps; largest off: bottom 0.000, top 0.000, stroke 0.078"],
+        0,
+    )
+    # Within 5% it fails, as the second font's variant would be within; without it, a gap.
+    lines, status = nary_check(tmp_path, face, fonts, "0.05")
+    assert "nary U+0028 1\tbottom 0.000\ttop 0.000\tstroke 0.078\tfails" in lines
+    assert status == 1
+    lines, status = nary_check(tmp_path, face, fonts[:1], "0.05")
+    assert "nary U+0028 1\tbottom 0.000\ttop 0.000\tstroke 0.078\tgap" in lines
+    assert status == 0
+
+
+def test_fails_an_n_ary_glyph_off_the_office_box(tmp_path: Path) -> None:
+    fonts = [("Wide", wide(tmp_path))]
+    with_nary(tmp_path, fonts, "0.1")
+    face: Any = TTFont(tmp_path / "nary" / "Draft-Regular.ttf")
+    face["glyf"]["u0028.v1"].coordinates.translate((0, 2))
+    face.save(tmp_path / "moved.ttf")
+    lines, status = nary_check(tmp_path, tmp_path / "moved.ttf", fonts, "0.1")
+    assert "nary U+0028 1\tbottom 2.000\ttop 2.000\tstroke 0.078\tfails" in lines
+    assert status == 1

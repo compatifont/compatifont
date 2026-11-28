@@ -1,5 +1,5 @@
-"""math_ink.py OFFICE FACE --limit L --along A --font NAME FILE FACTOR [--display NAME FILE
-FACTOR...] [--operators U+XXXX,...] [--center C] [--signs U+XXXX,...] [--each]: checks the sizes of
+"""math_ink.py OFFICE FACE --limit L --along A --font NAME FILE FACTOR [--nary NAME FILE...
+--weight W --operators U+XXXX,...] [--center C] [--signs U+XXXX,...] [--each]: checks the sizes of
 the math signs and variants of a face with a `MATH` table, such as Caladea Math CF, against the
 Office face's, by the ink of each glyph, in em, and with `--center` the places of the signs.
 
@@ -17,15 +17,21 @@ Office face's, by the ink of each glyph, in em, and with `--center` the places o
   `math_table.py`: with its glyph of the character for a sign and a base slot; for a larger slot,
   with a variant of its construction of the character other than that glyph, which is in the base
   slot, or, where no such variant is within A along, with its parts, when they assemble as short
-  as the slot and A more and their union is within L across. The display slot of an n-ary
-  operator of `--operators` (the first Office variant at least `DisplayOperatorMinHeight` tall,
-  which a display draws) could also be met by a glyph of the operator of a `--display` font, its
-  own or a variant, at that font's one factor. Else it is a gap: the build, which scales each
-  borrowed glyph by its font's one factor only, cannot meet it.
+  as the slot and A more and their union is within L across. Else it is a gap: the build, which
+  scales each borrowed glyph by its font's one factor only, cannot meet it.
 - With `--center C`, the middle of each sign's ink, up and down, must be within C em of the middle
   of the Office sign's ink; on the math axis for the signs that the Office face centers there. A
   sign that misses it fails when the borrowed font draws the character, whose glyph the build may
-  move up or down, and is a gap when not.
+  move up or down, and is a gap when not. The n-ary operators of `--operators` have no such row
+  with `--nary`: theirs follow.
+- With `--nary`, each glyph that a layout draws of each n-ary operator of `--operators`, its own
+  glyph and its display variant (the first Office variant at least `DisplayOperatorMinHeight`
+  tall), must have the bottom and the top of the box of its points (which the layout reads)
+  within one unit of the Office glyph's, and its stroke (twice its area over the length of its
+  outline) within W of the Office glyph's, as a share. A glyph that misses the box fails; one that
+  misses the stroke fails when a glyph of the operator of a `--nary` font, its own or a variant,
+  scaled to the Office height, is within W of the stroke and within L across, and is a gap when
+  none is. The bottom and the top are printed in units of the face, the stroke as a share off.
 
 Prints a line of each failing slot and sign and each gap (with `--each` of every one) with its
 ratios and the counts that pass, fail and are gaps with the largest share off of those that are
@@ -33,7 +39,7 @@ no gaps, never a size of the Office face; exits with 1 when one fails. OFFICE ma
 N-th face of a collection, counted from 0.
 
 `uv run python3 -I -B tools/build/math_ink.py OFFICE FACE --limit L --along A --font NAME FILE
-FACTOR [--display NAME FILE FACTOR...] [--operators U+XXXX,...] [--center C] [--signs U+XXXX,...]
+FACTOR [--nary NAME FILE... --weight W --operators U+XXXX,...] [--center C] [--signs U+XXXX,...]
 [--each]`
 """
 
@@ -47,7 +53,9 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.perimeterPen import PerimeterPen
 from fontTools.ttLib import TTFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -55,6 +63,9 @@ from face_file import open_face
 
 AXES = ("Vert", "Horiz")
 EXTENDER = 1
+# The most, in units of the face, by which the bottom or the top of an n-ary glyph's box may miss
+# the Office glyph's.
+BOX = 1
 Box = tuple[float, float, float, float]
 
 
@@ -79,6 +90,30 @@ class Face:
             return None
         left, bottom, right, top = pen.bounds
         return left * self.scale, bottom * self.scale, right * self.scale, top * self.scale
+
+    def points(self, name: str) -> tuple[int, int, int, int]:
+        """The box of the points of the TrueType glyph `name`, control points too, in units."""
+        glyf: Any = self.font["glyf"]
+        glyph = glyf[name]
+        glyph.recalcBounds(glyf)
+        return glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax
+
+    def stroke(self, name: str) -> float:
+        """The mean width of the strokes of the glyph `name`: twice the area of its ink over the
+        length of its outline, in units."""
+        area, perimeter = AreaPen(self.glyphs), PerimeterPen(self.glyphs)
+        self.glyphs[name].draw(area)
+        self.glyphs[name].draw(perimeter)
+        return 2 * abs(area.value) / perimeter.value if perimeter.value else 0.0
+
+    def operator_glyphs(self, code: int) -> list[str]:
+        """The glyph of `code` and its vertical variants."""
+        name = self.cmap.get(code)
+        if name is None:
+            return []
+        construction = self.constructions("Vert").get(name)
+        records = getattr(construction, "MathGlyphVariantRecord", [])
+        return [name, *(r.VariantGlyph for r in records if r.VariantGlyph != name)]
 
     def constructions(self, axis: str) -> dict[str, Any]:
         """Each glyph that grows along `axis` with its construction."""
@@ -136,11 +171,11 @@ class Check:
         face: Face,
         borrowed: Face,
         limits: tuple[float, float],
-        display: tuple[Sequence[Face], set[int]] = ((), set()),
+        nary: tuple[Sequence[Face], float, set[int]] = ((), 0.0, set()),
     ) -> None:
         self.office, self.face, self.borrowed = office, face, borrowed
         self.limit, self.along = limits
-        self.display, self.operators = display
+        self.nary, self.weight, self.operators = nary
         self.least = office.math.MathConstants.DisplayOperatorMinHeight if office.math else 0
 
     def sign_codes(self, extra: set[int]) -> list[int]:
@@ -176,6 +211,8 @@ class Check:
     def centers(self, extra: set[int], limit: float) -> Iterator[Result]:
         """Each sign's middle of its ink, up and down, less the Office sign's, in em."""
         for code in self.sign_codes(extra):
+            if self.nary and code in self.operators:
+                continue
             theirs = self.office.ink(self.office.cmap.get(code, ""))
             ours = self.face.ink(self.face.cmap.get(code, ""))
             if theirs is None or ours is None:
@@ -192,19 +229,6 @@ class Check:
         has no variant within A along, with parts that assemble as short and are within the limit
         across."""
         return self.reaches(self.borrowed, code, axis, theirs, base)
-
-    def displayed(self, code: int, theirs: Box) -> bool:
-        """Whether a display font has a glyph of the operator `code`, its own or a variant, within
-        A along and the limit across of the Office ink `theirs`."""
-        for font in self.display:
-            name = font.cmap.get(code, "")
-            construction = font.constructions("Vert").get(name)
-            records = getattr(construction, "MathGlyphVariantRecord", [])
-            glyphs = [name, *(r.VariantGlyph for r in records)]
-            boxes = [box for box in map(font.ink, glyphs) if box]
-            if any(self.fits(ratios(box, theirs, "Vert"), self.along) for box in boxes):
-                return True
-        return False
 
     def reaches(self, borrowed: Face, code: int, axis: str, theirs: Box, base: bool) -> bool:
         """`borrowed_reaches` with the font `borrowed`."""
@@ -254,7 +278,6 @@ class Check:
                 if code is None or code not in self.face.cmap:
                     continue
                 records = getattr(ours.get(self.face.cmap[code]), "MathGlyphVariantRecord", [])
-                shown = self.display_slot(code, axis, construction.MathGlyphVariantRecord)
                 for number, record in enumerate(construction.MathGlyphVariantRecord):
                     mine = next(
                         (
@@ -268,33 +291,82 @@ class Check:
                     if base and mine is None:
                         mine = self.face.cmap[code]
                     label = f"slot U+{code:04X} {axis} {number}"
-                    where = (code, axis, base, number == shown)
-                    yield self.slot(label, where, record.VariantGlyph, mine)
+                    yield self.slot(label, (code, axis, base), record.VariantGlyph, mine)
 
-    def display_slot(self, code: int, axis: str, records: Sequence[Any]) -> int | None:
-        """The number of the Office variant that a display draws of the n-ary operator `code` of
-        `--operators`: the first at least `DisplayOperatorMinHeight` tall."""
-        if axis != "Vert" or code not in self.operators:
-            return None
+    def display_slot(self, records: Sequence[Any]) -> int | None:
+        """The number of the Office variant that a display draws of an n-ary operator: the first
+        at least `DisplayOperatorMinHeight` tall."""
         return next(
             (n for n, record in enumerate(records) if record.AdvanceMeasurement >= self.least),
             None,
         )
 
+    def nary_glyphs(self) -> Iterator[tuple[int, int, str, str | None]]:
+        """Each glyph that a layout draws of each n-ary operator: the operator, the slot, the
+        Office glyph and FACE's glyph of the same size."""
+        for code in sorted(self.operators):
+            office, ours = self.office.cmap.get(code), self.face.cmap.get(code)
+            if office is None or ours is None:
+                continue
+            yield code, 0, office, ours
+            records = getattr(
+                self.office.constructions("Vert").get(office), "MathGlyphVariantRecord", []
+            )
+            shown = self.display_slot(records)
+            if not shown:
+                continue
+            mine = getattr(self.face.constructions("Vert").get(ours), "MathGlyphVariantRecord", [])
+            size = records[shown].AdvanceMeasurement
+            found = next((r.VariantGlyph for r in mine if r.AdvanceMeasurement == size), None)
+            yield code, shown, records[shown].VariantGlyph, found
+
+    def nary_rows(self) -> Iterator[Result]:
+        """The box and the stroke of each glyph that a layout draws of each n-ary operator."""
+        for code, number, office, mine in self.nary_glyphs():
+            label = f"nary U+{code:04X} {number}"
+            theirs, weight = self.office.points(office), self.office.stroke(office)
+            if mine is None:
+                yield Result(label, (("bottom", 0.0), ("top", 0.0), ("stroke", -1.0)), "fails")
+                continue
+            ours = self.face.points(mine)
+            bottom, top = ours[1] - theirs[1], ours[3] - theirs[3]
+            share = self.face.stroke(mine) / weight - 1
+            boxed = abs(bottom) <= BOX and abs(top) <= BOX
+            if not boxed:
+                verdict = "fails"
+            else:
+                can = self.weighable(code, theirs, weight)
+                verdict = verdict_of(abs(share) <= self.weight, can)
+            yield Result(label, (("bottom", bottom), ("top", top), ("stroke", share)), verdict)
+
+    def weighable(self, code: int, theirs: tuple[int, int, int, int], weight: float) -> bool:
+        """Whether a glyph of the operator `code` of a `--nary` font, scaled to the height of the
+        Office box `theirs`, is within W of the Office stroke `weight` and within L across."""
+        height, width = theirs[3] - theirs[1], theirs[2] - theirs[0]
+        for font in self.nary:
+            for name in font.operator_glyphs(code):
+                box = font.ink(name)
+                if box is None or box[3] <= box[1]:
+                    continue
+                scale = height / ((box[3] - box[1]) / font.scale)
+                side = (box[2] - box[0]) / font.scale * scale / width
+                share = font.stroke(name) * scale / weight - 1
+                if abs(share) <= self.weight and abs(side - 1) <= self.limit:
+                    return True
+        return False
+
     def slot(
-        self, label: str, where: tuple[int, str, bool, bool], office: str, mine: str | None
+        self, label: str, where: tuple[int, str, bool], office: str, mine: str | None
     ) -> Result:
         """The slot of the Office glyph `office` with FACE's glyph `mine`: the base slot (the
-        glyph of the character itself) or a larger one, which may be the display slot."""
-        code, axis, base, shown = where
+        glyph of the character itself) or a larger one."""
+        code, axis, base = where
         theirs = self.office.ink(office)
         ours = self.face.ink(mine) if mine is not None else None
         if theirs is None:
             return Result(label, (("along", 1.0), ("across", 1.0)), "passes")
         found = ratios(ours, theirs, axis) if ours is not None else (0.0, 0.0)
-        can = self.borrowed_reaches(code, axis, theirs, base) or (
-            shown and self.displayed(code, theirs)
-        )
+        can = self.borrowed_reaches(code, axis, theirs, base)
         verdict = verdict_of(self.fits(found, self.along), can)
         return Result(label, (("along", found[0]), ("across", found[1])), verdict)
 
@@ -336,9 +408,8 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     parser.add_argument("--limit", type=float, required=True)
     parser.add_argument("--along", type=float, required=True)
     parser.add_argument("--font", nargs=3, required=True, metavar=("NAME", "FILE", "FACTOR"))
-    parser.add_argument(
-        "--display", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
-    )
+    parser.add_argument("--nary", nargs=2, action="append", default=[], metavar=("NAME", "FILE"))
+    parser.add_argument("--weight", type=float, default=0.0)
     parser.add_argument("--operators", default="")
     parser.add_argument("--center", type=float)
     parser.add_argument("--signs", default="")
@@ -349,21 +420,26 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
         sys.exit("both faces need a MATH table")
     _, file, factor = arguments.font
     borrowed = Face(open_face(file), float(factor))
-    display = [Face(open_face(path), float(value)) for _, path, value in arguments.display]
+    nary = [Face(open_face(path)) for _, path in arguments.nary]
     limits = (arguments.limit, arguments.along)
-    check = Check(office, face, borrowed, limits, (display, codes_of(arguments.operators)))
+    operators = codes_of(arguments.operators)
+    check = Check(office, face, borrowed, limits, (nary, arguments.weight, operators))
     extra = codes_of(arguments.signs)
     signs = list(check.signs(extra))
     centers = [] if arguments.center is None else list(check.centers(extra, arguments.center))
     slots = list(check.slots())
-    for result in [*signs, *centers, *slots]:
+    nary_rows = list(check.nary_rows()) if nary else []
+    results = [*signs, *centers, *slots, *nary_rows]
+    for result in results:
         if arguments.each or result.verdict != "passes":
             write(result.line())
     write(summary("signs", ("width", "height"), signs))
     if arguments.center is not None:
         write(summary("middles", ("off",), centers, 0.0))
     write(summary("slots", ("along", "across"), slots))
-    sys.exit(1 if any(r.verdict == "fails" for r in [*signs, *centers, *slots]) else 0)
+    if nary:
+        write(summary("nary", ("bottom", "top", "stroke"), nary_rows, 0.0))
+    sys.exit(1 if any(r.verdict == "fails" for r in results) else 0)
 
 
 if __name__ == "__main__":
