@@ -2,13 +2,25 @@
 # build` makes it from. The build reads the Office faces from the Office font folder and records
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
 # device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin
-# from Selawik, and the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans and the
-# Noto fonts of symbols at Segoe UI's places (README.md).
+# from Selawik, the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans and the Noto
+# fonts of symbols, and the Arabic of the Regular and Bold faces from Noto Sans Arabic, at Segoe UI's
+# places (README.md).
 
 font = "Sindar CF"
 office = "Segoe UI"
 office_version = "5.71"
 target = "word-win"
+
+# The steps that run besides the ones of every font: "arabic" draws the Arabic from the Arabic
+# base and gives it the Office face's places; it takes the place of the Arabic letters that Noto
+# Sans Math gives in its mathematical forms. Segoe UI's italic faces have no Arabic letters.
+scripts = ["arabic"]
+
+# The vertical moves that the outline rule allows this font, beside the sideways moves of every
+# glyph: "arabic-rise" (one rise of the Arabic glyphs per face), "hamza-up" (the hamza of the
+# letters with hamza above, up to the Office hamza's top), "marks" (the Arabic vowel marks,
+# maddah and the hamza marks, up or down onto the Office marks' ink).
+moves = ["arabic-rise", "hamza-up", "marks"]
 
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
@@ -34,6 +46,19 @@ files = { "selawk.ttf" = "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727
 styles = { Regular = "selawk.ttf", Bold = "selawkb.ttf" }
 slant = 12.0
 slanted = { Italic = "Regular", BoldItalic = "Bold" }
+
+# The base of the Arabic, a sans like Segoe UI's Arabic, in its narrowest width, at which its letters
+# fit Segoe UI's advances best; the Regular weight for the Regular face and the SemiBold for the
+# Bold, the weights nearest Segoe UI's strokes. Its letters take Segoe UI's widths, forms and
+# joining.
+[arabic]
+name = "Noto Sans Arabic"
+release = "notofonts/arabic NotoSansArabic-v2.013"
+folder = "bases/noto-sans-arabic-2.013"
+license = "bases/noto-sans-arabic-2.013/OFL.txt"
+files = { "NotoSansArabic-ExtraCondensed.ttf" = "86e609bd4ff437ba0d46f5999c098677e9cb6b700d7d9d86ef813e55012285bc", "NotoSansArabic-ExtraCondensedSemiBold.ttf" = "3e2b13fd42083fcc7401be1fbd05a5774fae1b0384fbdc7c6d807707bad222dd" }
+regular = "NotoSansArabic-ExtraCondensed.ttf"
+bold = "NotoSansArabic-ExtraCondensedSemiBold.ttf"
 
 # The fonts that give the glyphs that Selawik lacks, in order: each glyph comes from the first that
 # draws its character, scaled on both axes by the font's one factor for the style, the median of
