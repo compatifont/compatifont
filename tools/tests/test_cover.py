@@ -167,3 +167,17 @@ def test_credits_each_merged_font() -> None:
     assert cover.credit(recipe, ROOT) == (
         "Noto Symbols CF is drawn from Arimo (Steve Matteson, Monotype Imaging Inc.)."
     )
+
+
+def test_leaves_out_a_maker_that_the_designer_already_names() -> None:
+    recipe = {
+        "font": "Intos CF",
+        "base": {
+            "name": "Intos",
+            "folder": "bases/intos-fef9315c14",
+            "files": {"Intos-Regular.ttf": ""},
+        },
+    }
+    assert cover.credit(recipe, ROOT) == (
+        "Intos CF is drawn from Intos (Rasmus Andersson (Inter); The Intos Project Authors)."
+    )

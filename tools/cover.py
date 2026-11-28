@@ -21,7 +21,8 @@ so the picture needs no installed font: the open font's own Regular face, or a m
 face for the text of a font of symbols. The credit line takes the designer (name ID 9) and the
 maker (name ID 8) of each base of the recipe (its `base`, `arabic` and each of its `merged` fonts)
 from the base's own name table, the maker only when it names other people than the designer
-("&" read as "and"). FONT is a folder of `fonts/` with a recipe (default: every one);
+("&" read as "and"), and not when the designer's field already holds it. FONT is a folder of
+`fonts/` with a recipe (default: every one);
 `--check` writes nothing and fails when a cover differs from what the tool makes.
 `tools/fonts.py build` makes the covers again with the faces.
 
@@ -193,7 +194,7 @@ def credit(recipe: dict[str, Any], root: str) -> str:
         names = TTFont(os.path.join(folder, name), lazy=True)["name"]
         who: list[str] = []
         for name in (str(names.getDebugName(i) or "") for i in (9, 8)):
-            if name and same(name) not in {same(each) for each in who}:
+            if name and not any(same(name) in same(each) for each in who):
                 who.append(name)
         parts.append(f"{base['name']} ({', '.join(who)})")
     return f"{recipe['font']} is drawn from {listed(parts)}."
