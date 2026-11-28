@@ -42,3 +42,17 @@ check runs:
 - **P5.** `GSUB` and `GPOS` differ, so the level is not `layout`.
 
 Every other item is recorded as the check finds it.
+
+The check (2026-11-28, `examples/intos-display/checks/`):
+
+- **P1 holds.** The level is `widths`: every advance of the three faces is Aptos Display's.
+- **P2 holds.** The kerning of `GPOS`, the `hhea`, typographic and Windows line values, the
+  x-height and cap height, the underline, the strikeout, the subscript and superscript values,
+  the weight, width and selection classes and the italic angle are all equal.
+- **P3 holds.** `cmap` is a subset: Intos Display lacks 99 of Aptos Display's characters in each
+  face, 297 in all, the same characters that Intos lacks of Aptos.
+- **P4 holds.** `hdmx`, `VDMX` and `LTSH` are `absent`, and `kern` differs.
+- **P5 holds.** `GSUB` and `GPOS` differ.
+
+Recorded: the glyph boxes, `gasp`, `OS/2` average width, PANOSE and code page ranges differ, and
+Intos Display has `vhea` and `vmtx` tables that Aptos Display lacks, as for Intos against Aptos.
