@@ -20,7 +20,8 @@ Every line is shaped with HarfBuzz in its face and drawn from that face's outlin
 so the picture needs no installed font: the open font's own Regular face, or a merged font's
 face for the text of a font of symbols. The credit line takes the designer (name ID 9) and the
 maker (name ID 8) of each base of the recipe (its `base`, `arabic` and each of its `merged` fonts)
-from the base's own name table. FONT is a folder of `fonts/` with a recipe (default: every one);
+from the base's own name table, the maker only when it names other people than the designer
+("&" read as "and"). FONT is a folder of `fonts/` with a recipe (default: every one);
 `--check` writes nothing and fails when a cover differs from what the tool makes.
 `tools/fonts.py build` makes the covers again with the faces.
 
@@ -177,6 +178,11 @@ def listed(items: Sequence[str]) -> str:
     return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 1 else items)
 
 
+def same(name: str) -> str:
+    """`name` in the form in which two spellings of the same people are equal."""
+    return " ".join(name.replace("&", " and ").casefold().split())
+
+
 def credit(recipe: dict[str, Any], root: str) -> str:
     """Who designed and made each base of the recipe, from the bases' own name tables."""
     parts = []
@@ -185,7 +191,10 @@ def credit(recipe: dict[str, Any], root: str) -> str:
         folder = os.path.join(root, base["folder"])
         name = next(iter(base["files"]))
         names = TTFont(os.path.join(folder, name), lazy=True)["name"]
-        who = [str(names.getDebugName(i)) for i in (9, 8) if names.getDebugName(i)]
+        who: list[str] = []
+        for name in (str(names.getDebugName(i) or "") for i in (9, 8)):
+            if name and same(name) not in {same(each) for each in who}:
+                who.append(name)
         parts.append(f"{base['name']} ({', '.join(who)})")
     return f"{recipe['font']} is drawn from {listed(parts)}."
 

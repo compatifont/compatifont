@@ -45,6 +45,20 @@ def test_names_the_designer_and_the_maker_of_each_base() -> None:
     )
 
 
+def test_names_a_maker_who_is_the_designer_once() -> None:
+    recipe = {
+        "font": "Caladea CF",
+        "base": {
+            "name": "Caladea",
+            "folder": "bases/caladea-c45d50451d",
+            "files": {"Caladea-Regular.otf": ""},
+        },
+    }
+    assert cover.credit(recipe, ROOT) == (
+        "Caladea CF is drawn from Caladea (Carolina Giovagnoli and Andres Torresi)."
+    )
+
+
 def test_wraps_the_credit_at_spaces() -> None:
     face = cover.Face(cover.regular_face("tinos-cf", ROOT))
     lines = cover.wrapped(face, " ".join(["word"] * 200), cover.CREDIT_SIZE)
