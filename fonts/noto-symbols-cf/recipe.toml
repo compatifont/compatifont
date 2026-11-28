@@ -1,0 +1,48 @@
+# The recipe of Noto Symbols CF, the open font for the symbols of Symbol, Wingdings, Wingdings 2,
+# Wingdings 3 and Webdings: what `python3 tools/fonts.py build` makes it from. It holds the
+# characters of the symbol maps of those fonts, listed in characters.txt, each with the glyph of
+# the first of the merged fonts below that draws it, with that font's outline and advance, not
+# scaled and not moved. Noto Sans Math comes first, because it draws the digits, the Greek and the
+# signs at the weight of text, as Symbol does, where Noto Sans Symbols 2 draws its digits heavy. It
+# reads no Office face: a layout engine maps a symbol font's code to its character and gives the
+# glyph the symbol font's width.
+
+font = "Noto Symbols CF"
+kind = "merge"
+version = "1.00"
+styles = ["Regular"]
+characters = "characters.txt"
+# The fonts whose symbols it draws, for the tables of the README.
+stands_in_for = ["Symbol", "Wingdings", "Wingdings 2", "Wingdings 3", "Webdings"]
+
+[[merged]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-{}.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+
+[[merged]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-{}.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+
+[[merged]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-{}.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+
+[[merged]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8" }

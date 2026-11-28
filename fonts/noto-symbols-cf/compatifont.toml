@@ -1,0 +1,13 @@
+format = 1
+family_name = "Noto Symbols CF"
+version = "1.00.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "NotoSymbolsCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Symbols CF Regular"
+post_script_name = "NotoSymbolsCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "991574542352b074d60df6aa973468405bf3eeff50f5e1d779ed8bc2d16c176a"

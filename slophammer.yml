@@ -36,12 +36,15 @@ rust:
       allow: []
     - from: fonts/celeborn-cf
       allow: []
+    - from: fonts/noto-symbols-cf
+      allow: []
     - from: crates/compatifont-fonts
       allow:
         - crates/compatifont
         - fonts/arimo-cf
         - fonts/tinos-cf
         - fonts/celeborn-cf
+        - fonts/noto-symbols-cf
 python:
   coverage:
     threshold: 85

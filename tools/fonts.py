@@ -98,11 +98,20 @@ def built_fonts() -> list[str]:
     return sorted(key for key in found if os.path.exists(os.path.join(FONTS, key, "recipe.toml")))
 
 
+def recipe_of(font: str) -> dict[str, Any]:
+    with open(os.path.join(FONTS, font, "recipe.toml"), "rb") as file:
+        return tomllib.load(file)
+
+
 def inputs_of() -> list[str]:
-    """The inputs of a build: `INPUTS` and, of every font, its recipe and its device data."""
+    """The inputs of a build: `INPUTS` and, of every font, its recipe, its list of characters
+    when it names one and its device data."""
     paths = list(INPUTS)
     for key in built_fonts():
         paths.append(os.path.join(FONTS, key, "recipe.toml"))
+        characters = recipe_of(key).get("characters")
+        if characters:
+            paths.append(os.path.join(FONTS, key, characters))
         if os.path.isdir(os.path.join(FONTS, key, "device")):
             paths.append(os.path.join(FONTS, key, "device"))
     return paths
@@ -143,10 +152,11 @@ def committed(paths: Sequence[str]) -> None:
 
 
 def faces_of(font: str) -> list[str]:
-    """The file names of the four faces of the font of `fonts/<font>`, from its recipe."""
-    with open(os.path.join(FONTS, font, "recipe.toml"), "rb") as file:
-        stem = tomllib.load(file)["font"].replace(" ", "")
-    return [f"{stem}-{style}.ttf" for style in STYLES]
+    """The file names of the faces of the font of `fonts/<font>`, from its recipe: its `styles`,
+    else the four."""
+    recipe = recipe_of(font)
+    stem = recipe["font"].replace(" ", "")
+    return [f"{stem}-{style}.ttf" for style in recipe.get("styles", STYLES)]
 
 
 def place(font: str, out: str) -> None:

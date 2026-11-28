@@ -1,0 +1,31 @@
+FONTLOG for Noto Symbols CF
+===========================
+
+This file tells the history of Noto Symbols CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Noto Symbols CF is an open font for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3 and
+Webdings. It holds each symbol of those fonts at its own Unicode character, as the symbol maps in
+characters.txt list them, so that a program that maps a symbol font's code to its character can
+draw the symbol without the symbol font. Each glyph is the glyph of the first of its bases that
+draws the character, with that base's outline and advance, not scaled and not moved. It is
+licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first draft, built in this repository from its recipe.
+
+Acknowledgements
+----------------
+
+Noto Symbols CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Monotype Design Team
+D: Noto Sans Math, Noto Sans Symbols 2, Noto Sans Symbols and Noto Sans (notofonts), made by
+   Monotype Imaging Inc.
+
+N: Delve Withrington, Jeff Kellem
+D: Noto Sans Math, made by Delve Fonts LLC (notofonts/math)

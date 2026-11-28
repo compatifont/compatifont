@@ -33,14 +33,22 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Tinos CF",
         #[cfg(feature = "celeborn-cf")]
         "Celeborn CF",
+        #[cfg(feature = "noto-symbols-cf")]
+        "Noto Symbols CF",
     ];
     assert_eq!(families, expected);
 }
 
 #[test]
-fn holds_four_faces_of_each_open_font_with_the_checksums_of_their_bytes() {
+fn holds_the_described_faces_of_each_open_font_with_the_checksums_of_their_bytes() {
     for font in OpenFont::all() {
-        assert_eq!(font.files.len(), 4, "{}", font.version);
+        let description = Description::from_toml(font.description).unwrap();
+        assert_eq!(
+            font.files.len(),
+            description.fonts.len(),
+            "{}",
+            font.version
+        );
         for file in &font.files {
             assert_eq!(sha256(file.bytes), file.sha256, "{}", file.name);
         }
@@ -77,4 +85,15 @@ fn describes_each_open_font_with_the_layout_of_its_family_for_some_scripts() {
             description.family_name
         );
     }
+}
+
+#[test]
+fn describes_the_symbol_font_with_its_one_face_and_no_matched_font() {
+    let description = Description::from_toml(compatifont_noto_symbols_cf::DESCRIPTION).unwrap();
+    assert_eq!(description.family_name, "Noto Symbols CF");
+    assert_eq!(description.fonts.len(), 1);
+    assert_eq!(
+        description.compatible_with,
+        [] as [compatifont::CompatibleWith; 0]
+    );
 }

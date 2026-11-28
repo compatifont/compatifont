@@ -46,8 +46,9 @@ fonts/<font>-cf/     a font that this repository publishes, which is also its ow
   compatifont.toml   the font's description
   checks/            the checks of the font against each closed font
   recipe.toml        what the build takes and does
+  characters.txt     for a font that stands in by a map, the characters that it holds
   device/            the device data that a layout engine measured
-  files/             the four faces of the last build
+  files/             the faces of the last build
   BUILD.toml         the record of the last build, with the draft's number
   SHA256SUMS         the SHA-256 of each face
   OFL.txt            the font's license

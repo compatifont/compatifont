@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from faces import face
 
 import cover
 
@@ -78,3 +79,45 @@ def test_writes_a_cover_and_finds_one_that_differs(
 def test_needs_the_regular_face(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="no Regular face"):
         cover.regular_face("missing-cf", str(tmp_path))
+
+
+def test_a_face_without_its_name_shows_its_symbols_at_even_steps(tmp_path: Path) -> None:
+    box = (10, 400, 0, 600)
+    symbols = [0x2190 + index for index in range(cover.SYMBOL_ROWS * cover.SYMBOL_COUNT * 2)]
+    path = face(
+        tmp_path / "Symbols-Regular.ttf", 1000, {0x41: box, 0x31: box} | dict.fromkeys(symbols, box)
+    )
+    found = cover.Face(path)
+    rows = found.symbols()
+    assert len(rows) == cover.SYMBOL_ROWS
+    assert rows[0].split(" ")[:2] == [chr(0x2190), chr(0x2192)]
+    assert all(len(row.split(" ")) == cover.SYMBOL_COUNT for row in rows)
+    small = cover.Face(face(tmp_path / "Few-Regular.ttf", 1000, {0x2190: box, 0x2713: box}))
+    assert small.symbols() == [f"{chr(0x2190)} {chr(0x2713)}"]
+
+
+def test_draws_a_cover_of_symbols_for_a_face_that_cannot_draw_its_name(tmp_path: Path) -> None:
+    box = (10, 400, 0, 600)
+    files = tmp_path / cover.FACES.format(font="symbols-cf")
+    files.mkdir(parents=True)
+    face(files / "SymbolsCF-Regular.ttf", 1000, {0x2190: box, 0x2713: box})
+    (tmp_path / "fonts" / "symbols-cf" / "recipe.toml").write_text('font = "Symbols CF"\n')
+    text = cover.cover("symbols-cf", str(tmp_path))
+    assert "<title>Test</title>" in text
+    assert text.count("<use ") == 3
+
+
+def test_credits_each_merged_font() -> None:
+    recipe = {
+        "font": "Noto Symbols CF",
+        "merged": [
+            {
+                "name": "Arimo",
+                "folder": "bases/arimo-22e482e2ce",
+                "files": {"Arimo-Regular.ttf": ""},
+            }
+        ],
+    }
+    assert cover.credit(recipe, ROOT) == (
+        "Noto Symbols CF is drawn from Arimo (Steve Matteson, Monotype Imaging Inc.)."
+    )

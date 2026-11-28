@@ -15,20 +15,24 @@ The format can still change before its first release.
 
 ## Fonts in this repository
 
-This repository builds these open fonts, each with the layout of the font it replaces. Their
-outlines come from an open base; the section [Open fonts](#open-fonts) tells how they are built.
+This repository builds these open fonts, each with the layout of the font it replaces, and one
+font for the symbols of the symbol fonts, which stands in for them by a map of their characters.
+Their outlines come from open bases; the section [Open fonts](#open-fonts) tells how they are
+built.
 
 <!-- readme_table.py: fonts -->
 | Font | Replaces | Base | License |
 |---|---|---|---|
 | [Arimo CF](fonts/arimo-cf/) | Arial | [Arimo](https://github.com/googlefonts/arimo) | OFL-1.1 |
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri | [Carlito](https://github.com/google/fonts/tree/main/ofl/carlito) | OFL-1.1 |
+| [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Tinos CF](fonts/tinos-cf/) | Times New Roman | [Tinos](https://github.com/googlefonts/tinos) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
 <p align="center"><a href="fonts/arimo-cf/"><img src="fonts/arimo-cf/cover.svg" alt="Arimo CF, with the layout of Arial" width="880"></a></p>
 <p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
+<p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <!-- readme_table.py: end -->
 
@@ -167,9 +171,11 @@ for other versions.
 
 This repository also makes open fonts that track the layout of a closed font: Arimo CF has every
 value of Arial that text layout reads, and Tinos CF every value of Times New Roman, with the
-outlines of Arimo and Tinos. Each lives in its own folder, which is also its crate, with its
-recipe, its faces, the record of its last build, its check, its credits and its license. The
-fonts are not released yet.
+outlines of Arimo and Tinos. Noto Symbols CF draws the symbols of Symbol, Wingdings, Wingdings 2,
+Wingdings 3 and Webdings at their Unicode characters, with the outlines of Noto fonts, for a
+program that maps a symbol font's codes to characters. Each lives in its own folder, which is also
+its crate, with its recipe, its faces, the record of its last build, its check, its credits and
+its license. The fonts are not released yet.
 
 The crate `compatifont-fonts` holds the fonts for a program, each behind its own feature:
 
@@ -178,8 +184,8 @@ The crate `compatifont-fonts` holds the fonts for a program, each behind its own
 compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-cf"] }
 ```
 
-Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`), which holds its
-description and, behind its feature `files`, its four faces.
+Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf` and so on), which
+holds its description and, behind its feature `files`, its faces.
 
 ## Repository layout
 

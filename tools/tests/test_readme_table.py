@@ -147,3 +147,19 @@ def test_links_a_base_in_one_folder_of_a_repository() -> None:
     assert readme_table.base_link(base) == (
         "[Carlito](https://github.com/google/fonts/tree/main/ofl/carlito)"
     )
+
+
+def test_names_the_fonts_and_bases_of_a_font_that_stands_in_by_a_map() -> None:
+    recipe = {
+        "font": "Symbols CF",
+        "kind": "merge",
+        "stands_in_for": ["Symbol", "Wingdings"],
+        "merged": [
+            {"name": "Math", "release": "example/math Math-v1"},
+            {"name": "Signs", "release": "example/signs Signs-v2"},
+        ],
+    }
+    assert readme_table.replaces(recipe) == "Symbol, Wingdings, by a map of their characters"
+    assert readme_table.bases(recipe) == (
+        "[Math](https://github.com/example/math), [Signs](https://github.com/example/signs)"
+    )

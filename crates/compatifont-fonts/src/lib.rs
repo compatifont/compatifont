@@ -1,13 +1,15 @@
-//! The open fonts of Compatifont: families with the layout of another font, compiled into the
-//! program, each behind its own feature (`arimo-cf`, `tinos-cf`, `celeborn-cf`), with their descriptions in the
-//! Compatifont format.
+//! The open fonts of Compatifont: families with the layout of another font, and a family for the
+//! symbols of symbol fonts, compiled into the program, each behind its own feature (`arimo-cf`,
+//! `tinos-cf`, `celeborn-cf`, `noto-symbols-cf`), with their descriptions in the Compatifont
+//! format.
 
-/// An open font: a family compiled into the program that carries the layout of another family.
+/// An open font: a family compiled into the program that carries the layout of another family,
+/// or stands in for other families by a map of their characters.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct OpenFont {
     /// The family's description in the Compatifont format, as TOML: the family name, the
-    /// build's version and files, and the families whose layout it carries.
+    /// build's version and files, and the families whose layout it carries, if any.
     pub description: &'static str,
     /// The version of the build, such as "7.06.1".
     pub version: &'static str,
@@ -64,12 +66,19 @@ impl OpenFont {
             open_font!(compatifont_tinos_cf),
             #[cfg(feature = "celeborn-cf")]
             open_font!(compatifont_celeborn_cf),
+            #[cfg(feature = "noto-symbols-cf")]
+            open_font!(compatifont_noto_symbols_cf),
         ]
     }
 }
 
 /// The open font of a font crate, which gives the same constants for each family.
-#[cfg(any(feature = "arimo-cf", feature = "tinos-cf", feature = "celeborn-cf"))]
+#[cfg(any(
+    feature = "arimo-cf",
+    feature = "tinos-cf",
+    feature = "celeborn-cf",
+    feature = "noto-symbols-cf"
+))]
 macro_rules! open_font {
     ($font:ident) => {
         OpenFont::new(
@@ -81,7 +90,12 @@ macro_rules! open_font {
         )
     };
 }
-#[cfg(any(feature = "arimo-cf", feature = "tinos-cf", feature = "celeborn-cf"))]
+#[cfg(any(
+    feature = "arimo-cf",
+    feature = "tinos-cf",
+    feature = "celeborn-cf",
+    feature = "noto-symbols-cf"
+))]
 use open_font;
 
 #[cfg(test)]

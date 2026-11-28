@@ -3,7 +3,8 @@ to look at before a draft with borrowed glyphs is called done.
 
 Each row draws, at the same size per em, the face's own glyph of the letter that the character
 decomposes to (or of H for a capital and n for the rest, when the face has no such letter of its
-base) and the borrowed glyph, each with the box of the Office glyph's ink of its character and a
+base; the borrowed glyph itself in a face that draws neither, such as one whose glyphs are all
+borrowed) and the borrowed glyph, each with the box of the Office glyph's ink of its character and a
 line at the origin and at the advance; the label gives the glyph's name and character, its font
 and factor, and how far its ink box lies from the Office box at the left, right, bottom and top,
 in units. FACE is a draft's face, OFFICE the Office face of its style and BORROWED its
@@ -82,7 +83,7 @@ def rows_of(face: TTFont, borrowed: Sequence[Sequence[str]]) -> list[Row]:
 
     return sorted(
         (
-            Row(name, int(code, 16), font, factor, cmap[reference(int(code, 16), own)])
+            Row(name, int(code, 16), font, factor, cmap.get(reference(int(code, 16), own), name))
             for name, code, font, _, factor, _ in borrowed
         ),
         key=lambda row: row.code,

@@ -1,0 +1,18 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build noto-symbols-cf --draft 1 --epoch 1795841028"
+inputs = { "bases" = "8f672e74125309f24ad7592d0254425dcf42c6df", "fonts/arimo-cf/device" = "613b80b2111b75e202367cef0a15c030ae27947d", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/celeborn-cf/device" = "e2272a84a0693da731f110ce842acf71cc530cd5", "fonts/celeborn-cf/recipe.toml" = "cc3e72a659aede19b81b4001836f5b52c9f3c217", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/tinos-cf/device" = "10c7273abb95c8328959366d8136b8b615146243", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "b639db79e938cf2e9c36ea69edd5e7e24c354d9a", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 1795841028
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Noto Symbols CF"
+recipe = "fonts/noto-symbols-cf/recipe.toml"
+recipe_sha256 = "934791d01648bb4a082314cea6ab399b77a99273da376d13545930e8e9120cdf"
+merged = [{ release = "notofonts/math NotoSansMath-v3.000", files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" } }, { release = "notofonts/symbols NotoSansSymbols2-v2.008", files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" } }, { release = "notofonts/symbols NotoSansSymbols-v2.003", files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" } }, { release = "notofonts/latin-greek-cyrillic NotoSans-v2.015", files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8" } }]
+
+[files]
+"NotoSymbolsCF-Regular.ttf" = "991574542352b074d60df6aa973468405bf3eeff50f5e1d779ed8bc2d16c176a"
+"added/NotoSymbolsCF-Regular.tsv" = "b8d97514593fbde528a3cd3a0d4f68190e1e22a2ff13ca7e0aea2dc869516cf6"

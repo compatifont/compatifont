@@ -27,7 +27,10 @@ pub struct Description {
     pub fontist_formula: Option<String>,
     /// One entry for each font file of the family.
     pub fonts: Vec<FontFile>,
-    /// One entry for each matched font.
+    /// One entry for each matched font; none for a family that stands in for other fonts by a map
+    /// of their characters rather than by equal values, such as a font for the symbols of
+    /// symbol fonts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub compatible_with: Vec<CompatibleWith>,
 }
 
@@ -249,8 +252,8 @@ impl Description {
         if self.format != FORMAT {
             return Err(Error::Format(self.format));
         }
-        if self.fonts.is_empty() || self.compatible_with.is_empty() {
-            return Err(Error::rule("fonts and compatible_with need an entry each"));
+        if self.fonts.is_empty() {
+            return Err(Error::rule("fonts needs an entry"));
         }
         let filenames: BTreeSet<&str> = self.fonts.iter().map(|f| f.filename.as_str()).collect();
         let subfamilies: BTreeSet<&str> = self
@@ -419,6 +422,17 @@ subfamilies = { Regular = "Regular", Italic = "Italic" }
             Description::from_toml(no_fonts),
             Err(Error::Rule(_))
         ));
+    }
+
+    #[test]
+    fn a_family_may_match_no_font() {
+        let fonts_only = CARLITO
+            .split_once("[[compatible_with]]")
+            .map_or(String::new(), |(head, _)| head.to_owned());
+        let description = Description::from_toml(&fonts_only).unwrap();
+        assert_eq!(description.compatible_with, [] as [CompatibleWith; 0]);
+        let written = toml::to_string(&description).unwrap_or_else(|error| panic!("{error}"));
+        assert!(!written.contains("compatible_with"), "{written}");
     }
 
     #[test]
