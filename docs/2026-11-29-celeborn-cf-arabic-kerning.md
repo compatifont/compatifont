@@ -210,3 +210,48 @@ Against Calibri 6.27 with `compatifont check`: no Arabic sample joins the list o
 `GSUB`, `GPOS` and `GPOS.kern` have no more differing samples or pairs than draft 23's; every
 other item keeps its result and the level stays "widths"; the Italic and Bold Italic faces equal
 draft 21's byte for byte; and the outline check and the rebuild check pass.
+
+## Result of draft 24
+
+The prediction held in full, in the Regular and the Bold face:
+
+- No pair or text that matches in draft 23 differs in draft 24, in any context or measure, and
+  each context keeps draft 23's counts.
+- All 90 texts of lam with an alef before a letter that differed in kerning only in draft 23
+  match, so all 828 match.
+- All 77 texts in which Calibri moves a glyph up or down by kerning match; none did in draft 23.
+- Against Calibri 6.27, the list of Arabic samples that differ holds the same 23,254,517 samples
+  as in draft 21 and draft 23: none joins it and none leaves it. `GSUB` (5,958,897), `GPOS`
+  (29,494,509) and `GPOS.kern` (8,937 differing pairs) keep draft 23's counts. `GPOS.kern`
+  compares 3,130,338 pairs of characters, 50 fewer than draft 21: the draft no longer kerns 50
+  pairs that Calibri does not kern. Every other item keeps its result, and the level stays
+  "widths".
+- The Italic and Bold Italic faces equal draft 21's byte for byte, and `outline_check.py` passes
+  on all four faces.
+
+Draft 24 has 86 more glyphs than draft 21 in each of the Regular and Bold faces: the alternates
+that Calibri takes after lam with alef and that the step now sees. Each is a glyph of Mirza at its
+place, as the outline check shows, and 80 are copies of glyphs that draft 21 has.
+
+From draft 21 to draft 24, against Calibri, for each of the Regular and Bold faces:
+
+| Context | Draft 21 match | Draft 24 match |
+| --- | ---: | ---: |
+| After a space | 4,859 | 5,444 |
+| Before a space | 5,246 | 5,444 |
+| Before a period | 5,246 | 5,444 |
+| After lam with alef | 850 | 5,432 |
+| After lam with alef with madda | 850 | 5,421 |
+| Lam with an alef before a letter (of 828) | 368 | 828 |
+
+What still differs in these measures:
+
+- In every context, the 4 pairs of heh goal before yeh barree and the letters drawn on it (U+06D2,
+  U+06D3, U+077A, U+077B): Calibri sets each pair as one cluster of two glyphs, the second placed
+  on the first, and the draft sets two letters.
+- After lam with alef and after lam with alef with madda, the 12 pairs of dal with a ring, with a
+  dot below and small tah, or with two dots and small tah (U+0689, U+068B, U+0759) before the same
+  four letters differ in kerning only: Calibri narrows the yeh barree after such a dal only when
+  no lam with alef stands before them, a kerning that depends on the glyph before the pair.
+- After lam with alef with madda, 11 pairs of alef with madda before keheh, gaf and the letters
+  drawn on them, in which Calibri takes other alternates.
