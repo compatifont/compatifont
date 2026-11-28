@@ -208,3 +208,51 @@ Written before the build:
 | the unshared ink of the currency signs and of Noto Sans's 19 glyphs | falls in each face | it rises in a face |
 | `outline_check.py` | passes every glyph of the four faces | a glyph fails |
 | the rebuild from the record | the same bytes | a byte differs |
+
+### Result of draft 3
+
+| Item | Result |
+| --- | --- |
+| `cmap` in the check against Comic Sans MS | holds: subset, 8 characters missing, U+058B and U+058C in each face |
+| the other items of the check | rejected: three items changed, as written below |
+| the changed glyphs | holds: in each face the 94 Armenian glyphs, the seven currency signs and Noto Sans's 19 glyphs, and in the Italic and Bold Italic the six box-drawing glyphs; no other glyph |
+| the unshared ink of the six box-drawing glyphs in the Italic and Bold Italic | holds: from 0.460 to 0.013 and from 0.728 to 0.519 |
+| the unshared ink of the currency signs and of Noto Sans's 19 glyphs | holds: the signs from 0.527 to 0.475, 0.454 to 0.373, 0.496 to 0.480 and 0.434 to 0.360; Noto Sans's glyphs from 0.780 to 0.770, 0.697 to 0.693, 0.787 to 0.765 and 0.706 to 0.700 |
+| `outline_check.py` | holds: every glyph of the four faces passes, each borrowed glyph as its font's |
+| the rebuild from the record | holds: the same bytes |
+
+Three items of the check changed that the prediction did not name:
+
+- `post.italicAngle` is now equal in the four faces. The main branch's build took the Office
+  face's italic angle (2ecf88c) after draft 2 was built, so draft 3's italic faces declare Comic
+  Sans MS's -10 degrees while their outlines lean by 9. The recipe change of this draft has no
+  part in it.
+- `GSUB` and `GPOS` differ in 20 of 372,980 shaping samples, all Armenian: the pairs U+0574
+  U+0565, U+0574 U+056B, U+0574 U+056D, U+0574 U+0576 and U+057E U+0576 in each face. Comic Sans
+  MS's feature `liga` joins each pair into one of the ligatures U+FB13 to U+FB17, and the draft's
+  `GSUB`, Comic Relief's own, has no Armenian lookup. While the Armenian was unmapped, the check
+  shaped no Armenian sample.
+
+The 94 Armenian glyphs leave 0.516, 0.392, 0.502 and 0.398 of Comic Sans MS's ink unshared. On the
+borrowed sheets the Armenian stands in Comic Sans MS's ink boxes, upright in the Regular and
+slanted in the Italic. In the Italic the six box-drawing glyphs are upright and their ink lies
+within 2 units of Comic Sans MS's. In the Bold Italic they differ by about 43 units at each side,
+as Comic Relief Bold's do in the upright Bold. The device data were measured again, as the new
+glyphs change the widths that a layout engine gives.
+
+## Gaps
+
+The gaps that draft 3 leaves, against Comic Sans MS 5.15:
+
+- U+058B and U+058C, which no base maps.
+- The Armenian ligatures. Comic Sans MS joins five pairs of Armenian letters into U+FB13 to
+  U+FB17, and Comic Relief CF draws the two letters; no step of the build copies the Office
+  face's ligatures of letters.
+- The subscript digits. Noto Sans's sit about 200 units, a tenth of an em, below Comic Sans MS's
+  in all four faces, and every open font checked (Noto Sans and Noto Serif, Arimo, Tinos,
+  Carlito, Lato, Gelasio, Inter, STIX Two Math and Comic Neue) sits 130 to 375 units low or lacks
+  them. Borrowed glyphs move only sideways.
+- The Bold's box-drawing characters, whose lines are wider than Comic Sans MS Bold's, in the
+  upright and the italic faces.
+- The slant of the italics: Comic Sans MS's italic faces are true italics, and Comic Relief CF's
+  are its upright faces slanted.
