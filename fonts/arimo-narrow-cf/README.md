@@ -3,18 +3,21 @@
 <p align="center"><img src="cover.svg" alt="Arimo Narrow CF" width="880"></p>
 
 Arimo Narrow CF is an open font that tracks the layout of Arial Narrow. Its outlines are Arimo's,
-squeezed across by one factor, 0.82, for the whole font, as Arial Narrow is Arial at 0.82 across,
-but for the box-drawing characters, blocks, shapes and other signs that Arial Narrow keeps at
-Arial's width, which keep Arimo's width too. Every value of Arial Narrow that a layout reads, such as each glyph's advance, the line values
-and the kerning, is Arial Narrow's, so that a document set in Arial Narrow breaks its lines and
-pages in the same places with Arimo Narrow CF. Its checks in [`checks/`](checks) name the version
-of Arial Narrow that it matches.
+squeezed across by one factor, 0.82, for the whole font, as Arial Narrow is Arial at 0.82 across.
+The box-drawing characters, blocks, shapes and other signs that Arial Narrow keeps at Arial's
+width keep Arimo's width where Arimo's glyph then covers Arial Narrow's better, and the arrows
+are Noto Sans Math's. Every value of Arial Narrow that a layout reads, such as each glyph's
+advance, the line values and the kerning, is Arial Narrow's, so that a document set in Arial
+Narrow breaks its lines and pages in the same places with Arimo Narrow CF. Its checks in
+[`checks/`](checks) name the version of Arial Narrow that it matches.
 
 ## Credits
 
 Arimo Narrow CF is drawn from Arimo, designed by Steve Matteson and made by Monotype Imaging Inc.
-(googlefonts/arimo), whose license reserves no font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
-this repository changed in it.
+(googlefonts/arimo), with the arrows of Noto Sans Math, designed by the Monotype Design Team,
+Delve Withrington and Jeff Kellem and made by Monotype Imaging Inc. and Delve Fonts LLC
+(notofonts/math). Neither license reserves a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
+this repository changed in them.
 
 ## Use
 

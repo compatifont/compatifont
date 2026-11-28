@@ -9,22 +9,22 @@ version = "2.40.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "ArimoNarrowCF-Bold.ttf"
-sha256 = "e000454b68a99a27756cb3aea449d92894b7ebfa41e6f5efc091354e28c4fe22"
+sha256 = "29a54be77147fc2abd07bc38a403964910d399b379afacba21806e548ce1f173"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "ArimoNarrowCF-BoldItalic.ttf"
-sha256 = "481342ca70b7a920bf653deecaca775ec175f21ec4d5afcc64c54e3509b78e6e"
+sha256 = "722f0b585f4681839663a7b20ffb757b15cd5c900ecc5895876ad7de8ff5aebb"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "ArimoNarrowCF-Italic.ttf"
-sha256 = "03800c2957490ebbf9a1ffda79da757c5a5128c578e6bdb851ebb135009cb7c9"
+sha256 = "07c4de27e8204a6ba149daf62a17f75f609c9676e011296e7ff2b1dae4dfd899"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoNarrowCF-Regular.ttf"
-sha256 = "f877f0fe04709e0f7dcc166e495f32567644b24c4096a678610915ff7c199be8"
+sha256 = "36f83da3d43d3f37930bd7e3b63352ba66823e94b78e66d9cfd1068e4b559245"
 
 [matched]
 family_name = "Arial Narrow"
@@ -73,7 +73,7 @@ Zyyy = "equal"
 result = "differs"
 compared = 2624
 differing = 2134
-largest_difference = 301
+largest_difference = 290
 
 [items."glyf.xMin".scripts]
 Cyrl = "differs"
@@ -96,8 +96,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 2624
-differing = 2511
-largest_difference = 673
+differing = 2500
+largest_difference = 716
 
 [items."glyf.xMax".scripts]
 Cyrl = "differs"
@@ -299,15 +299,14 @@ compared = 4
 differing = 0
 
 [items."OS/2.ulCodePageRange"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 4
+differing = 0
 
 [items."post.italicAngle"]
-result = "differs"
+result = "equal"
 compared = 4
-differing = 2
-largest_difference = 1
+differing = 0
 
 [items."post.isFixedPitch"]
 result = "equal"
