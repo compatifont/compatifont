@@ -273,3 +273,26 @@ Curunír CF draft 4: Courier New's digits after a sign with a mark are the draft
 
 The prediction fails if a count falls outside its range, if a sample of the kinds that it says
 are gone differs, or if an item other than the Arabic shaping changes its result.
+
+### Result
+
+The prediction held in every count.
+
+- Sindar CF draft 11: 4,102 Arabic shaping samples differ, from 168,262. No sample of U+06DD with a
+  mark before its digit differs. The rest are the three kinds that the prediction named: U+08BA
+  with a mark before U+08BA (2,790), lam, lam and heh with three marks after the second lam (1,212),
+  and 100 others. `GSUB` differs in 2,800,111 samples, from 2,964,271; `GPOS` keeps its count,
+  since the samples of the number signs differed only in their glyphs.
+- Curunír CF draft 5: 156,690 samples differ, from 186,946. No sample of lam, lam and heh with
+  marks differs, with alef and alef before them too. The rest are marks without a letter (155,434)
+  and U+0674 with or without marks (1,256). Every sample that differs differed on `main` too.
+  `GSUB` and `GPOS` differ in 30,256 fewer samples each.
+- `sign_marks.py`: Sindar CF, no text with one or two digits differs, and with three digits 5,700
+  of 15,200, fewer than the 6,935 whose text without the mark differs already; Curunír CF, none.
+- Every other item keeps its result in both fonts. The device data differ only in the face digests
+  of their headers.
+- `outline_check.py` passes on all four faces of both fonts.
+- `mark_sheet.py` with the Office face, the new draft and the draft of `main`, Regular and Bold:
+  Sindar CF draws the end of ayah and U+0600 with a mark before small digits, as Segoe UI does,
+  and Curunír CF joins lam, lam and heh with marks after either lam, after alef or alef and alef,
+  as Courier New does.

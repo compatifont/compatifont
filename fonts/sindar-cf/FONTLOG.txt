@@ -40,6 +40,9 @@ ChangeLog
            in every face, as Segoe UI draws them slanted in its upright faces too.
 2026-11-29 The Arabic of the Regular and Bold faces from Noto Sans Arabic, at Segoe UI's places
            and advances, in the place of the Arabic letters and digits of Noto Sans Math.
+2026-11-29 The small digits after a number sign also where a vowel mark stands between the sign
+           and the digits, as in Segoe UI. Against Segoe UI, 4,102 Arabic shaping samples
+           differ, from 168,262.
 
 Acknowledgements
 ----------------

@@ -9,22 +9,22 @@ version = "5.71.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "SindarCF-Bold.ttf"
-sha256 = "8b38baa7afad021fd6c31d9ce2bd0ab444929922f7d8f6207a2b5d73f3c29aa8"
+sha256 = "46843c921795583724c99b37a6bebee6c1577892905b5c00046c15fa0ad18f5f"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "SindarCF-BoldItalic.ttf"
-sha256 = "db9e6c990657d9a990b489f9ef5b707fe3af1cf4b68863853dc408798c4e2bc1"
+sha256 = "0d3a67fdc8f31113d154112e527af1ff1f315c182421de8c211bc2cf6646f40d"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "SindarCF-Italic.ttf"
-sha256 = "d150eb1c2e9c53fb74787d096538e971f5f484160606e5c53e4f60d7b2d3687f"
+sha256 = "ecca03e735f161eb76d02681c30f730117443bfbb490a696888afaa7c52ad9a7"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "SindarCF-Regular.ttf"
-sha256 = "3fb9aa085541c66aa6ec262dfe25452f4f5c7ab8d052759679852de9ad6c7f1e"
+sha256 = "c0bae58d598549d07b029835809953ffecf7226cc4d8928b1e4e1981af3bc56a"
 
 [matched]
 family_name = "Segoe UI"
@@ -576,7 +576,7 @@ missing = 6
 [items.GSUB]
 result = "differs"
 compared = 11770374
-differing = 2964271
+differing = 2800111
 largest_difference = 1217
 
 [items.GSUB.scripts]
