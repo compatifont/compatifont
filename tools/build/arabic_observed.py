@@ -352,20 +352,34 @@ def tag_of(shape, text, start, end):
     return "rlig"
 
 
+def kerning_change(kerned, plain):
+    """What kerning adds to a glyph's advance, x offset and y offset: its shaping with kerning
+    (`kerned`) less its shaping without (`plain`)."""
+    return tuple(k - p for k, p in zip(kerned[2:], plain[2:], strict=True))
+
+
+def pair_value(change):
+    """The value of one glyph of a kerning pair from its change of advance, x offset and y offset
+    (`kerning_change`), with a y offset only where it moves the glyph up or down."""
+    advance, x, y = change
+    return otl.buildValue({"XAdvance": advance, "XPlacement": x} | ({"YPlacement": y} if y else {}))
+
+
 def look_letters(shape, text):
     """What `text` shows of ligatures or kerning: ("ligatures", [(start, end, components, glyph,
     tag)]) for the characters that the shaper joins into one glyph, or into one glyph with an
     advance and others without, a ligature that the face draws with separate dots (its glyphs,
-    that one first, as `glyph`), else ("kerning", [((first, second), change)])
-    for the neighbours whose advances or offsets kerning changes; None when the kerned shaping
-    has another count of glyphs. Kerning is seen with the contextual alternates on, so that its
-    pairs name them, and with it the alternates: [((glyph before, glyph, glyph after), alternate,
+    that one first, as `glyph`), else ("kerning", [((first, second), change)]) for the
+    neighbours whose advances or offsets kerning changes, `change` the first glyph's and then the
+    second's advance, x offset and y offset (`kerning_change`); None when the kerned shaping has
+    another count of glyphs. Kerning is seen with the contextual alternates on, so that its pairs
+    name them, and with it the alternates: [((glyph before, glyph, glyph after), alternate,
     cluster)], the glyph before as the alternates leave it, the others as they find them, None for
     the glyph before the text's first glyph and after its last; and the contexts (glyph before,
     glyph, glyph after) in the text's middle in which the alternates keep the glyph. Each glyph's
-    change counts once, for the pair in which it comes
-    first in the text's order, and the last glyph's for the pair in which it comes second, so that
-    a glyph that kerning moves for its next neighbour is not taken as kerned after its last one."""
+    change counts once, for the pair in which it comes first in the text's order, and the last
+    glyph's for the pair in which it comes second, so that a glyph that kerning moves for its next
+    neighbour is not taken as kerned after its last one."""
     full = shape(text)
     plain = shape(text, WITHOUT_LIGATURES | WITHOUT_KERNING)
     full_clusters, plain_clusters = by_cluster(full), by_cluster(plain)
@@ -417,7 +431,7 @@ def look_joined(shape, text, off):
 
     def own(left, right):
         at = plain[left][1]
-        change = (kerned[left][2] - plain[left][2], kerned[left][3] - plain[left][3])
+        change = kerning_change(kerned[left], plain[left])
         if text[at] in COMMON or plain[right][1] <= at:
             return change
         cut = text[: plain[right][1]]
@@ -427,9 +441,9 @@ def look_joined(shape, text, off):
             plain[left][0]
         ]:
             return change
-        return (
-            change[0] - (cut_kerned[0][2] - cut_plain[0][2]),
-            change[1] - (cut_kerned[0][3] - cut_plain[0][3]),
+        return tuple(
+            value - (k - p)
+            for value, k, p in zip(change, cut_kerned[0][2:], cut_plain[0][2:], strict=True)
         )
 
     unaltered = shape(text, off | WITHOUT_ALTERNATES | WITHOUT_KERNING)
@@ -464,10 +478,10 @@ def look_shaped(kerned, plain, unaltered, own=None):
         a, b = plain[left], plain[right]
         ka, kb = kerned[left], kerned[right]
         last = index == len(order) - 2
-        first = (ka[2] - a[2], ka[3] - a[3])
+        first = kerning_change(ka, a)
         if own is not None and any(first):
             first = own(left, right)
-        change = (*first, kb[2] - b[2] if last else 0, kb[3] - b[3] if last else 0)
+        change = (*first, *(kerning_change(kb, b) if last else (0, 0, 0)))
         if any(change):
             changes.append(((a[0], b[0]), change))
     return "kerning", (changes, contexts, kept)
@@ -1793,34 +1807,21 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
 
     own_changes = {office_id: change for office_id, change in seen.common.values()}
     pairs = {}
-    for (a, b), (
-        first_advance,
-        first_offset,
-        second_advance,
-        second_offset,
-    ) in seen.kerning.items():
+    for (a, b), change in seen.kerning.items():
         firsts, seconds = spellings(a), spellings(b)
         if not firsts or not seconds:
             continue
         # A common character's own kerning in an Arabic run is its single place, not the pair's.
-        first_advance -= own_changes.get(a, (0, 0, 0))[0]
-        first_offset -= own_changes.get(a, (0, 0, 0))[1]
-        second_advance -= own_changes.get(b, (0, 0, 0))[0]
-        second_offset -= own_changes.get(b, (0, 0, 0))[1]
-        if not (first_advance or first_offset or second_advance or second_offset):
+        first, second = (
+            tuple(v - o for v, o in zip(values, own_changes.get(glyph, (0, 0, 0)), strict=True))
+            for values, glyph in ((change[:3], a), (change[3:], b))
+        )
+        if not any(first) and not any(second):
             continue
         # A pair that leaves its second glyph alone has no second value, so that the second glyph
         # can begin the next pair, as in the Office faces.
-        second = (
-            otl.buildValue({"XAdvance": second_advance, "XPlacement": second_offset})
-            if second_advance or second_offset
-            else None
-        )
         for pair in itertools.product(firsts, seconds):
-            pairs[pair] = (
-                otl.buildValue({"XAdvance": first_advance, "XPlacement": first_offset}),
-                second,
-            )
+            pairs[pair] = (pair_value(first), pair_value(second) if any(second) else None)
     # A pair of letters that the Office face draws as one body with their dots apart, or as a
     # ligature that the base draws wider, keeps the draft's two letters (or their alternates), with
     # the body's advance on the first. Where the two letters are wider than the body, the first
