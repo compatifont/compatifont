@@ -16,8 +16,7 @@ ChangeLog
 ---------
 
 2026-11-28 The Arabic built again with the build tools that Celeborn CF's Arabic changed:
-           Times New Roman's contextual alternates, its kerning beside spaces and
-           punctuation, and Arabic letters placed closer to its ink, with lam and alef one
+           Arabic letters placed closer to Times New Roman's ink, with lam and alef one
            glyph as in Times New Roman. Against Times New Roman, 80 more Arabic shaping
            samples match. The Regular and Bold faces declare Times New Roman's code pages,
            among them the Arabic code pages 708 and 864.
