@@ -12,6 +12,16 @@ filename = "SindarCF-Bold.ttf"
 sha256 = "9c41327e334fc0d6eddd4dae11f5fea712c3988431edf9a1f6b499ffa760976a"
 
 [[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "SindarCF-BoldItalic.ttf"
+sha256 = "a54ae5192910c81e86809700a8c4bac23d6d11774be07c541eda88d69ee93fb5"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "SindarCF-Italic.ttf"
+sha256 = "58c71126d4402a3cb5fa6f2f37f5737a800bb14d1b7653843ee3e16fa58e8b6f"
+
+[[described.fonts]]
 subfamily_name = "Regular"
 filename = "SindarCF-Regular.ttf"
 sha256 = "5a2c24aa8f40742750d4c13b74448fc6a3e0d4efa6186d87b093acd2701137e9"
@@ -26,12 +36,24 @@ filename = "windows-segoeuib.ttf"
 sha256 = "aeb9e4a6ec5cc59f4d72df8189032d7dbb28f45161cf1552174818b5465dac4e"
 
 [[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "windows-segoeuiz.ttf"
+sha256 = "c886161fa6d102090ff992519b6fdc73057a0e838e9d40b27e187e9e61300a92"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "windows-segoeuii.ttf"
+sha256 = "be525b9a6d307d73c23908cd269be9be754210a9d93c0c1eaaa126d2a174290a"
+
+[[matched.fonts]]
 subfamily_name = "Regular"
 filename = "windows-segoeui.ttf"
 sha256 = "8134dbcd09e7b123c9a7f229d49cffbcb01352cc72ea5e1076b65d0dca9f73cd"
 
 [subfamilies]
 Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
 Regular = "Regular"
 
 [uncovered]
@@ -213,6 +235,10 @@ characters = "U+10D0-U+10FA"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
 
 [[not_covered]]
+characters = "U+10FB"
+reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Georgian)"
+
+[[not_covered]]
 characters = "U+10FC-U+10FF"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps these characters (Georgian)"
 
@@ -243,6 +269,10 @@ reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 
 [[not_covered]]
 characters = "U+200C-U+200D"
 reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math draws an outline for these characters (General Punctuation)"
+
+[[not_covered]]
+characters = "U+20C0"
+reason = "Noto Sans maps this character in its Regular and Bold only, and neither Selawik nor Noto Sans Symbols, Noto Sans Symbols 2 or Noto Sans Math maps it, so the Italic and Bold Italic leave it unmapped (Currency Symbols)"
 
 [[not_covered]]
 characters = "U+20C1"
@@ -342,7 +372,7 @@ reason = "neither Selawik nor Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 
 
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 5415
+compared = 10577
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
@@ -357,9 +387,9 @@ Zzzz = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 5415
-differing = 4425
-largest_difference = 424
+compared = 10577
+differing = 9174
+largest_difference = 676
 
 [items."glyf.xMin".scripts]
 Arab = "equal"
@@ -373,9 +403,9 @@ Zzzz = "equal"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 5415
-differing = 3856
-largest_difference = 1150
+compared = 10577
+differing = 7716
+largest_difference = 1213
 
 [items."glyf.yMin".scripts]
 Arab = "differs"
@@ -389,8 +419,8 @@ Zzzz = "equal"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 5415
-differing = 4938
+compared = 10577
+differing = 9979
 largest_difference = 1367
 
 [items."glyf.xMax".scripts]
@@ -405,9 +435,9 @@ Zzzz = "equal"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 5415
-differing = 5112
-largest_difference = 1159
+compared = 10577
+differing = 10044
+largest_difference = 1224
 
 [items."glyf.yMax".scripts]
 Arab = "differs"
@@ -421,7 +451,7 @@ Zzzz = "equal"
 
 [items.hdmx]
 result = "equal"
-compared = 92055
+compared = 179809
 differing = 0
 
 [items.hdmx.scripts]
@@ -436,7 +466,7 @@ Zzzz = "equal"
 
 [items.LTSH]
 result = "equal"
-compared = 5415
+compared = 10577
 differing = 0
 
 [items.LTSH.scripts]
@@ -451,12 +481,12 @@ Zzzz = "equal"
 
 [items.gasp]
 result = "equal"
-compared = 6
+compared = 12
 differing = 0
 
 [items.kern]
 result = "equal"
-compared = 16663
+compared = 31056
 differing = 0
 
 [items.kern.scripts]
@@ -479,164 +509,164 @@ Zyyy = "equal"
 
 [items."hhea.ascender"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."hhea.descender"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."hhea.lineGap"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.sTypoAscender"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.sTypoDescender"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.sTypoLineGap"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.usWinAscent"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.usWinDescent"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items.VDMX]
 result = "equal"
-compared = 496
+compared = 992
 differing = 0
 
 [items."OS/2.xAvgCharWidth"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.sxHeight"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.sCapHeight"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."post.underlinePosition"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."post.underlineThickness"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.yStrikeoutPosition"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.yStrikeoutSize"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySubscriptXSize"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySubscriptYSize"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySubscriptXOffset"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySubscriptYOffset"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySuperscriptXSize"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySuperscriptYSize"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySuperscriptXOffset"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ySuperscriptYOffset"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.usWeightClass"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.usWidthClass"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.fsSelection"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.panose"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."OS/2.ulCodePageRange"]
-result = "equal"
-compared = 2
-differing = 0
+result = "differs"
+compared = 4
+differing = 2
 
 [items."post.italicAngle"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items."post.isFixedPitch"]
 result = "equal"
-compared = 2
+compared = 4
 differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 2574
-compared = 7989
-differing = 2574
+missing = 3246
+compared = 13823
+differing = 3246
 
 [items.cmap.scripts]
 Bopo = "equal"
@@ -647,11 +677,11 @@ Zzzz = "equal"
 
 [items.cmap.scripts.Arab]
 result = "subset"
-missing = 1226
+missing = 1228
 
 [items.cmap.scripts.Armn]
 result = "subset"
-missing = 192
+missing = 384
 
 [items.cmap.scripts.Beng]
 result = "subset"
@@ -659,7 +689,7 @@ missing = 24
 
 [items.cmap.scripts.Copt]
 result = "subset"
-missing = 28
+missing = 56
 
 [items.cmap.scripts.Deva]
 result = "subset"
@@ -667,7 +697,7 @@ missing = 20
 
 [items.cmap.scripts.Geor]
 result = "subset"
-missing = 346
+missing = 692
 
 [items.cmap.scripts.Gujr]
 result = "subset"
@@ -695,7 +725,7 @@ missing = 20
 
 [items.cmap.scripts.Lisu]
 result = "subset"
-missing = 96
+missing = 192
 
 [items.cmap.scripts.Mlym]
 result = "subset"
@@ -747,12 +777,12 @@ missing = 28
 
 [items.cmap.scripts.Zyyy]
 result = "subset"
-missing = 18
+missing = 26
 
 [items.GSUB]
 result = "differs"
-compared = 647086
-differing = 19849
+compared = 1147748
+differing = 38111
 largest_difference = 1197
 
 [items.GSUB.scripts]
@@ -767,8 +797,8 @@ Zzzz = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 647086
-differing = 19521
+compared = 1147748
+differing = 43951
 largest_difference = 318
 
 [items.GPOS.scripts]
@@ -776,7 +806,7 @@ Arab = "differs"
 Bopo = "equal"
 Cyrl = "equal"
 Grek = "equal"
-Latn = "equal"
+Latn = "differs"
 Zinh = "differs"
 Zyyy = "differs"
 Zzzz = "equal"
