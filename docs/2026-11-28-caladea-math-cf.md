@@ -453,6 +453,42 @@ The check of draft 2 with the new arguments exits 1: 14 display slots fail (the 
   height and ∫ within 10%, and + − = sit on the fraction bar's height as Cambria Math's.
 - P19. Rebuilt from its record, the face is equal byte for byte.
 
+### Draft 3
+
+Draft 3, built with the device data measured on its own face:
+
+- The first measure of the device data ran without `--epoch`, so it measured a face with another
+  time stamp, and the build stopped at step 5 ("measured on another face"). The data, measured
+  again with the build's epoch, have no rows as before, and the build then passed.
+- P14 holds. `math_ink.py` exits 0: signs 51 pass, 0 fail, 21 gaps (largest off 0.223 in width,
+  0.239 in height, as for draft 2); middles 72 pass, 0 fail (largest off 0.000 em, against 69
+  failing on draft 2); slots 212 pass, 0 fail, 142 gaps (largest off 0.138 along, 0.246 across).
+- P15 holds. `outline_check.py` passes all 5,479 glyphs: 383 from Caladea, 1,792 from Noto Serif,
+  2,511 from STIX Two Math as before and 72 from it moved up or down, 9 from KpMath, 5 from Asana
+  Math, 33 assembled slots, 519 copies and 155 empty glyphs.
+- P16 holds: the device data have no rows.
+- P17 holds. The compatifont check gives the same items as for draft 2; only the counts of
+  differing ink boxes change (`glyf.xMin` 4,215 against 4,210, its largest difference 493 against
+  422, from KpMath's wider integrals).
+- P18 holds. On the comparison page's equation sample (rebuilt as for draft 2), the displayed ∑ is
+  58 pixels tall against Cambria Math's 61 (0.95; draft 2: 0.66) and the displayed ∫ 40 against 43
+  (0.93; draft 2: 0.64). The middle of = sits 1.5 and 2.0 pixels above the middle of the fraction
+  bar in the first two lines, against 1.5 and 2.0 with Cambria Math and 0 and 0.5 with draft 2.
+
+The display slots, the ink of draft 3's glyph over Cambria Math's (along / across), and draft 2's:
+
+| Operator | Font | Draft 3 | Draft 2 |
+| --- | --- | --- | --- |
+| ∑ | Asana Math | 0.95 / 1.15 | 0.66 / 0.80 |
+| ∏ ∐ | Asana Math | 0.95 / 1.23 | 0.66 / 0.87 |
+| ⋃ | Asana Math | 1.09 / 1.17 | 0.74 / 0.83 |
+| ⨉ | Asana Math | 0.94 / 1.05 | 0.74 / 0.77 |
+| ∫ to ∳ | KpMath | 0.92 / 0.85 to 1.01 | 0.67 / 1.03 to 1.26 |
+| ⋀ ⋁ ⋂ ⨀ to ⨈ | STIX Two Math | as draft 2 (gaps) | 0.72 to 0.74 |
+
+The middles of the signs, off Cambria Math's sign in em: + − = → −0.040 on draft 2, 0.000 now;
+± −0.020; ¬ 0.084; ∑ 0.009; ( 0.014; all 0.000 on draft 3.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
@@ -464,12 +500,12 @@ What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
   not grow these signs. U+20D0 and U+20D1 grow by their variants only, without an assembly.
 - The dotless form of U+2071, and the `flac` and `dtls` forms of the glyphs above.
 - The flattened accents (`flac`) are copies of the accents and are not flatter.
-- The variants and parts from STIX Two Math keep its heights and places above the baseline. STIX
-  Two Math's math axis is about 501 of the draft's units high at 0.950 (528 at draft 1's 1.001),
-  against Cambria Math's 585, so some grown delimiters sit a little lower than Cambria Math's
-  around a fraction.
-- The displayed ∑ and ∫ (and the other large operators) are about two thirds of Cambria Math's
-  height: STIX Two Math has no glyph or parts of the size of Cambria Math's display slots. 20 of
-  the 65 math signs and 156 of the 354 variant slots are gaps of `math_ink.py` (draft 2 above).
+- The variants and parts from STIX Two Math keep its heights and places above the baseline, as
+  F-Office centers a grown sign on the math axis by its ink; only the 72 signs themselves move
+  onto the middles of Cambria Math's signs (draft 3).
+- The displayed ⋀ ⋁ ⋂ and ⨀ to ⨈ are about 0.72 to 0.74 of Cambria Math's height: no open math
+  font measured has a glyph of their size at its factor (the nearest are KpMath's, 0.80, and Asana
+  Math's ⨀ ⨁ ⨂, 1.15). 21 of the 72 signs and 142 of the 354 variant slots are gaps of
+  `math_ink.py` (draft 3 above).
 - At 0.950 the math letters from STIX Two Math stand about 6% smaller than Cambria Math's.
 - The `GSUB` has no features other than `ssty`, `flac` and `dtls`, as Caladea CF has none.
