@@ -21,7 +21,7 @@ outlines come from an open base; the section [Open fonts](#open-fonts) tells how
 <!-- readme_table.py: fonts -->
 | Font | Replaces | Base | License | State |
 |---|---|---|---|---|
-| [Arimo CF](fonts/arimo-cf/) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 16, not released |
+| [Arimo CF](fonts/arimo-cf/) | Arial 7.06 | Arimo (googlefonts/arimo 22e482e2ce) | OFL-1.1 | draft 17, not released |
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri 6.27 | Carlito (google/fonts ofl/carlito 83c62e30d8) | OFL-1.1 | draft 20, not released |
 | [Tinos CF](fonts/tinos-cf/) | Times New Roman 7.12 | Tinos (googlefonts/tinos 4106aab86d) | OFL-1.1 | draft 16, not released |
 <!-- readme_table.py: end -->
