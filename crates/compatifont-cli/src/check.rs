@@ -19,9 +19,11 @@ pub struct Request {
     /// The description of the described font.
     description: PathBuf,
     /// The matched font's family, its typographic family or the family of name ID 1 that
-    /// documents name, such as Arial Narrow; the description's first entry for it gives the
-    /// pairs of subfamilies, else equal subfamily names pair. Only the pairs whose matched face is in
-    /// `--matched` are compared, so one family with faces of two versions takes two checks.
+    /// documents name, such as Arial Narrow; the description's first entry for it that pairs a
+    /// subfamily of the faces in `--matched` gives the pairs of subfamilies, else, when no entry
+    /// names the family, equal subfamily names pair. Only the pairs whose matched face is in
+    /// `--matched` are compared, so one family with faces of two versions takes two checks, each
+    /// with its own entry.
     #[arg(long)]
     family: String,
     /// The folder of the described font's files.
@@ -43,28 +45,39 @@ pub struct Request {
     list: Option<Script>,
 }
 
-/// Which subfamily of the described font replaces which of the matched font.
+/// Which subfamily of the described font replaces which of the `matched` subfamilies: the pairs
+/// of the first entry for `family` that pairs one of them, or, when no entry names the family,
+/// the pairs of equal subfamily names.
 fn subfamilies(
     description: &Description,
     family: &str,
-    matched: &BTreeMap<String, Face>,
+    matched: &BTreeSet<String>,
 ) -> BTreeMap<String, String> {
-    let entry = description
+    let of_matched = |pairs: &BTreeMap<String, String>| -> BTreeMap<String, String> {
+        pairs
+            .iter()
+            .filter(|(_, matched_subfamily)| matched.contains(*matched_subfamily))
+            .map(|(described, matched_subfamily)| (described.clone(), matched_subfamily.clone()))
+            .collect()
+    };
+    let entries: Vec<_> = description
         .compatible_with
         .iter()
-        .find(|entry| entry.family_name.eq_ignore_ascii_case(family));
-    let pairs = match entry {
-        Some(entry) => entry.subfamilies.clone(),
-        None => description
+        .filter(|entry| entry.family_name.eq_ignore_ascii_case(family))
+        .collect();
+    if entries.is_empty() {
+        let equal = description
             .fonts
             .iter()
             .map(|font| (font.subfamily_name.clone(), font.subfamily_name.clone()))
-            .collect(),
-    };
-    pairs
-        .into_iter()
-        .filter(|(_, matched_subfamily)| matched.contains_key(matched_subfamily))
-        .collect()
+            .collect();
+        return of_matched(&equal);
+    }
+    entries
+        .iter()
+        .map(|entry| of_matched(&entry.subfamilies))
+        .find(|pairs| !pairs.is_empty())
+        .unwrap_or_default()
 }
 
 /// The matched faces of `family` in `specs`, by subfamily.
@@ -194,7 +207,11 @@ fn uncovered_lines(found: &BTreeMap<Script, BTreeSet<char>>) -> String {
 pub fn run(request: &Request) -> Result<String, Failure> {
     let description = repository::description(&request.description)?;
     let matched = matched_faces(&request.matched, &request.family)?;
-    let pairs_of_subfamilies = subfamilies(&description, &request.family, &matched);
+    let pairs_of_subfamilies = subfamilies(
+        &description,
+        &request.family,
+        &matched.keys().cloned().collect(),
+    );
     let mut faces = Vec::new();
     for (described, matched_subfamily) in &pairs_of_subfamilies {
         faces.push((
@@ -350,6 +367,52 @@ mod tests {
             });
         }
         font
+    }
+
+    /// The test font's description with an entry for "Other Sans" of `version` for each of
+    /// `pairs`, and one for "Third Sans".
+    fn with_entries(pairs: &[(&str, &str)]) -> Description {
+        let mut text = TestFont::full().description(&"0".repeat(64));
+        for (version, matched) in pairs {
+            write!(
+                text,
+                "\n[[compatible_with]]\nfamily_name = \"Other Sans\"\nversion = \"{version}\"\n\
+                 basis = \"check\"\nreference = \"checks/{version}.toml\"\n\
+                 subfamilies = {{ Regular = \"{matched}\" }}\n\n[compatible_with.items]\n\"cmap\" = \"equal\"\n"
+            )
+            .unwrap();
+        }
+        text += &entry(
+            "Third Sans",
+            "list",
+            "https://example.org",
+            "\"cmap\" = \"equal\"\n",
+        );
+        Description::from_toml(&text).unwrap()
+    }
+
+    fn set(subfamilies: &[&str]) -> BTreeSet<String> {
+        subfamilies.iter().map(|&name| name.to_owned()).collect()
+    }
+
+    #[test]
+    fn pairs_the_subfamilies_of_the_first_entry_that_pairs_a_matched_face() {
+        let two = with_entries(&[("2.0", "Regular"), ("1.0", "Bold")]);
+        let pairs = |matched: &[&str]| subfamilies(&two, "other sans", &set(matched));
+        assert_eq!(
+            pairs(&["Regular"]),
+            [("Regular".to_owned(), "Regular".to_owned())].into()
+        );
+        assert_eq!(
+            pairs(&["Bold", "Italic"]),
+            [("Regular".to_owned(), "Bold".to_owned())].into()
+        );
+        assert_eq!(pairs(&["Italic"]), BTreeMap::new());
+        let none = with_entries(&[]);
+        assert_eq!(
+            subfamilies(&none, "Other Sans", &set(&["Regular", "Bold"])),
+            [("Regular".to_owned(), "Regular".to_owned())].into()
+        );
     }
 
     #[test]

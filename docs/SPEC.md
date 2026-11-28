@@ -96,7 +96,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 |---|---|---|
 | `family_name` | yes | the matched font's family as documents name it: its typographic family name (name ID 16, else 1), or its name ID 1 where that differs, such as Arial Narrow, whose typographic family is Arial; `subfamilies` then names the matched faces by name ID 2 |
 | `version` | for `check` | the matched font's version for which the results hold; without it, they hold for every version that the basis covers |
-| `subfamilies` | yes | which subfamily of the described font replaces which of the matched font; the checker takes the pairs of the first entry for the family |
+| `subfamilies` | yes | which subfamily of the described font replaces which of the matched font; the checker takes the pairs of the first entry for the family that pairs a subfamily of the matched faces, so that faces of two versions each have their own entry |
 | `scripts` | no | ISO 15924 codes that limit every result to those scripts' characters |
 | `basis` | yes | `maker`, `list` or `check` |
 | `reference` | yes | for `maker` and `list`, the address of the statement or the list; for `check`, the path of the check file |
