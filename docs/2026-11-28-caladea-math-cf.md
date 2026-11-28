@@ -251,6 +251,36 @@ Written before draft 2 is measured and built:
   Cambria Math's, by eye: no sign visibly smaller in its box, and ∑ in a displayed equation within
   about a sixth of Cambria Math's height.
 
+### The check of draft 1
+
+`math_ink.py` on draft 1 with the arguments above exits 1: of the 65 signs, 30 pass, 19 fail and
+16 are gaps; of 354 slots, 185 pass, 39 fail and 130 are gaps. This is after one fix of the check,
+made after its first run and before these counts: where the face has no construction of a
+character (STIX Two Math does not grow it, such as U+29FC), the first run found no glyph in its
+base slot, where the face's own glyph of the character belongs; the base slot is now that glyph,
+which only the borrowed font's glyph of the character can stand in for. The first run counted 51
+failing slots and 127 gaps.
+
+- B1 holds. The 19 failing signs are Caladea's: + < = > ¬ ± × ÷ − ∑ ≈ ≤ ≥ (+ 0.68 and 0.65, − 0.67
+  and 0.82, = 0.69 and 0.73, ± 0.68 and 0.70, ∑ 0.70 and 0.73), the four arrows ← ↑ → ↓ and ↔
+  (0.43 across), and ∮ from STIX Two Math at 1.001 (1.28 wide).
+- B2 holds for ∑, whose slots 2 to 4 are gaps (0.70, 0.46, 0.32 along), and holds in part for ∫:
+  slot 1 (0.71 along) fails, slot 3 (0.73) is a gap, as STIX Two Math's integral parts are more
+  than 0.25 off across. It fails for the parentheses: their slots 1 to 7 pass, but the base slot,
+  Caladea's own parenthesis, is 0.72 as wide as Cambria Math's and fails, as do the braces' (0.63);
+  STIX Two Math's at 0.950 meet the limits. Draft 2 as planned keeps Caladea's delimiters, so P8
+  would fail there.
+
+### Change after the check of draft 1
+
+Made before draft 2 is built: the 7 characters that grow taller in both Cambria Math and STIX Two
+Math and that Caladea or Noto Serif draw, ( ) [ ] { } and ‖, also take STIX Two Math's glyph, so
+that each construction's base and variants come from one font. `replaces` has 34 characters.
+
+P8 for the delimiters is now: the base slots of ( ) [ ] { } pass, and their larger slots pass as in
+draft 1 (the braces' largest is a gap). The other predictions stand. Of the slots, I expect none to
+fail and between 120 and 160 gaps.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
