@@ -196,6 +196,7 @@ dependencies = [
  "compatifont-arimo-cf",
  "compatifont-caladea-cf",
  "compatifont-celeborn-cf",
+ "compatifont-intos-cf",
  "compatifont-noto-symbols-cf",
  "compatifont-tinos-cf",
  "sha2",
