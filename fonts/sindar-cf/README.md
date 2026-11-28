@@ -9,7 +9,9 @@ its lines and pages in the same places with Sindar CF. Its checks in [`checks/`]
 versions of Segoe UI that it matches, and its description lists what it does not map.
 
 Selawik has no italic faces, so Sindar CF has a Regular and a Bold face; a program slants them for
-italic text. Segoe UI's Light and Semilight families have no Sindar CF faces yet.
+italic text. The slanted faces keep the upright advances, and Segoe UI's italic faces have other
+advances for most characters, so italic text can break its lines in other places than with Segoe
+UI. Segoe UI's Light and Semilight families have no Sindar CF faces yet.
 
 ## Credits
 
