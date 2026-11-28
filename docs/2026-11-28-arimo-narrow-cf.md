@@ -75,3 +75,36 @@ The first two builds stopped, and each fault changed the plan before any result 
 
 So the part of P1 about `GSUB` and `GPOS` no longer holds as written: the draft has neither,
 as Arial Narrow has neither. The device data were measured again on the new draft.
+
+## Draft 1
+
+Draft 1 was built on 2026-11-28 with the device data measured by F-Office's layout engine at
+revision 7d25911d07. The results against the prediction:
+
+- P1 fails in three values; the rest holds. The level of the check against Arial Narrow 2.40 is
+  `layout`, above `widths`: `cmap` (656 characters), the advances, the `kern` table, `gasp`,
+  `hdmx`, `LTSH` and `VDMX` are equal in all four faces, and so are `GSUB` and `GPOS`, which
+  neither font has. Every `hhea`, `OS/2` and `post` value is equal but three:
+  `OS/2.usWidthClass` (Arimo's 5, normal, against Arial Narrow's 3, condensed), which
+  `open_draft.py` does not copy; `post.italicAngle` of the italics (Arimo's -12 against Arial
+  Narrow's -9.7), which neither the squeeze nor `open_draft.py` changes; and
+  `OS/2.ulCodePageRange`, whose second half has one more bit set than Arial Narrow's, as in
+  Arimo CF.
+- P2 holds. `outline_check.py` passes every glyph of the four faces against Arimo's faces after
+  step 0: 3,280 from the base in Regular and Bold, 3,285 in the italics, and 21 empty glyphs.
+- P3 and P4 were not checked on draft 1, as draft 2 follows at once.
+
+## Prediction for draft 2
+
+Draft 2 copies Arial Narrow's `OS/2.usWidthClass` (`open_draft.py`, a value that no other font's
+check finds different, so no other font changes), and step 0 squeezes the slant with the outlines:
+an italic face's `post.italicAngle` becomes the angle of its slant after the squeeze, atan(0.82 x
+tan 12 degrees) = 9.89 degrees, and the run of its caret slope 0.82 times its own. Written before
+these changes are coded:
+
+- P5. The check against Arial Narrow 2.40 gives the level `layout` with every value equal as in
+  draft 1, and also `OS/2.usWidthClass`. `post.italicAngle` still differs in the italics (-9.89
+  against -9.7), and `OS/2.ulCodePageRange` still differs.
+- P6. `outline_check.py` passes every glyph of the four faces, with the same counts as draft 1.
+- P7. `fonts.py check` rebuilds draft 2 byte for byte.
+- P8. On the cover, the letters stand as narrow as Arial Narrow's, with Arimo's heights.
