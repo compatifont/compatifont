@@ -91,13 +91,14 @@ feature cpsp { lookup marks; } cpsp;
 
 
 def faces(
-    tmp_path: Path, base: str, names: tuple[str, ...], features: str = ""
+    tmp_path: Path, base: str, names: tuple[str, ...], features: str = "", word: str = ""
 ) -> tuple[Path, Path]:
-    """BASE-STYLE.ttf faces in tmp/base and Office faces of the PostScript `names` in tmp/office."""
+    """BASE-STYLE.ttf faces in tmp/base and Office faces of the PostScript `names` in tmp/office,
+    one for each style of STYLES in order, the files named with `word` (else the first name)."""
     (tmp_path / "base").mkdir()
     (tmp_path / "office").mkdir()
-    word = names[0].lower().removesuffix("mt")
-    for style, postscript in zip(STYLES, names, strict=True):
+    word = word or names[0].lower().removesuffix("mt")
+    for style, postscript in zip(STYLES[: len(names)], names, strict=True):
         built(tmp_path / "base" / f"{base}-{style}.ttf", BASE_GLYPHS, f"{base}-{style}", em=1000)
         office = tmp_path / "office" / f"windows-{word}-{style.lower()}.ttf"
         built(office, OFFICE_GLYPHS, postscript, version="Version 7.06")
@@ -213,6 +214,25 @@ def test_keeps_the_base_gpos_and_takes_the_kern_table_for_intos(tmp_path: Path) 
     assert font["kern"].kernTables[0].kernTable == {("A", "V"): -90}
     assert font["name"].getDebugName(1) == "Intos CF"
     assert "vmtx" not in font
+
+
+def test_builds_a_face_for_each_of_the_three_faces_of_aptos_display(tmp_path: Path) -> None:
+    names = ("AptosDisplay", "AptosDisplay-Bold", "AptosDisplay-Italic")
+    base, office = faces(tmp_path, "IntosDisplay", names, GPOS, word="aptos-display")
+    lines: list[str] = []
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--base", "intos-display"],
+        write=lines.append,
+    )
+    built_faces = sorted(path.name for path in (tmp_path / "out").iterdir())
+    assert built_faces == [
+        "IntosDisplayCFDraft1-Bold.ttf",
+        "IntosDisplayCFDraft1-Italic.ttf",
+        "IntosDisplayCFDraft1-Regular.ttf",
+    ]
+    assert len(lines) == len(names)
+    font: Any = TTFont(tmp_path / "out" / "IntosDisplayCFDraft1-Italic.ttf")
+    assert font["name"].getDebugName(1) == "Intos Display CF"
 
 
 def test_drops_the_vertical_tables_that_the_office_face_lacks() -> None:
