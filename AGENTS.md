@@ -113,7 +113,13 @@ crate names as well", "ok good, do it like that".
   faces, a recorded exception, or to ship two styles and let a program slant the letters; Onur:
   "ok that sounds fine"). It holds too for Sindar CF, whose base Selawik has Regular and Bold
   only, while Segoe UI has all four styles (asked on 2026-11-28: "May B do that for Sindar CF too,
-  after Comic Relief CF?"; Onur: "yes B can do that").
+  after Comic Relief CF?"; Onur: "yes B can do that"). It holds too for a borrowed font with
+  upright faces only: the italic faces take its glyphs slanted by the font's one recorded shear,
+  the shear of the exception above, or for a font whose base has italic faces the angle measured
+  from the closed font's italic faces (`tools/slant_angle.py`) and recorded as the recipe's
+  `slant` (asked on 2026-11-28: "May the italic faces take these borrowed letters slanted, by the
+  same one angle that the font already uses for its italics? That extends your earlier slant
+  exception for Comic Relief CF and Sindar CF to borrowed letters."; Onur: "ok yes").
 
   One exception for a base with `CFF ` outlines: step 0 of the build (`tools/build/base_faces.py`)
   draws each cubic curve of the base as quadratic curves within one unit of an em of 2048, the
