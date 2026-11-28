@@ -4,8 +4,9 @@ font's description `compatifont.toml`, its checks in `checks/` and, for a font t
 repository builds, its recipe and its cover.
 
 - `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`):
-  its name linked to its folder, the font that it replaces, its base with the base's release, and
-  its license.
+  its name linked to its folder, the font that it replaces (for a recipe of kind "merge", the
+  fonts whose symbols it draws), its base with the base's release (each merged font), and its
+  license.
 - `widths`: one row per check, in the order of the checks' file names: the described font and
   version, linked to its folder when this repository builds it and else to its homepage,
   the font it replaces with its version (and its one subfamily when the check matched only one),
@@ -136,6 +137,17 @@ def base_link(base: dict[str, Any]) -> str:
     return f"[{base['name']}]({url})"
 
 
+def replaces(recipe: dict[str, Any]) -> str:
+    """The font that a recipe's font replaces, or the fonts whose symbols it draws by a map."""
+    if "office" in recipe:
+        return str(recipe["office"])
+    return f"{', '.join(recipe['stands_in_for'])}, by a map of their characters"
+
+
+def bases(recipe: dict[str, Any]) -> str:
+    return ", ".join(base_link(base) for base in recipe.get("merged") or [recipe["base"]])
+
+
 def fonts_table(fonts: dict[str, Font]) -> list[str]:
     lines = ["| Font | Replaces | Base | License |", "|---|---|---|---|"]
     built = sorted((font for font in fonts.values() if font.recipe), key=lambda font: font.key)
@@ -143,7 +155,7 @@ def fonts_table(fonts: dict[str, Font]) -> list[str]:
         recipe: dict[str, Any] = font.recipe or {}
         name = f"[{font.description['family_name']}]({font.link})"
         license_ = font.description["spdx_license"]
-        lines.append(f"| {name} | {recipe['office']} | {base_link(recipe['base'])} | {license_} |")
+        lines.append(f"| {name} | {replaces(recipe)} | {bases(recipe)} | {license_} |")
     return lines
 
 
@@ -153,7 +165,11 @@ def covers(root: str, fonts: dict[str, Font]) -> list[str]:
         recipe: dict[str, Any] = font.recipe or {}
         if not os.path.exists(os.path.join(root, "fonts", font.key, "cover.svg")):
             continue
-        alt = f"{font.description['family_name']}, with the layout of {recipe['office']}"
+        family = font.description["family_name"]
+        if "office" in recipe:
+            alt = f"{family}, with the layout of {recipe['office']}"
+        else:
+            alt = f"{family}, for the symbols of {', '.join(recipe['stands_in_for'])}"
         lines.append(
             f'<p align="center"><a href="{font.link}"><img src="fonts/{font.key}/cover.svg" '
             f'alt="{alt}" width="880"></a></p>'

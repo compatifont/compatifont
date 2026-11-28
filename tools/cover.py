@@ -2,13 +2,17 @@
 in the manner of a type specimen: the family name large, the alphabet in capitals and in small
 letters, the digits, a line of punctuation and symbols, a line of accented Latin, a line of the
 font's other scripts (Greek, Cyrillic, Hebrew and Arabic, each that the font draws), and under
-them a credit line of the designers and makers of the font's bases.
+them a credit line of the designers and makers of the font's bases. A font that does not draw its
+own name, such as a font of symbols alone, shows rows of its symbols instead: SYMBOL_ROWS rows of
+SYMBOL_COUNT characters of the categories Sm and So, taken at even steps through the characters
+that it maps, with no name and no credit, since it cannot draw them.
 
 Every line is shaped with HarfBuzz in the open font's own Regular face and drawn from its own
 outlines as SVG paths, so the picture needs no installed font and shows only the open font. The
 credit line takes the designer (name ID 9) and the maker (name ID 8) of each base of the recipe
-from the base's own name table. FONT is a folder of `fonts/` with a recipe (default: every one);
-`--check` writes nothing and fails when a cover differs from what the tool makes.
+(its `base`, `arabic` and each of its `merged` fonts) from the base's own name table. FONT is a
+folder of `fonts/` with a recipe (default: every one); `--check` writes nothing and fails when a
+cover differs from what the tool makes.
 `tools/fonts.py build` makes the covers again with the faces.
 
 `uv run -q --no-project --python 3.14.7 --with-requirements tools/requirements.txt python3 -I -B
@@ -21,6 +25,7 @@ import importlib
 import os
 import sys
 import tomllib
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -51,6 +56,8 @@ LINES = (
 FACES = "fonts/{font}/files"
 # The widest line of the credit, in pixels, before it wraps.
 CREDIT_WIDTH = 900
+# The rows of a cover of symbols, and the characters in each row.
+SYMBOL_ROWS, SYMBOL_COUNT = 5, 20
 
 
 @dataclass(frozen=True)
@@ -78,6 +85,18 @@ class Face:
 
     def draws(self, text: str) -> bool:
         return all(char == " " or ord(char) in self.cmap for char in text)
+
+    def symbols(self) -> list[str]:
+        """SYMBOL_ROWS rows of SYMBOL_COUNT of the face's symbols, at even steps through them."""
+        found = [chr(code) for code in sorted(self.cmap)]
+        found = [char for char in found if unicodedata.category(char) in ("Sm", "So")]
+        count = SYMBOL_ROWS * SYMBOL_COUNT
+        if len(found) > count:
+            found = [found[index * len(found) // count] for index in range(count)]
+        return [
+            " ".join(found[start : start + SYMBOL_COUNT])
+            for start in range(0, len(found), SYMBOL_COUNT)
+        ]
 
     def shape(self, text: str) -> tuple[list[Placed], int]:
         """The glyphs of `text` in the order they stand from left to right, and its advance."""
@@ -144,14 +163,13 @@ def wrapped(face: Face, text: str, size: int) -> list[Line]:
 def credit(recipe: dict[str, Any], root: str) -> str:
     """Who designed and made each base of the recipe, from the bases' own name tables."""
     parts = []
-    for part in ("base", "arabic"):
-        if part not in recipe:
-            continue
-        folder = os.path.join(root, recipe[part]["folder"])
-        name = next(iter(recipe[part]["files"]))
+    bases = [recipe[part] for part in ("base", "arabic") if part in recipe]
+    for base in [*bases, *recipe.get("merged", [])]:
+        folder = os.path.join(root, base["folder"])
+        name = next(iter(base["files"]))
         names = TTFont(os.path.join(folder, name), lazy=True)["name"]
         who = [str(names.getDebugName(i)) for i in (9, 8) if names.getDebugName(i)]
-        parts.append(f"{recipe[part]['name']} ({', '.join(who)})")
+        parts.append(f"{base['name']} ({', '.join(who)})")
     return f"{recipe['font']} is drawn from {' and '.join(parts)}."
 
 
@@ -207,6 +225,8 @@ def cover(font: str, root: str) -> str:
     with open(os.path.join(root, "fonts", font, "recipe.toml"), "rb") as file:
         recipe = tomllib.load(file)
     face = Face(regular_face(font, root))
+    if not face.draws(face.family()):
+        return svg(face, [shaped(face, row, LINE_SIZE) for row in face.symbols()])
     lines = [shaped(face, face.family(), NAME_SIZE)]
     lines += [shaped(face, text, size) for text, size in LINES if face.draws(text)]
     scripts = [text for _, text in SCRIPTS if face.draws(text)]

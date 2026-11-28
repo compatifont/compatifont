@@ -191,9 +191,14 @@ dependencies = [
  "compatifont",
  "compatifont-arimo-cf",
  "compatifont-celeborn-cf",
+ "compatifont-noto-symbols-cf",
  "compatifont-tinos-cf",
  "sha2",
 ]
+
+[[package]]
+name = "compatifont-noto-symbols-cf"
+version = "0.1.0"
 
 [[package]]
 name = "compatifont-tinos-cf"

@@ -73,7 +73,7 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 | `family_name` | yes | the typographic family name in the font files (name ID 16, else 1) |
 | `version` | yes | the version in the font files (name ID 5, without the word "Version" and anything after the number) |
 | `fonts` | yes | one entry for each font file of the family |
-| `compatible_with` | yes | one entry for each claim or check about a matched font |
+| `compatible_with` | no | one entry for each claim or check about a matched font; none for a family that stands in for other fonts by a map of their characters rather than by equal values |
 | `spdx_license` | no | an SPDX license expression |
 | `homepage` | no | where the family is published |
 | `fontist_formula` | no | the name of the family's Fontist formula, for programs that install fonts with Fontist |

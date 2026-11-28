@@ -40,7 +40,8 @@ def own_families(recipes: str = RECIPES) -> dict[str, str]:
     for path in sorted(glob.glob(os.path.join(recipes, "*", "recipe.toml"))):
         with open(path, "rb") as file:
             recipe = tomllib.load(file)
-        found[recipe["office"].lower()] = recipe["font"]
+        if "office" in recipe:
+            found[recipe["office"].lower()] = recipe["font"]
     return found
 
 

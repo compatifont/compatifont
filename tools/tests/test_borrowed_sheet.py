@@ -66,3 +66,10 @@ def test_draws_the_pages(tmp_path: Path) -> None:
     )
     assert image.getextrema() == (0, 255)
     assert Path(f"{out}-02.png").exists()
+
+
+def test_a_face_without_letters_shows_the_borrowed_glyph_beside_itself(tmp_path: Path) -> None:
+    symbols = TTFont(face(tmp_path / "Symbols-Regular.ttf", 2048, {0x2713: INK}))
+    listed = [["u2713", "2713", "Noto Sans Symbols 2", "uni2713", "1.0", "0"]]
+    rows = borrowed_sheet.rows_of(symbols, listed)
+    assert [(row.name, row.reference) for row in rows] == [("u2713", "u2713")]

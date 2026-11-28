@@ -87,9 +87,11 @@ LISTS = (
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
+    ("added", "1-merged", ".ttf.added.tsv"),
 )
 # The parts of a recipe whose files the build checks and records, with one table each or a list.
 PARTS = ("base", "arabic")
+LISTED = ("borrowed", "added", "merged")
 # The variable that names the cache folder to the steps that keep caches of their own.
 CACHE_VARIABLE = "COMPATIFONT_CACHE"
 Recipe = dict[str, Any]
@@ -329,7 +331,7 @@ def parts(recipe: Recipe) -> list[tuple[str, dict[str, Any]]]:
     """The recipe's base, Arabic base, borrowed fonts and fonts of added characters, each with
     its name in the record."""
     found = [(part, recipe[part]) for part in PARTS if part in recipe]
-    for listed in ("borrowed", "added"):
+    for listed in LISTED:
         found += [(listed, entry) for entry in recipe.get(listed, [])]
     return found
 
@@ -343,6 +345,12 @@ class Inputs:
     office: dict[str, tuple[str, str, str]] = field(default_factory=dict)
 
 
+def merging(recipe: Recipe) -> bool:
+    """Whether the recipe is of kind "merge": a font that stands in for other fonts by a map of
+    their characters, built from open fonts alone, with no Office face."""
+    return recipe.get("kind") == "merge"
+
+
 def checked(recipe: Recipe, root: str, office: str) -> Inputs:
     """The recipe's base files, Arabic base files, borrowed fonts and Office faces, after their
     checks."""
@@ -353,8 +361,8 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
             digest = sha256(os.path.join(folder, name))
             if digest != expected:
                 raise SystemExit(f"{recipe['font']}: {name} has SHA-256 {digest}, not {expected}")
-        found.folders[entry["name"] if part in ("borrowed", "added") else part] = folder
-    for style in STYLES:
+        found.folders[entry["name"] if part in LISTED else part] = folder
+    for style in () if merging(recipe) else STYLES:
         path = os.path.join(office, recipe["office_faces"][style])
         name: Any = TTFont(path, lazy=True)["name"]
         version = name.getDebugName(5) or ""
@@ -629,10 +637,37 @@ def build_font(
     with `measure` (the layout engine's command and its commit), the device data of the recipe
     measured again, and nothing built after it; with `cache`, each step through it."""
     font = prepared(path, recipe, inputs, work, epoch, measure, cache)
+    if merging(recipe):
+        return [] if measure else written(font, merged(font, path), out)
     last = device_tables(font, coverage(font, outlines(font)))
     if last is None:
         return []
     return written(font, finished(font, last), out)
+
+
+def merged(font: Font, path: str) -> str:
+    """The faces of a recipe of kind "merge", one for each of its styles: each character of its
+    list from the first of its merged fonts that draws it (`merged_face.py`)."""
+    recipe = font.recipe
+    characters = os.path.join(os.path.dirname(path), recipe["characters"])
+
+    def options(style: str) -> list[str]:
+        found = []
+        for entry in recipe["merged"]:
+            folder = font.inputs.folders[entry["name"]]
+            license_file = os.path.join(folder, os.path.basename(entry["license"]))
+            found += ["--font", entry["name"], os.path.join(folder, entry["pattern"].format(style))]
+            found.append(license_file)
+        return found
+
+    out = font.folder("1-merged")
+    font.build.each_step(
+        "merged_face.py",
+        lambda style: (out, recipe["font"], style, recipe["version"], characters, *options(style)),
+        list(recipe["styles"]),
+        out=out,
+    )
+    return out
 
 
 def written(font: Font, last: str, out: str) -> list[str]:
@@ -677,7 +712,7 @@ def font_lines(path: str, recipe: Recipe, inputs: Inputs) -> list[str]:
         f"recipe_sha256 = {quoted(sha256(path))}",
     ]
     lines += [f"{part} = {release(recipe[part])}" for part in PARTS if part in recipe]
-    for listed in ("borrowed", "added"):
+    for listed in LISTED:
         if recipe.get(listed):
             lines.append(
                 f"{listed} = [" + ", ".join(release(entry) for entry in recipe[listed]) + "]"
@@ -687,7 +722,8 @@ def font_lines(path: str, recipe: Recipe, inputs: Inputs) -> list[str]:
         f"sha256 = {quoted(digest)} }}"
         for style, (face, version, digest) in inputs.office.items()
     )
-    return [*lines, "office = { " + faces_text + " }", ""]
+    office = ["office = { " + faces_text + " }"] if inputs.office else []
+    return [*lines, *office, ""]
 
 
 def record(
