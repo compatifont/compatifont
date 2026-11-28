@@ -161,3 +161,39 @@ the change is coded:
 - P13. In a line of box-drawing characters at 48 pixels, the lines join in the draft as in Arial
   Narrow.
 - P14. `fonts.py check` rebuilds draft 3 byte for byte.
+
+## Draft 3
+
+Draft 3 was built on 2026-11-28 with device data measured again on it. Draft 2's faces were not
+committed; its device data and these results are.
+
+- P10 holds. The check gives the level `layout` with the 35 values of draft 2 equal;
+  `post.italicAngle` and `OS/2.ulCodePageRange` differ.
+- P11 holds, with the counts of draft 2: step 0 now keeps the 99 glyphs and writes out U+2103 and
+  U+2109, and each glyph of the draft is the glyph of step 0, moved sideways.
+- P12 fails. The 99 kept glyphs have Arimo's advances, as Arial Narrow has Arial's, but many move
+  far: the largest move is 725 units, the right half block's. Arial Narrow keeps Arial's outline
+  for these characters but not Arial's place: in many of them, the box-drawing corners, the
+  blocks, the shapes and the circles, its ink starts at the origin (the right half block's ink is
+  at 0 to 748, against Arial's 726 to 1474). The build moves each glyph sideways to Arial Narrow's
+  ink, as it does for every glyph, so these moves are right; the prediction did not know of the
+  places. Outside the 99, the largest moves are those of glyphs whose Arimo advance differs from
+  Arial's, such as the florin (232 units).
+- P13 holds. In lines of box-drawing characters, blocks, shades and signs at 48 pixels, the lines
+  join and break at the same places in the draft as in Arial Narrow, in Regular and Bold.
+- P14 holds: `fonts.py check` rebuilds the six files byte for byte.
+
+## Gaps
+
+What draft 3 does not match in Arial Narrow 2.40:
+
+- The italics' `post.italicAngle`: -9.887 (Arimo's 12 degrees squeezed by 0.82) against
+  Arial Narrow's -9.7.
+- `OS/2.ulCodePageRange`: the second half has one more bit set than Arial Narrow's, as in
+  Arimo CF.
+- Six characters that Arial Narrow keeps at Arial's width in some faces only, and that the draft
+  squeezes in all four: U+03BC, U+203E, U+2113, U+25AA, U+25AB and U+25E6.
+- Arimo's own drawings where they differ from Arial's, as in Arimo CF: the arrows U+2190 to
+  U+2195 are shorter, and the white square U+25A1 larger. A glyph keeps its place and advance, so
+  this changes no layout.
+- Glyph boxes (`glyf.xMin` and the other three) differ, as each outline is Arimo's.
