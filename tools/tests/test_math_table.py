@@ -372,6 +372,9 @@ def test_matches_as_many_variants_as_are_near_and_then_the_nearest() -> None:
     # Of two options within 15% along, the one nearer across: 5% + 0% against 0% + 40%.
     options = [("narrow", 1000, 300), ("wide", 1050, 500)]
     assert math_table.matching([(1, 1000, 500)], options) == {1: "wide"}
+    # The one within 25% across first, though its sum of shares, 7% + 24%, is the larger.
+    options = [("near", 3000, 1270), ("fits", 2820, 1240)]
+    assert math_table.matching([(1, 3040, 1000)], options) == {1: "fits"}
 
 
 def test_lays_parts_without_extenders_once() -> None:

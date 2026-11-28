@@ -10,7 +10,8 @@ outlines:
   sizes, connector lengths and overlap. The borrowed font's variants other than its base glyph go
   to the Office variants that FACE lacks, each at most once, by the size of their ink along the
   growing axis at FACTOR (times FACE's units per em over the font's): each to a variant whose
-  size is within NEAR of its own, as many as can be, and then those nearest along and across. A
+  size is within NEAR of its own, as many as can be, of those as many as can be also within WIDE
+  across, and then those nearest along and across. A
   variant that gets none is the borrowed font's parts assembled to the Office variant's size, a
   glyph of their glyphs placed end to end with even overlaps of at least the font's own, where
   the parts' shortest assembly is at most NEAR longer; else it is the borrowed variant nearest its
@@ -58,6 +59,10 @@ EXTENDER = 1
 # The largest share by which a borrowed variant's size may differ from the Office variant's that
 # it stands in for.
 NEAR = 0.15
+# The largest share by which a borrowed variant's ink across the axis should differ from the Office
+# variant's: of the matchings with the most variants within NEAR, the build takes one with the
+# most also within WIDE across (the limits of `math_ink.py` for Caladea Math CF).
+WIDE = 0.25
 Box = tuple[float, float, float, float]
 # A slot as its number, its size along the axis and its Office ink's length across; an option as
 # its glyph and its ink's lengths along and across.
@@ -72,23 +77,29 @@ def off(their: float, size: float) -> float:
 
 def matching(slots: Sequence[Slot], options: Sequence[Option]) -> dict[int, str]:
     """Each slot with the option that stands in for it: each option at most once and in the order
-    of sizes, as many slots as can be with an option within NEAR along the axis, and of those the
-    least sum of shares off along and across."""
+    of sizes, as many slots as can be with an option within NEAR along the axis, of those as many
+    as can be also within WIDE across, and of those the least sum of shares off along and across."""
     ordered = sorted(options, key=lambda option: option[1])
-    best = [[(0, 0.0, ())] * (len(ordered) + 1) for _ in range(len(slots) + 1)]
+    empty: tuple[int, int, float, tuple[tuple[int, str], ...]] = (0, 0, 0.0, ())
+    best = [[empty] * (len(ordered) + 1) for _ in range(len(slots) + 1)]
+
+    def rank(item: tuple[int, int, float, tuple[tuple[int, str], ...]]) -> tuple[int, int, float]:
+        return item[0], item[1], -item[2]
+
     for i, (number, size, side) in enumerate(slots, 1):
         for j, (glyph, their, their_side) in enumerate(ordered, 1):
-            found = max(best[i - 1][j], best[i][j - 1], key=lambda item: (item[0], -item[1]))
+            found = max(best[i - 1][j], best[i][j - 1], key=rank)
             if off(their, size) <= NEAR:
-                count, cost, pairs = best[i - 1][j - 1]
-                cost += off(their, size) + off(their_side, side)
-                found = max(
-                    found,
-                    (count + 1, cost, (*pairs, (number, glyph))),
-                    key=lambda item: (item[0], -item[1]),
+                count, wide, cost, pairs = best[i - 1][j - 1]
+                pick = (
+                    count + 1,
+                    wide + (off(their_side, side) <= WIDE),
+                    cost + off(their, size) + off(their_side, side),
+                    (*pairs, (number, glyph)),
                 )
+                found = max(found, pick, key=rank)
             best[i][j] = found
-    return dict(best[len(slots)][len(ordered)][2])
+    return dict(best[len(slots)][len(ordered)][3])
 
 
 def across(axis: str) -> str:
