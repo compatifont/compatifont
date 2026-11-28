@@ -61,3 +61,35 @@ From Arimo CF's drafts 17 to 19, which took the same tools: 80 samples fixed and
 The prediction fails if a sample that draft 16 shapes as Times New Roman differs, if no Arabic
 sample is fixed, or if an item other than the Arabic shaping, the glyph boxes and
 `OS/2.ulCodePageRange` changes its result.
+
+### Result
+
+Every predicted item held but one: `glyf.xMax` differs in 10 more places, not fewer.
+
+| Item, against Times New Roman 7.12 | Draft 16 | Draft 17 |
+| --- | ---: | ---: |
+| Arabic shaping samples that differ (`--list Arab`) | 360,112 | 360,032 |
+| `GSUB`, differing samples | 5,521,856 | 5,521,856 |
+| `GPOS`, differing samples | 6,203,002 | 6,202,922 |
+| `GPOS.kern` | equal | equal |
+| `glyf.xMin`, differing glyphs | 12,477 | 12,303 |
+| `glyf.xMax`, differing glyphs | 12,829 | 12,839 |
+| `OS/2.ulCodePageRange` | differs | equal |
+
+- The 80 samples that left the list are 40 in each face; no sample joined it, and no lam-alef pair
+  differs. The draft-16 list less these 80 is Arimo CF's draft-19 list but for the 1,379 samples
+  in which the two closed fonts' Arabic differs.
+- `glyf.xMax`: the borrowed letters now keep Times New Roman's ink edge on their free side. A final
+  form joins on its right, so its free side is the left: 174 more glyphs match `xMin`, while 120
+  final and other forms lose the `xMax` that they matched, as their joining side takes the rest
+  of Mirza's width, and 110 others gain it. In all, 164 fewer glyph box edges differ. Arimo CF's
+  `glyf.xMax` fell under the same tools because Arial's and Times New Roman's ink differs in these
+  forms; the prediction did not allow for that.
+- The Italic and Bold Italic faces are equal to draft 16's byte for byte; their device data too.
+  The Regular and Bold faces' device data equal draft 16's but for `hdmx`, which lists widths by
+  glyph. `post.italicAngle` still differs in the italic faces.
+- `outline_check.py` passes on all four faces. `arabic_view.py` (Times New Roman, draft 16 and
+  draft 17 one above the other) shows draft 17's forms spaced closer to Times New Roman's and
+  lam-alef as one ligature; the glyph sheets show Mirza's and Tinos's shapes moved sideways only,
+  with their joining strokes. The cover, drawn again by the current cover tool, was looked at.
+- `tools/fonts.py check tinos-cf` rebuilds the 12 files equal from the record.
