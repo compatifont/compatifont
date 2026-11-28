@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "SindarCF-Regular.ttf",
         include_bytes!("../files/SindarCF-Regular.ttf"),
-        "c0bae58d598549d07b029835809953ffecf7226cc4d8928b1e4e1981af3bc56a",
+        "11b99330b1b96c968fd0bf5985e4cd5091cf46c8e80b7edf48bf0b118ae5e856",
     ),
     (
         "SindarCF-Bold.ttf",
         include_bytes!("../files/SindarCF-Bold.ttf"),
-        "46843c921795583724c99b37a6bebee6c1577892905b5c00046c15fa0ad18f5f",
+        "e8637aa89284e5c9c50c5fb9500164b93c1d73a7b1f7edfea3b889a951833377",
     ),
     (
         "SindarCF-Italic.ttf",
         include_bytes!("../files/SindarCF-Italic.ttf"),
-        "ecca03e735f161eb76d02681c30f730117443bfbb490a696888afaa7c52ad9a7",
+        "8013829ccd505089c0f3c7ce6d41da7767cbeb91783d3539813625fc1f8ef335",
     ),
     (
         "SindarCF-BoldItalic.ttf",
         include_bytes!("../files/SindarCF-BoldItalic.ttf"),
-        "0d3a67fdc8f31113d154112e527af1ff1f315c182421de8c211bc2cf6646f40d",
+        "e517d79cd3911fec1f8f0b80be639791f021416e2500e4f109e8796531f88ff6",
     ),
 ];
