@@ -123,3 +123,14 @@ the slanted glyph over Segoe UI's italic ink. Two things differ from Segoe UI:
   Segoe UI draws a stroke through the baseline, are not centered on Segoe UI's ink: 68 (Italic) and
   73 (Bold Italic) of about 106 marks are centered within 20 units, against 79 and 77 in the upright
   faces, which have the same offsets for the same marks.
+
+## Draft 2 again, on the current main branch
+
+While the italic faces were built, Arimo Narrow CF joined the main branch, with new steps: a
+squeeze across in step 0, the Office face's width class and `OS/2` version, and a draft without the
+layout tables that its Office font lacks. The draft is built again on it, with the same draft
+number and time, so that its record names the main branch's trees. Predicted before that build:
+the four faces, `src/files.rs`, `SHA256SUMS` and the cover are equal to the draft before byte for
+byte, and only the record's inputs change. None of the new steps reaches this recipe: it has no
+`squeeze`, Segoe UI's width class is already Selawik's (the check found `OS/2.usWidthClass` equal),
+its `OS/2` tables are of version 2 or later, and it has `GSUB`, `GPOS` and `GDEF`.
