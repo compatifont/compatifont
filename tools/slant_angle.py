@@ -7,8 +7,15 @@ upright glyph slanted to the right by that angle, in units of the faces' em. Pri
 the median of those sizes and how many are 2 units or less, and last the angle of the smallest
 median; prints no outline and no other value of the faces.
 
+With `--ink FACTOR`, UPRIGHT is a borrowed font's upright face and ITALIC a face of the closed font
+that draws the same letters slanted in another design, such as Segoe UI's Nuskhuri against Noto
+Sans Georgian's upright Nuskhuri, so the ink widths of the two designs do not compare. For each
+angle it prints instead the mean share of ITALIC's ink that UPRIGHT's glyphs, slanted by the angle
+(`build/base_faces.py`) and scaled by FACTOR, leave unshared, each glyph placed as the build places
+it (`borrowed_scale.py --fit`), and last the angle of the least. `--ink` reads plain files only.
+
 `uv run python3 -I -B tools/slant_angle.py UPRIGHT ITALIC [--from DEGREES] [--to DEGREES]
-[--step DEGREES]`
+[--step DEGREES] [--range R] [--ink FACTOR]`
 """
 
 import argparse
@@ -16,6 +23,7 @@ import math
 import os
 import statistics
 import sys
+import tempfile
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -25,7 +33,8 @@ from fontTools.pens.transformPen import TransformPen
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
-from borrowed_scale import ranges
+import base_faces
+from borrowed_scale import ranges, unshared
 from face_file import open_face
 
 # The largest difference, in units of the em, that the output counts as a fit.
@@ -44,6 +53,44 @@ def angles(low: float, high: float, step: float) -> list[float]:
     return [round(low + index * step, 6) for index in range(round((high - low) / step) + 1)]
 
 
+def width_lines(
+    glyphs: Mapping[str, Any], pairs: Sequence[tuple[str, float]], steps: Sequence[float]
+) -> list[str]:
+    """The lines of the ink widths: for each angle, how far the upright glyph of each pair,
+    slanted by it, lies from the italic glyph's ink width."""
+    lines = [f"angle\tmedian\twithin {CLOSE}\tcompared"]
+    best: tuple[float, float] | None = None
+    for degrees in steps:
+        sizes = [abs(theirs - (width(glyphs, name, degrees) or 0)) for name, theirs in pairs]
+        median = statistics.median(sizes)
+        lines.append(
+            f"{degrees:g}\t{median:.1f}\t{sum(size <= CLOSE for size in sizes)}\t{len(sizes)}"
+        )
+        if best is None or median < best[1]:
+            best = (degrees, median)
+    return [*lines, f"best\t{best[0]:g}"] if best is not None else lines
+
+
+def ink_lines(
+    upright: str, italic: str, codes: Sequence[int], factor: float, steps: Sequence[float]
+) -> list[str]:
+    """The lines of `--ink`: for each angle, the mean share of `italic`'s ink that the glyphs of
+    `codes` in `upright`, slanted by the angle and scaled by `factor`, leave unshared."""
+    if "#" in upright or "#" in italic:
+        raise SystemExit("--ink reads plain files, not a face of a collection")
+    lines = ["angle\tunshared\tcompared"]
+    best: tuple[float, float] | None = None
+    with tempfile.TemporaryDirectory() as folder:
+        slanted = os.path.join(folder, "slanted.ttf")
+        for degrees in steps:
+            base_faces.slanted(upright, slanted, degrees)
+            mean = unshared(italic, slanted, codes, factor)
+            lines.append(f"{degrees:g}\t{mean:.3f}\t{len(codes)}")
+            if best is None or mean < best[1]:
+                best = (degrees, mean)
+    return [*lines, f"best\t{best[0]:g}"] if best is not None else lines
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("upright")
@@ -52,6 +99,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--to", dest="high", type=float, default=15)
     parser.add_argument("--step", type=float, default=0.5)
     parser.add_argument("--range", help="only the code points of FROM-TO,... in hexadecimal")
+    parser.add_argument("--ink", type=float, metavar="FACTOR", help="compare the ink instead")
     arguments = parser.parse_args(argv)
     upright, italic = open_face(arguments.upright), open_face(arguments.italic)
     upright_glyphs, italic_glyphs = upright.getGlyphSet(), italic.getGlyphSet()
@@ -59,25 +107,20 @@ def main(argv: Sequence[str] | None = None) -> None:
     shared = set(upright_map) & set(italic_map)
     if arguments.range:
         shared &= ranges(arguments.range)
-    pairs = []
+    codes, pairs = [], []
     for code in sorted(shared):
         theirs = width(italic_glyphs, italic_map[code])
         if theirs is not None and width(upright_glyphs, upright_map[code]) is not None:
+            codes.append(code)
             pairs.append((upright_map[code], theirs))
     if not pairs:
         raise SystemExit("the faces share no character with ink in both")
-    print(f"angle\tmedian\twithin {CLOSE}\tcompared")
-    best: tuple[float, float] | None = None
-    for degrees in angles(arguments.low, arguments.high, arguments.step):
-        sizes = [
-            abs(theirs - (width(upright_glyphs, name, degrees) or 0)) for name, theirs in pairs
-        ]
-        median = statistics.median(sizes)
-        print(f"{degrees:g}\t{median:.1f}\t{sum(size <= CLOSE for size in sizes)}\t{len(sizes)}")
-        if best is None or median < best[1]:
-            best = (degrees, median)
-    if best is not None:
-        print(f"best\t{best[0]:g}")
+    steps = angles(arguments.low, arguments.high, arguments.step)
+    if arguments.ink is None:
+        lines = width_lines(upright_glyphs, pairs, steps)
+    else:
+        lines = ink_lines(arguments.upright, arguments.italic, codes, arguments.ink, steps)
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

@@ -192,6 +192,25 @@ def test_writes_the_italic_styles_as_the_upright_faces_slanted(tmp_path: Path, c
     assert list(upright["glyf"]["u0041"].coordinates)[1] == (100, 1000)
 
 
+def test_slants_an_upright_style_in_place_after_the_others_took_it_upright(
+    tmp_path: Path, capsys: Any
+) -> None:
+    (tmp_path / "base").mkdir()
+    face(tmp_path / "base" / "up.ttf", 2048, {0x41: (100, 300, 0, 1000)})
+    out = tmp_path / "out"
+    pairs = ["Regular=up.ttf", "--slant", "45", "Regular=Regular", "Italic=Regular"]
+    assert base_faces.main([str(out), str(tmp_path / "base"), "Base", *pairs]) == 0
+    assert capsys.readouterr().out.splitlines()[1:] == [
+        "Base-Italic.ttf\tBase-Regular.ttf slanted by 45 degrees\t2 glyphs",
+        "Base-Regular.ttf\tBase-Regular.ttf slanted by 45 degrees\t2 glyphs",
+    ]
+    # Both faces lean once: the Italic took the Regular before the Regular was slanted.
+    for style in ("Italic", "Regular"):
+        font: Any = TTFont(out / f"Base-{style}.ttf")
+        assert list(font["glyf"]["u0041"].coordinates)[1] == (1100, 1000)
+        assert font["post"].italicAngle == -45
+
+
 @pytest.mark.parametrize(
     "slant",
     [
@@ -199,7 +218,8 @@ def test_writes_the_italic_styles_as_the_upright_faces_slanted(tmp_path: Path, c
         ["--slant", "9"],
         ["--slant", "steep", "Italic=Regular"],
         ["--slant", "9", "Italic=Bold"],
-        ["--slant", "9", "Regular=Regular"],
+        ["--slant", "9", "Regular=Regular", "Regular=Regular"],
+        ["--slant", "9", "Italic=Regular", "Italic=Italic"],
         ["--slant", "9", "Oblique=Regular"],
     ],
 )
