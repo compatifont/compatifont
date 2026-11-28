@@ -484,6 +484,11 @@ Draft 3, built with the device data measured on its own face:
   credits in `FONTLOG.txt` and `README.md`. Predicted before the local checks of that commit, as
   the build reads no license file of a borrowed font: all 22 pass again, with the same counts.
   This holds.
+- Main moved on (Sindar CF's drafts 3 to 6, with `borrowed_glyphs.py --only`), so the branch was
+  rebased onto it and draft 3 is built once more, as its record named the tools of the branch
+  before the rebase. Predicted before that build: the face is equal byte for byte to draft 3's
+  (`8bb565a3`), and only the record's inputs change, as `--only` does not reach this recipe; then
+  all 22 local checks pass.
 
 The display slots, the ink of draft 3's glyph over Cambria Math's (along / across), and draft 2's:
 
