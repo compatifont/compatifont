@@ -150,3 +150,63 @@ Arabic sample joins the list, `GSUB` and `GPOS` have no more differing samples t
 `GPOS.kern` has no more than 12,681 differing pairs, every other item keeps its result, the level
 stays "widths", the Italic and Bold Italic faces equal draft 21's byte for byte, and the outline
 check and the rebuild check pass.
+
+## Result of draft 23
+
+Draft 23, measured as above (the Regular and Bold faces give the same counts; the Regular face
+also against draft 22):
+
+| Context | Draft 21 match | Draft 23 match | Lost | Kerning only | Other |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Alone | 5,444 | 5,444 | 0 | 0 | 4 |
+| After a space | 4,859 | 5,444 | 0 | 0 | 4 |
+| Before a space | 5,246 | 5,444 | 0 | 0 | 4 |
+| After a period | 5,444 | 5,444 | 0 | 0 | 4 |
+| Before a period | 5,246 | 5,444 | 0 | 0 | 4 |
+| After alef | 5,444 | 5,444 | 0 | 0 | 4 |
+| After lam with alef | 850 | 5,432 | 0 | 12 | 4 |
+| After lam with alef with madda | 850 | 5,421 | 0 | 12 | 15 |
+
+No pair that matches in draft 21 or in draft 22 differs. After lam with alef, 445 more pairs
+match than in draft 22, so at least 441 of the 457 that differed in kerning only; after lam with
+alef with madda, 434 more, so at least 416 of 443. Of the 828 texts of lam with an alef before a letter, 738
+match: 308 of the 398 that differed in kerning only in draft 21, all 62 that differed in more,
+and the 368 that matched. The Italic and Bold Italic faces equal draft 21's byte for byte.
+
+The prediction failed in one clause: 308 of the 398 texts match, not 359. The 90 others differ in
+one place only: Calibri sets the letter after lam with alef, or with alef with hamza below, 15
+units higher, by kerning. The step saw a kerning change of the advances and the x offsets only.
+In texts of two letters, and of lam with alef before a letter alone or before a tatweel, Calibri
+moves a glyph up or down by kerning only after lam with alef: 45 and 32 texts, all of which draft
+23 places differently.
+
+The pairs that still differ after lam with alef have other causes: Calibri does not narrow yeh
+barree after dal with a ring when lam with alef stands before them, while draft 23 does (12
+pairs), and after lam with alef with madda Calibri takes other alternates in 15 pairs.
+
+Against Calibri 6.27 with `compatifont check`, draft 23 keeps draft 21's totals of Arabic samples
+that differ (23,254,517), of `GSUB` (5,958,897) and of `GPOS` (29,494,509). `GPOS.kern` falls from
+12,681 differing pairs to 8,937, of 3,130,320 compared (68 fewer than draft 21's 3,130,388). Every
+other item keeps its result, and the level stays "widths". Draft 23 is not committed: the third
+change follows.
+
+## The third change
+
+The step records what kerning adds to a glyph's y offset as well as to its advance and x offset,
+and the build writes a pair's y offset where it is not zero.
+
+## Prediction for draft 24
+
+Draft 24 is built with the tools of `main` and the three changes. For each of the Regular and Bold
+faces, measured as above against draft 23:
+
+- No pair or text that matches in draft 23, in any context or measure, differs, and each context
+  has at least draft 23's count of matching pairs.
+- Of the 828 texts of lam with an alef before a letter, at least 81 (90 %) of the 90 that differ
+  in kerning only match.
+- Of the 77 texts in which Calibri moves a glyph up or down by kerning, at least 70 (90 %) match.
+
+Against Calibri 6.27 with `compatifont check`: no Arabic sample joins the list of draft 23;
+`GSUB`, `GPOS` and `GPOS.kern` have no more differing samples or pairs than draft 23's; every
+other item keeps its result and the level stays "widths"; the Italic and Bold Italic faces equal
+draft 21's byte for byte; and the outline check and the rebuild check pass.
