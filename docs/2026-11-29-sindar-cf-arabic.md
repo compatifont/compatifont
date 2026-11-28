@@ -191,3 +191,64 @@ The device data are measured again, as the faces change.
 
 The prediction fails if a count falls outside its range, if `kern` differs, or if lam with alef
 does not show the ligature.
+
+### Result
+
+The prediction fails in one clause: the sheets show the ligature for lam with alef with a hamza
+above and with a madda, but not for lam with the plain alef or with alef with a hamza below. The
+counts all hold.
+
+| Against Segoe UI 5.71 | Draft 8 | Draft 9 |
+| --- | ---: | ---: |
+| Arabic characters mapped, Regular and Bold (of 695 each) | 694 and 694 | 693 and 693 |
+| `cmap`, characters missing over the four faces | 10 | 12 |
+| Arabic shaping samples that differ (`--list Arab`) | 169,342 | 168,262 |
+| Of them without a mark | 1,080 | 0 |
+| `GSUB`, differing samples | 2,965,351 of 11,770,376 | 2,964,271 of 11,770,374 |
+| `GPOS`, differing samples | 3,077,318 of 11,770,376 | 3,077,318 of 11,770,374 |
+| `GPOS.kern`, differing pairs | 1,188 of 45,074 | 0 of 45,074 |
+| `kern`, differing pairs | 8 of 31,056 | 0 of 31,056 |
+| `glyf.xMin`, largest difference | 7,928 | 676 |
+| `glyf.xMax`, largest difference | 7,927 | 1,367 |
+
+- The two characters that each upright face leaves out are U+061C and U+FDFD. The step keeps the
+  draft's glyphs of the ornate parentheses U+FD3E and U+FD3F, which Segoe UI shares with its
+  parentheses. Of the differing samples, 164,160 hold the end of ayah U+06DD and 4,102 other
+  samples, all with a mark: they wait for the vowel marks.
+- Every other item keeps draft 8's result. The italic faces equal draft 8's byte for byte.
+- The step's own comparison with Segoe UI finds every form, ligature, kerning text and mark equal
+  in both upright faces, and 120 of 720 texts of the number signs, U+0600 before Arabic-Indic
+  digits, with other advances.
+- `outline_check.py` failed at first on 62 glyphs of each upright face: the Arabic letters and
+  digits that the draft borrowed from Noto Sans Math, which the Arabic step empties as it
+  replaces them. The check compared each empty glyph with Noto Sans Math's outline. It now passes
+  a borrowed glyph without contours that no character maps to, as it passes an empty glyph of
+  the base, and with that it passes on all four faces.
+- The sheets: lam with alef takes Noto Sans Arabic's two glyphs of its ligature only where Noto's
+  alef part fits Segoe UI's alef part. Noto's alef part for the plain alef is 23 units wider than
+  Segoe UI's, over the 10 units that the step allows, and the step then draws the plain final
+  alef beside the ligature's lam part, which shows an extra upright stroke. The same holds with a
+  hamza below. Segoe UI and Noto Sans Arabic both split the ligature's ink unevenly between the
+  two glyphs, so the ink of one glyph is no measure of the room.
+
+## Draft 10
+
+### The change
+
+`tools/build/arabic_observed.py` keeps the base's form of a letter when the base draws the letter
+and a letter beside it both with other glyphs than their plain forms: one shape split into two
+glyphs, as Noto Sans Arabic's lam with alef, which the plain form of either would break apart.
+Only the outlines of the two alef parts of each upright face change, so the device data stay.
+
+### Prediction, against Segoe UI 5.71, beside draft 9
+
+- Every item of the check keeps draft 9's result and counts, but the `glyf` items, whose counts
+  change by at most 4 glyphs over the four faces.
+- `outline_check.py` passes on all four faces, and `tools/fonts.py check sindar-cf` rebuilds the
+  files equal from the record.
+- The italic faces equal draft 9's byte for byte.
+- The sheets show lam with each of the four alefs as Noto Sans Arabic's lam-alef ligature, in
+  both upright faces.
+
+The prediction fails if an item other than `glyf` changes, or if lam with an alef does not show
+the ligature.
