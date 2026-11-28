@@ -9,22 +9,22 @@ version = "5.71.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "SindarCF-Bold.ttf"
-sha256 = "181649680c03c76bea36ead99648c27803621a3902a0f939f35c34c345fa7e31"
+sha256 = "8b38baa7afad021fd6c31d9ce2bd0ab444929922f7d8f6207a2b5d73f3c29aa8"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "SindarCF-BoldItalic.ttf"
-sha256 = "026f7873938f30212d39f6be7547e5e80cb0976bc3827ed2f1e131f969b2489a"
+sha256 = "db9e6c990657d9a990b489f9ef5b707fe3af1cf4b68863853dc408798c4e2bc1"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "SindarCF-Italic.ttf"
-sha256 = "48432d8786fd6d53db02949505c3c02f5e3eddbd42b984a3cd5f12663ac55410"
+sha256 = "d150eb1c2e9c53fb74787d096538e971f5f484160606e5c53e4f60d7b2d3687f"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "SindarCF-Regular.ttf"
-sha256 = "c12548d037259eafc4f710b04d61f228623c3fda64d7bfa33740c5de3315740c"
+sha256 = "3fb9aa085541c66aa6ec262dfe25452f4f5c7ab8d052759679852de9ad6c7f1e"
 
 [matched]
 family_name = "Segoe UI"
@@ -59,116 +59,24 @@ Regular = "Regular"
 [uncovered]
 
 [[not_covered]]
-characters = "U+0600-U+0605"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+060B"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[not_covered]]
-characters = "U+060D-U+0626"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+0629"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[not_covered]]
-characters = "U+063B-U+0640"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+064B-U+065F"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+066D"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[not_covered]]
-characters = "U+0670-U+06A0"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+06A2-U+06B9"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+06BB-U+06EF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+06FA-U+06FF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[not_covered]]
-characters = "U+0750-U+077F"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Supplement)"
-
-[[not_covered]]
-characters = "U+08A0-U+08B4"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
-
-[[not_covered]]
-characters = "U+08B6-U+08BD"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
-
-[[not_covered]]
-characters = "U+08D4-U+08FF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
+characters = "U+061C"
+reason = "HarfBuzz hides this character, so the Arabic step leaves it out"
 
 [[not_covered]]
 characters = "U+20C1"
 reason = "no font that Sindar CF draws from maps this character (Currency Symbols)"
 
 [[not_covered]]
-characters = "U+FB50-U+FBC1"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FBD3-U+FBFF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FC5E-U+FC63"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FCF2-U+FCF4"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FD3C-U+FD3D"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FDF2"
-reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FDF4"
-reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[not_covered]]
-characters = "U+FDFA-U+FDFD"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
+characters = "U+FDFD"
+reason = "Noto Sans Arabic, the base of the Arabic, sets this character on one line, more than four times as wide as Segoe UI's"
 
 [[not_covered]]
 characters = "U+FE58"
 reason = "no font that Sindar CF draws from maps this character (Small Form Variants)"
 
-[[not_covered]]
-characters = "U+FE70-U+FE74"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
-
-[[not_covered]]
-characters = "U+FE76-U+FEFC"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
-
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 12553
+compared = 13811
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
@@ -206,12 +114,12 @@ Zzzz = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 12553
-differing = 11020
+compared = 13811
+differing = 12252
 largest_difference = 676
 
 [items."glyf.xMin".scripts]
-Arab = "equal"
+Arab = "differs"
 Armn = "differs"
 Beng = "differs"
 Bopo = "differs"
@@ -245,9 +153,9 @@ Zzzz = "equal"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 12553
-differing = 9193
-largest_difference = 1213
+compared = 13811
+differing = 10399
+largest_difference = 1616
 
 [items."glyf.yMin".scripts]
 Arab = "differs"
@@ -284,8 +192,8 @@ Zzzz = "equal"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 12553
-differing = 11901
+compared = 13811
+differing = 12994
 largest_difference = 1367
 
 [items."glyf.xMax".scripts]
@@ -323,9 +231,9 @@ Zzzz = "equal"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 12553
-differing = 11733
-largest_difference = 1224
+compared = 13811
+differing = 12926
+largest_difference = 1713
 
 [items."glyf.yMax".scripts]
 Arab = "differs"
@@ -362,7 +270,7 @@ Zzzz = "equal"
 
 [items.hdmx]
 result = "equal"
-compared = 213401
+compared = 234787
 differing = 0
 
 [items.hdmx.scripts]
@@ -400,7 +308,7 @@ Zzzz = "equal"
 
 [items.LTSH]
 result = "equal"
-compared = 12553
+compared = 13811
 differing = 0
 
 [items.LTSH.scripts]
@@ -454,7 +362,7 @@ Zyyy = "equal"
 
 [items."GPOS.kern"]
 result = "equal"
-compared = 14105
+compared = 45074
 differing = 0
 
 [items."GPOS.kern".scripts]
@@ -622,9 +530,9 @@ differing = 0
 
 [items.cmap]
 result = "subset"
-missing = 1270
+missing = 12
 compared = 13823
-differing = 1270
+differing = 12
 
 [items.cmap.scripts]
 Armn = "equal"
@@ -654,24 +562,21 @@ Telu = "equal"
 Thai = "equal"
 Tibt = "equal"
 Vaii = "equal"
+Zinh = "equal"
 Zzzz = "equal"
 
 [items.cmap.scripts.Arab]
 result = "subset"
-missing = 1228
-
-[items.cmap.scripts.Zinh]
-result = "subset"
-missing = 24
+missing = 6
 
 [items.cmap.scripts.Zyyy]
 result = "subset"
-missing = 18
+missing = 6
 
 [items.GSUB]
 result = "differs"
-compared = 4483979
-differing = 2796931
+compared = 11770374
+differing = 2964271
 largest_difference = 1217
 
 [items.GSUB.scripts]
@@ -709,8 +614,8 @@ Zzzz = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 4483979
-differing = 2898917
+compared = 11770374
+differing = 3077318
 largest_difference = 1581
 
 [items.GPOS.scripts]

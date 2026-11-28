@@ -10,7 +10,7 @@ full_name = "Sindar CF Regular"
 post_script_name = "SindarCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "c12548d037259eafc4f710b04d61f228623c3fda64d7bfa33740c5de3315740c"
+sha256 = "3fb9aa085541c66aa6ec262dfe25452f4f5c7ab8d052759679852de9ad6c7f1e"
 
 [[fonts]]
 filename = "SindarCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Sindar CF Bold"
 post_script_name = "SindarCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "181649680c03c76bea36ead99648c27803621a3902a0f939f35c34c345fa7e31"
+sha256 = "8b38baa7afad021fd6c31d9ce2bd0ab444929922f7d8f6207a2b5d73f3c29aa8"
 
 [[fonts]]
 filename = "SindarCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Sindar CF Italic"
 post_script_name = "SindarCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "48432d8786fd6d53db02949505c3c02f5e3eddbd42b984a3cd5f12663ac55410"
+sha256 = "d150eb1c2e9c53fb74787d096538e971f5f484160606e5c53e4f60d7b2d3687f"
 
 [[fonts]]
 filename = "SindarCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Sindar CF Bold Italic"
 post_script_name = "SindarCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "026f7873938f30212d39f6be7547e5e80cb0976bc3827ed2f1e131f969b2489a"
+sha256 = "db9e6c990657d9a990b489f9ef5b707fe3af1cf4b68863853dc408798c4e2bc1"
 [[compatible_with]]
 family_name = "Segoe UI"
 version = "5.71"
@@ -87,7 +87,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 1270 }
+"cmap" = { result = "subset", missing = 12 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
@@ -96,109 +96,17 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "VORG" = "absent"
 
 [[compatible_with.not_covered]]
-characters = "U+0600-U+0605"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+060B"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+060D-U+0626"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+0629"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+063B-U+0640"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+064B-U+065F"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+066D"
-reason = "no font that Sindar CF draws from maps this character (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+0670-U+06A0"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+06A2-U+06B9"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+06BB-U+06EF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+06FA-U+06FF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic)"
-
-[[compatible_with.not_covered]]
-characters = "U+0750-U+077F"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Supplement)"
-
-[[compatible_with.not_covered]]
-characters = "U+08A0-U+08B4"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+08B6-U+08BD"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+08D4-U+08FF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Extended-A)"
+characters = "U+061C"
+reason = "HarfBuzz hides this character, so the Arabic step leaves it out"
 
 [[compatible_with.not_covered]]
 characters = "U+20C1"
 reason = "no font that Sindar CF draws from maps this character (Currency Symbols)"
 
 [[compatible_with.not_covered]]
-characters = "U+FB50-U+FBC1"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FBD3-U+FBFF"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FC5E-U+FC63"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FCF2-U+FCF4"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FD3C-U+FD3D"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FDF2"
-reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FDF4"
-reason = "no font that Sindar CF draws from maps this character (Arabic Presentation Forms-A)"
-
-[[compatible_with.not_covered]]
-characters = "U+FDFA-U+FDFD"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-A)"
+characters = "U+FDFD"
+reason = "Noto Sans Arabic, the base of the Arabic, sets this character on one line, more than four times as wide as Segoe UI's"
 
 [[compatible_with.not_covered]]
 characters = "U+FE58"
 reason = "no font that Sindar CF draws from maps this character (Small Form Variants)"
-
-[[compatible_with.not_covered]]
-characters = "U+FE70-U+FE74"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
-
-[[compatible_with.not_covered]]
-characters = "U+FE76-U+FEFC"
-reason = "no font that Sindar CF draws from maps these characters (Arabic Presentation Forms-B)"
