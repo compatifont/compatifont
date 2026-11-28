@@ -1,5 +1,6 @@
 """Tests of tools/borrowed_scale.py on small faces built with fontTools."""
 
+import pytest
 from faces import face
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.ttCollection import TTCollection
@@ -52,6 +53,39 @@ def test_measures_the_ranges_and_the_axis_that_it_is_given(tmp_path, capsys):
     assert capsys.readouterr().out.splitlines()[1].startswith("first.ttf\t2\t2\t1.050\t")
     borrowed_scale.main([office_face, main, first, "--range", "44,42-43", "--axis", "width"])
     assert capsys.readouterr().out.splitlines()[1] == "first.ttf\t3\t3\t2.000\t2.000..2.000"
+
+
+def test_fit_takes_the_width_only_where_it_leaves_clearly_less_ink_unshared(tmp_path, capsys):
+    # The Office glyphs are 400 units wide and 700 high. The wide face draws them 800 wide and 350
+    # high: at the height's factor 2.0 its ink is four times the Office ink's width, three times
+    # the Office ink unshared; at the width's factor 0.5 it is a quarter as high, 0.75 unshared.
+    # The like face draws them at the Office glyphs' shape, so both axes give the same factor.
+    office = face(
+        tmp_path / "office.ttf", 1000, {0x41: (100, 500, 0, 700), 0x42: (100, 500, 0, 700)}
+    )
+    main = face(tmp_path / "main.ttf", 1000, tall((0x5A, 700)))
+    wide = face(tmp_path / "wide.ttf", 1000, {0x41: (0, 800, 0, 350), 0x42: (0, 800, 0, 350)})
+    like = face(tmp_path / "like.ttf", 1000, {0x41: (0, 200, 0, 350), 0x42: (0, 200, 0, 350)})
+    borrowed_scale.main([office, main, wide, "--fit"])
+    header, line = capsys.readouterr().out.splitlines()
+    assert header == "face\tgiven\twith ink\theight\tunshared\twidth\tunshared\taxis"
+    name, given_count, inked, height, left_height, width, left_width, axis = line.split("\t")
+    assert (name, given_count, inked, height, width, axis) == (
+        "wide.ttf",
+        "2",
+        "2",
+        "2.000",
+        "0.500",
+        "width",
+    )
+    assert float(left_height) == pytest.approx(3.0, abs=0.05)
+    assert float(left_width) == pytest.approx(0.75, abs=0.05)
+    borrowed_scale.main([office, main, like, "--fit"])
+    fields = capsys.readouterr().out.splitlines()[1].split("\t")
+    assert (fields[3], fields[5], fields[7]) == ("2.000", "2.000", "height")
+    assert float(fields[4]) == pytest.approx(0, abs=0.05)
+    with pytest.raises(SystemExit, match="plain files"):
+        borrowed_scale.main([f"{office}#0", main, like, "--fit"])
 
 
 def test_reads_a_face_of_a_collection(tmp_path, capsys):

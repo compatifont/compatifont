@@ -37,6 +37,10 @@ The build and the checks of the open fonts. Run them from the repository's root.
   the first borrowed face that maps it), or with `--shared` over every code point that both map;
   `--each` lists each ratio; prints ratios only; each face a file or `FILE#N`; measured Lato and
   Noto Sans against Calibri for Celeborn: `uv run python3 -I -B tools/borrowed_scale.py OFFICE MAIN BORROWED... [--shared] [--each]`.
+  With `--fit` it prints the factor on both axes and the mean ink that the glyphs leave unshared
+  at each, placed as the build places them, and the axis to take: the height, unless the width
+  leaves at least 0.05 of the Office ink less unshared (Sindar CF's digits of Tamil, Malayalam
+  and other scripts, which Noto draws wider than Segoe UI).
 - `slant_angle.py`: the one angle at which the build slants an open base without italic faces
   into the italic styles (`build/base_faces.py --slant`): for each angle, the median size of the
   difference between each italic glyph's ink width and its upright glyph's slanted by the angle,
