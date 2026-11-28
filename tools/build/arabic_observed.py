@@ -411,13 +411,14 @@ def look_joined(shape, text, off):
     barree after dal with a ring, and then the glyph's change stays in the text cut before its
     next glyph: a letter's change goes to its pair with the next glyph only by as much as that
     cut takes away. A common character keeps its whole change, which holds its own place in an
-    Arabic run (`look_common`), and so does a letter whose glyph the cut changes."""
+    Arabic run (`look_common`), and so does a letter whose glyph the cut changes or whose next
+    glyph is of the same character, as in a ligature drawn with separate dots."""
     kerned, plain = shape(text, off), shape(text, off | WITHOUT_KERNING)
 
     def own(left, right):
         at = plain[left][1]
         change = (kerned[left][2] - plain[left][2], kerned[left][3] - plain[left][3])
-        if text[at] in COMMON:
+        if text[at] in COMMON or plain[right][1] <= at:
             return change
         cut = text[: plain[right][1]]
         cut_kerned = [g for g in shape(cut, off) if g[1] == at]
