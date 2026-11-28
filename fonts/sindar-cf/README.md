@@ -36,8 +36,9 @@ Sindar CF is drawn from:
 The Noto fonts are drawn at one size for each style, so that their letters stand as tall as
 Segoe UI's. The fonts of other scripts have upright faces only; the italic faces take the
 Armenian, Georgian, Lisu, Coptic and the baht sign from them slanted by Sindar CF's one angle, as
-Segoe UI's italic faces slant their own. Selawik reserves its name, so Sindar CF does not use
-it; the Noto fonts reserve none.
+Segoe UI's italic faces slant their own. Segoe UI draws the Nuskhuri letters of the Georgian
+slanted in every face, so every face of Sindar CF takes Noto's Nuskhuri slanted by one angle of
+its own. Selawik reserves its name, so Sindar CF does not use it; the Noto fonts reserve none.
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
 
 ## Use
