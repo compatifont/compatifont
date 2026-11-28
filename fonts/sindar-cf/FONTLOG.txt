@@ -9,12 +9,14 @@ Basic font information
 Sindar CF is an open font that tracks the layout of Segoe UI: each glyph's advance, the kerning
 and the line values that a layout reads are Segoe UI's, and the outlines are its own. Its Latin
 comes from Selawik, with the Latin, Greek, Cyrillic and signs that Selawik lacks from Noto Sans
-and the Noto fonts of symbols and mathematics, drawn at one size for each style. Each glyph keeps
+and the Noto fonts of symbols and mathematics, and the letters, digits and currency signs of other
+scripts from the Noto font made for each script, drawn at one size for each style. Each glyph keeps
 its base's outline and moves only sideways. The characters of Segoe UI that no base draws stay
 unmapped, so that a program draws them with another font. Selawik has a Regular and a Bold face
 only, so the Italic and Bold Italic are the Regular and the Bold slanted by one angle, 12 degrees,
 the angle of Segoe UI's italic faces; the borrowed glyphs of those styles come from Noto Sans's own
-italic faces and from the one face of each Noto font of symbols and mathematics. Selawik reserves
+italic faces, from the one face of each Noto font of symbols and mathematics, and from the
+upright faces of the Noto fonts of other scripts slanted by the same angle. Selawik reserves
 its name, so this font is not named after it. It is licensed under the SIL Open Font License 1.1
 (OFL.txt).
 
@@ -27,6 +29,9 @@ ChangeLog
 2026-11-28 The Italic and Bold Italic: Selawik's Regular and Bold slanted by 12 degrees, at Segoe
            UI's italic advances, kerning and line values, with the signs that Selawik lacks from
            the same fonts.
+2026-11-28 The Armenian, Georgian, Hebrew, Lisu and Coptic letters and the digits and currency
+           signs of 18 other scripts from the Noto font made for each script; the italic faces
+           draw the arrows and signs of Noto Sans Symbols at the size of the upright faces.
 
 Acknowledgements
 ----------------
@@ -46,3 +51,41 @@ D: Noto Sans Math (notofonts/math), the mathematical signs that Selawik lacks
 
 N: Jeff Kellem
 D: Noto Sans Math
+
+N: Monotype Design Team
+D: Noto Sans Armenian, Coptic, Georgian, Khmer, Lao, Lisu, Mongolian, Myanmar, New Tai Lue, NKo,
+D: Thai and Vai and Noto Serif Tibetan (notofonts/armenian and the other repositories of
+D: notofonts named after each script), the letters, digits and currency signs of their scripts,
+D: made by Monotype Imaging Inc. (Noto Sans Georgian by Google LLC)
+
+N: Jelle Bosma
+D: Noto Sans Bengali, Devanagari, Gujarati, Gurmukhi, Kannada, Malayalam, Tamil and Telugu, with
+D: the Monotype Design Team, made by Monotype Imaging Inc. (Noto Sans Bengali by Universal Thirst
+D: ehf.), the digits and currency signs of their scripts
+
+N: Joana Ranito
+D: Noto Sans Bengali, with Universal Thirst, made by Universal Thirst ehf.
+
+N: Universal Thirst
+D: Noto Sans Gujarati
+
+N: Akaki Razmadze
+D: Noto Sans Georgian
+
+N: Ben Nathan
+D: Noto Sans Hebrew (notofonts/hebrew), the Hebrew and the joiners, made by Google LLC
+
+N: David Williams
+D: Noto Sans Lisu
+
+N: Denis Moyogo Jacquerye
+D: Noto Sans Coptic
+
+N: Danh Hong
+D: Noto Sans Khmer
+
+N: Amélie Bonet
+D: Noto Sans Oriya (notofonts/oriya), the Oriya digits, made by Google LLC
+
+N: Sol Matas
+D: Noto Sans Oriya

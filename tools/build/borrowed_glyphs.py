@@ -15,14 +15,17 @@ style of FACE is the end of its file name.
 
 With `--replace NAME U+XXXX,...`, the font NAME also draws the listed characters where the face
 has glyphs of its own, such as Caladea Math CF's math signs from STIX Two Math: each such glyph
-takes that font's outline at its factor, centered across on the Office glyph's ink.
+takes that font's outline at its factor, centered across on the Office glyph's ink. With `--only
+NAME U+XXXX,...`, the font NAME draws the listed characters only, such as the digits of Noto
+Sans NKo without its Arabic signs; the next font draws the others.
 
 Writes the face to OUT under its file name and FACE.borrowed.tsv beside it, one line per glyph:
 the glyph's name, its character, the font's name, the font's glyph, the factor and the move
 across, which `outline_check.py --borrowed` checks. Prints per font the count of glyphs.
 
 `uv run -q --with fonttools python3 -I -B borrowed_glyphs.py OUT OFFICE FACE --font Lato
-FOLDER/Lato-{}.ttf 0.926,0.927,0.927,0.929 --font ... [--replace NAME U+XXXX,...]`
+FOLDER/Lato-{}.ttf 0.926,0.927,0.927,0.929 --font ... [--replace NAME U+XXXX,...] [--only NAME
+U+XXXX,...]`
 """
 
 import argparse
@@ -50,6 +53,11 @@ class Borrowed:
     font: TTFont
     factor: float
     replaces: frozenset[int] = frozenset()
+    only: frozenset[int] | None = None
+
+    def draws(self, code: int) -> bool:
+        """Whether the font draws `code`: it has ink, and the font's `only` lists it."""
+        return (self.only is None or code in self.only) and has_ink(self.font, code)
 
 
 def style_of(path: str) -> str:
@@ -104,7 +112,7 @@ def wanted(face: TTFont, office: TTFont, replaced: Iterable[int] = ()) -> dict[s
 
 def source_of(fonts: Sequence[Borrowed], code: int) -> Borrowed | None:
     """The font that draws `code`: the one that replaces it, else the first that draws it."""
-    drawing = [font for font in fonts if has_ink(font.font, code)]
+    drawing = [font for font in fonts if font.draws(code)]
     return next((font for font in drawing if code in font.replaces), next(iter(drawing), None))
 
 
@@ -145,6 +153,14 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
     return lines
 
 
+def listed(pairs: Sequence[Sequence[str]]) -> dict[str, frozenset[int]]:
+    """The characters of each pair of a font's name and its list U+XXXX,...."""
+    return {
+        name: frozenset(int(code.removeprefix("U+"), 16) for code in codes.split(","))
+        for name, codes in pairs
+    }
+
+
 def units_per_em(font: TTFont) -> int:
     head: Any = font["head"]
     return head.unitsPerEm
@@ -156,10 +172,13 @@ def has_ink(font: TTFont, code: int) -> bool:
 
 
 def fonts_of(
-    options: Sequence[Sequence[str]], style: str, replaces: Mapping[str, frozenset[int]] = {}
+    options: Sequence[Sequence[str]],
+    style: str,
+    replaces: Mapping[str, frozenset[int]] = {},
+    only: Mapping[str, frozenset[int]] = {},
 ) -> list[Borrowed]:
     """The borrowed fonts of the `--font` options for `style`, each with the characters that
-    `replaces` gives it."""
+    `replaces` gives it and the only characters that `only` lets it draw."""
     found = []
     for name, pattern, factors in options:
         values = factors.split(",")
@@ -170,7 +189,8 @@ def fonts_of(
             raise SystemExit(f"{name}: no factor for {style}")
         if value != "none":
             font = TTFont(pattern.format(style))
-            found.append(Borrowed(name, font, float(value), replaces.get(name, frozenset())))
+            drawn = replaces.get(name, frozenset())
+            found.append(Borrowed(name, font, float(value), drawn, only.get(name)))
     return found
 
 
@@ -185,13 +205,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--replace", nargs=2, action="append", default=[], metavar=("NAME", "CODES")
     )
+    parser.add_argument("--only", nargs=2, action="append", default=[], metavar=("NAME", "CODES"))
     arguments = parser.parse_args(argv)
     face, office = TTFont(arguments.face), TTFont(arguments.office)
-    replaces = {
-        name: frozenset(int(code.removeprefix("U+"), 16) for code in codes.split(","))
-        for name, codes in arguments.replace
-    }
-    lines = borrow(face, office, fonts_of(arguments.font, style_of(arguments.face), replaces))
+    replaces, only = listed(arguments.replace), listed(arguments.only)
+    named = {name for name, _, _ in arguments.font}
+    if set(only) - named:
+        raise SystemExit(f"--only {', '.join(sorted(set(only) - named))}: no such --font")
+    fonts = fonts_of(arguments.font, style_of(arguments.face), replaces, only)
+    lines = borrow(face, office, fonts)
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
     face.save(target)
