@@ -183,21 +183,6 @@ committed; its device data and these results are.
   join and break at the same places in the draft as in Arial Narrow, in Regular and Bold.
 - P14 holds: `fonts.py check` rebuilds the six files byte for byte.
 
-## Gaps
-
-What draft 3 does not match in Arial Narrow 2.40:
-
-- The italics' `post.italicAngle`: -9.887 (Arimo's 12 degrees squeezed by 0.82) against
-  Arial Narrow's -9.7.
-- `OS/2.ulCodePageRange`: the second half has one more bit set than Arial Narrow's, as in
-  Arimo CF.
-- Six characters that Arial Narrow keeps at Arial's width in some faces only, and that the draft
-  squeezes in all four: U+03BC, U+203E, U+2113, U+25AA, U+25AB and U+25E6.
-- Arimo's own drawings where they differ from Arial's, as in Arimo CF: the arrows U+2190 to
-  U+2195 are shorter, and the white square U+25A1 larger. A glyph keeps its place and advance, so
-  this changes no layout.
-- Glyph boxes (`glyf.xMin` and the other three) differ, as each outline is Arimo's.
-
 ## Draft 3 on the current main
 
 Main moved while draft 3 was built: Comic Relief CF came in, with changes to step 0 and
@@ -303,3 +288,43 @@ data are measured again, as step 0 changes. Written before the build:
   Rejected when another glyph moves more than that.
 - P22. `outline_check.py` passes every glyph of the four faces, and `fonts.py check` rebuilds
   draft 5 byte for byte.
+
+## Draft 5
+
+Draft 5 was built on 2026-11-28 with device data measured again on it.
+
+- P20 holds. The check gives the results of draft 4: the level `layout`, every value equal but
+  the four glyph boxes.
+- P21 holds. Only U+2590 changes: its unshared ink falls from 0.205 to 0.029 in each face, as in
+  draft 3, and no other glyph is better or worse. Against draft 3, the mean unshared ink of the
+  faces falls from 0.313 to 0.304 in the Regular, 0.254 to 0.246 in the Bold, 0.323 to 0.314 in
+  the Italic and 0.264 to 0.255 in the Bold Italic.
+- P22 holds. `outline_check.py` passes every glyph of the four faces against the faces of step 0
+  and Noto Sans Math's arrows at 0.901, and `fonts.py check` rebuilds the ten files byte for byte.
+
+The sheets looked at: `mark_sheet.py` of the arrows, U+2590, ℓ, ◦, μ, the small squares, the
+overline and ≤ in Arial Narrow, draft 4 and draft 3, in the Regular and the Italic; and
+`glyph_sheet.py` of draft 5 against draft 3 in each face, which draws the glyphs that the draft
+changes: the arrows at their new size, the kept glyphs at Arimo's width, the math signs that are
+now squeezed, and the composites written out from their changed parts.
+
+The plan of draft 4 counted seven checks whose italic angle differs from the Office face's; there
+are six, those of Arimo Narrow CF, Caladea CF, Celeborn CF, Comic Relief CF, Gelasio CF and Tinos
+CF.
+
+## Gaps
+
+What draft 5 does not match in Arial Narrow 2.40:
+
+- Arimo's own drawings where they differ from Arial's. Arial Narrow keeps Arial's glyph at
+  Arial's width for some characters whose Arimo glyph does not cover it better unsqueezed, such as
+  ≤ and ≥ in the Regular and the Italic, the shades U+2591 and U+2592 and the small squares U+25AA
+  and U+25AB, which Arimo draws larger; the overline U+203E, which Arimo draws shorter and lower;
+  and the white square U+25A1, which Arimo draws larger and Noto Sans Math larger still. A glyph
+  keeps its place and advance, so this changes no layout.
+- The arrows of Noto Sans Math: the leftwards and rightwards arrows are 11% shorter than Arial
+  Narrow's, the strokes a little heavier, and the base of U+21A8 sits just below the arrowhead,
+  where Arial Narrow leaves a gap.
+- Five composites whose parts serve other glyphs stay squeezed in the faces where their glyph would
+  fit better at Arimo's width: U+00BE, U+017C, U+0390, U+203C and U+215E.
+- Glyph boxes (`glyf.xMin` and the other three) differ, as each outline is Arimo's.
