@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from faces import rectangle
+from faces import face, rectangle
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -266,6 +266,22 @@ def test_drops_the_vertical_tables_that_the_office_face_lacks() -> None:
     open_draft.drop_vertical(font, office)
     assert "vhea" not in font
     assert "vmtx" in font
+
+
+def test_adds_a_wide_map_when_the_office_font_maps_a_character_beyond_the_first_plane(
+    tmp_path: Path,
+) -> None:
+    base: Any = TTFont(face(tmp_path / "base.ttf", 2048, {0x41: (0, 10, 0, 10)}))
+    office: Any = TTFont(face(tmp_path / "office.ttf", 2048, {0x41: None, 0x1D400: None}))
+    narrow: Any = TTFont(face(tmp_path / "narrow.ttf", 2048, {0x41: None}))
+    open_draft.add_wide_map(base, narrow)
+    assert [table.format for table in base["cmap"].tables] == [4, 4]
+    open_draft.add_wide_map(base, office)
+    wide = base["cmap"].getcmap(3, 10)
+    assert wide.format == 12
+    assert wide.cmap == {0x41: "u0041"}
+    open_draft.add_wide_map(base, office)
+    assert len(base["cmap"].tables) == 3
 
 
 def test_drops_a_lookup_whose_glyphs_the_face_lacks(tmp_path: Path) -> None:
