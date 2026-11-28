@@ -57,3 +57,42 @@ version in all four faces, so the check runs once.
 | `glyf` boxes, `GSUB`, `GPOS` | differs | equal |
 
 The level of the whole font is then "widths".
+
+## Result of the first draft
+
+Draft 1 reaches the level "widths" against Georgia 5.59, and every predicted item held but one:
+
+- `hmtx.advanceWidth` is equal in all 2,430 places, and so are the line values and the other
+  values that `open_draft.py` takes, and `gasp`, `hdmx` (68,039 places), `LTSH` and `VDMX`.
+- `post.italicAngle` differs in the italic faces; `kern`, `MATH`, `vhea`, `vmtx` and `VORG` are
+  absent; `cmap` is a subset with the 48 predicted characters missing; the `glyf` boxes, `GSUB` and
+  `GPOS` differ.
+- **Failed:** `GPOS.kern` is equal in all 52 compared pairs; the prediction expected it to differ in
+  under 1 % of them. Georgia kerns few pairs, all between glyphs that the draft has, and the build
+  takes its lookups. The prediction came from Calibri and Cambria, which kern far more pairs.
+
+The outline check passes in all four faces: each glyph from Gelasio only moved sideways, each of the
+156 or 157 glyphs from Noto Serif at its style's factor.
+
+The glyph sheets show two glyphs that the moves toward Georgia's ink put in a wrong place. In the
+Bold Italic, step 2 put the left edge of Gelasio's ß, which has no tail, at the left edge of the
+long tail of Georgia's ß: 538 units to the left, further than step 5 can move it back. Its ink
+leaves 1.366 of Georgia's ink unshared, against 0.690 at Gelasio's own place. The subscript seven
+moved 232 units to the left in the Bold Italic, where the two glyphs barely overlap; it still
+covers Georgia's ink better there than at Gelasio's place (1.569 against 1.935). Over all glyphs,
+the moves make Georgia's ink better covered: by more than 0.01 of it in 191 to 298 glyphs per face,
+and worse by more than 0.01 in 0, 0, 1 and 2 glyphs (Regular, Bold, Italic, Bold Italic).
+
+## Prediction of the second draft
+
+Draft 2 adds `places = "closer"` to the recipe: after the moves, each glyph of Gelasio's advance
+whose ink covers Georgia's better at Gelasio's own place goes back there (`base_places.py`). The
+device data stay valid, since the step runs after them.
+
+| Item | Predicted result | Rejected when |
+| --- | --- | --- |
+| The Bold Italic ß | back at Gelasio's place | it stays where draft 1 has it |
+| The subscript seven | stays where draft 1 has it | it goes back |
+| Glyphs back at Gelasio's place | the 3 that the moves made worse by more than 0.01, and a few that they made worse by less | fewer than 3, or more than 30 in a face |
+| Every item of the check against Georgia but the `glyf` boxes | the result and counts of draft 1 | another result or count |
+| The outline check | passes in all four faces | a glyph fails |
