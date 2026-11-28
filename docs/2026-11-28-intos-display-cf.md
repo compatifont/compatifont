@@ -227,3 +227,13 @@ The samples that still differ are of three kinds, which stay as gaps:
   each face, and i so in the Italic. Intos Display stacks the second mark on the Cyrillic mark, 424
   units higher, with its own mark-to-mark lookup. Aptos Display's Regular and Bold attach it to the
   j as if the Cyrillic mark were not there, and its Italic leaves it at the pen.
+
+## Draft 3 on the current main
+
+Main moved while draft 3 was built: step 1 now also takes the Office face's second code page
+range. The record pins the trees of `tools/build` and `bases`, so draft 3 is built again on the
+rebased branch, with the same `SOURCE_DATE_EPOCH`. Written before that build:
+
+- P-main. Each face is byte for byte that of draft 3 before the rebase, as the check of draft 3
+  finds `OS/2.ulCodePageRange` equal to the Office face's already, so the device data stay; only
+  `BUILD.toml`'s trees change. Rejected when any face's SHA-256 changes.
