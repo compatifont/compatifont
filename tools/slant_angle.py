@@ -14,7 +14,7 @@ median; prints no outline and no other value of the faces.
 import argparse
 import math
 import statistics
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -25,7 +25,7 @@ from fontTools.ttLib import TTFont
 CLOSE = 2
 
 
-def width(glyphs: Any, name: str, degrees: float = 0) -> float | None:  # noqa: ANN401 - a glyph set
+def width(glyphs: Mapping[str, Any], name: str, degrees: float = 0) -> float | None:
     """The ink width of the glyph `name` slanted to the right by `degrees`, or None without ink."""
     pen = BoundsPen(glyphs)
     glyphs[name].draw(TransformPen(pen, (1, 0, math.tan(math.radians(degrees)), 1, 0, 0)))
