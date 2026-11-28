@@ -16,7 +16,8 @@ outlines:
 With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
 (`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
 glyph of one component, FACE's glyph of the form's source moved sideways by the Office form's
-change of left side, at the Office form's advance; a dotless form needs a glyph of its own.
+change of left side, at the Office form's advance, and a dotless form that FACE lacks is the
+borrowed font's dotless form of the same character, as a variant is.
 
 OUT gets the face, FACE.math.tsv (each borrowed glyph, in the list format of
 `borrowed_glyphs.py`: name, -, font, the font's glyph, factor, move), FACE.copies.tsv (each
@@ -85,9 +86,9 @@ def plain(table: Any) -> Any:  # noqa: ANN401 - a fontTools table
     return found
 
 
-def office_forms(office: TTFont, tag: str) -> dict[str, list[str]]:
-    """The forms that the Office face's feature `tag` gives each glyph, in its lookups' order."""
-    gsub: Any = office["GSUB"].table if "GSUB" in office else None
+def forms_of(font: TTFont, tag: str) -> dict[str, list[str]]:
+    """The forms that the feature `tag` of `font` gives each glyph, in its lookups' order."""
+    gsub: Any = font["GSUB"].table if "GSUB" in font else None
     if gsub is None:
         return {}
     indices = sorted(
@@ -158,6 +159,7 @@ class Math:
                 self.encoded.setdefault(other, []).append(name)
         self.code = {name: code for code, name in sorted(office_cmap.items(), reverse=True)}
         self.made: dict[str, str] = {}
+        self.their_forms = forms_of(borrowed.font, "dtls")
         self.listed: list[str] = []
         self.copies: list[str] = []
         self.gaps: list[str] = []
@@ -308,7 +310,7 @@ class Math:
     def forms(self, tag: str) -> list[tuple[str, list[str]]]:
         """FACE's forms of the Office feature `tag`, by source glyph in FACE's glyph order."""
         found: dict[str, list[str]] = {}
-        for source, targets in office_forms(self.office, tag).items():
+        for source, targets in forms_of(self.office, tag).items():
             for ours in self.ours(source):
                 made = [
                     self.form(tag, source, ours, target, n) for n, target in enumerate(targets, 1)
@@ -321,12 +323,18 @@ class Math:
         return sorted(found.items(), key=lambda item: place[item[0]])
 
     def form(self, tag: str, source: str, ours: str, target: str, number: int) -> str | None:
+        """FACE's glyph of the form `target` of the Office glyph `source`: the face's own, a copy
+        of `ours`, or for a dotless form the borrowed font's dotless form of the same character."""
         known = self.ours(target)
         if known:
             return known[0]
-        if tag == "dtls":
-            return None
-        return self.copied(target, source, ours, f"{ours}.{tag}{number}")
+        hint = f"{ours}.{tag}{number}"
+        if tag != "dtls":
+            return self.copied(target, source, ours, hint)
+        code = self.code.get(source)
+        their = (self.borrowed.font.getBestCmap() or {}).get(code) if code is not None else None
+        found = self.their_forms.get(their or "")
+        return self.take(target, found[0], hint) if found else None
 
     def glyph_info(self) -> Any:  # noqa: ANN401 - a fontTools table
         """FACE's italic corrections, top accent places, math kerns and extended shapes."""
