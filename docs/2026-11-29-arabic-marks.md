@@ -345,3 +345,21 @@ New also draw 16 or 17 pairs of marks as one glyph, so all four fonts are built 
 The prediction fails if a count falls outside its range, if a sample of U+0674 with two marks that
 it names differs, if a new sample differs, or if an item other than the Arabic shaping and `GPOS`
 changes its result.
+
+### Curunír CF draft 6, the prediction revised before its build
+
+Courier New places marks without a letter by the same mark-on-mark anchors, also on a pair of
+marks that it draws as one glyph: damma with shadda as one glyph, then U+0613 4 units back and 326
+up from it. The drafts left that third mark at the origin. A model of the places of marks
+without a letter, the first mark at the origin and each next mark at its stacked offset from the
+one before it or else at the origin, gives Curunír CF draft 5's places in all 109,020 samples of
+marks without a letter whose glyphs equal Courier New's. With the stacked pairs of the new phase
+on Courier New's cached observations (822 more in each upright face), it gives Courier New's places
+in all of them. So:
+
+- Curunír CF: Arabic shaping samples that differ, from 156,690 to between 46,000 and 48,000. None
+  of the 109,020 samples of marks without a letter whose glyphs equal Courier New's differs, nor
+  the 738 of U+0674 with two marks. The samples of marks without a letter whose glyphs differ
+  (46,414) stay.
+
+The other clauses stand.
