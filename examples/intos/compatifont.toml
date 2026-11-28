@@ -1,0 +1,51 @@
+format = 1
+family_name = "Intos"
+version = "1.000"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/muglug/intos"
+
+[[fonts]]
+filename = "Intos-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Intos Regular"
+post_script_name = "Intos-Regular"
+weight = 400
+style = "normal"
+sha256 = "4de204b6414d30f9f49b9375dc9b71ccea1683e55ac37de6c8d541abbc760eea"
+
+[[fonts]]
+filename = "Intos-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Intos Bold"
+post_script_name = "Intos-Bold"
+weight = 700
+style = "normal"
+sha256 = "8afd148fff67d6426d0d6906d4c6232886aedc81a7832544806e6c93c44340ab"
+
+[[fonts]]
+filename = "Intos-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Intos Italic"
+post_script_name = "Intos-Italic"
+weight = 400
+style = "italic"
+sha256 = "8ca602e312af876190610b0416fdfc67f58ee38bcf9e01ce2f0fcc1094d8fbe4"
+
+[[fonts]]
+filename = "Intos-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Intos Bold Italic"
+post_script_name = "Intos-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "dec13afb35718df39f5a422d7ecb2f69bd719c9ae3196508c17021a428578a11"
+
+[[compatible_with]]
+family_name = "Aptos"
+basis = "maker"
+reference = "https://github.com/muglug/intos"
+subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Italic" = "Bold Italic" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"GPOS.kern" = "equal"
