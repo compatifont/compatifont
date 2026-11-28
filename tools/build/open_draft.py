@@ -35,8 +35,8 @@ For each face:
   the difference of the two halves;
 - every value of `hhea`, `OS/2`, `post` and `head` that a layout engine reads takes the Office
   font's: the line values, the average width, the weight class, `fsSelection`, the x-height and
-  cap height, the strikeout, the subscript and superscript sizes and offsets, PANOSE, the first
-  code page range, the underline and `macStyle`;
+  cap height, the strikeout, the subscript and superscript sizes and offsets, PANOSE, both code
+  page ranges, the underline, the italic angle and `macStyle`;
 - the face gets a format 12 `cmap` subtable when the Office font maps a character beyond U+FFFF
   and the base has no subtable to hold it (Caladea, for Cambria Math's math letters);
 - with --share, each character that the Office font maps to the glyph of another character (such
@@ -141,7 +141,7 @@ FACE_VALUES = {
         "ulCodePageRange1",
         "ulCodePageRange2",
     ),
-    "post": ("underlinePosition", "underlineThickness"),
+    "post": ("underlinePosition", "underlineThickness", "italicAngle"),
     "head": ("macStyle",),
 }
 # The first `OS/2` version with every field of the later ones; an older version lacks `sxHeight`,
