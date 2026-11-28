@@ -10,7 +10,7 @@ full_name = "Comic Relief CF Regular"
 post_script_name = "ComicReliefCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "aaac2b112902777afcb40f3092c672b34e8fbdc706a73d2e575963b00cb8150c"
+sha256 = "4a85fa65fc3259168d7279688cac7d06a8134d6c1e69c85b97c5fd950a7d55fa"
 
 [[fonts]]
 filename = "ComicReliefCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Comic Relief CF Bold"
 post_script_name = "ComicReliefCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "99d518ce12c584ed084cc2ce8c398cc0a8dd7231bbb16e040c91fc49de8bf10d"
+sha256 = "95ecf5421a34b3066692688e19094e04d4b2ba27b25be05b177aa99d5e245c5d"
 
 [[fonts]]
 filename = "ComicReliefCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Comic Relief CF Italic"
 post_script_name = "ComicReliefCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "a636195ee6be0a281f64dc78d49208c5e558f36a6cf19964b0eb9c0b257b14ee"
+sha256 = "35dce45e3dff354aa6c23e12566e2904c26a3666ff62b1887c803ced5c5b16a6"
 
 [[fonts]]
 filename = "ComicReliefCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Comic Relief CF Bold Italic"
 post_script_name = "ComicReliefCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "e9df497f52cf09b3e335658d0ddde0f73eaa93b8c0ebad8388119daece05ebff"
+sha256 = "118ef074b8ed03dfe2140df82f8fed0a0eb3a28722cdcd807a3f0a3d76cb4d92"
 [[compatible_with]]
 family_name = "Comic Sans MS"
 version = "5.15"
@@ -85,32 +85,16 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.fsSelection" = "equal"
 "OS/2.panose" = "equal"
 "OS/2.ulCodePageRange" = "equal"
-"post.italicAngle" = "differs"
+"post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "subset", missing = 384 }
-"GSUB" = "equal"
-"GPOS" = "equal"
+"cmap" = { result = "subset", missing = 8 }
+"GSUB" = "differs"
+"GPOS" = "differs"
 "MATH" = "absent"
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
 
 [[compatible_with.not_covered]]
-characters = "U+0531-U+0556"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+0559-U+055F"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+0561-U+0587"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+0589-U+058F"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Armenian)"
-
-[[compatible_with.not_covered]]
-characters = "U+FB13-U+FB17"
-reason = "neither Comic Relief nor Noto Sans maps these characters (Alphabetic Presentation Forms)"
+characters = "U+058B-U+058C"
+reason = "no font that Comic Relief CF draws from maps these characters (Armenian)"
