@@ -489,6 +489,8 @@ Draft 3, built with the device data measured on its own face:
   before the rebase. Predicted before that build: the face is equal byte for byte to draft 3's
   (`8bb565a3`), and only the record's inputs change, as `--only` does not reach this recipe; then
   all 22 local checks pass.
+  Both hold: the face is equal and only `BUILD.toml` changed, and all 22 pass (`pytest` 255 tests
+  at 94.53%, `fonts.py check` 8 files equal). Merged as pull request 45.
 
 The display slots, the ink of draft 3's glyph over Cambria Math's (along / across), and draft 2's:
 
