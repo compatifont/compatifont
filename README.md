@@ -30,6 +30,7 @@ built.
 | [Caladea CF](fonts/caladea-cf/) | Cambria | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Intos CF](fonts/intos-cf/) | Aptos | [Intos](https://github.com/muglug/intos) | OFL-1.1 |
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
+| [Curunír CF](fonts/curunir-cf/) | Courier New | [Cousine](https://github.com/googlefonts/cousine) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
@@ -40,6 +41,7 @@ built.
 <p align="center"><a href="fonts/caladea-cf/"><img src="fonts/caladea-cf/cover.svg" alt="Caladea CF, with the layout of Cambria" width="880"></a></p>
 <p align="center"><a href="fonts/intos-cf/"><img src="fonts/intos-cf/cover.svg" alt="Intos CF, with the layout of Aptos" width="880"></a></p>
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
+<p align="center"><a href="fonts/curunir-cf/"><img src="fonts/curunir-cf/cover.svg" alt="Curunír CF, with the layout of Courier New" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ## Descriptions
@@ -87,6 +89,8 @@ with Microsoft Windows and Office:
 | [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 2,229 places |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
 | [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,156 places |
+| [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
+| [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 | no claim | equal in all 9,152 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |
 | [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 | no claim | equal in all 4,260 places |
 | [Intos Display 1.000](https://github.com/muglug/intos) | Aptos Display 2.01 | equal widths | equal in all 2,961 places |

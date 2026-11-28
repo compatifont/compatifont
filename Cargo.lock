@@ -189,6 +189,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "compatifont-curunir-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-fonts"
 version = "0.1.0"
 dependencies = [
@@ -196,6 +200,7 @@ dependencies = [
  "compatifont-arimo-cf",
  "compatifont-caladea-cf",
  "compatifont-celeborn-cf",
+ "compatifont-curunir-cf",
  "compatifont-intos-cf",
  "compatifont-intos-display-cf",
  "compatifont-noto-symbols-cf",

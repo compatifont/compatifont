@@ -1,0 +1,661 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Curunír CF"
+version = "6.95.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "CurunirCF-Bold.ttf"
+sha256 = "31aeff6eb44c2c1361bfb55fff01c3ac1f50fbbe1308a9f02a2cc2e39f59b183"
+
+[[described.fonts]]
+subfamily_name = "Bold Italic"
+filename = "CurunirCF-BoldItalic.ttf"
+sha256 = "3e28c9d51f24718e958dc8e46189b27bff1654267f5fcf3fe5f8fe8e9ba6c262"
+
+[[described.fonts]]
+subfamily_name = "Italic"
+filename = "CurunirCF-Italic.ttf"
+sha256 = "f9aff8692ca26f9c03bf6dfecea0bf9dddd96902c817af842ddad0510d8abea5"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "CurunirCF-Regular.ttf"
+sha256 = "45e76ea552ee3df7009e8a50e59a16ed3e5634ac5697d0662497225308a9cfae"
+
+[matched]
+family_name = "Courier New"
+version = "6.95"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-courbd.ttf"
+sha256 = "11e629cef937cd08f942aa1bd994a71302dbe2819c72c6d4c183a623acbb421a"
+
+[[matched.fonts]]
+subfamily_name = "Bold Italic"
+filename = "windows-courbi.ttf"
+sha256 = "2d61f452de49b57d9ef14ce8896bc1cd2ed8285c2e9fb2e73e78a4b23f91d308"
+
+[[matched.fonts]]
+subfamily_name = "Italic"
+filename = "windows-couri.ttf"
+sha256 = "d82eeeb458f661d867f916d691fc6d3c53f8735fe4d5b04b54a5757321ee03e0"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-cour.ttf"
+sha256 = "e4a66a0259718d0c8f4b6e14319b4803ced45afbddf3abba8b8c3e2006856206"
+
+[subfamilies]
+Bold = "Bold"
+"Bold Italic" = "Bold Italic"
+Italic = "Italic"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+0370-U+0373"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Greek and Coptic)"
+
+[[not_covered]]
+characters = "U+0376-U+0377"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Greek and Coptic)"
+
+[[not_covered]]
+characters = "U+037F"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (Greek and Coptic)"
+
+[[not_covered]]
+characters = "U+03CF"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (Greek and Coptic)"
+
+[[not_covered]]
+characters = "U+0514-U+0519"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Cyrillic Supplement)"
+
+[[not_covered]]
+characters = "U+051E-U+052F"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Cyrillic Supplement)"
+
+[[not_covered]]
+characters = "U+0531-U+0556"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0559-U+055F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0561-U+0587"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0589-U+058A"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+058D-U+058F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Armenian)"
+
+[[not_covered]]
+characters = "U+0600-U+06FF"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic)"
+
+[[not_covered]]
+characters = "U+0750-U+077F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Supplement)"
+
+[[not_covered]]
+characters = "U+08A0-U+08B4"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Extended-A)"
+
+[[not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Extended-A)"
+
+[[not_covered]]
+characters = "U+08D4-U+08FF"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Extended-A)"
+
+[[not_covered]]
+characters = "U+0E3F"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Thai)"
+
+[[not_covered]]
+characters = "U+1E9C-U+1E9D"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Latin Extended Additional)"
+
+[[not_covered]]
+characters = "U+1E9F"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (Latin Extended Additional)"
+
+[[not_covered]]
+characters = "U+1EFA-U+1EFF"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Latin Extended Additional)"
+
+[[not_covered]]
+characters = "U+203D"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (General Punctuation)"
+
+[[not_covered]]
+characters = "U+20B6-U+20C0"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Currency Symbols)"
+
+[[not_covered]]
+characters = "U+20C1"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Currency Symbols)"
+
+[[not_covered]]
+characters = "U+2C6E-U+2C70"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Latin Extended-C)"
+
+[[not_covered]]
+characters = "U+2C78"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (Latin Extended-C)"
+
+[[not_covered]]
+characters = "U+2C7A-U+2C7F"
+reason = "in the italic faces: Cousine does not map these characters, and Noto Sans Mono, which draws them in the upright faces, has no italic faces (Latin Extended-C)"
+
+[[not_covered]]
+characters = "U+F301"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Private Use Area)"
+
+[[not_covered]]
+characters = "U+FB00"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Alphabetic Presentation Forms)"
+
+[[not_covered]]
+characters = "U+FB03-U+FB06"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Alphabetic Presentation Forms)"
+
+[[not_covered]]
+characters = "U+FB13-U+FB17"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Alphabetic Presentation Forms)"
+
+[[not_covered]]
+characters = "U+FB50-U+FBC1"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FBD3-U+FBFF"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC08-U+FC09"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC0E"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC12"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC31-U+FC32"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC3F-U+FC44"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC4E-U+FC4F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC58-U+FC59"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC5E-U+FC63"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC6A"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC6D-U+FC70"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC73-U+FC75"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC8E-U+FC8F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC91"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC94"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FC9C-U+FCA6"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCA8"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCAA"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCAC"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCB0"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCC9-U+FCD6"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCD8"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCDA-U+FCDD"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FCF2-U+FCF4"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FD30"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FD3C-U+FD3F"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FD88"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FDF2"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FDF4"
+reason = "neither Cousine nor Noto Sans Mono maps this character (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FDFA-U+FDFC"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-A)"
+
+[[not_covered]]
+characters = "U+FE70-U+FE74"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-B)"
+
+[[not_covered]]
+characters = "U+FE76-U+FEFC"
+reason = "neither Cousine nor Noto Sans Mono maps these characters (Arabic Presentation Forms-B)"
+
+[[not_covered]]
+characters = "U+FFFC"
+reason = "in the italic faces: Cousine does not map this character, and Noto Sans Mono, which draws it in the upright faces, has no italic faces (Specials)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 9152
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hebr = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 9152
+differing = 9014
+largest_difference = 609
+
+[items."glyf.xMin".scripts]
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 9152
+differing = 6779
+largest_difference = 1435
+
+[items."glyf.yMin".scripts]
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 9152
+differing = 9062
+largest_difference = 949
+
+[items."glyf.xMax".scripts]
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 9152
+differing = 9025
+largest_difference = 718
+
+[items."glyf.yMax".scripts]
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hebr = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 12
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 2976
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "differs"
+compared = 4
+differing = 2
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 4
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 2052
+compared = 11204
+differing = 2052
+
+[items.cmap.scripts]
+Copt = "equal"
+Hebr = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 1474
+
+[items.cmap.scripts.Armn]
+result = "subset"
+missing = 376
+
+[items.cmap.scripts.Cyrl]
+result = "subset"
+missing = 48
+
+[items.cmap.scripts.Grek]
+result = "subset"
+missing = 16
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 58
+
+[items.cmap.scripts.Zinh]
+result = "subset"
+missing = 24
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 52
+
+[items.cmap.scripts.Zzzz]
+result = "subset"
+missing = 4
+
+[items.GSUB]
+result = "differs"
+compared = 8358278
+differing = 5174924
+largest_difference = 1229
+
+[items.GSUB.scripts]
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hebr = "differs"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "differs"
+compared = 8358278
+differing = 5933232
+largest_difference = 1350
+
+[items.GPOS.scripts]
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hebr = "differs"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

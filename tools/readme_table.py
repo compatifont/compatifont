@@ -50,6 +50,7 @@ ORDER = (
     "caladea-cf",
     "intos-cf",
     "intos-display-cf",
+    "curunir-cf",
 )
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")
