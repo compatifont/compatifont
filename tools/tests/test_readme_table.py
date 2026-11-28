@@ -163,3 +163,20 @@ def test_names_the_fonts_and_bases_of_a_font_that_stands_in_by_a_map() -> None:
     assert readme_table.bases(recipe) == (
         "[Math](https://github.com/example/math), [Signs](https://github.com/example/signs)"
     )
+
+
+def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
+    def font(key: str) -> readme_table.Font:
+        return readme_table.Font({"family_name": key}, f"fonts/{key}/", {"office": "x"}, key)
+
+    keys = ["a-cf", "celeborn-cf", "noto-symbols-cf", "tinos-cf", "arimo-cf", "b-cf"]
+    fonts = {key: font(key) for key in keys}
+    fonts["open"] = readme_table.Font({"family_name": "open"}, "https://example.org", None, "open")
+    assert [found.key for found in readme_table.published(fonts)] == [
+        "arimo-cf",
+        "tinos-cf",
+        "celeborn-cf",
+        "noto-symbols-cf",
+        "a-cf",
+        "b-cf",
+    ]

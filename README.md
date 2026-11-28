@@ -24,16 +24,16 @@ built.
 | Font | Replaces | Base | License |
 |---|---|---|---|
 | [Arimo CF](fonts/arimo-cf/) | Arial | [Arimo](https://github.com/googlefonts/arimo) | OFL-1.1 |
+| [Tinos CF](fonts/tinos-cf/) | Times New Roman | [Tinos](https://github.com/googlefonts/tinos) | OFL-1.1 |
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri | [Carlito](https://github.com/google/fonts/tree/main/ofl/carlito) | OFL-1.1 |
 | [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
-| [Tinos CF](fonts/tinos-cf/) | Times New Roman | [Tinos](https://github.com/googlefonts/tinos) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
 <p align="center"><a href="fonts/arimo-cf/"><img src="fonts/arimo-cf/cover.svg" alt="Arimo CF, with the layout of Arial" width="880"></a></p>
+<p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
 <p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
-<p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ## Descriptions

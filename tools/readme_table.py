@@ -3,8 +3,8 @@ ROOT/fonts (the fonts that this repository builds) and ROOT/examples (other make
 font's description `compatifont.toml`, its checks in `checks/` and, for a font that this
 repository builds, its recipe and its cover.
 
-- `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`):
-  its name linked to its folder, the font that it replaces (for a recipe of kind "merge", the
+- `fonts`: one row for each font that this repository builds (each folder with a `recipe.toml`), in
+  the order of ORDER: its name linked to its folder, the font that it replaces (for a recipe of kind "merge", the
   fonts whose symbols it draws), its base with the base's release (each merged font), and its
   license.
 - `widths`: one row per check, in the order of the checks' file names: the described font and
@@ -13,7 +13,8 @@ repository builds, its recipe and its cover.
   the claim of the description's entries for that family whose basis is `maker` or `list` (equal
   advance widths, or the items that they name), and the measured advance widths: equal, or how
   many of the compared places differ and in which scripts.
-- `covers`: the cover `cover.svg` of each font that this repository builds, linked to its folder.
+- `covers`: the cover `cover.svg` of each font that this repository builds, in the same order,
+  linked to its folder.
 
 Prints the tables and the covers; with `--write`, puts each into ROOT/README.md between the lines
 `<!-- readme_table.py: NAME -->` and `<!-- readme_table.py: end -->`.
@@ -38,6 +39,10 @@ SCRIPTS = {
 }  # fmt: skip
 ITEMS = {"GPOS.kern": "kerning", WIDTHS: "widths"}
 PLACES = ("fonts", "examples")
+# The order of this repository's fonts in the tables and covers: the fonts that documents use most
+# first (the owner, 2026-11-28: "font order follows the representation of fonts in the dataset like
+# Arimo Tinos Celeborn symbol one etc"). A font that is not listed comes after them.
+ORDER = ("arimo-cf", "tinos-cf", "celeborn-cf", "noto-symbols-cf")
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")
 
@@ -148,10 +153,17 @@ def bases(recipe: dict[str, Any]) -> str:
     return ", ".join(base_link(base) for base in recipe.get("merged") or [recipe["base"]])
 
 
+def published(fonts: dict[str, Font]) -> list[Font]:
+    """The fonts that this repository builds, in the order of ORDER, then any other by its folder's
+    name."""
+    built = [font for font in fonts.values() if font.recipe]
+    rank = {key: place for place, key in enumerate(ORDER)}
+    return sorted(built, key=lambda font: (rank.get(font.key, len(ORDER)), font.key))
+
+
 def fonts_table(fonts: dict[str, Font]) -> list[str]:
     lines = ["| Font | Replaces | Base | License |", "|---|---|---|---|"]
-    built = sorted((font for font in fonts.values() if font.recipe), key=lambda font: font.key)
-    for font in built:
+    for font in published(fonts):
         recipe: dict[str, Any] = font.recipe or {}
         name = f"[{font.description['family_name']}]({font.link})"
         license_ = font.description["spdx_license"]
@@ -161,7 +173,7 @@ def fonts_table(fonts: dict[str, Font]) -> list[str]:
 
 def covers(root: str, fonts: dict[str, Font]) -> list[str]:
     lines = []
-    for font in sorted((font for font in fonts.values() if font.recipe), key=lambda f: f.key):
+    for font in published(fonts):
         recipe: dict[str, Any] = font.recipe or {}
         if not os.path.exists(os.path.join(root, "fonts", font.key, "cover.svg")):
             continue
