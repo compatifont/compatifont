@@ -1,0 +1,28 @@
+FONTLOG for Arimo Narrow CF
+===========================
+
+This file tells the history of Arimo Narrow CF and the credits of the font that it is drawn from.
+
+Basic font information
+----------------------
+
+Arimo Narrow CF is an open font that tracks the layout of Arial Narrow: each glyph's advance,
+the line values and the kerning that a layout reads are Arial Narrow's, and the outlines are
+Arimo's, squeezed across by one factor, 0.82, for the whole font, as Arial Narrow is Arial at
+0.82 across. The characters that Arial Narrow keeps at Arial's width, such as the box-drawing
+characters, the blocks and the shapes, keep Arimo's outlines unsqueezed. Beside the squeeze, each
+glyph keeps its base's outline and moves only sideways; nothing moves up or down. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-11-28 The first drafts, built from Arimo squeezed to 0.82 across, at Arial Narrow's values,
+with Arimo's own glyphs where Arial Narrow keeps Arial's.
+
+Acknowledgements
+----------------
+
+Arimo Narrow CF is drawn from this font, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Arimo, the base of the outlines (googlefonts/arimo), made by Monotype Imaging Inc.
