@@ -12,9 +12,9 @@ line values, the kerning and the numbers of the math table that a layout reads a
 Math's, and the outlines are its own. Its Latin comes from Caladea's Regular, with the Latin,
 Cyrillic and Greek that Caladea lacks from Noto Serif, and the math letters, operators, arrows,
 the larger and wider forms of the growing signs and their parts and the dotless forms from STIX
-Two Math, and the display forms of some large operators from KpMath and Asana Math, each font
-drawn at one size. Caladea's and KpMath's outlines take 2048 units per em and TrueType curves,
-with their shapes kept. Each glyph keeps its base's outline and moves only sideways, save the math
+Two Math, each font drawn at one size, and the large operators from open math fonts, each glyph
+at its own size, as tall as Cambria Math's. Caladea's outlines and those of the CFF math fonts
+take 2048 units per em and TrueType curves, with their shapes kept. Each glyph keeps its base's outline and moves only sideways, save the math
 signs, which move up or down whole onto the middles of Cambria Math's signs; the
 script forms and flattened accents draw the glyph that they stand for. The characters of Cambria
 Math that no base draws stay unmapped, so that a program draws them with another font. It is
@@ -32,6 +32,9 @@ ChangeLog
 2026-11-28 Draft 3: the displayed ∑ ∏ ∐ ⋃ ⨉ from Asana Math and the displayed integrals from
            KpMath, each at its own factor, and the math signs moved up or down onto the middles
            of Cambria Math's signs.
+2026-11-29 Draft 4: each glyph that a layout draws of the large operators as tall as Cambria
+           Math's, at its own factor, from the open math font whose strokes come nearest
+           Cambria Math's.
 
 Acknowledgements
 ----------------
@@ -51,7 +54,4 @@ N: Ross Mills, John Hudson and Paul Hanslow, Tiro Typeworks Ltd
 D: STIX Two Math, the math that Caladea lacks (stipub/stixfonts), with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math letters derived from Source Sans, designed by Paul Hunt
 
 N: Christophe Caignaert and Daniel Flipo
-D: KpMath, the displayed integrals (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts
-
-N: Apostolos Syropoulos
-D: Asana Math, the displayed ∑ ∏ ∐ ⋃ ⨉ (CTAN Asana-Math), with prior portions by Young Ryu and Claudio Beccari
+D: KpMath, large operators (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts

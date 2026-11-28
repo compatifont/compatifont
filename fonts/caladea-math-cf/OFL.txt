@@ -3,7 +3,6 @@ Copyright 2012 Caladea font family Authors (https://github.com/huertatipografica
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
 Copyright 2007-2018 Christophe Caignaert, 2019-2026 Daniel Flipo (KpMath, https://ctan.org/pkg/kpfonts-otf)
-Copyright 2007-2019 Apostolos Syropoulos, 2000 Young Ryu, 1997, 1999 Claudio Beccari (Asana Math, https://ctan.org/pkg/asana-math)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
