@@ -1,4 +1,5 @@
-"""math_table.py OUT OFFICE FACE --font NAME FILE FACTOR: the `MATH` table of an open face in the
+"""math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--display NAME FILE FACTOR...]
+[--operators U+XXXX,...]: the `MATH` table of an open face in the
 place of a math font, such as Caladea Math CF in the place of Cambria Math, with the glyphs that
 the table needs. The table holds the Office face OFFICE's numbers as dimensions, never one of its
 outlines:
@@ -18,6 +19,12 @@ outlines:
   size, and a gap. A part is the borrowed part in the same place:
   the first, the last, an extender or one between. Each has the Office glyph's advance, its ink
   centered across on the Office glyph's ink, and an assembled variant along the axis too.
+- for each n-ary operator of `--operators`, the display variant (the first Office variant at least
+  `DisplayOperatorMinHeight` tall, which a display draws) from the first `--display` font, in
+  their order, that has a glyph of the operator, its own or a variant, within NEAR of its size
+  and WIDE across, the nearest of those, at that font's one factor, centered across on the Office
+  glyph's ink; where the borrowed font's own variant is within those limits, or no display font
+  has one, the variant stays as above.
 
 With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
 (`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
@@ -31,10 +38,14 @@ copied form: name, the glyph that it draws, move), FACE.assembled.tsv (each asse
 name, then each part's glyph and offsets as GLYPH@X,Y) and FACE.math-gaps.tsv (what of the
 Office table and forms the face does not get, and why).
 
-`uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR`
+FILE may be FILE#N, the N-th face of a collection.
+
+`uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--display
+NAME FILE FACTOR...] [--operators U+XXXX,...]`
 """
 
 import argparse
+import collections
 import copy
 import itertools
 import os
@@ -52,6 +63,7 @@ from fontTools.ttLib.tables import otTables
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from borrowed_glyphs import Borrowed, scaled, units_per_em
+from face_file import open_face
 
 FEATURES = ("ssty", "flac", "dtls")
 AXES = ("Vert", "Horiz")
@@ -251,11 +263,30 @@ def matched(parts: Sequence[Any], index: int, theirs: Sequence[Any]) -> Any:  # 
     return between[len(between) // 2] if between else next(iter(extenders), None)
 
 
+def their_variants(font: TTFont, name: str) -> list[str]:
+    """The vertical variants of the glyph `name` in the `MATH` table of `font`, but the glyph."""
+    variants = font["MATH"].table.MathVariants if "MATH" in font else None
+    coverage = getattr(variants, "VertGlyphCoverage", None)
+    if coverage is None or name not in coverage.glyphs:
+        return []
+    construction = variants.VertGlyphConstruction[coverage.glyphs.index(name)]
+    return [r.VariantGlyph for r in construction.MathGlyphVariantRecord if r.VariantGlyph != name]
+
+
 class Math:
     """The face's `MATH` table and its glyphs, made from the Office face and the borrowed font."""
 
-    def __init__(self, face: TTFont, office: TTFont, borrowed: Borrowed, factor: str) -> None:
+    def __init__(
+        self,
+        face: TTFont,
+        office: TTFont,
+        borrowed: Borrowed,
+        factor: str,
+        display: tuple[Sequence[tuple[Borrowed, str]], frozenset[int]] = ((), frozenset()),
+    ) -> None:
         self.face, self.office, self.borrowed, self.factor = face, office, borrowed, factor
+        self.display, self.operators = display
+        self.least = office["MATH"].table.MathConstants.DisplayOperatorMinHeight
         self.scale = borrowed.factor * units_per_em(face) / units_per_em(borrowed.font)
         self.order = list(face.getGlyphOrder())
         self.office_set, self.their_set = office.getGlyphSet(), borrowed.font.getGlyphSet()
@@ -296,19 +327,71 @@ class Math:
         self.face["hmtx"].metrics[name] = (advance, side)
         return name
 
-    def take(self, office: str, their: str, hint: str) -> str:
-        """The borrowed glyph `their` for the Office glyph `office`, centered on its ink."""
+    def take(
+        self, office: str, their: str, hint: str, source: tuple[Borrowed, str] | None = None
+    ) -> str:
+        """The borrowed glyph `their` for the Office glyph `office`, centered on its ink: of the
+        borrowed font, or of the display font `source` with its factor as recorded."""
         if office in self.made:
             return self.made[office]
-        glyph = scaled(self.borrowed.font, their, self.scale)
+        font, factor = source or (self.borrowed, self.factor)
+        glyph = scaled(font.font, their, self.scale_of(font))
         glyph.recalcBounds(self.face["glyf"])
         box, move = ink(self.office_set, office), 0
         if glyph.numberOfContours > 0 and box is not None:
             move = round((box[0] + box[2]) / 2 - (glyph.xMin + glyph.xMax) / 2)
             glyph.coordinates.translate((move, 0))
         name = self.add(hint, glyph, office)
-        self.listed.append(f"{name}\t-\t{self.borrowed.name}\t{their}\t{self.factor}\t{move}")
+        self.listed.append(f"{name}\t-\t{font.name}\t{their}\t{factor}\t{move}")
         return name
+
+    def scale_of(self, font: Borrowed) -> float:
+        """The scale of a glyph of `font` in FACE: its factor times FACE's units per em over its."""
+        return font.factor * units_per_em(self.face) / units_per_em(font.font)
+
+    def display_slot(self, office: str, records: Sequence[Any]) -> int | None:
+        """The number of the variant that a display draws of the n-ary operator `office` of
+        `--operators`, the first at least `DisplayOperatorMinHeight` tall; None for another
+        glyph."""
+        if self.code.get(office) not in self.operators:
+            return None
+        return next(
+            (n for n, record in enumerate(records) if record.AdvanceMeasurement >= self.least),
+            None,
+        )
+
+    def shown(
+        self,
+        code: int,
+        record: Any,  # noqa: ANN401 - a fontTools table
+        pick: str | None,
+    ) -> tuple[tuple[Borrowed, str], str] | None:
+        """The display font and its glyph for the display variant `record` of the operator
+        `code`, when the borrowed font's `pick` is not within NEAR along and WIDE across: of the
+        first display font with glyphs of `code` within both, the nearest."""
+        size = float(record.AdvanceMeasurement)
+        side = extent(ink(self.office_set, record.VariantGlyph), "Horiz")
+
+        def offs(font: Borrowed, glyph: str) -> tuple[float, float]:
+            box = ink(font.font.getGlyphSet(), glyph)
+            scale = self.scale_of(font)
+            return off(extent(box, "Vert") * scale, size), off(extent(box, "Horiz") * scale, side)
+
+        def within(found: tuple[float, float]) -> bool:
+            return found[0] <= NEAR and found[1] <= WIDE
+
+        if pick is not None and within(offs(self.borrowed, pick)):
+            return None
+        for source in self.display:
+            font = source[0]
+            name = (font.font.getBestCmap() or {}).get(code)
+            if name is None:
+                continue
+            glyphs = [name, *their_variants(font.font, name)]
+            fitting = [(sum(offs(font, g)), g) for g in glyphs if within(offs(font, g))]
+            if fitting:
+                return source, min(fitting)[1]
+        return None
 
     def copied(self, office: str, source: str, ours: str, hint: str) -> str:
         """The form `office` of the Office glyph `source` as FACE's glyph `ours`, moved."""
@@ -335,14 +418,22 @@ class Math:
             self.index(axis, office)
         ]
         picks = self.picks(variants.MathGlyphVariantRecord, office, theirs, axis, their_base)
+        records_of = variants.MathGlyphVariantRecord
+        displayed = self.display_slot(office, records_of) if axis == "Vert" else None
         records = []
-        for number, record in enumerate(variants.MathGlyphVariantRecord):
+        for number, record in enumerate(records_of):
             hint = f"{base}.{axis[0].lower()}{number}"
-            glyph = (
-                base
-                if record.VariantGlyph == office
-                else self.slot(record, picks.get(number), (office, theirs, axis), hint)
+            display = (
+                self.shown(self.code[office], record, picks.get(number))
+                if number == displayed and record.VariantGlyph != office
+                else None
             )
+            if record.VariantGlyph == office:
+                glyph = base
+            elif display is not None and not self.ours(record.VariantGlyph):
+                glyph = self.take(record.VariantGlyph, display[1], hint, display[0])
+            else:
+                glyph = self.slot(record, picks.get(number), (office, theirs, axis), hint)
             if glyph is not None:
                 found: Any = otTables.MathGlyphVariantRecord()
                 found.VariantGlyph, found.AdvanceMeasurement = glyph, record.AdvanceMeasurement
@@ -647,10 +738,22 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("office")
     parser.add_argument("face")
     parser.add_argument("--font", nargs=3, required=True, metavar=("NAME", "FILE", "FACTOR"))
+    parser.add_argument(
+        "--display", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
+    )
+    parser.add_argument("--operators", default="")
     arguments = parser.parse_args(argv)
     name, path, factor = arguments.font
     face = TTFont(arguments.face)
-    math = Math(face, TTFont(arguments.office), Borrowed(name, TTFont(path), float(factor)), factor)
+    borrowed = Borrowed(name, open_face(path), float(factor))
+    display = [
+        (Borrowed(shown, open_face(file), float(value)), value)
+        for shown, file, value in arguments.display
+    ]
+    operators = frozenset(
+        int(code.removeprefix("U+"), 16) for code in arguments.operators.split(",") if code
+    )
+    math = Math(face, open_face(arguments.office), borrowed, factor, (display, operators))
     math.build()
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
@@ -664,9 +767,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     for end, lines in lists:
         with open(f"{target}.{end}.tsv", "w") as file:
             file.write("".join(line + "\n" for line in lines))
+    fonts = collections.Counter(line.split("\t")[2] for line in math.listed)
     print(
-        f"{os.path.basename(target)}: {len(math.listed)} from {name}, {len(math.copies)} copied"
-        f" forms, {len(math.assembled)} assembled variants, {len(math.gaps)} gaps"
+        f"{os.path.basename(target)}: "
+        + ", ".join(f"{count} from {font}" for font, count in fonts.items())
+        + f", {len(math.copies)} copied forms, {len(math.assembled)} assembled variants,"
+        f" {len(math.gaps)} gaps"
     )
 
 

@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 from fontTools.ttLib import TTCollection, TTFont
-from test_math_table import built
+from test_math_table import built, display_font
 
 import math_ink
 
@@ -112,3 +112,66 @@ def test_refuses_a_face_without_a_math_table(tmp_path: Path) -> None:
                 "0.5",
             ]
         )
+
+
+def test_checks_the_middles_of_the_signs_and_fails_one_that_the_build_could_move(
+    tmp_path: Path,
+) -> None:
+    built(tmp_path)
+    face: Any = TTFont(tmp_path / "out" / "Draft-Regular.ttf")
+    for name, rise in (("u0302", 205), ("u0069", 100)):
+        face["glyf"][name].coordinates.translate((0, rise))
+    face.save(tmp_path / "out" / "Draft-Regular.ttf")
+    lines: list[str] = []
+    with pytest.raises(SystemExit, match="1"):
+        math_ink.main(
+            [
+                str(tmp_path / "office.ttf"),
+                str(tmp_path / "out" / "Draft-Regular.ttf"),
+                "--limit",
+                "0.7",
+                "--along",
+                "0.15",
+                "--font",
+                "Borrowed",
+                str(tmp_path / "Borrowed-Regular.ttf"),
+                "0.5",
+                "--center",
+                "0.01",
+                "--signs",
+                "U+0069,U+0302",
+            ],
+            lines.append,
+        )
+    # The hat, 205 units up of 2048, fails, as the borrowed font draws it; i, 100 up, is a gap.
+    assert "middle U+0302\toff 0.100\tfails" in lines
+    assert "middle U+0069\toff 0.049\tgap" in lines
+    assert "middles: 1 pass, 1 fail, 1 gaps; largest off: off 0.100" in lines
+
+
+def test_fails_a_display_slot_that_a_display_font_could_fill(tmp_path: Path) -> None:
+    built(tmp_path)
+    shown = display_font(tmp_path, 2400)
+    lines: list[str] = []
+    arguments = [
+        str(tmp_path / "office.ttf"),
+        str(tmp_path / "out" / "Draft-Regular.ttf"),
+        "--limit",
+        "0.5",
+        "--along",
+        "0.15",
+        "--font",
+        "Borrowed",
+        str(tmp_path / "Borrowed-Regular.ttf"),
+        "0.5",
+        "--operators",
+        "U+0028",
+    ]
+    with pytest.raises(SystemExit, match="1"):
+        math_ink.main([*arguments, "--display", "Display", shown, "0.5"], lines.append)
+    # The assembled display variant is 0.342 as wide; the display font's variant would fit.
+    assert "slot U+0028 Vert 1\talong 1.000\tacross 0.342\tfails" in lines
+    lines.clear()
+    with pytest.raises(SystemExit, match="0"):
+        math_ink.main(arguments, lines.append)
+    assert "slot U+0028 Vert 1\talong 1.000\tacross 0.342\tgap" in lines

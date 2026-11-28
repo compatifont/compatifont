@@ -387,3 +387,71 @@ def test_lays_parts_without_extenders_once() -> None:
     assert [at for _, at in math_table.laid(parts, 150, 10, 1.0)] == [0.0, 60.0]
     # The shortest assembly is 100 + 100 - 40.
     assert math_table.shortest(parts, 10, 1.0) == 160.0
+
+
+def display_font(tmp_path: Path, least: int) -> str:
+    """A display font with a parenthesis variant 2300 tall in its 1000 units per em, after the
+    Office face's `DisplayOperatorMinHeight` is set to `least`."""
+    office_font: Any = TTFont(tmp_path / "office.ttf")
+    office_font["MATH"].table.MathConstants.DisplayOperatorMinHeight = least
+    office_font.save(tmp_path / "office.ttf")
+    found = font(
+        tmp_path / "Display-Regular.ttf",
+        1000,
+        {0x28: (50, 250, -200, 700)},
+        {"d.v1": (0, 600, -1100, 1200)},
+    )
+    buildMathTable(
+        found,
+        constants={"AxisHeight": 250},
+        vertGlyphVariants={"u0028": [("u0028", 900), ("d.v1", 2300)]},
+    )
+    found.save(tmp_path / "Display-Regular.ttf")
+    return str(tmp_path / "Display-Regular.ttf")
+
+
+def with_display(tmp_path: Path, least: int) -> list[str]:
+    """The math list of the fixture's face built again with the display font, the parenthesis an
+    n-ary operator and the display variant the first at least `least` tall."""
+    built(tmp_path)
+    shown = display_font(tmp_path, least)
+    math_table.main(
+        [
+            str(tmp_path / "shown"),
+            str(tmp_path / "office.ttf"),
+            str(tmp_path / "Draft-Regular.ttf"),
+            "--font",
+            "Borrowed",
+            str(tmp_path / "Borrowed-Regular.ttf"),
+            "0.5",
+            "--display",
+            "Display",
+            shown,
+            "0.5",
+            "--operators",
+            "U+0028",
+        ]
+    )
+    return (tmp_path / "shown" / "Draft-Regular.ttf.math.tsv").read_text().splitlines()
+
+
+def test_takes_the_display_variant_of_an_operator_from_a_display_font_that_fits(
+    tmp_path: Path, capsys: Any
+) -> None:
+    listed = with_display(tmp_path, 2400)
+    # The display variant is the Office variant 2400 tall, 600 wide, which the borrowed font
+    # assembles; the display font's variant, 2355 tall and 614 wide at 1.024, is within 15% and
+    # 25%, and is centered across on the Office ink at 400.
+    assert listed[0] == "u0028.v1\t-\tDisplay\td.v1\t0.5\t93"
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "Draft-Regular.ttf: 1 from Display, 6 from Borrowed, 3 copied forms,"
+        " 0 assembled variants, 4 gaps"
+    )
+
+
+def test_keeps_the_borrowed_variant_where_no_display_glyph_fits(tmp_path: Path) -> None:
+    # The display variant is the one 3000 tall and 800 wide; the display font's glyphs are 921 and
+    # 2355 tall, beyond 15%, so the borrowed b.v3 stays.
+    listed = with_display(tmp_path, 3000)
+    assert "u0028.v2\t-\tBorrowed\tb.v3\t0.5\t193" in listed
+    assert not any("\tDisplay\t" in line for line in listed)

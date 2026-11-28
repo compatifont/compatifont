@@ -142,6 +142,27 @@ def test_fails_a_borrowed_glyph_at_another_factor_or_without_its_font(tmp_path: 
     )
 
 
+def test_passes_a_borrowed_sign_moved_up_by_its_listed_amount_only(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", EM, BASE)
+    face(tmp_path / "Draft-Regular.ttf", EM, {**BASE, 0x301: None})
+    office = face(tmp_path / "office.ttf", EM, {**BASE, 0x301: (300, 500, 1500, 1700)})
+    borrowed = face(tmp_path / "Marks-Regular.ttf", 1000, {0x301: (50, 250, 700, 900)})
+    marks = str(tmp_path / "Marks-{}.ttf")
+    out, draft = str(tmp_path / "out"), str(tmp_path / "Draft-Regular.ttf")
+    options = ["--font", "Marks", marks, "0.5,1,1,1", "--center", "Marks", "U+0301"]
+    borrowed_glyphs.main([out, office, draft, *options])
+    listed = Path(out, "Draft-Regular.ttf.borrowed.tsv")
+    # At 1.024 the mark's ink runs from 717 to 922 up, its middle 819.5, moved up 780 to 1600.
+    assert listed.read_text() == "u0301\t0301\tMarks\tu0301\t0.5\t246\t780\n"
+    arguments = [f"{out}/Draft-Regular.ttf", base, "--borrowed", str(listed)]
+    code, lines = checked([*arguments, "--font", "Marks", borrowed, "0.5"])
+    assert code == 0
+    assert "'borrowed from Marks, moved up or down passes': 1" in lines[0]
+    listed.write_text("u0301\t0301\tMarks\tu0301\t0.5\t246\t779\n")
+    code, lines = checked([*arguments, "--font", "Marks", borrowed, "0.5"])
+    assert (code, lines[1]) == (1, "fails: u0301")
+
+
 def noto_lists(tmp_path: Path) -> list[str]:
     """Lists of an Arabic glyph from Noto with a stroke, a hamza moved up and a vowel mark moved
     down, all raised by the face's rise of 7."""

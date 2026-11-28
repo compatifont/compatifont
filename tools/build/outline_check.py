@@ -23,7 +23,10 @@ named list of glyphs drawn new.
   `--borrowed` may be given more than once) lists must be the listed glyph of the font that a
   `--font NAME FILE FACTOR` option names, scaled on both axes by that one recorded FACTOR (the
   factor of every glyph from the font, never one of its own) times the draft's units per em over
-  the font's, each point rounded, and moved by one x.
+  the font's, each point rounded (a font with `CFF ` outlines drawn as `borrowed_glyphs.py` draws
+  it), and moved by one x, and for a line with a seventh field moved up by that amount: a math
+  sign centered on the Office sign's ink (`borrowed_glyphs.py --center`). FILE may be FILE#N, the
+  N-th face of a collection.
 - Each other glyph whose name NOTO has (or has without a `.N` that the merge of Noto's Arabic
   added where the base had the name) must be Noto's glyph in the draft's units, moved by one x.
 - Each glyph that a COPIES list (FACE.copies.tsv of `math_table.py`: name, the glyph that it
@@ -58,6 +61,7 @@ from fontTools.ttLib import TTFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
+from face_file import open_face
 
 # A contour as its points (x, y, on curve), and a glyph as its contours.
 Point = tuple[float, float, int]
@@ -162,7 +166,7 @@ class Lists:
     rise: int = 0
     hamza: dict[str, tuple[set[int], int]] = field(default_factory=dict)
     marks: dict[str, int] = field(default_factory=dict)
-    borrowed: dict[str, tuple[str, str, str]] = field(default_factory=dict)
+    borrowed: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
     copies: dict[str, str] = field(default_factory=dict)
     assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
@@ -189,10 +193,10 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         found.hamza[name] = ({int(index) for index in indices.split(",")}, int(amount))
     for name, amount, *_ in rows(arguments.marks):
         found.marks[name] = int(amount)
-    for name, _, font, glyph, factor, *_ in (
+    for name, _, font, glyph, factor, _, *rise in (
         row for path in arguments.borrowed for row in rows(path)
     ):
-        found.borrowed[name] = (font, glyph, factor)
+        found.borrowed[name] = (font, glyph, factor, int(rise[0]) if rise else 0)
     found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
     found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
@@ -249,13 +253,17 @@ class Check:
 
     def borrowed(self, name: str, ours: Contours) -> tuple[str, bool]:
         """The judgement of a glyph that the list of borrowed glyphs names."""
-        font_name, glyph, factor = self.lists.borrowed[name]
+        font_name, glyph, factor, rise = self.lists.borrowed[name]
         if font_name not in self.fonts:
             return "borrowed from a font without --font", False
         font, recorded = self.fonts[font_name]
         scale = float(recorded) * units_per_em(self.draft) / units_per_em(font)
-        expected = of_glyph(scaled(font, glyph, scale))
-        return f"borrowed from {font_name}", factor == recorded and moved_only(ours, expected)
+        expected = [
+            [(x, y + rise, flag) for x, y, flag in contour]
+            for contour in of_glyph(scaled(font, glyph, scale))
+        ]
+        kind = f"borrowed from {font_name}{', moved up or down' if rise else ''}"
+        return kind, factor == recorded and moved_only(ours, expected)
 
     def judge(self, name: str) -> tuple[str, bool]:
         ours = drawn(self.draft, name)
@@ -312,7 +320,7 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     if units_per_em(draft) != units_per_em(base):
         raise SystemExit("the draft and its base have other units per em")
     noto = TTFont(arguments.noto) if arguments.noto else None
-    fonts = {name: (TTFont(path), factor) for name, path, factor in arguments.font}
+    fonts = {name: (open_face(path), factor) for name, path, factor in arguments.font}
     lists = lists_of(arguments)
     check = Check(draft, base, noto, lists, fonts, arguments.slant)
     counts: collections.Counter[tuple[str, bool]] = collections.Counter()
