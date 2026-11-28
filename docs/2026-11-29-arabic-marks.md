@@ -297,3 +297,50 @@ The prediction held in every count.
   Sindar CF draws the end of ayah and U+0600 with a mark before small digits, as Segoe UI does,
   and Curunír CF joins lam, lam and heh with marks after either lam, after alef or alef and alef,
   as Courier New does.
+
+## The change for cause 5
+
+Arial and Times New Roman draw U+0674 with the glyph of hamza above (U+0654), a mark. They draw
+hamza above with fathatan, damma, fatha, dammatan or sukun as one glyph, and shadda with fathatan
+and the other tanwin and short vowels as one glyph, and place a third mark on that glyph, or that
+glyph on the hamza, with a mark-on-mark anchor: U+0610 stands 200 units across and 590 up from
+hamza with fathatan, and shadda with fathatan 15 back and 640 up from the hamza. The step shapes
+one or two marks on a letter only, so it never saw a third mark on such a glyph, and the drafts
+place the third mark where it stands on the letter alone, or at the origin after U+0674. The same
+differs on any letter with those three marks, which the check does not sample.
+
+`tools/build/arabic_observed.py`, with a test that fails without it:
+
+- `joined_triples` and the phase "joined stacks": each basic letter with each pair of marks that
+  the Office face draws as one glyph and each mark after the pair and before it. `record_stacks`
+  keeps a text in which two of the marks gave one glyph, and each two neighbouring glyphs as a
+  stacked pair, as two marks are kept. The pairs that keep one offset get a mark-on-mark anchor,
+  measured on the draft as the others are.
+
+On the cached observations of Arial Regular the phase shapes 6,318 texts of three marks on each of
+42 letters, keeps 150,546 texts, and finds 1,220 pairs that keep one offset, 559 whose third mark
+stands where it stands alone, and 8 that stand by letter. Times New Roman, Segoe UI and Courier
+New also draw 16 or 17 pairs of marks as one glyph, so all four fonts are built again.
+
+## Arimo CF draft 24, Tinos CF draft 19, Sindar CF draft 12 and Curunír CF draft 6
+
+### Prediction, each against its Office font beside its draft on main
+
+- Arimo CF and Tinos CF: Arabic shaping samples that differ, from 2,088 to between 700 and 900
+  each. None of the 1,312 samples of U+0674 with two marks differs; the 776 with shadda in lam,
+  lam and heh after alef stay.
+- Sindar CF: from 4,102 to between 3,900 and 4,102.
+- Curunír CF: from 156,690 to between 155,800 and 156,100. None of the 738 samples of U+0674 with
+  two marks whose glyphs equal Courier New's differs.
+- No font has a sample that differs and did not differ on `main`.
+- `GSUB` keeps its count of differing samples in each font, and `GPOS` differs in fewer samples.
+  `sign_marks.py` gives the counts of `main`. Every other item keeps its result.
+- The device data, measured again, differ from the old only in the face digests of their headers.
+- `outline_check.py` passes on all four faces of each font, and `tools/fonts.py check` rebuilds
+  each font equal from its record.
+- `tools/build/mark_sheet.py` shows U+0674 and beh with hamza, fathatan and U+0610, and with shadda
+  and fathatan, as the Office face draws them.
+
+The prediction fails if a count falls outside its range, if a sample of U+0674 with two marks that
+it names differs, if a new sample differs, or if an item other than the Arabic shaping and `GPOS`
+changes its result.
