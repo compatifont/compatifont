@@ -113,3 +113,40 @@ checked further and is not committed. Its two causes:
   sets 140 units closer. The growth of this change shows the ligature only before the alternates
   at a pair's start. Of the 457 pairs after lam with alef that still differ in kerning only, 455
   are of this kind: Calibri moves the ligature, and draft 22 does not.
+
+## The second change
+
+- In a text grown from a pair of letters, a glyph's change goes to its pair with the next glyph
+  only by as much as the text cut before that next glyph takes away. A space or punctuation
+  character keeps its whole change, as before, and so does a letter whose glyph the cut changes.
+- In each text of letters in which the face draws a ligature, the step also sees the kerning and
+  the alternates with the ligatures on, so that it sees lam with alef kerned against the letter
+  after it, alone and before a tatweel.
+
+## A further measure
+
+Lam with each of alef, alef with madda, alef with hamza above and alef with hamza below, before
+each of the 207 letters, shaped as above (828 texts): draft 21 shapes 368 as Calibri does, 398
+differ in kerning only and 62 in more. Draft 22 gives 370, 396 and 62.
+
+## Prediction for draft 23
+
+Draft 23 is built with the tools of `main`, the first change and the second. For each of the
+Regular and Bold faces, measured as above against draft 21 and draft 22:
+
+- No pair or text that matches in draft 21 or in draft 22, in any context, differs.
+- After a space: all 5,444 pairs that match in draft 22 still match.
+- Before a space and before a period: the 136 pairs lost in draft 22 match again, so that at
+  least 5,440 of the 5,448 pairs match in each.
+- After lam with alef, and after lam with alef with madda: at least 90 % of the pairs that differ
+  in kerning only in draft 22 now match (at least 412 of 457 and 399 of 443). A shaping of
+  Calibri alone shows the same change of the ligature before the same glyph in a text of the
+  step's letters phase for all of them.
+- Lam with each alef before each letter: at least 90 % of the 398 texts that differ in kerning
+  only in draft 21 match (at least 359), and no more than 62 differ in more than kerning.
+
+Against Calibri 6.27 with `compatifont check`, the clauses for draft 22 hold unchanged: no
+Arabic sample joins the list, `GSUB` and `GPOS` have no more differing samples than draft 21,
+`GPOS.kern` has no more than 12,681 differing pairs, every other item keeps its result, the level
+stays "widths", the Italic and Bold Italic faces equal draft 21's byte for byte, and the outline
+check and the rebuild check pass.
