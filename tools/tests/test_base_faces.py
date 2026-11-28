@@ -122,6 +122,43 @@ def test_squeezes_a_flipped_component_and_refuses_a_slanted_one(tmp_path: Path) 
         base_faces.prepared(slanted, str(tmp_path / "Slanted-Regular.ttf"), 0.5)
 
 
+def test_keeps_the_glyph_of_an_unsqueezed_character_and_writes_out_a_composite_of_it(
+    tmp_path: Path,
+) -> None:
+    base = composite_face(tmp_path / "base.ttf", (1, 0, 0, 1))
+    line = base_faces.prepared(base, str(tmp_path / "Base-Regular.ttf"), 0.82, [0x41])
+    assert line.endswith("\tsqueezed to 0.82 across, 1 characters kept")
+    font: Any = TTFont(tmp_path / "Base-Regular.ttf")
+    glyph, written = font["glyf"]["u0041"], font["glyf"]["u0042"]
+    assert sorted(set(glyph.coordinates)) == [(101, 0), (101, 700), (301, 0), (301, 700)]
+    assert font["hmtx"]["u0041"] == (1001, 101)
+    # B is A at 51 across and 10 up, written out: (152, 10) to (352, 710), each x times 0.82.
+    assert not written.isComposite()
+    assert sorted(set(written.coordinates)) == [(125, 10), (125, 710), (289, 10), (289, 710)]
+    assert font["hmtx"]["u0042"] == (840, 125)
+
+
+def test_refuses_to_keep_a_character_that_the_base_lacks_or_draws_as_a_composite(
+    tmp_path: Path,
+) -> None:
+    base = composite_face(tmp_path / "base.ttf", (1, 0, 0, 1))
+    with pytest.raises(SystemExit, match="U\\+0043: kept unsqueezed, but the base does not map"):
+        base_faces.prepared(base, str(tmp_path / "C-Regular.ttf"), 0.82, [0x43])
+    with pytest.raises(SystemExit, match="its glyph u0042 is a composite"):
+        base_faces.prepared(base, str(tmp_path / "B-Regular.ttf"), 0.82, [0x42])
+
+
+def test_takes_the_unsqueezed_characters_after_the_squeeze(tmp_path: Path, capsys: Any) -> None:
+    (tmp_path / "base").mkdir()
+    composite_face(tmp_path / "base" / "Base-R.ttf", (1, 0, 0, 1))
+    out, base = str(tmp_path / "out"), str(tmp_path / "base")
+    squeeze = ["--squeeze", "0.82", "--unsqueezed", "U+0041"]
+    assert base_faces.main([out, base, "B", *squeeze, "Regular=Base-R.ttf"]) == 0
+    assert capsys.readouterr().out.endswith("squeezed to 0.82 across, 1 characters kept\n")
+    with pytest.raises(SystemExit):
+        base_faces.main([out, base, "B", *squeeze])
+
+
 def test_takes_the_squeeze_before_the_styles(tmp_path: Path, capsys: Any) -> None:
     (tmp_path / "base").mkdir()
     composite_face(tmp_path / "base" / "Base-R.ttf", (1, 0, 0, 1))

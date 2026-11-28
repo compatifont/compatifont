@@ -125,7 +125,9 @@ crate names as well", "ok good, do it like that".
   build (`tools/build/base_faces.py --squeeze`) multiplies every x coordinate of the base's
   outlines, each component's x offset and each advance by one factor for the whole font, recorded
   in the recipe and rounded to a unit; nothing else of a glyph changes and nothing moves up or
-  down. It holds for Arimo Narrow CF at 0.82, as Arial Narrow is Arial at 0.82 across (its
+  down. A glyph of a character that the closed font keeps at the other closed font's width, listed
+  in the recipe, keeps its base's outline and advance, as the rule without the exception asks. It
+  holds for Arimo Narrow CF at 0.82, as Arial Narrow is Arial at 0.82 across (its
   advances and ink widths are Arial's times 0.820 in all four faces, its heights Arial's); the
   watch asked on 2026-11-28 "May lane G build Arimo Narrow CF this way, with the 82% squeeze as a
   recorded exception?", and Onur answered "yes it can". The outline check compares each glyph
