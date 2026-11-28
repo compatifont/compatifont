@@ -160,3 +160,6 @@ inputs change: the trees of `bases` and `tools/build`, and the recipe and device
 Math CF, which every record lists. None of the new steps reaches this recipe: the `MATH` step runs
 only for a recipe with `[math]`, and the format 12 `cmap` subtable only for an Office font that maps
 a character beyond U+FFFF, which Comic Sans MS does not (its highest is U+FB17).
+
+This held: the four faces, `src/files.rs`, `SHA256SUMS` and the cover are the same, and of the
+record only the four predicted inputs changed.
