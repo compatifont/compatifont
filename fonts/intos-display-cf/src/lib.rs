@@ -13,6 +13,6 @@
 /// Aptos Display's.
 pub const DESCRIPTION: &str = include_str!("../compatifont.toml");
 
-// Intos Display CF's type `FontFile`, its build's `VERSION` and its `FILES`, one for each face.
+// Intos Display CF's build's `VERSION` and its `FILES`, one for each face.
 #[cfg(feature = "files")]
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/files.rs"));

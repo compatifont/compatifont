@@ -97,7 +97,7 @@ macro_rules! open_font {
             $font::DESCRIPTION,
             $font::VERSION,
             ($font::FILES.iter())
-                .map(|file| FontFile::new(file.name, file.bytes, file.sha256))
+                .map(|&(name, bytes, sha256)| FontFile::new(name, bytes, sha256))
                 .collect(),
         )
     };
