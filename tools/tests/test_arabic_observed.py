@@ -479,11 +479,11 @@ def test_gives_a_letters_kerning_to_the_pair_that_makes_it() -> None:
     off = arabic_observed.LIGATURES_ALONE
     text = [DAL_RING, YEH_BARREE, SPACE]
     letters = arabic_observed.look_letters(made_up, text)
-    assert letters is not None and letters[1][0] == [((YEH_BARREE, SPACE), (-290, 0, 0, 0))]
+    assert letters is not None and letters[1][0] == [((YEH_BARREE, SPACE), (-290, 0, 0, 0, 0, 0))]
     joined = arabic_observed.look_joined(made_up, text, off)
     assert joined is not None and joined[1][0] == []
     pair = arabic_observed.look_joined(made_up, [DAL_RING, YEH_BARREE], off)
-    assert pair is not None and pair[1][0] == [((DAL_RING, YEH_BARREE), (0, 0, -290, 0))]
+    assert pair is not None and pair[1][0] == [((DAL_RING, YEH_BARREE), (0, 0, 0, -290, 0, 0))]
 
 
 def test_sees_a_ligatures_kerning_against_the_letter_after_it() -> None:
@@ -493,7 +493,7 @@ def test_sees_a_ligatures_kerning_against_the_letter_after_it() -> None:
         if text == [LAM, ALEF, HAMZA]
     ]
     assert [found[0] for found in seen] == ["ligatures", "kerning"]
-    assert seen[1][1][0] == [((LAM_ALEF, HAMZA), (-140, -140, 0, 0))]
+    assert seen[1][1][0] == [((LAM_ALEF, HAMZA), (-140, -140, 0, 0, 0, 0))]
 
 
 def test_keeps_the_whole_change_of_a_glyph_whose_next_glyph_is_of_its_character() -> None:
@@ -508,4 +508,18 @@ def test_keeps_the_whole_change_of_a_glyph_whose_next_glyph_is_of_its_character(
         return [(code, at, 1000, 0, 0) for at, code in enumerate(text)]
 
     found = arabic_observed.look_joined(dotted, [LAM, ALEF, HAMZA], {})
-    assert found is not None and found[1][0] == [((LAM_ALEF, 2), (-140, 0, 0, 0))]
+    assert found is not None and found[1][0] == [((LAM_ALEF, 2), (-140, 0, 0, 0, 0, 0))]
+
+
+def test_sees_and_builds_a_pairs_kerning_up_or_down() -> None:
+    def raised(text: list[int], features: dict[str, bool] | None = None) -> list[tuple[int, ...]]:
+        """lam with alef as one glyph, and with kerning on the letter after it 15 units higher."""
+        kern = (features or {}).get("kern", True)
+        rest = [(code, at, 1000, 0, 15 if kern else 0) for at, code in enumerate(text) if at > 1]
+        return [(LAM_ALEF, 0, 1000, 0, 0), *rest]
+
+    found = arabic_observed.look_joined(raised, [LAM, ALEF, HAMZA], {})
+    assert found is not None and found[1][0] == [((LAM_ALEF, HAMZA), (0, 0, 0, 0, 0, 15))]
+    up = arabic_observed.pair_value((0, 0, 15))
+    assert (up.getFormat(), up.YPlacement) == (0x0007, 15)
+    assert arabic_observed.pair_value((-40, 0, 0)).getFormat() == 0x0005
