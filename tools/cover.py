@@ -2,17 +2,21 @@
 in the manner of a type specimen: the family name large, the alphabet in capitals and in small
 letters, the digits, a line of punctuation and symbols, a line of accented Latin, a line of the
 font's other scripts (Greek, Cyrillic, Hebrew and Arabic, each that the font draws), and under
-them a credit line of the designers and makers of the font's bases. A font that does not draw its
-own name, such as a font of symbols alone, shows rows of its symbols instead: SYMBOL_ROWS rows of
-SYMBOL_COUNT characters of the categories Sm and So, taken at even steps through the characters
-that it maps, with no name and no credit, since it cannot draw them.
+them a credit line of the designers and makers of the font's bases.
 
-Every line is shaped with HarfBuzz in the open font's own Regular face and drawn from its own
-outlines as SVG paths, so the picture needs no installed font and shows only the open font. The
-credit line takes the designer (name ID 9) and the maker (name ID 8) of each base of the recipe
-(its `base`, `arabic` and each of its `merged` fonts) from the base's own name table. FONT is a
-folder of `fonts/` with a recipe (default: every one); `--check` writes nothing and fails when a
-cover differs from what the tool makes.
+A font that does not draw its own name, a font of symbols alone that a recipe of kind "merge"
+builds, shows the family name large, a line that names the fonts whose symbols it draws (the
+recipe's `stands_in_for`), SYMBOL_ROWS rows of SYMBOL_COUNT of its characters of the categories Sm
+and So, taken at even steps through the characters that it maps, and the credit line. Its name,
+that line and the credit are drawn with the last of its merged fonts, the text font that the
+merge falls back to last, which the font's license and credits already name.
+
+Every line is shaped with HarfBuzz in its face and drawn from that face's outlines as SVG paths,
+so the picture needs no installed font: the open font's own Regular face, or a merged font's
+face for the text of a font of symbols. The credit line takes the designer (name ID 9) and the
+maker (name ID 8) of each base of the recipe (its `base`, `arabic` and each of its `merged` fonts)
+from the base's own name table. FONT is a folder of `fonts/` with a recipe (default: every one);
+`--check` writes nothing and fails when a cover differs from what the tool makes.
 `tools/fonts.py build` makes the covers again with the faces.
 
 `uv run -q --no-project --python 3.14.7 --with-requirements tools/requirements.txt python3 -I -B
@@ -27,7 +31,7 @@ import sys
 import tomllib
 import unicodedata
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -119,8 +123,9 @@ class Face:
 
 @dataclass(frozen=True)
 class Line:
-    """A shaped line at `size` pixels per em, `gap` pixels below the line before it."""
+    """A line shaped in `face` at `size` pixels per em, `gap` pixels below the line before it."""
 
+    face: Face
     glyphs: list[Placed]
     advance: int
     size: int
@@ -129,7 +134,7 @@ class Line:
 
 def shaped(face: Face, text: str, size: int) -> Line:
     glyphs, advance = face.shape(text)
-    return Line(glyphs, advance, size)
+    return Line(face, glyphs, advance, size)
 
 
 def joined(face: Face, parts: Sequence[str], size: int) -> Line:
@@ -141,7 +146,7 @@ def joined(face: Face, parts: Sequence[str], size: int) -> Line:
         placed, advance = face.shape(part)
         glyphs += [Placed(p.glyph, p.x + x, p.y) for p in placed]
         x += advance + space
-    return Line(glyphs, x - space if parts else 0, size)
+    return Line(face, glyphs, x - space if parts else 0, size)
 
 
 def wrapped(face: Face, text: str, size: int) -> list[Line]:
@@ -160,6 +165,11 @@ def wrapped(face: Face, text: str, size: int) -> list[Line]:
     return lines
 
 
+def listed(items: Sequence[str]) -> str:
+    """`items` as a list in a sentence: "A", "A and B", "A, B and C"."""
+    return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 1 else items)
+
+
 def credit(recipe: dict[str, Any], root: str) -> str:
     """Who designed and made each base of the recipe, from the bases' own name tables."""
     parts = []
@@ -170,38 +180,42 @@ def credit(recipe: dict[str, Any], root: str) -> str:
         names = TTFont(os.path.join(folder, name), lazy=True)["name"]
         who = [str(names.getDebugName(i)) for i in (9, 8) if names.getDebugName(i)]
         parts.append(f"{base['name']} ({', '.join(who)})")
-    return f"{recipe['font']} is drawn from {' and '.join(parts)}."
+    return f"{recipe['font']} is drawn from {listed(parts)}."
 
 
 def fmt(value: float) -> str:
     return f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-def svg(face: Face, lines: list[Line]) -> str:
+def svg(title: str, lines: list[Line]) -> str:
     """The picture: each glyph's outline once in `defs`, each line a row of uses of them."""
-    width = max(line.advance * line.size / face.upem for line in lines) + 2 * MARGIN
+    width = max(line.advance * line.size / line.face.upem for line in lines) + 2 * MARGIN
     rows, y = [], MARGIN
-    used: dict[str, str] = {}
+    faces: list[Face] = []
+    used: dict[tuple[int, str], str] = {}
     for line in lines:
+        if line.face not in faces:
+            faces.append(line.face)
         y += line.gap + (line.size * LEADING if rows else line.size)
-        scale = fmt(line.size / face.upem)
+        scale = fmt(line.size / line.face.upem)
         uses = []
         for placed in line.glyphs:
-            if placed.glyph not in used:
-                used[placed.glyph] = f"g{len(used)}"
-            uses.append(f'<use href="#{used[placed.glyph]}" x="{placed.x}" y="{-placed.y}"/>')
+            key = (faces.index(line.face), placed.glyph)
+            if key not in used:
+                used[key] = f"g{len(used)}"
+            uses.append(f'<use href="#{used[key]}" x="{placed.x}" y="{-placed.y}"/>')
         transform = f"translate({MARGIN} {fmt(y)}) scale({scale})"
         rows.append(f'<g transform="{transform}">{"".join(uses)}</g>')
     height = y + lines[-1].size * (LEADING - 1) + MARGIN
     defs = "".join(
-        f'<path id="{key}" transform="scale(1 -1)" d="{face.path(glyph)}"/>'
-        for glyph, key in used.items()
+        f'<path id="{key}" transform="scale(1 -1)" d="{faces[index].path(glyph)}"/>'
+        for (index, glyph), key in used.items()
     )
     return "\n".join(
         [
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(width)} {fmt(height)}" '
             f'width="{fmt(width)}" height="{fmt(height)}">',
-            f"<title>{face.family()}</title>",
+            f"<title>{title}</title>",
             f'<rect width="{fmt(width)}" height="{fmt(height)}" fill="#fff"/>',
             f"<defs>{defs}</defs>",
             '<g fill="#000">',
@@ -225,16 +239,33 @@ def cover(font: str, root: str) -> str:
     with open(os.path.join(root, "fonts", font, "recipe.toml"), "rb") as file:
         recipe = tomllib.load(file)
     face = Face(regular_face(font, root))
-    if not face.draws(face.family()):
-        return svg(face, [shaped(face, row, LINE_SIZE) for row in face.symbols()])
-    lines = [shaped(face, face.family(), NAME_SIZE)]
-    lines += [shaped(face, text, size) for text, size in LINES if face.draws(text)]
-    scripts = [text for _, text in SCRIPTS if face.draws(text)]
-    if scripts:
-        lines.append(joined(face, scripts, SMALL_SIZE))
-    first, *rest = wrapped(face, credit(recipe, root), CREDIT_SIZE)
-    lines += [Line(first.glyphs, first.advance, first.size, CREDIT_SIZE), *rest]
-    return svg(face, lines)
+    family = face.family()
+    if face.draws(family):
+        text = face
+        lines = [shaped(face, family, NAME_SIZE)]
+        lines += [shaped(face, sample, size) for sample, size in LINES if face.draws(sample)]
+        scripts = [sample for _, sample in SCRIPTS if face.draws(sample)]
+        if scripts:
+            lines.append(joined(face, scripts, SMALL_SIZE))
+    else:
+        text = text_face(recipe, root)
+        purpose = f"for the symbols of {listed(recipe['stands_in_for'])}"
+        lines = [shaped(text, family, NAME_SIZE), shaped(text, purpose, SMALL_SIZE)]
+        lines += [shaped(face, row, LINE_SIZE) for row in face.symbols()]
+    first, *rest = wrapped(text, credit(recipe, root), CREDIT_SIZE)
+    lines += [replace(first, gap=CREDIT_SIZE), *rest]
+    return svg(family, lines)
+
+
+def text_face(recipe: dict[str, Any], root: str) -> Face:
+    """The Regular face of the last of the recipe's merged fonts, which draws the text of the
+    cover of a font that cannot draw it."""
+    merged = recipe.get("merged")
+    if not merged:
+        raise SystemExit(f"{recipe['font']}: draws not its own name and merges no font")
+    last = merged[-1]
+    name = next(name for name in last["files"] if name.endswith("-Regular.ttf"))
+    return Face(os.path.join(root, last["folder"], name))
 
 
 def cover_path(font: str, root: str) -> str:

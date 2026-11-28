@@ -96,15 +96,34 @@ def test_a_face_without_its_name_shows_its_symbols_at_even_steps(tmp_path: Path)
     assert small.symbols() == [f"{chr(0x2190)} {chr(0x2713)}"]
 
 
-def test_draws_a_cover_of_symbols_for_a_face_that_cannot_draw_its_name(tmp_path: Path) -> None:
+def test_a_cover_of_symbols_has_a_headline_in_its_text_font(tmp_path: Path) -> None:
     box = (10, 400, 0, 600)
     files = tmp_path / cover.FACES.format(font="symbols-cf")
     files.mkdir(parents=True)
     face(files / "SymbolsCF-Regular.ttf", 1000, {0x2190: box, 0x2713: box})
-    (tmp_path / "fonts" / "symbols-cf" / "recipe.toml").write_text('font = "Symbols CF"\n')
+    (tmp_path / "bases" / "text").mkdir(parents=True)
+    letters = dict.fromkeys(range(0x20, 0x7F), box)
+    face(tmp_path / "bases" / "text" / "Text-Regular.ttf", 1000, letters)
+    recipe = tmp_path / "fonts" / "symbols-cf" / "recipe.toml"
+    recipe.write_text(
+        'font = "Symbols CF"\nstands_in_for = ["Alpha", "Beta", "Gamma"]\n'
+        '[[merged]]\nname = "Text"\nfolder = "bases/text"\nfiles = { "Text-Regular.ttf" = "" }\n'
+    )
     text = cover.cover("symbols-cf", str(tmp_path))
     assert "<title>Test</title>" in text
-    assert text.count("<use ") == 3
+    rows = [line for line in text.splitlines() if line.startswith("<g transform=")]
+    purpose = "for the symbols of Alpha, Beta and Gamma"
+    credit = "Symbols CF is drawn from Text ()."
+    assert [row.count("<use ") for row in rows] == [4, len(purpose), 3, len(credit)]
+    recipe.write_text('font = "Symbols CF"\n')
+    with pytest.raises(SystemExit, match="merges no font"):
+        cover.cover("symbols-cf", str(tmp_path))
+
+
+def test_lists_items_in_a_sentence() -> None:
+    assert cover.listed(["A"]) == "A"
+    assert cover.listed(["A", "B"]) == "A and B"
+    assert cover.listed(["A", "B", "C"]) == "A, B and C"
 
 
 def test_credits_each_merged_font() -> None:
