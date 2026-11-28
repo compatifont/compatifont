@@ -139,7 +139,13 @@ crate names as well", "ok good, do it like that".
   from the closed font's italic faces (`tools/slant_angle.py`) and recorded as the recipe's
   `slant` (asked on 2026-11-28: "May the italic faces take these borrowed letters slanted, by the
   same one angle that the font already uses for its italics? That extends your earlier slant
-  exception for Comic Relief CF and Sindar CF to borrowed letters."; Onur: "ok yes").
+  exception for Comic Relief CF and Sindar CF to borrowed letters."; Onur: "ok yes"). It holds
+  too for borrowed letters that the closed font draws slanted in its upright faces as well, such
+  as Segoe UI's Nuskhuri: all four styles take them slanted by one angle for those letters,
+  measured from the closed font's upright faces (`tools/slant_angle.py --ink`) and recorded as
+  the borrowed entry's own `slant` (the watch asked on 2026-11-28: "May C slant them in the
+  upright faces too? I recommend yes, because it is the same slant, and we match what Word
+  draws."; Onur: "yeah ok").
 
   One exception for a base with `CFF ` outlines: step 0 of the build (`tools/build/base_faces.py`)
   draws each cubic curve of the base as quadratic curves within one unit of an em of 2048, the
