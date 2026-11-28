@@ -85,3 +85,41 @@ upright faces keep the faces that their device data measured.
 The level of the whole font is then "widths". The glyph sheets of the italic faces are looked at
 for glyphs that the moves toward Segoe UI's ink put in a wrong place: Segoe UI's italic shapes
 differ from slanted upright shapes more than Comic Sans MS's do.
+
+## Result of draft 2
+
+Draft 2 reaches the level "widths" against Segoe UI 5.71 in all four faces. Every predicted item
+held, save one that the prediction did not name:
+
+- The Regular and Bold faces and their device data are equal to draft 1's byte for byte, and so is
+  the cover; the measure wrote device data for the italic faces only.
+- `hmtx.advanceWidth` is equal in all 10,577 shared places; `kern` in all 31,056 compared pairs and
+  `GPOS.kern` in all 12,879; `hdmx`, `LTSH`, `VDMX` and `gasp` are equal, and so are the line
+  values and `post.italicAngle`. The italic faces have the caret rise 2048 and run 435, as Segoe
+  UI's have.
+- `MATH`, `vhea`, `vmtx` and `VORG` are absent. `cmap` is a subset with the 3,246 predicted missing
+  characters; the two new ones, U+10FB and U+20C0, are the description's two new `not_covered`
+  entries, and no character is left uncovered. The `glyf` boxes, `GSUB` and `GPOS` differ.
+- Not predicted: `OS/2.ulCodePageRange` differs in the two italic faces. Segoe UI's italic faces set
+  bits of the second code page range (the OEM code pages), which its upright faces leave empty, and
+  `open_draft.py` takes the first range only, so the italic faces keep Selawik's empty second
+  range. Arimo CF, Curunír CF and Tinos CF differ in this item for the same reason.
+
+The outline check passes in all four faces, with `--slant 12` against Selawik's own upright files
+for the italic faces; with `--slant 0` all 349 of the Italic's glyphs from Selawik fail.
+
+The glyph sheets of the italic faces (page 1, the glyphs that moved most), pages of their borrowed
+sheets and the cover were looked at. The largest moves follow Segoe UI's italic advances, which are
+narrower than the upright ones (`o` 1,200 against 1,096 units, `M` 1,839 against 1,675), and put
+the slanted glyph over Segoe UI's italic ink. Two things differ from Segoe UI:
+
+- The 17 glyphs from Noto Sans Symbols. The plan's statement that they are smaller than Segoe UI's
+  in the upright faces holds for the 11 negative circled digits only. At the italic faces' factor
+  1.398 the digits match Segoe UI's size, but the five arrows are 1.43 times as long as Segoe UI's
+  and the sharp sign 1.64 times as large; at the upright faces' 0.986 the arrows match and the
+  digits stand at 0.7 of Segoe UI's size. One factor per font and style cannot fit both groups, and
+  the median that the method takes matches the most glyphs, so the recipe keeps it.
+- Zero-advance combining marks wider than Segoe UI's, and U+0336, which Selawik draws high where
+  Segoe UI draws a stroke through the baseline, are not centered on Segoe UI's ink: 68 (Italic) and
+  73 (Bold Italic) of about 106 marks are centered within 20 units, against 79 and 77 in the upright
+  faces, which have the same offsets for the same marks.
