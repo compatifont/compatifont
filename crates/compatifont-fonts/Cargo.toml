@@ -6,8 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-# Nothing is published before the fonts' first release.
-publish = false
+publish = true
 
 [lints]
 workspace = true

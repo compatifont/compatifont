@@ -136,7 +136,7 @@ from them.
 The command needs a Rust toolchain. From a clone of this repository:
 
 ```sh
-cargo install --path crates/compatifont-cli
+cargo install compatifont-cli
 ```
 
 ## Measuring a font
@@ -183,7 +183,7 @@ It reads no files and parses no fonts, so it also runs in a browser.
 
 ```toml
 [dependencies]
-compatifont = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>" }
+compatifont = "0.1"
 ```
 
 ```rust
@@ -208,13 +208,13 @@ outlines of Arimo and Tinos. Noto Symbols CF draws the symbols of Symbol, Wingdi
 Wingdings 3 and Webdings at their Unicode characters, with the outlines of Noto fonts, for a
 program that maps a symbol font's codes to characters. Each lives in its own folder, which is also
 its crate, with its recipe, its faces, the record of its last build, its check, its credits and
-its license. The fonts are not released yet.
+its license.
 
 The crate `compatifont-fonts` holds the fonts for a program, each behind its own feature:
 
 ```toml
 [dependencies]
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-cf"] }
+compatifont-fonts = { version = "0.1", features = ["arimo-cf"] }
 ```
 
 Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf` and so on), which
