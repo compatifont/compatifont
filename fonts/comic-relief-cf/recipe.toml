@@ -82,6 +82,12 @@ license = "bases/noto-sans-2.015/OFL.txt"
 pattern = "NotoSans-{}.ttf"
 files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
 factors = { Regular = 0.963, Bold = 0.98, Italic = 0.969, BoldItalic = 0.984 }
+# The subscript digits U+2080 to U+2089 move up whole so their ink middles land on Comic Sans
+# MS's ink middles (the exception of `AGENTS.md`, Onur's approval of 2026-11-29).
+centered = [
+    "U+2080", "U+2081", "U+2082", "U+2083", "U+2084",
+    "U+2085", "U+2086", "U+2087", "U+2088", "U+2089",
+]
 
 # The Armenian, after Noto Sans, which keeps U+2010: the italic styles take Noto Sans Armenian's
 # upright faces slanted by the base's one slant, at the factors of the ink widths, which
