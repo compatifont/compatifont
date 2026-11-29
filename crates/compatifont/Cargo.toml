@@ -1,7 +1,7 @@
 [package]
 name = "compatifont"
 description = "Reads Compatifont descriptions and checks: which fonts can replace which, and in which ways"
-version.workspace = true
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
