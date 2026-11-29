@@ -1690,7 +1690,16 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         return glyph
 
     code_of = {office.getGlyphID(office_cmap[code]): code for code in seen.marks}
+    unchanged_marks = {mark for _, mark in seen.mark_offsets}
+    contextual_mark_alts = {}
+    for nominals, results in seen.mark_sequences.items():
+        if len(nominals) != 1 or nominals[0] not in unchanged_marks or nominals[0] not in name_of:
+            continue
+        glyphs = results.most_common(1)[0][0]
+        if len(glyphs) == 1 and glyphs[0] != nominals[0]:
+            contextual_mark_alts[nominals[0]] = glyphs[0]
     mark_ligatures, mark_splits, mark_singles = {}, {}, {}
+    mark_alt_pairs = {}
     for nominals, results in seen.mark_sequences.items():
         if not all(office_id in code_of and office_id in name_of for office_id in nominals):
             continue
@@ -1698,6 +1707,16 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
         components = [code_of[office_id] for office_id in nominals]
         key = tuple(name_of[office_id] for office_id in nominals)
         tag = "_".join(f"{c:04X}" for c in components)
+        if len(nominals) == 1 and len(glyphs) == 1 and nominals[0] in contextual_mark_alts:
+            alt_id = contextual_mark_alts[nominals[0]]
+            alt_name = add(alt_id, f"mk{tag}.0", mark_glyph(components, alt_id), MARK)
+            mark_alt_pairs[(nominals[0], alt_id)] = (key[0], alt_name)
+            continue
+        if len(glyphs) == len(nominals) and all(
+            glyph == nominal or contextual_mark_alts.get(nominal) == glyph
+            for nominal, glyph in zip(nominals, glyphs)
+        ):
+            continue
         drawn = (
             [components]
             if len(glyphs) == 1
@@ -1713,6 +1732,13 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             mark_splits[key[0]] = names
         elif len(names) == 1:
             mark_ligatures[key] = names[0]
+            for alt_index, other_glyphs in enumerate(sorted(results)):
+                if len(other_glyphs) == 1 and other_glyphs[0] != glyphs[0]:
+                    other_id = other_glyphs[0]
+                    other_name = add(
+                        other_id, f"mk{tag}.alt{alt_index}", mark_glyph(components, other_id), MARK
+                    )
+                    mark_alt_pairs[(glyphs[0], other_id)] = (names[0], other_name)
         else:
             joined = f"mkseq{tag}"
             arabic_forms.add_glyph(font, joined, TTGlyphPen(None).glyph(), 0, MARK, classes)
@@ -2059,6 +2085,21 @@ def build(path, noto_path, office_path, pool=None, moves_path=None, borrowed=Fal
             gsub.append(("calt", [alternates]))
         else:
             calt.append(alternates)
+    if mark_alt_pairs:
+        alt_bases = collections.defaultdict(set)
+        for base, mark in seen.mark_offsets:
+            if base in name_of:
+                alt_bases[mark].update(every(name_of[base]))
+        for lig, _, mark in seen.ligature_offsets:
+            if lig in name_of:
+                alt_bases[mark].update(every(name_of[lig]))
+        mark_alt_lookup = mark_alternate_lookup(glyph_ids, lookup_list, mark_alt_pairs, alt_bases)
+        if mark_alt_lookup is not None:
+            calt = next((lookups for tag, lookups in gsub if tag == "calt"), None)
+            if calt is None:
+                gsub.append(("calt", [mark_alt_lookup]))
+            else:
+                calt.append(mark_alt_lookup)
     seen.variant_rules = len(variant_rules)
     seen.alternate_rules = sum(len(contexts) for contexts in alternate_contexts.values())
     arabic_forms.arab_script(font["GSUB"].table, gsub)
@@ -2697,6 +2738,35 @@ def common_places(font, office, common):
     return names, singles
 
 
+def mark_alternate_lookup(glyph_ids, lookup_list, mark_alt_pairs, alt_bases):
+    """Contextual `calt` lookup that switches a nominal mark (or mark ligature) to its alternate
+    after the base glyphs that trigger it (or after an already-switched alternate in the same
+    group)."""
+    by_trigger = collections.defaultdict(dict)
+    for (_, alt_id), (nom_name, alt_name) in sorted(mark_alt_pairs.items()):
+        triggers = frozenset(alt_bases.get(alt_id, ()))
+        if triggers and nom_name != alt_name:
+            by_trigger[triggers][nom_name] = alt_name
+    rules = []
+    for triggers, mapping in sorted(by_trigger.items(), key=lambda item: sorted(item[0])):
+        lookup_list.Lookup.append(otl.buildLookup([otl.buildSingleSubstSubtable(mapping)]))
+        lookup_list.LookupCount = len(lookup_list.Lookup)
+        sub_idx = len(lookup_list.Lookup) - 1
+        rules.append(
+            chained(
+                "sub",
+                [set(mapping)],
+                [(0, sub_idx)],
+                glyph_ids,
+                before=[set(triggers) | set(mapping.values())],
+            )
+        )
+    return otl.buildLookup(rules, 0) if rules else None
+
+
+MOST_MKMK_MARKS = 8
+
+
 def set_gpos(
     font,
     start,
@@ -2789,14 +2859,23 @@ def set_gpos(
     if mark_lookups:
         features.append(("mark", mark_lookups[::-1]))
     if stack_anchors:
-        stacking = otl.MarkMarkPosBuilder(font, None)
-        for (first, second), (x, y) in stack_anchors.items():
-            stacking.baseMarks.setdefault(first, {})[f"m{classes[second]}"] = otl.buildAnchor(
-                round(x), round(y)
-            )
-            stacking.marks[second] = (f"m{classes[second]}", otl.buildAnchor(0, 0))
-        stacking.extension = True
-        features.append(("mkmk", [stacking.build()]))
+        # Split MarkMarkPos by second mark so no single Mark2Array subtable overflows 64 KiB
+        # (fontTools cannot auto-split GPOS lookup type 6).
+        second_marks = sorted({second for _, second in stack_anchors})
+        mkmk_lookups = []
+        for start_at in range(0, len(second_marks), MOST_MKMK_MARKS):
+            group = set(second_marks[start_at : start_at + MOST_MKMK_MARKS])
+            stacking = otl.MarkMarkPosBuilder(font, None)
+            for (first, second), (x, y) in stack_anchors.items():
+                if second not in group:
+                    continue
+                stacking.baseMarks.setdefault(first, {})[f"m{classes[second]}"] = otl.buildAnchor(
+                    round(x), round(y)
+                )
+                stacking.marks[second] = (f"m{classes[second]}", otl.buildAnchor(0, 0))
+            stacking.extension = True
+            mkmk_lookups.append(stacking.build())
+        features.append(("mkmk", mkmk_lookups))
     if moved_marks:
         lookups_of = move_lookups(table, moved_marks, glyph_map)
         records = collections.defaultdict(list)
