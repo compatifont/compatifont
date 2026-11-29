@@ -2,15 +2,14 @@
 name = "compatifont-arimo-narrow-cf"
 description = "Arimo Narrow CF, the open font with the layout of Arial Narrow, compiled into the program."
 license = "OFL-1.1"
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 readme = "README.md"
 # The font's own files; its recipe and device data stay in the repository.
 include = ["/Cargo.toml", "/README.md", "/OFL.txt", "/FONTLOG.txt", "/compatifont.toml", "/cover.svg", "/files", "/src"]
-# Nothing is published before the fonts' first release.
-publish = false
+publish = true
 
 [lints]
 workspace = true
