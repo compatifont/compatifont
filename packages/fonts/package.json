@@ -1,0 +1,53 @@
+{
+  "name": "@compatifont/fonts",
+  "version": "0.1.0",
+  "description": "Catalog and SHA-256-verified fetcher for Compatifont open fonts (OFL-1.1), metric-compatible with Microsoft Office fonts.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osolmaz/compatifont.git",
+    "directory": "packages/fonts"
+  },
+  "homepage": "https://github.com/osolmaz/compatifont",
+  "bugs": "https://github.com/osolmaz/compatifont/issues",
+  "keywords": [
+    "fonts",
+    "opentype",
+    "truetype",
+    "metrics",
+    "office",
+    "docx",
+    "calibri",
+    "arial",
+    "times-new-roman",
+    "cambria",
+    "aptos",
+    "ofl"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/smoke.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,3 +1,8 @@
 /target
 __pycache__/
 .coverage
+/packages/fonts/node_modules/
+/packages/fonts/dist/
+/packages/fonts/LICENSE
+/packages/fonts/src/catalog.generated.ts
+/dist/
