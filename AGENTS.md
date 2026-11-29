@@ -114,7 +114,13 @@ crate names as well", "ok good, do it like that".
   each sign from the open font whose strokes, at that size, are closest to Cambria Math's
   thickness. That makes every equation line exactly as tall as in Word, so nothing below moves,
   and it gives a lighter ∑. This is the second factor that I asked about before, now limited to
-  the large display signs. Should G do it?"). One exception for math signs: each math sign that
+  the large display signs. Should G do it?"). The same exception holds for the non-assembled
+  vertical variants of the radical sign (√, U+221A: its own glyph and the variants that are not
+  assembled from parts, as the recipe's `radicals` lists it), and the borrowed math font also
+  draws ∞ (U+221E) at its one factor centered on Cambria Math's ink (Onur, 2026-11-29, asked
+  whether to add exceptions to scale √ variants to exact height and take ∞ from a math font for
+  0 px shift: "you can do all those, allowed. continue to finish all font work"). One exception
+  for math signs: each math sign that
   a math font borrows moves up or down by one measured amount for its glyph, so that the middle
   of its ink lands on the middle of the closed font's ink of the same sign, which for the signs
   that the closed font centers on its math axis is that axis; the outline keeps its shape (Onur,

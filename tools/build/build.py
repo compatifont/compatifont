@@ -816,6 +816,8 @@ def math(font: Font, last: str) -> str:
             found += ["--weight", str(table["weight"])]
         if table.get("operators"):
             found += ["--operators", ",".join(table["operators"])]
+        if table.get("radicals"):
+            found += ["--radicals", ",".join(table["radicals"])]
         return found
 
     out = font.folder("14c-math")

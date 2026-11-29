@@ -1,5 +1,5 @@
 """math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--nary NAME FILE... --weight W
---operators U+XXXX,...]: the `MATH` table of an open face in the
+--operators U+XXXX,... [--radicals U+XXXX,...]]: the `MATH` table of an open face in the
 place of a math font, such as Caladea Math CF in the place of Cambria Math, with the glyphs that
 the table needs. The table holds the Office face OFFICE's numbers as dimensions, never one of its
 outlines:
@@ -28,7 +28,9 @@ outlines:
   across on the Office middle. Of the glyphs within WIDE across, it is the one whose stroke (twice
   its area over the length of its outline, after the factor) is nearest the Office glyph's, of
   the first `--nary` font, in their order, with one within W of it; where no font has one within
-  W, the nearest of all, and a gap. The operator's own glyph is redrawn in place.
+  W, the nearest of all, and a gap. The operator's own glyph is redrawn in place. The same holds
+  for each radical of `--radicals`, for its own glyph and every vertical variant that is not
+  assembled from parts.
 
 With the table comes a new `GSUB` of the Office face's script forms (`ssty`), flattened accents
 (`flac`) and dotless forms (`dtls`), in the Office face's scripts: a form that FACE lacks is a
@@ -47,7 +49,7 @@ Office table and forms the face does not get, and why).
 FILE may be FILE#N, the N-th face of a collection.
 
 `uv run python3 -I -B tools/build/math_table.py OUT OFFICE FACE --font NAME FILE FACTOR [--nary
-NAME FILE... --weight W --operators U+XXXX,...]`
+NAME FILE... --weight W --operators U+XXXX,... [--radicals U+XXXX,...]]`
 """
 
 import argparse
@@ -310,9 +312,11 @@ class Math:
         borrowed: Borrowed,
         factor: str,
         nary: tuple[Sequence[Borrowed], float, frozenset[int]] = ((), 0.0, frozenset()),
+        radicals: frozenset[int] = frozenset(),
     ) -> None:
         self.face, self.office, self.borrowed, self.factor = face, office, borrowed, factor
         self.nary, self.weight, self.operators = nary
+        self.radicals = radicals
         self.least = office["MATH"].table.MathConstants.DisplayOperatorMinHeight
         self.scale = borrowed.factor * units_per_em(face) / units_per_em(borrowed.font)
         self.order = list(face.getGlyphOrder())
@@ -485,6 +489,31 @@ class Math:
         code = self.code.get(office)
         self.gaps.append(f"{f'U+{code:04X}' if code is not None else '-'}\t{what}")
 
+    def exact_slots(
+        self,
+        office: str,
+        records: Sequence[Any],
+        theirs: Any,  # noqa: ANN401 - a fontTools table
+        axis: str,
+    ) -> set[int]:
+        """The variant slot numbers of `office` drawn by `weighed`: the display slot of an n-ary
+        operator, or every non-assembled variant slot of a radical."""
+        code = self.code.get(office)
+        if axis != "Vert" or not self.nary or code is None:
+            return set()
+        if code in self.operators:
+            slot = self.display_slot(office, records)
+            return {slot} if slot is not None else set()
+        if code in self.radicals:
+            return {
+                number
+                for number, record in enumerate(records)
+                if record.VariantGlyph != office
+                and not self.ours(record.VariantGlyph)
+                and not self.reaches(theirs.GlyphAssembly, record.AdvanceMeasurement)
+            }
+        return set()
+
     def construction(self, office: str, base: str, theirs: Any, axis: str, their_base: str) -> Any:  # noqa: ANN401
         """FACE's construction of `base` from the Office construction of `office` and the borrowed
         font's construction `theirs` of the same character, whose base glyph is `their_base`."""
@@ -494,19 +523,21 @@ class Math:
         ]
         records_of = variants.MathGlyphVariantRecord
         code = self.code.get(office)
-        operator = axis == "Vert" and self.nary and code in self.operators
-        displayed = self.display_slot(office, records_of) if operator else None
-        picks = self.picks(records_of, office, theirs, axis, their_base, displayed)
+        exact = axis == "Vert" and bool(self.nary) and code in (self.operators | self.radicals)
+        weighed_slots = self.exact_slots(office, records_of, theirs, axis)
+        picks = self.picks(records_of, office, theirs, axis, their_base, weighed_slots)
         records = []
         for number, record in enumerate(records_of):
             hint = f"{base}.{axis[0].lower()}{number}"
             glyph = None
             if record.VariantGlyph == office:
                 glyph = base
-                if operator and code is not None and base not in self.redrawn:
+                if exact and code is not None and base not in self.redrawn:
                     self.redrawn.add(base)
                     self.weighed(code, office, base, hint)
-            elif number == displayed and code is not None and not self.ours(record.VariantGlyph):
+            elif (
+                number in weighed_slots and code is not None and not self.ours(record.VariantGlyph)
+            ):
                 glyph = self.weighed(code, record.VariantGlyph, None, hint)
             if glyph is None:
                 glyph = self.slot(record, picks.get(number), (office, theirs, axis), hint)
@@ -529,11 +560,11 @@ class Math:
         theirs: Any,  # noqa: ANN401 - a fontTools table
         axis: str,
         their_base: str,
-        skipped: int | None = None,
+        skipped: frozenset[int] | set[int] = frozenset(),
     ) -> dict[int, str]:
         """The borrowed variant that stands in for each Office variant that FACE lacks, by the size
-        of its ink along the axis and then across; none for the variant `skipped`, which an n-ary
-        glyph draws."""
+        of its ink along the axis and then across; none for the variants in `skipped`, which an
+        exact-height glyph draws."""
         slots = [
             (
                 number,
@@ -543,7 +574,7 @@ class Math:
             for number, record in enumerate(records)
             if record.VariantGlyph != office
             and not self.ours(record.VariantGlyph)
-            and number != skipped
+            and number not in skipped
         ]
         options = [
             (glyph, self.size(glyph, axis), self.size(glyph, across(axis)))
@@ -821,6 +852,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--nary", nargs=2, action="append", default=[], metavar=("NAME", "FILE"))
     parser.add_argument("--weight", type=float, default=0.0)
     parser.add_argument("--operators", default="")
+    parser.add_argument("--radicals", default="")
     arguments = parser.parse_args(argv)
     name, path, factor = arguments.font
     face = TTFont(arguments.face)
@@ -829,8 +861,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     operators = frozenset(
         int(code.removeprefix("U+"), 16) for code in arguments.operators.split(",") if code
     )
+    radicals = frozenset(
+        int(code.removeprefix("U+"), 16) for code in arguments.radicals.split(",") if code
+    )
     math = Math(
-        face, open_face(arguments.office), borrowed, factor, (nary, arguments.weight, operators)
+        face,
+        open_face(arguments.office),
+        borrowed,
+        factor,
+        (nary, arguments.weight, operators),
+        radicals,
     )
     math.build()
     os.makedirs(arguments.out, exist_ok=True)

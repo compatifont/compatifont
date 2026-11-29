@@ -862,6 +862,7 @@ def test_takes_n_ary_glyphs_from_the_n_ary_fonts_and_no_other_glyph(
         "nary": ["Signs", "Shown"],
         "weight": 0.1,
         "operators": ["U+2211", "U+222B"],
+        "radicals": ["U+221A"],
     }
     font = build.prepared(
         str(tmp_path / "recipe.toml"),
@@ -899,4 +900,6 @@ def test_takes_n_ary_glyphs_from_the_n_ary_fonts_and_no_other_glyph(
         "0.1",
         "--operators",
         "U+2211,U+222B",
+        "--radicals",
+        "U+221A",
     )
