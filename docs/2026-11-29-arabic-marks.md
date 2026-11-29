@@ -440,3 +440,26 @@ adds `"marks"` to `moves` so `vowel_marks.py` centers the Arabic vowel marks on 
 
 The prediction fails if a count falls outside its range, if an upright face exceeds 3.0 MB, or if
 an item other than `GSUB`, `GPOS` and glyph ink bounds (`glyf.*`) changes its result.
+
+### Result for Celeborn CF draft 25
+
+The prediction held in every clause.
+
+- Arabic shaping samples that differ (`--list Arab`, Regular and Bold together): **856,189**, down
+  from **23,254,517** on `main` (a 96.3% reduction, inside the predicted 500,000 to 3,500,000
+  range).
+- `GPOS` differs in **6,948,147** samples, down from **29,494,509** (**22,546,362** fewer
+  differing samples, largest difference down from 5,677 to 2,155). `GSUB` differs in **5,744,589**
+  samples (from 5,958,897), and `GPOS.kern` largest difference dropped from 3,060 to 865.
+- Every other item in `checks/celeborn-cf-6.27.1--calibri-6.27.toml` kept its result, and the
+  italic faces changed in no item.
+- Face sizes: `CelebornCF-Regular.ttf` is 2,825,152 bytes (2.83 MB) and `CelebornCF-Bold.ttf` is
+  2,880,740 bytes (2.88 MB), both under 3.0 MB; total across all four faces is 8,127,928 bytes.
+- Device data differed from draft 24 only in the four `# face` header digests.
+- `outline_check.py` passed on all four faces (including 70 moved Arabic vowel marks in each
+  upright face).
+- `tools/build/mark_sheet.py` (Regular and Bold, comparing Calibri, Celeborn CF draft 25 and
+  draft 24) was inspected visually: single marks (`beh+fatha`, `beh+kasra`, `beh+damma`,
+  `alef+fatha`, `reh+kasra`), stacked marks (`alef+fatha+damma`, `beh+shadda+fatha`,
+  `alef+shadda+fatha`, `reh+kasra+kasratan`) and `alef+lam+lam+shadda+fatha+heh` sit on Calibri's
+  places in both upright faces.
