@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "ComicReliefCF-Regular.ttf",
         include_bytes!("../files/ComicReliefCF-Regular.ttf"),
-        "4a85fa65fc3259168d7279688cac7d06a8134d6c1e69c85b97c5fd950a7d55fa",
+        "17723fd38135f7e771822379beef8e1f5e8c2cf9f2b66b042902c1c0cd8a117c",
     ),
     (
         "ComicReliefCF-Bold.ttf",
         include_bytes!("../files/ComicReliefCF-Bold.ttf"),
-        "95ecf5421a34b3066692688e19094e04d4b2ba27b25be05b177aa99d5e245c5d",
+        "12363999f12d0f8fd10aa8cc308f424ff056255b0ef751353a55c9422eb4a87c",
     ),
     (
         "ComicReliefCF-Italic.ttf",
         include_bytes!("../files/ComicReliefCF-Italic.ttf"),
-        "35dce45e3dff354aa6c23e12566e2904c26a3666ff62b1887c803ced5c5b16a6",
+        "ecaced546ba9aa03f921acb355642d8506c332e9ae1fcfd1f34f848ad2f7d16d",
     ),
     (
         "ComicReliefCF-BoldItalic.ttf",
         include_bytes!("../files/ComicReliefCF-BoldItalic.ttf"),
-        "118ef074b8ed03dfe2140df82f8fed0a0eb3a28722cdcd807a3f0a3d76cb4d92",
+        "0717abcad77b06dcd95f85e2e4aa14d524c2c51eabd45b0721668b2dae8cfe8a",
     ),
 ];
