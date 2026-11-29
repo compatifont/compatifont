@@ -35,6 +35,8 @@ ChangeLog
 2026-11-29 Draft 4: each glyph that a layout draws of the large operators as tall as Cambria
            Math's, at its own factor, from the open math font whose strokes come nearest
            Cambria Math's.
+2026-11-29 Draft 5: the radical sign and its non-assembled vertical variants as tall as Cambria
+           Math's by the same selection, and ∞ from STIX Two Math centered on Cambria Math's ink.
 
 Acknowledgements
 ----------------

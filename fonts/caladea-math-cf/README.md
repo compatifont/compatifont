@@ -12,10 +12,9 @@ that it matches, and its description lists what it does not map.
 Its math table holds Cambria Math's numbers: the constants, each glyph's italic correction, top
 accent place and math kerns, and the size of each larger or wider form and of each part of a
 growing sign. The forms and parts are STIX Two Math's nearest ones, so an equation takes Cambria
-Math's places while some signs draw a little larger or smaller than Cambria Math's. The large
-operators, such as ∑ ∏ ∫, are exactly as tall as Cambria Math's in a line and in a display, each
-from the open math font whose strokes come nearest Cambria Math's. The math signs sit on the
-middles of Cambria Math's signs.
+Math's places while some signs draw a little larger or smaller than Cambria Math's. The large operators, such as ∑ ∏ ∫, and the non-assembled vertical forms of √ are exactly as tall
+as Cambria Math's, each from the open math font whose strokes come nearest Cambria Math's. The
+math signs, including ∞, sit on the middles of Cambria Math's signs.
 
 ## Credits
 
