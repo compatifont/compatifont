@@ -6,7 +6,7 @@ import os
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TOP = {"crates", "fonts", "examples", "bases", "tools", "docs"}
+TOP = {"crates", "fonts", "examples", "bases", "tools", "docs", "packages"}
 BUILT = (
     "compatifont.toml", "recipe.toml", "files/", "BUILD.toml", "SHA256SUMS", "OFL.txt",
     "FONTLOG.txt", "README.md", "cover.svg", "Cargo.toml", "src/lib.rs", "src/files.rs",
