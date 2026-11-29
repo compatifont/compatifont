@@ -133,8 +133,8 @@ writeFileSync(
   JSON.stringify(
     {
       format: 1,
-      release: `v${pkg.version}`,
-      baseUrl: `https://cdn.jsdelivr.net/gh/osolmaz/compatifont@v${pkg.version}/fonts`,
+      release: "v0.1.0",
+      baseUrl: "https://raw.githubusercontent.com/osolmaz/compatifont/v0.1.0/fonts",
       families: catalog,
     },
     null,

@@ -2,11 +2,11 @@ import { CATALOG, PACKAGE_VERSION } from "./catalog.generated.js";
 
 export { CATALOG, PACKAGE_VERSION };
 
-/** Default git tag used for CDN font downloads. */
-export const DEFAULT_REF = `v${PACKAGE_VERSION}`;
+/** Default git tag used for font downloads. */
+export const DEFAULT_REF = "v0.1.0";
 
-/** Default jsDelivr base URL serving verified Compatifont `.ttf` files. */
-export const DEFAULT_BASE_URL = `https://cdn.jsdelivr.net/gh/osolmaz/compatifont@${DEFAULT_REF}/fonts`;
+/** Default CORS-enabled raw GitHub URL serving verified Compatifont `.ttf` files. */
+export const DEFAULT_BASE_URL = `https://raw.githubusercontent.com/osolmaz/compatifont/${DEFAULT_REF}/fonts`;
 
 /** Metadata for one `.ttf` face inside a Compatifont family. */
 export interface FontFile {
