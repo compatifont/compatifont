@@ -671,6 +671,40 @@ Committed before measuring and building draft 5:
   0 to 1 px with 0 px vertical drift on the lines below (quadratic formula, ∑, ∫, det, sin).
 - P35. `fonts.py check caladea-math-cf` rebuilds draft 5 equal byte for byte from its record.
 
+### Result of draft 5
+
+- P30 holds in part (better on `nary`, one slot different): `math_ink.py` exits 0. `nary` has 55
+  glyphs (52 n-ary plus 3 radical slots): 53 pass, 0 fail, 2 gaps (displayed ∑ and own ∱), every
+  bottom 0 units off and every top at most 1, largest stroke off among passes 0.099. `U+221E`
+  passes `signs` (54 pass, 0 fail, 5 gaps) and `middles` (32 pass, 0 fail, 0 gaps, largest off
+  0.000 em). `slots` rises from 247 to 249 pass, 0 fail, 105 gaps (U+221A slots 0, 1 and 2 all
+  pass; slot 0 had already passed). Note: the first build skipped slot 2 because STIX's assembly
+  reaches its size even though `picks` picked a single STIX glyph; fixing `exact_slots` to weigh
+  single-variant radical slots weighed slot 2 as `KpMath sqrt.v3`.
+- P31 holds: `outline_check.py` passes all 5,479 glyphs (`STIX Two Math` 17 exact-height,
+  `KpMath` 12, `KpMath Semibold` 10, `KpMath Bold` 5, `Garamond-Math` 5, `XCharter Math` 4,
+  `XCharter Math Bold` 2; `STIX Two Math` borrowed 2,497 + 46 centered; `Noto Serif` 1,792;
+  `Caladea` 382; assembled 33; copies 519; empty 155). The glyph sheet of `∞` and `√` slots 0 to
+  2 was inspected visually and matches Cambria Math's height, placement and weight.
+- P32 holds: re-measuring device data with F-Office's xtask at `39097fcc96` found 0 new rows,
+  only the updated face digest after step 2b's `∞`.
+- P33 holds: the compatifont check against Cambria Math 6.99 gives the same items as draft 4
+  (`glyf.yMin` 3,549 vs 3,550, `glyf.yMax` 4,432 vs 4,433).
+- P34 holds: on the Equations sample rendered at 150 dpi with F-Office (`word-win`), all five
+  lines match Cambria Math with 0 px vertical drift:
+
+| Line | Cambria Math (150 dpi) | Draft 5 (150 dpi) | Delta (top / bottom) |
+| --- | --- | --- | --- |
+| quadratic formula | 12 to 76 | 12 to 76 | 0 / 0 |
+| ∑ | 98 to 177 | 98 to 177 | 0 / 0 |
+| ∫ | 200 to 240 | 199 to 240 | -1 / 0 |
+| det | 262 to 312 | 262 to 311 | 0 / -1 |
+| sin | 334 to 361 | 334 to 361 | 0 / 0 |
+
+Predicted before the full local checks of PR #57: all Rust and Python checks, `slophammer-rs`,
+`slophammer-py`, `cover.py --check`, `fonts.py size`, `compatifont verify`, and `fonts.py check
+caladea-math-cf` (P35) pass.
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
@@ -686,10 +720,9 @@ What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it
   F-Office centers a grown sign on the math axis by its ink; only the 72 signs themselves move
   onto the middles of Cambria Math's signs (draft 3).
 - The displayed ∑ and the own glyph of ∱ have strokes 0.130 thinner than Cambria Math's: no
-  open math font measured has one within 10% and 25% across. 6 of the 72 signs and 107 of the
-  354 variant slots are gaps of `math_ink.py` (draft 4 above).
-- The other variants keep the heights of STIX Two Math's glyphs, within 15% of Cambria Math's, and
-  ∞ is Caladea's, flatter than Cambria Math's; on the equation sample these move the lines below
-  them by 6 pixels (draft 4 above).
+  open math font measured has one within 10% and 25% across. 5 of the 59 signs and 105 of the
+  354 variant slots are gaps of `math_ink.py` (draft 5 above).
+- The other non-radical, non-n-ary variants keep the heights of STIX Two Math's glyphs, within
+  15% of Cambria Math's.
 - At 0.950 the math letters from STIX Two Math stand about 6% smaller than Cambria Math's.
 - The `GSUB` has no features other than `ssty`, `flac` and `dtls`, as Caladea CF has none.
