@@ -30,8 +30,11 @@ Caladea Math CF is drawn from:
   letters derived from Source Sans, designed by Paul Hunt (stipub/stixfonts), for the math
   letters, operators, arrows and growing signs that Caladea lacks. STIX Fonts and STIX Two are
   trademarks of the Institute of Electrical and Electronics Engineers, Inc.;
-- KpMath, Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts (CTAN
-  kpfonts-otf), for large operators.
+- KpMath (Regular, Semibold and Bold), Daniel Flipo's OpenType math version of Christophe
+  Caignaert's Kp fonts (CTAN kpfonts-otf), for large operators;
+- Garamond-Math, by Yuansheng Zhao and Xiangdong Zeng (CTAN garamond-math), for large operators;
+- XCharter Math (Regular and Bold), Daniel Flipo's OpenType math font for XCharter (CTAN
+  xcharter-math), for large operators.
 
 Noto Serif and STIX Two Math are each drawn at one size, so that their signs stand as tall as
 Cambria Math's; each large operator is drawn at its own size, as tall as Cambria Math's. Caladea

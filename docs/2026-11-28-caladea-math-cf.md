@@ -639,6 +639,10 @@ Predicted before F-Office's checks with draft 4 pinned: its test of an equation 
 CF where Cambria Math is missing passes (P27); and the aggregate gate on word-win passes with 0 of
 its documents different, as the suite draws with the target fonts, not the open fonts (P28).
 
+Predicted after rebasing onto `main` and adding the approved license and credit notices for KpMath
+Semibold and Bold, Garamond-Math and XCharter Math: all local checks and `fonts.py check
+caladea-math-cf` pass, and the face rebuilds equal byte for byte (P29).
+
 ## Gaps
 
 What Caladea Math CF lacks against Cambria Math, as `math_table.py` lists it

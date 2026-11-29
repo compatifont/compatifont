@@ -54,4 +54,10 @@ N: Ross Mills, John Hudson and Paul Hanslow, Tiro Typeworks Ltd
 D: STIX Two Math, the math that Caladea lacks (stipub/stixfonts), with prior portions by MicroPress Inc. and Coen Hoffman, and its sans math letters derived from Source Sans, designed by Paul Hunt
 
 N: Christophe Caignaert and Daniel Flipo
-D: KpMath, large operators (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts
+D: KpMath, Semibold and Bold, large operators (CTAN kpfonts-otf), Daniel Flipo's OpenType math version of Christophe Caignaert's Kp fonts
+
+N: Yuansheng Zhao and Xiangdong Zeng
+D: Garamond-Math, large operators (CTAN garamond-math)
+
+N: Daniel Flipo
+D: XCharter Math and XCharter Math Bold, large operators (CTAN xcharter-math)
