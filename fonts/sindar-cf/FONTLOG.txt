@@ -43,6 +43,8 @@ ChangeLog
 2026-11-29 The small digits after a number sign also where a vowel mark stands between the sign
            and the digits, as in Segoe UI. Against Segoe UI, 4,102 Arabic shaping samples
            differ, from 168,262.
+2026-11-29 Arabic marks stacked on a pair of marks that Segoe UI draws as one glyph, at Segoe
+           UI's places. Against Segoe UI, 2,890 Arabic shaping samples differ, from 4,102.
 
 Acknowledgements
 ----------------

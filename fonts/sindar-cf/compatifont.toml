@@ -10,7 +10,7 @@ full_name = "Sindar CF Regular"
 post_script_name = "SindarCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "c0bae58d598549d07b029835809953ffecf7226cc4d8928b1e4e1981af3bc56a"
+sha256 = "11b99330b1b96c968fd0bf5985e4cd5091cf46c8e80b7edf48bf0b118ae5e856"
 
 [[fonts]]
 filename = "SindarCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Sindar CF Bold"
 post_script_name = "SindarCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "46843c921795583724c99b37a6bebee6c1577892905b5c00046c15fa0ad18f5f"
+sha256 = "e8637aa89284e5c9c50c5fb9500164b93c1d73a7b1f7edfea3b889a951833377"
 
 [[fonts]]
 filename = "SindarCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Sindar CF Italic"
 post_script_name = "SindarCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "ecca03e735f161eb76d02681c30f730117443bfbb490a696888afaa7c52ad9a7"
+sha256 = "8013829ccd505089c0f3c7ce6d41da7767cbeb91783d3539813625fc1f8ef335"
 
 [[fonts]]
 filename = "SindarCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Sindar CF Bold Italic"
 post_script_name = "SindarCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "0d3a67fdc8f31113d154112e527af1ff1f315c182421de8c211bc2cf6646f40d"
+sha256 = "e517d79cd3911fec1f8f0b80be639791f021416e2500e4f109e8796531f88ff6"
 [[compatible_with]]
 family_name = "Segoe UI"
 version = "5.71"

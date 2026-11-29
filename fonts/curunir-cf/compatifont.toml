@@ -10,7 +10,7 @@ full_name = "Curunír CF Regular"
 post_script_name = "CurunirCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "8bcefd85f58112d411be8a6d3bb7076d4b355b606a3ec6a6de2c3f53fc0315f1"
+sha256 = "38b1e9a4a97eb9b4d8d55088327e6de85ed887dd8d089be8be496158286dd199"
 
 [[fonts]]
 filename = "CurunirCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Curunír CF Bold"
 post_script_name = "CurunirCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "a1a28fef05adc797259f558c1325eb38cfe7ce9c207190a875b3b150aaf37eab"
+sha256 = "a96c017a61fe63ae508f2f25fc878d68c8f885fd4513b428810cff5ea0332f81"
 
 [[fonts]]
 filename = "CurunirCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Curunír CF Italic"
 post_script_name = "CurunirCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "82667095193a516b677543f4cc0de638c6f3833d7bc4686e2ceab97c0da44b1e"
+sha256 = "f6b3db97ad879d69b7f7d577edc500abc4162da3f5731fd1a72905d4d13c1147"
 
 [[fonts]]
 filename = "CurunirCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Curunír CF Bold Italic"
 post_script_name = "CurunirCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "d83527bbbfa7d08e67ffab9b4a39a0f86dca5e6609d531fc30c07bec623ffe7d"
+sha256 = "6bdedc3ca31d94162b23c2cb5dbd410498289a5d8c39e0f7eab6bd7158896280"
 [[compatible_with]]
 family_name = "Courier New"
 version = "6.95"

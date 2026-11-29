@@ -9,22 +9,22 @@ version = "7.12.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "TinosCF-Bold.ttf"
-sha256 = "fd6f575460701d87ba47fc7d19261a38331f1b38b32c10d2be41bdf5de16c420"
+sha256 = "15e736b489c1c8beac1e4a8d15e6bb4a5f6aa174cd4ff9d1f3b4ae9c6b94f8ad"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "TinosCF-BoldItalic.ttf"
-sha256 = "631585897cf30ad23e1fa325b4e34cf098d8902d342b72fdccd34f8aecf41ac4"
+sha256 = "2568fe07da021df527946b838811254db22fb5e393ceb7011e5c926dc395d702"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "TinosCF-Italic.ttf"
-sha256 = "9202bfc2234c7bba6002f07572288ce7884d6c3a884b211f62532b6870720719"
+sha256 = "120e0a775a9289bd5a067d3d6c319c3bdac795547bbf5a7854a9e263f26b642f"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "TinosCF-Regular.ttf"
-sha256 = "c51e7af4ca59eab985ee4195a28c17a4e42b060ee64e55b11ed26a721e4de8f0"
+sha256 = "414bf33f4d7ba97910b238640e6e1b9269f46a3041d2cb79b94d8489e6729fbf"
 
 [matched]
 family_name = "Times New Roman"
@@ -410,8 +410,8 @@ Zzzz = "equal"
 [items.GPOS]
 result = "differs"
 compared = 16289208
-differing = 5844978
-largest_difference = 2200
+differing = 5843666
+largest_difference = 1600
 
 [items.GPOS.scripts]
 Arab = "differs"
