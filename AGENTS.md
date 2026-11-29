@@ -125,7 +125,13 @@ crate names as well", "ok good, do it like that".
   of its ink lands on the middle of the closed font's ink of the same sign, which for the signs
   that the closed font centers on its math axis is that axis; the outline keeps its shape (Onur,
   2026-11-28, "yes" to "You allow G to move the borrowed signs up to Cambria Math's middle line.
-  That is a move with no change of shape, like the Arabic moves you allowed."). Three
+  That is a move with no change of shape, like the Arabic moves you allowed."). The same vertical
+  centering holds for Comic Relief CF's borrowed subscript digits (U+2080 to U+2089 from Noto
+  Sans, which otherwise sit about 0.1 em below Comic Sans MS's): each moves up by one measured
+  amount for its glyph so that the middle of its ink lands on the middle of Comic Sans MS's ink,
+  keeping its shape (Onur, 2026-11-29, asked whether to add an exception to move Comic Relief
+  CF's borrowed subscript digits up to match Comic Sans MS: "you can do all those, allowed.
+  continue to finish all font work"). Three
   exceptions, all for Arabic:
   - the Arabic glyphs of a font, letters and marks, also move up or down by one fixed amount for
     that font, the same for every Arabic glyph and its mark anchors, so that they sit where the

@@ -240,18 +240,33 @@ within 2 units of Comic Sans MS's. In the Bold Italic they differ by about 43 un
 as Comic Relief Bold's do in the upright Bold. The device data were measured again, as the new
 glyphs change the widths that a layout engine gives.
 
+## Draft 4: subscript digits centered on Comic Sans MS's ink
+
+On 2026-11-29 the owner approved moving Comic Relief CF's borrowed subscript digits (U+2080 to
+U+2089 from Noto Sans) up to match Comic Sans MS ("you can do all those, allowed. continue to
+finish all font work"). Adding `centered` for U+2080 to U+2089 to Noto Sans's `[[borrowed]]`
+entry in `recipe.toml` centers each subscript digit's ink on Comic Sans MS's ink in all four
+faces without changing its shape.
+
+### Prediction for draft 4
+
+Committed before measuring and building draft 4:
+
+| Check | Prediction | Rejected if |
+| --- | --- | --- |
+| subscript vertical middles (U+2080 to U+2089) | within 1 unit of Comic Sans MS's ink middle in all four faces (down from 174 to 253 units low) | any subscript digit is more than 1 unit off |
+| `compatifont check` against Comic Sans MS 5.15 | same items and counts as draft 3 (`cmap` missing 8, `GSUB` and `GPOS` 20 Armenian samples, `hmtx.advanceWidth` equal in all 2,812 places) | any item changes its result |
+| `outline_check.py` | passes all four faces, with 10 centered Noto Sans glyphs per face | any glyph fails |
+| `fonts.py check comic-relief-cf` | rebuilds draft 4 equal byte for byte from its record | any byte differs |
+
 ## Gaps
 
-The gaps that draft 3 leaves, against Comic Sans MS 5.15:
+The gaps that draft 4 leaves, against Comic Sans MS 5.15:
 
 - U+058B and U+058C, which no base maps.
 - The Armenian ligatures. Comic Sans MS joins five pairs of Armenian letters into U+FB13 to
   U+FB17, and Comic Relief CF draws the two letters; no step of the build copies the Office
   face's ligatures of letters.
-- The subscript digits. Noto Sans's sit about 200 units, a tenth of an em, below Comic Sans MS's
-  in all four faces, and every open font checked (Noto Sans and Noto Serif, Arimo, Tinos,
-  Carlito, Lato, Gelasio, Inter, STIX Two Math and Comic Neue) sits 130 to 375 units low or lacks
-  them. Borrowed glyphs move only sideways.
 - The Bold's box-drawing characters, whose lines are wider than Comic Sans MS Bold's, in the
   upright and the italic faces.
 - The slant of the italics: Comic Sans MS's italic faces are true italics, and Comic Relief CF's
