@@ -304,14 +304,23 @@ class Check:
         )
 
     def radical_assembled(self, code: int, size: int) -> bool:
-        """Whether the borrowed font's assembly of `code` reaches `size` within `along`."""
+        """Whether `math_table.py` assembles the variant slot of `size` for `code`: no borrowed
+        variant is within `along` of `size`, and the borrowed assembly reaches `size`."""
         name = self.borrowed.cmap.get(code, "")
         construction = self.borrowed.constructions("Vert").get(name)
         assembly = getattr(construction, "GlyphAssembly", None)
-        if assembly is None:
+        if construction is None or assembly is None:
             return False
-        limit = size * self.office.scale * (1 + self.along)
-        return self.shortest(assembly.PartRecords) <= limit
+        target = size * self.office.scale
+        glyphs = [
+            r.VariantGlyph for r in construction.MathGlyphVariantRecord if r.VariantGlyph != name
+        ]
+        if any(
+            box is not None and abs(length(box, "Vert") / target - 1) <= self.along
+            for box in map(self.borrowed.ink, glyphs)
+        ):
+            return False
+        return self.shortest(assembly.PartRecords) <= target * (1 + self.along)
 
     def nary_glyphs(self) -> Iterator[tuple[int, int, str, str | None]]:
         """Each glyph that a layout draws of each n-ary operator and each non-assembled radical

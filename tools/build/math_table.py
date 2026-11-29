@@ -58,7 +58,7 @@ import copy
 import itertools
 import os
 import sys
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from math import log
 from typing import Any
 
@@ -495,9 +495,10 @@ class Math:
         records: Sequence[Any],
         theirs: Any,  # noqa: ANN401 - a fontTools table
         axis: str,
+        picked: Mapping[int, str],
     ) -> set[int]:
         """The variant slot numbers of `office` drawn by `weighed`: the display slot of an n-ary
-        operator, or every non-assembled variant slot of a radical."""
+        operator, or every vertical variant slot of a radical that is not assembled from parts."""
         code = self.code.get(office)
         if axis != "Vert" or not self.nary or code is None:
             return set()
@@ -510,7 +511,10 @@ class Math:
                 for number, record in enumerate(records)
                 if record.VariantGlyph != office
                 and not self.ours(record.VariantGlyph)
-                and not self.reaches(theirs.GlyphAssembly, record.AdvanceMeasurement)
+                and (
+                    number in picked
+                    or not self.reaches(theirs.GlyphAssembly, record.AdvanceMeasurement)
+                )
             }
         return set()
 
@@ -524,8 +528,13 @@ class Math:
         records_of = variants.MathGlyphVariantRecord
         code = self.code.get(office)
         exact = axis == "Vert" and bool(self.nary) and code in (self.operators | self.radicals)
-        weighed_slots = self.exact_slots(office, records_of, theirs, axis)
-        picks = self.picks(records_of, office, theirs, axis, their_base, weighed_slots)
+        initial_picks = self.picks(records_of, office, theirs, axis, their_base)
+        weighed_slots = self.exact_slots(office, records_of, theirs, axis, initial_picks)
+        picks = (
+            self.picks(records_of, office, theirs, axis, their_base, weighed_slots)
+            if weighed_slots
+            else initial_picks
+        )
         records = []
         for number, record in enumerate(records_of):
             hint = f"{base}.{axis[0].lower()}{number}"
