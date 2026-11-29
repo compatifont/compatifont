@@ -15,6 +15,9 @@ down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OF
 ChangeLog
 ---------
 
+2026-11-29 Arabic marks stacked on a pair of marks that Times New Roman draws as one glyph, at
+           Times New Roman's places. Against Times New Roman, 776 Arabic shaping samples differ,
+           from 2,088.
 2026-11-29 Times New Roman's ligature of lam, lam and heh, alef too, also where vowel
            marks stand between its letters, and the number signs' small digits also after a
            mark. The italic faces take Times New Roman's italic angle. Against Times New

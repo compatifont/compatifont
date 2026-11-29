@@ -10,7 +10,7 @@ full_name = "Arimo CF Regular"
 post_script_name = "ArimoCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "324b53de88d0b0d75fc27b5b47fc99387eb6b09d1bc28ca2489ebf56e173f2e0"
+sha256 = "09c491cd3ed9b637a4509045a899c4f39cf3c195e00c84a16016d27d1c89c4e6"
 
 [[fonts]]
 filename = "ArimoCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Arimo CF Bold"
 post_script_name = "ArimoCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "f351e36fdcc34a496d7fe762d8dbd2a01ef7ef504495895b805998dc99784b7d"
+sha256 = "0b9e2cb9bb76b9552590426e333bedf0e5846ca3815ae9dbdaee41d7eb93629f"
 
 [[fonts]]
 filename = "ArimoCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Arimo CF Italic"
 post_script_name = "ArimoCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "50f86cf0016308343d9ff9d9fa651dfd62a0e001699c12ac2927cec0fca87392"
+sha256 = "04c994f1a463f6e6a73b7cb94a4a10573ae27c04b1f545c05ef104514a09947c"
 
 [[fonts]]
 filename = "ArimoCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Arimo CF Bold Italic"
 post_script_name = "ArimoCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "f382fbd1273e57df98e5d9ef085f984e0f42e301e40b0afba6413d317585da78"
+sha256 = "34dbab7af8cabe47494c290b85e69dea6b210658901486ca471b11295801af0b"
 
 
 [[compatible_with]]

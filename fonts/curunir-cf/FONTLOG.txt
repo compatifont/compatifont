@@ -31,6 +31,9 @@ ChangeLog
 2026-11-29 Courier New's ligature of lam, lam and heh, alef too, also where vowel marks stand
            between its letters. Against Courier New, 156,690 Arabic shaping samples differ,
            from 186,946, most of them vowel marks without a letter.
+2026-11-29 Arabic marks stacked on a pair of marks that Courier New draws as one glyph, at
+           Courier New's places. Against Courier New, 46,932 Arabic shaping samples differ, from
+           156,690.
 
 Acknowledgements
 ----------------

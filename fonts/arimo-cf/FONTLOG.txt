@@ -15,6 +15,8 @@ down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OF
 ChangeLog
 ---------
 
+2026-11-29 Arabic marks stacked on a pair of marks that Arial draws as one glyph, at Arial's
+           places. Against Arial, 776 Arabic shaping samples differ, from 2,088.
 2026-11-29 Arial's ligature of lam, lam and heh, alef too, also where vowel marks stand
            between its letters, and the number signs' small digits also after a mark. The
            code pages are Arial's, as the build tools now give them. Against Arial, 2,088

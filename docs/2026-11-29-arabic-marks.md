@@ -382,6 +382,11 @@ pull request. The checks against the Office families gave:
   font, and `GPOS` differs in fewer samples. Every other item keeps its result. `sign_marks.py`
   gives the counts of `main`.
 - `outline_check.py` passes on all four faces of each font.
+- Mark sheets (`tools/build/mark_sheet.py`, Regular face) for Arimo CF draft 24, Tinos CF draft
+  19, Sindar CF draft 12 and Curunír CF draft 6 were inspected visually: U+0674 with stacked
+  marks, beh with three marks, lam-lam-heh with stacked marks, and marks without a letter stack
+  cleanly on the Office places instead of colliding.
 
-Left: the rebuild check of each font (`tools/fonts.py check`), looking at the mark sheets, the
-descriptions, checks and FONTLOG lines of the four fonts, the local CI and the pull request.
+Predicted after rebasing onto `main` and updating the descriptions, check files, FONTLOG lines
+and `BUILD.toml` records: all four faces' bytes stay unchanged, `tools/fonts.py check` rebuilds
+all four fonts byte for byte from their records, and all local Rust and Python checks pass.
