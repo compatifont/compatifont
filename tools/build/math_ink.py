@@ -172,10 +172,12 @@ class Check:
         borrowed: Face,
         limits: tuple[float, float],
         nary: tuple[Sequence[Face], float, set[int]] = ((), 0.0, set()),
+        radicals: frozenset[int] | set[int] = frozenset(),
     ) -> None:
         self.office, self.face, self.borrowed = office, face, borrowed
         self.limit, self.along = limits
         self.nary, self.weight, self.operators = nary
+        self.radicals = frozenset(radicals)
         self.least = office.math.MathConstants.DisplayOperatorMinHeight if office.math else 0
 
     def sign_codes(self, extra: set[int]) -> list[int]:
@@ -211,7 +213,7 @@ class Check:
     def centers(self, extra: set[int], limit: float) -> Iterator[Result]:
         """Each sign's middle of its ink, up and down, less the Office sign's, in em."""
         for code in self.sign_codes(extra):
-            if self.nary and code in self.operators:
+            if self.nary and code in (self.operators | self.radicals):
                 continue
             theirs = self.office.ink(self.office.cmap.get(code, ""))
             ours = self.face.ink(self.face.cmap.get(code, ""))
@@ -301,10 +303,20 @@ class Check:
             None,
         )
 
+    def radical_assembled(self, code: int, size: int) -> bool:
+        """Whether the borrowed font's assembly of `code` reaches `size` within `along`."""
+        name = self.borrowed.cmap.get(code, "")
+        construction = self.borrowed.constructions("Vert").get(name)
+        assembly = getattr(construction, "GlyphAssembly", None)
+        if assembly is None:
+            return False
+        limit = size * self.office.scale * (1 + self.along)
+        return self.shortest(assembly.PartRecords) <= limit
+
     def nary_glyphs(self) -> Iterator[tuple[int, int, str, str | None]]:
-        """Each glyph that a layout draws of each n-ary operator: the operator, the slot, the
-        Office glyph and FACE's glyph of the same size."""
-        for code in sorted(self.operators):
+        """Each glyph that a layout draws of each n-ary operator and each non-assembled radical
+        variant: the character, the slot, the Office glyph and FACE's glyph of the same size."""
+        for code in sorted(self.operators | self.radicals):
             office, ours = self.office.cmap.get(code), self.face.cmap.get(code)
             if office is None or ours is None:
                 continue
@@ -312,13 +324,21 @@ class Check:
             records = getattr(
                 self.office.constructions("Vert").get(office), "MathGlyphVariantRecord", []
             )
-            shown = self.display_slot(records)
-            if not shown:
-                continue
             mine = getattr(self.face.constructions("Vert").get(ours), "MathGlyphVariantRecord", [])
-            size = records[shown].AdvanceMeasurement
-            found = next((r.VariantGlyph for r in mine if r.AdvanceMeasurement == size), None)
-            yield code, shown, records[shown].VariantGlyph, found
+            if code in self.operators:
+                shown = self.display_slot(records)
+                numbers = [shown] if shown else []
+            else:
+                numbers = [
+                    n
+                    for n, record in enumerate(records)
+                    if record.VariantGlyph != office
+                    and not self.radical_assembled(code, record.AdvanceMeasurement)
+                ]
+            for number in numbers:
+                size = records[number].AdvanceMeasurement
+                found = next((r.VariantGlyph for r in mine if r.AdvanceMeasurement == size), None)
+                yield code, number, records[number].VariantGlyph, found
 
     def nary_rows(self) -> Iterator[Result]:
         """The box and the stroke of each glyph that a layout draws of each n-ary operator."""
@@ -411,6 +431,7 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     parser.add_argument("--nary", nargs=2, action="append", default=[], metavar=("NAME", "FILE"))
     parser.add_argument("--weight", type=float, default=0.0)
     parser.add_argument("--operators", default="")
+    parser.add_argument("--radicals", default="")
     parser.add_argument("--center", type=float)
     parser.add_argument("--signs", default="")
     parser.add_argument("--each", action="store_true")
@@ -423,7 +444,8 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     nary = [Face(open_face(path)) for _, path in arguments.nary]
     limits = (arguments.limit, arguments.along)
     operators = codes_of(arguments.operators)
-    check = Check(office, face, borrowed, limits, (nary, arguments.weight, operators))
+    radicals = codes_of(arguments.radicals)
+    check = Check(office, face, borrowed, limits, (nary, arguments.weight, operators), radicals)
     extra = codes_of(arguments.signs)
     signs = list(check.signs(extra))
     centers = [] if arguments.center is None else list(check.centers(extra, arguments.center))

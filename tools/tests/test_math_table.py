@@ -519,3 +519,43 @@ def test_scales_a_glyph_to_the_office_height_by_a_factor_of_its_own(tmp_path: Pa
     assert listed[1].split("\t")[2:5] == ["Small", "u0028", f"{2400 / 1843:.6f}"]
     glyph = face["glyf"]["u0028.v1"]
     assert (glyph.yMin, glyph.yMax) == (-700, 1700)
+
+
+def test_draws_non_assembled_radical_variants_at_exact_office_height(tmp_path: Path) -> None:
+    # In the fixture, the parenthesis's borrowed assembly's shortest length is 1400 * 0.5 * 2.048
+    # (~1434), which reaches both v1 (2400) and v2 (3000); without an assembly on the borrowed
+    # font, every vertical variant of a `--radicals` character is weighed at exact Office height.
+    built(tmp_path)
+    borrowed_font: Any = TTFont(tmp_path / "Borrowed-Regular.ttf")
+    borrowed_font["MATH"].table.MathVariants.VertGlyphConstruction[0].GlyphAssembly = None
+    borrowed_font.save(tmp_path / "Borrowed-Regular.ttf")
+    w = wide(tmp_path)
+    math_table.main(
+        [
+            str(tmp_path / "rad"),
+            str(tmp_path / "office.ttf"),
+            str(tmp_path / "Draft-Regular.ttf"),
+            "--font",
+            "Borrowed",
+            str(tmp_path / "Borrowed-Regular.ttf"),
+            "0.5",
+            "--nary",
+            "Wide",
+            w,
+            "--weight",
+            "0.5",
+            "--radicals",
+            "U+0028",
+        ]
+    )
+    out = tmp_path / "rad" / "Draft-Regular.ttf"
+    listed = Path(f"{out}.nary.tsv").read_text().splitlines()
+    assert [line.split("\t")[0] for line in listed] == ["u0028", "u0028.v1", "u0028.v2"]
+    face: Any = TTFont(out)
+    for name, expected in (
+        ("u0028", (-400, 1400)),
+        ("u0028.v1", (-700, 1700)),
+        ("u0028.v2", (-1000, 2000)),
+    ):
+        g = face["glyf"][name]
+        assert abs(g.yMin - expected[0]) <= 1 and abs(g.yMax - expected[1]) <= 1

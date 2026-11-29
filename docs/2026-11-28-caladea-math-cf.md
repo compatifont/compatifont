@@ -641,7 +641,35 @@ its documents different, as the suite draws with the target fonts, not the open 
 
 Predicted after rebasing onto `main` and adding the approved license and credit notices for KpMath
 Semibold and Bold, Garamond-Math and XCharter Math: all local checks and `fonts.py check
-caladea-math-cf` pass, and the face rebuilds equal byte for byte (P29).
+caladea-math-cf` pass, and the face rebuilds equal byte for byte (P29). This held: all local checks
+passed (278 pytest tests at 94.34%), and `fonts.py check caladea-math-cf` found 8 files equal.
+
+## Draft 5: radical variants at Cambria Math's height and ∞ from STIX Two Math
+
+On 2026-11-29 the owner approved both exceptions for the remaining 6 px shift on the equation
+sample ("you can do all those, allowed. continue to finish all font work"): scaling the
+non-assembled vertical variants of `√` (U+221A, slots 0, 1 and 2) to Cambria Math's exact point
+box height by the same uniform factor and stroke selection as the n-ary operators
+(`--radicals U+221A`), and taking `∞` (U+221E) from STIX Two Math at its existing factor 0.950,
+centered on Cambria Math's ink.
+
+### Prediction for draft 5
+
+Committed before measuring and building draft 5:
+
+- P30. `math_ink.py` with `--radicals U+221A` and `--signs ...U+221E` exits 0. `nary` has 55
+  glyphs (52 n-ary plus 3 radical slots): 53 pass, 0 fail, 2 gaps (the same two stroke misses as
+  draft 4), with every bottom 0 units off and every top at most 1; `U+221E` passes both `signs`
+  and `middles`; `slots` rises from 247 to 250 pass, 0 fail, 104 gaps as `U+221A` slots 0, 1 and
+  2 pass.
+- P31. `outline_check.py` passes all 5,479 glyphs, with 55 exact-height glyphs (3 new for `√`:
+  STIX Two Math slot 0, KpMath slots 1 and 2) and `∞` from STIX Two Math centered vertically.
+- P32. Re-measuring device data finds no new device rows (`deltas`, `ltsh`, `hdmx`), only the new
+  face digest for step 2b's `∞`.
+- P33. The compatifont check against Cambria Math 6.99 gives the same items as draft 4.
+- P34. On the comparison page's equation sample, every line's ink rows match Cambria Math's within
+  0 to 1 px with 0 px vertical drift on the lines below (quadratic formula, ∑, ∫, det, sin).
+- P35. `fonts.py check caladea-math-cf` rebuilds draft 5 equal byte for byte from its record.
 
 ## Gaps
 

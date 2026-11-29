@@ -198,6 +198,40 @@ def test_checks_the_box_and_the_stroke_of_each_n_ary_glyph(tmp_path: Path) -> No
     assert status == 0
 
 
+def test_checks_non_assembled_radical_variants_with_radicals_flag(tmp_path: Path) -> None:
+    from test_math_table import test_draws_non_assembled_radical_variants_at_exact_office_height
+
+    test_draws_non_assembled_radical_variants_at_exact_office_height(tmp_path)
+    lines: list[str] = []
+    with pytest.raises(SystemExit) as status:
+        math_ink.main(
+            [
+                str(tmp_path / "office.ttf"),
+                str(tmp_path / "rad" / "Draft-Regular.ttf"),
+                "--limit",
+                "0.5",
+                "--along",
+                "0.15",
+                "--font",
+                "Borrowed",
+                str(tmp_path / "Borrowed-Regular.ttf"),
+                "0.5",
+                "--nary",
+                "Wide",
+                str(tmp_path / "Wide-Regular.ttf"),
+                "--weight",
+                "0.5",
+                "--radicals",
+                "U+0028",
+                "--center",
+                "0.01",
+            ],
+            lines.append,
+        )
+    assert status.value.code == 0
+    assert any(line.startswith("nary: 3 pass, 0 fail, 0 gaps") for line in lines)
+
+
 def test_fails_an_n_ary_glyph_off_the_office_box(tmp_path: Path) -> None:
     fonts = [("Wide", wide(tmp_path))]
     with_nary(tmp_path, fonts, "0.1")
