@@ -259,6 +259,27 @@ Committed before measuring and building draft 4:
 | `outline_check.py` | passes all four faces, with 10 centered Noto Sans glyphs per face | any glyph fails |
 | `fonts.py check comic-relief-cf` | rebuilds draft 4 equal byte for byte from its record | any byte differs |
 
+### Result of draft 4
+
+All four predictions held:
+
+- Subscript vertical middles (`U+2080` to `U+2089`): 0 units off Comic Sans MS's ink middle on
+  every digit in all four faces (`Regular`, `Bold`, `Italic`, `BoldItalic`), down from 174 to 253
+  units low.
+- Device data: re-measuring with F-Office's xtask at `39097fcc96` changed only the face and source
+  headers in the 12 device files; 0 device width rows changed.
+- `outline_check.py`: passes all four faces, with 10 centered Noto Sans glyphs per face (`'borrowed
+  from Noto Sans, moved up or down passes': 10`).
+- Subscript glyph sheet (`H₀₁₂₃₄₅₆₇₈₉`, Regular, Bold, Italic, BoldItalic) was inspected visually
+  and every subscript digit sits on Comic Sans MS's vertical position.
+- `compatifont check` against Comic Sans MS 5.15 keeps the exact same items and counts as draft 3
+  (`cmap` missing 8, `GSUB` and `GPOS` 20 Armenian samples, `hmtx.advanceWidth` equal in all 2,812
+  places).
+
+Predicted before the full local checks: all Rust and Python checks, `slophammer-rs`,
+`slophammer-py`, `cover.py --check`, `fonts.py size`, `compatifont verify`, and `fonts.py check
+comic-relief-cf` pass.
+
 ## Gaps
 
 The gaps that draft 4 leaves, against Comic Sans MS 5.15:
