@@ -3,17 +3,16 @@
 # them by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it holds the
 # device data that `python3 tools/fonts.py measure` takes from a layout engine. It draws the Latin,
 # Cyrillic and Greek from Carlito, Lato and Noto Sans, the Hebrew from Arimo and the Arabic from
-# Mirza at Calibri's places (README.md); the Arabic marks stand where Mirza places them.
+# Mirza at Calibri's places (README.md).
 
 font = "Celeborn CF"
 office = "Calibri"
 office_version = "6.27"
 target = "word-win"
 
-# The Arabic step and its vertical moves, as for Arimo CF but for the marks, which keep Mirza's
-# places; every other glyph keeps its height.
+# The Arabic step and its vertical moves, as for Arimo CF; every other glyph keeps its height.
 scripts = ["arabic"]
-moves = ["arabic-rise", "hamza-up"]
+moves = ["arabic-rise", "hamza-up", "marks"]
 
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
@@ -49,8 +48,7 @@ pattern = "NotoSans-{}.ttf"
 files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
 factors = { Regular = 0.885, Bold = 0.881, Italic = 0.881, BoldItalic = 0.876 }
 
-# The base of the Arabic. Its letters take Calibri's widths, forms and joining; its marks keep
-# Mirza's own attachments ("borrowed"), not Calibri's places.
+# The base of the Arabic. Its letters and marks take Calibri's widths, forms, joining and places.
 [arabic]
 name = "Mirza"
 release = "google/fonts ofl/mirza 1.0010g"
@@ -59,7 +57,6 @@ license = "bases/mirza-1.0010g/OFL.txt"
 files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" }
 regular = "Mirza-Regular.ttf"
 bold = "Mirza-Bold.ttf"
-marks = "borrowed"
 
 [[borrowed]]
 name = "Arimo"

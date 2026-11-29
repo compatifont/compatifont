@@ -390,3 +390,53 @@ pull request. The checks against the Office families gave:
 Predicted after rebasing onto `main` and updating the descriptions, check files, FONTLOG lines
 and `BUILD.toml` records: all four faces' bytes stay unchanged, `tools/fonts.py check` rebuilds
 all four fonts byte for byte from their records, and all local Rust and Python checks pass.
+
+## The change for cause 3 (Celeborn CF measured Arabic marks)
+
+Celeborn CF draft 24 kept `marks = "borrowed"` because running `--marks measured` on Calibri hit
+two limits in `tools/build/arabic_observed.py`:
+
+1. **Mark-on-mark subtable overflow.** Calibri has enough stacked mark pairs that one `MarkMarkPos`
+   (`GPOS` lookup type 6) subtable overflows 64 KiB, and `fontTools` does not split lookup type 6.
+   `set_gpos` now splits `mkmk` across chunks of at most `MOST_MKMK_MARKS = 8` second marks per
+   extension lookup.
+2. **Contextual mark alternates.** Calibri switches 88 marks (and several joined mark pairs) to
+   alternate glyphs only after specific sets of letters (for example tall letters such as alef and
+   lam for marks above, or deep-descender letters for marks below), while keeping the nominal mark
+   glyph on most letters. Because `seen.mark_sequences` only saw the substituted glyphs, the old
+   code emitted unconditional `ccmp` single substitutions and thousands of fake `mkseq` pair rules,
+   breaking `MarkBasePos` on ordinary letters and growing the mark-move lookup to over 5 million
+   sequences (179 MB). `arabic_observed.py` now keeps nominal marks intact in `ccmp`, emits
+   contextual `calt` rules (`mark_alternate_lookup`) grouped by triggering base set, and skips
+   trivial mark-alternate pairs in `mkseq`.
+
+Both changes have unit tests in `tools/tests/test_arabic_observed.py`. On a Regular-face probe
+against Calibri Regular, the mark-move lookup dropped from 5,021,020 sequences (179 MB) to 23,991
+sequences (890 KB), the upright face stayed at 2.4 MB, and 7,988,207 of 8,323,738 mark samples
+(96.0%) matched Calibri exactly.
+
+## Celeborn CF draft 25
+
+`fonts/celeborn-cf/recipe.toml` drops `marks = "borrowed"` (using the default measured marks) and
+adds `"marks"` to `moves` so `vowel_marks.py` centers the Arabic vowel marks on Calibri's ink.
+
+### Prediction, against Calibri beside Celeborn CF draft 24 on main
+
+- Arabic shaping samples that differ (`--list Arab`, Regular and Bold together): from 23,254,517
+  to between 500,000 and 3,500,000.
+- `GPOS` differs in at least 19,000,000 fewer samples (from 29,494,509 on `main`). `GSUB` still
+  differs.
+- Every other item in `checks/celeborn-cf-6.27.1--calibri-6.27.toml` keeps its result
+  (`hmtx.advanceWidth`, `kern`, `hhea.*`, `OS/2.*`, `post.*` stay equal; `cmap` keeps `missing =
+  1428`), and the italic faces (`Italic`, `BoldItalic`) change in no item.
+- Each upright face (`CelebornCF-Regular.ttf`, `CelebornCF-Bold.ttf`) is under 3.0 MB, and
+  `tools/fonts.py size` passes.
+- The device data, measured again, differ from draft 24 only in the face digests of their headers.
+- `outline_check.py` passes on all four faces, and `tools/fonts.py check celeborn-cf` rebuilds
+  every file equal from `BUILD.toml`.
+- `tools/build/mark_sheet.py` (Regular and Bold) shows single and stacked Arabic marks (beh with
+  fatha and shadda+fatha, alef with fatha, shadda+fatha and fatha+damma, reh with kasra and
+  kasra+kasratan) standing at Calibri's places.
+
+The prediction fails if a count falls outside its range, if an upright face exceeds 3.0 MB, or if
+an item other than `GSUB`, `GPOS` and glyph ink bounds (`glyf.*`) changes its result.

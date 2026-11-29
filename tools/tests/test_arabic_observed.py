@@ -800,3 +800,85 @@ def test_stacks_a_mark_on_a_pair_of_marks_that_the_face_draws_as_one_glyph() -> 
     found = arabic_observed.look_marks(shape, [], 0x0628, [fathatan, mark, hamza], [])
     arabic_observed.Observations.record_stacks(seen, found)
     assert len(seen.mark_texts) == len(triples) * len(room)
+
+
+def test_splits_mark_on_mark_lookups_across_second_marks(tmp_path: Path) -> None:
+    font: Any = TTFont(MIRZA)
+    order, cmap = font.getGlyphOrder(), font.getBestCmap()
+    letter = order[arabic_observed.Shaper(str(MIRZA))([0x0628])[0][0]]
+    mark_codes = [
+        0x0654,
+        0x064B,
+        0x064C,
+        0x064D,
+        0x064E,
+        0x064F,
+        0x0650,
+        0x0652,
+        0x0656,
+        0x0670,
+    ]
+    assert len(mark_codes) - 1 > arabic_observed.MOST_MKMK_MARKS
+    mark_names = [cmap[code] for code in mark_codes]
+    first = mark_names[0]
+    base_anchors = {(letter, first): (250, 500)}
+    stack_anchors = {
+        (first, second): (10 * index, 100 + 20 * index)
+        for index, second in enumerate(mark_names[1:], 1)
+    }
+    table = font["GPOS"].table
+    start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
+    arabic_observed.set_gpos(font, start, ({}, {}, {}), base_anchors, stack_anchors, {}, {})
+    arab = next(r.Script for r in table.ScriptList.ScriptRecord if r.ScriptTag == "arab")
+    mkmk = next(
+        table.FeatureList.FeatureRecord[i].Feature
+        for i in arab.DefaultLangSys.FeatureIndex
+        if table.FeatureList.FeatureRecord[i].FeatureTag == "mkmk"
+    )
+    assert len(mkmk.LookupListIndex) == 2
+    path = tmp_path / "split-mkmk.ttf"
+    font.save(path)
+    shape = arabic_observed.Shaper(str(path))
+    for index, code in enumerate(mark_codes[1:], 1):
+        glyphs = shape([0x0628, mark_codes[0], code])[::-1]
+        assert glyphs[1][3:5] == (250, 500)
+        assert glyphs[2][3:5] == (250 + 10 * index, 500 + 100 + 20 * index)
+
+
+def test_switches_a_mark_to_its_contextual_alternate_only_after_triggering_bases(
+    tmp_path: Path,
+) -> None:
+    font: Any = TTFont(MIRZA)
+    order, cmap = font.getGlyphOrder(), font.getBestCmap()
+    glyph_ids = {name: index for index, name in enumerate(order)}
+    alef, beh = cmap[ALEF], cmap[0x0628]
+    fatha, damma = cmap[0x064E], cmap[0x064F]
+    fatha_alt, damma_alt = cmap[0x064B], cmap[0x064C]
+    mark_alt_pairs = {(1, 101): (fatha, fatha_alt), (2, 102): (damma, damma_alt)}
+    alt_bases = {101: {alef}, 102: {alef}}
+    table = font["GSUB"].table
+    lookup = arabic_observed.mark_alternate_lookup(
+        glyph_ids, table.LookupList, mark_alt_pairs, alt_bases
+    )
+    assert lookup is not None
+    table.LookupList.Lookup.append(lookup)
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+    arab = next(r.Script for r in table.ScriptList.ScriptRecord if r.ScriptTag == "arab")
+    calt = next(
+        table.FeatureList.FeatureRecord[i].Feature
+        for i in arab.DefaultLangSys.FeatureIndex
+        if table.FeatureList.FeatureRecord[i].FeatureTag == "calt"
+    )
+    calt.LookupListIndex.append(len(table.LookupList.Lookup) - 1)
+    calt.LookupCount = len(calt.LookupListIndex)
+    path = tmp_path / "mark-alts.ttf"
+    font.save(path)
+    shape = arabic_observed.Shaper(str(path))
+
+    def names(text: list[int]) -> list[str]:
+        return [order[g[0]] for g in reversed(shape(text))]
+
+    assert names([ALEF, 0x064E]) == [alef, fatha_alt]
+    assert names([ALEF, 0x064E, 0x064F]) == [alef, fatha_alt, damma_alt]
+    assert names([0x0628, 0x064E]) == [beh, fatha]
+    assert names([0x0628, 0x064E, 0x064F]) == [beh, fatha, damma]
