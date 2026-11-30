@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish from (e.g. v0.1.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  validate:
+    name: Validate release tag and metadata
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name }}
+          fetch-depth: 0
+      - id: check
+        run: |
+          TAG="${{ inputs.tag || github.event.release.tag_name }}"
+          VERSION="${TAG#v}"
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "Release tag must start with v (got ${TAG})"
+            exit 1
+          fi
+          git fetch origin main
+          TAG_COMMIT="$(git rev-parse "${TAG}^{commit}")"
+          git merge-base --is-ancestor "${TAG_COMMIT}" origin/main || {
+            echo "Tagged commit ${TAG_COMMIT} is not on origin/main"
+            exit 1
+          }
+          MATCHED=$(python3 - "${VERSION}" <<'PY'
+          import json, subprocess, sys
+          version = sys.argv[1]
+          meta = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"]))
+          versions = {p["version"] for p in meta["packages"]}
+          pkg_json = json.load(open("packages/fonts/package.json"))
+          versions.add(pkg_json["version"])
+          print("yes" if version in versions else "no")
+          PY
+          )
+          if [ "${MATCHED}" != "yes" ]; then
+            echo "No workspace crate or npm package matches release version ${VERSION}"
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+
+  publish-crates:
+    name: Publish crates to crates.io
+    needs: validate
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - name: Authenticate with crates.io (OIDC)
+        id: crates-auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish workspace crates in topological order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
+        run: |
+          LAYERS=(
+            "compatifont"
+            "compatifont-arimo-cf compatifont-arimo-narrow-cf compatifont-caladea-cf compatifont-caladea-math-cf compatifont-celeborn-cf compatifont-comic-relief-cf compatifont-curunir-cf compatifont-gelasio-cf compatifont-intos-cf compatifont-intos-display-cf compatifont-noto-symbols-cf compatifont-sindar-cf compatifont-tinos-cf"
+            "compatifont-fonts compatifont-cli"
+          )
+          for layer in "${LAYERS[@]}"; do
+            published_any=0
+            for crate in ${layer}; do
+              ver=$(python3 -c 'import json, subprocess, sys; m = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"])); print(next(p["version"] for p in m["packages"] if p["name"] == sys.argv[1]))' "${crate}")
+              if cargo info "${crate}@${ver}" >/dev/null 2>&1; then
+                echo "Skipping ${crate}@${ver} (already published)"
+                continue
+              fi
+              cargo publish -p "${crate}"
+              published_any=1
+            done
+            if [ "${published_any}" = "1" ]; then
+              sleep 25
+            fi
+          done
+
+  publish-npm:
+    name: Build and publish @compatifont/fonts to npm
+    needs: validate
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build, verify, and publish @compatifont/fonts
+        run: |
+          VERSION=$(node -p 'require("./packages/fonts/package.json").version')
+          if npm view "@compatifont/fonts@${VERSION}" version >/dev/null 2>&1; then
+            echo "Skipping @compatifont/fonts@${VERSION} (already published)"
+            exit 0
+          fi
+          npm --prefix packages/fonts ci || npm --prefix packages/fonts install
+          npm --prefix packages/fonts run build
+          npm --prefix packages/fonts run typecheck
+          npm --prefix packages/fonts test
+          npx --yes publint packages/fonts
+          (cd packages/fonts && npm publish --provenance --access public)
