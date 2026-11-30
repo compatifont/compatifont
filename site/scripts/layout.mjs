@@ -1,0 +1,174 @@
+// @ts-check
+/**
+ * The parts that every page shares: the head with the page's own fonts, the running head with
+ * the wordmark, the sections set on the grid, code with a copy button, and the colophon.
+ */
+import { readFileSync } from "node:fs";
+import { CDN, REPOSITORY } from "./catalog.mjs";
+import { Html, html } from "./html.mjs";
+
+export const SITE = "https://compatifont.com";
+
+/**
+ * The faces that set the page itself, by the slug of their font: Arimo CF for the text and
+ * Curunír CF for the code. Their fallbacks in styles.css have the same widths.
+ */
+const PAGE_FONTS = [
+  { family: "Arimo CF", slug: "arimo-cf", preload: ["ArimoCF-Regular.ttf", "ArimoCF-Bold.ttf"] },
+  { family: "Curunír CF", slug: "curunir-cf", preload: [] },
+];
+
+/**
+ * The wordmark, read from public/wordmark.svg and set inline so that it takes the text color.
+ * @param {string} siteDir
+ */
+export function readWordmark(siteDir) {
+  const svg = readFileSync(`${siteDir}/public/wordmark.svg`, "utf8");
+  const viewBox = /viewBox="([^"]+)"/.exec(svg)?.[1];
+  const d = / d="([^"]+)"/.exec(svg)?.[1];
+  if (!viewBox || !d) {
+    throw new Error("public/wordmark.svg needs a viewBox and one path");
+  }
+  return new Html(
+    `<svg class="wordmark" viewBox="${viewBox}" role="img" aria-label="Compatifont"><path fill="currentColor" d="${d}"/></svg>`,
+  );
+}
+
+/**
+ * @param {readonly import("./catalog.mjs").Font[]} fonts
+ */
+function fontFaces(fonts) {
+  const rules = PAGE_FONTS.flatMap(({ family, slug }) => {
+    const font = fonts.find((candidate) => candidate.slug === slug);
+    if (!font) {
+      throw new Error(`the page font ${slug} is not in the catalog`);
+    }
+    return font.faces.map(
+      (face) =>
+        `@font-face{font-family:"${family}";src:url("${face.url}") format("truetype");` +
+        `font-weight:${face.weight};font-style:${face.style};font-display:swap}`,
+    );
+  });
+  const preloads = PAGE_FONTS.flatMap(({ slug, preload }) =>
+    preload.map(
+      (file) => html`<link rel="preload" href="${`${CDN}/${slug}/files/${file}`}" as="font" type="font/ttf" crossorigin />`,
+    ),
+  );
+  return html`${preloads}
+    <style>
+      ${new Html(rules.join("\n"))}
+    </style>`;
+}
+
+const NAVIGATION = [
+  ["Fonts", "/#fonts"],
+  ["Comparison", "/#comparison"],
+  ["Installation", "/#installation"],
+  ["Format", "/#format"],
+  ["GitHub", REPOSITORY],
+];
+
+/**
+ * @typedef {object} Page
+ * @property {string} title
+ * @property {string} description
+ * @property {string} path the page's path on the site, such as "/fonts/arimo-cf/"
+ * @property {string} script the page's module, such as "/src/home.ts"
+ * @property {Html} body
+ * @property {Html} wordmark
+ * @property {readonly import("./catalog.mjs").Font[]} fonts
+ * @property {string} [bodyAttributes]
+ */
+
+/** @param {Page} page */
+export function document(page) {
+  return html`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${page.title}</title>
+    <meta name="description" content="${page.description}" />
+    <link rel="canonical" href="${SITE + page.path}" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="${page.title}" />
+    <meta property="og:description" content="${page.description}" />
+    <meta property="og:url" content="${SITE + page.path}" />
+    <meta property="og:image" content="${`${SITE}/og.png`}" />
+    <link rel="preconnect" href="https://cdn.compatifont.com" crossorigin />
+    ${fontFaces(page.fonts)}
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body${new Html(page.bodyAttributes ?? "")}>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="sheet running-head">
+      <a class="home" href="/">${page.wordmark}</a>
+      <nav aria-label="Site">
+        <ul>
+          ${NAVIGATION.map(([label, href]) => html`<li><a href="${href}">${label}</a></li>`)}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="sheet">
+      ${page.body}
+    </main>
+    ${colophon()}
+    <script type="module" src="${page.script}"></script>
+  </body>
+</html>
+`;
+}
+
+/**
+ * One section of a page: its title in the left column, its content beside it.
+ * @param {{ id: string, title: string, body: Html, className?: string }} part
+ */
+export function part({ id, title, body, className = "" }) {
+  return html`<section class="${`part ${className}`.trim()}" id="${id}" aria-labelledby="${`${id}-title`}">
+    <h2 class="part-title" id="${`${id}-title`}">${title}</h2>
+    ${body}
+  </section>`;
+}
+
+/**
+ * Code set apart under a line that names its language, with a button that copies it.
+ * @param {"Shell" | "CSS" | "JavaScript" | "TOML"} language
+ * @param {string} label what the code is, for the button's accessible name
+ * @param {string} code
+ */
+export function code(language, label, code) {
+  return html`<div class="code">
+    <div class="code-head">
+      <span>${language}</span>
+      <button type="button" class="copy" data-copy aria-label="${`Copy ${label}`}">Copy</button>
+    </div>
+    <pre><code>${code}</code></pre>
+  </div>`;
+}
+
+function colophon() {
+  return html`<footer class="sheet colophon" aria-labelledby="colophon-title">
+    <h2 class="part-title" id="colophon-title">Colophon</h2>
+    <div class="colophon-body">
+      <p>
+        This page is set in Arimo CF, and its code in Curunír CF, both loaded from
+        <a href="${CDN}/catalog.json">cdn.compatifont.com</a>. Until they arrive, your browser draws
+        Arial and Courier New if it has them. Those have the same widths, so no line moves when the
+        fonts load. The name at the top is Yodel Grotesk Black, drawn as outlines.
+      </p>
+      <p>
+        The code of Compatifont is under the MIT license, and the fonts are under the SIL Open Font
+        License 1.1. Their bases keep their own licenses, which the repository keeps in
+        <a href="${`${REPOSITORY}/tree/main/bases`}"><code>bases/</code></a>.
+      </p>
+      <ul class="colophon-links">
+        <li><a href="${REPOSITORY}">Source code</a></li>
+        <li><a href="${`${REPOSITORY}/releases`}">Releases</a></li>
+        <li><a href="https://www.npmjs.com/package/@compatifont/fonts">npm package</a></li>
+        <li><a href="https://crates.io/crates/compatifont-fonts">Rust crates</a></li>
+        <li><a href="${`${REPOSITORY}/blob/main/docs/SPEC.md`}">Specification</a></li>
+      </ul>
+    </div>
+  </footer>`;
+}

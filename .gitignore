@@ -8,6 +8,7 @@ __pycache__/
 /dist/
 /site/node_modules/
 /site/dist/
-/site/public/
+/site/index.html
 /site/fonts/
-/site/src/data.generated.ts
+/site/public/og.png
+/site/src/catalog.generated.ts

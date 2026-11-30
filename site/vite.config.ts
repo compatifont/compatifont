@@ -1,23 +1,18 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
-const repoDir = path.resolve(siteDir, "..");
 
-function collectHtmlInputs(): Record<string, string> {
-  const inputs: Record<string, string> = {
-    main: path.join(siteDir, "index.html"),
-  };
-  const fontsPagesDir = path.join(siteDir, "fonts");
-  if (existsSync(fontsPagesDir)) {
-    for (const entry of readdirSync(fontsPagesDir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      const page = path.join(fontsPagesDir, entry.name, "index.html");
-      if (existsSync(page)) {
+/** The home page and each font's page that scripts/generate.mjs wrote. */
+function pages(): Record<string, string> {
+  const inputs: Record<string, string> = { home: path.join(siteDir, "index.html") };
+  const fontsDir = path.join(siteDir, "fonts");
+  if (existsSync(fontsDir)) {
+    for (const entry of readdirSync(fontsDir, { withFileTypes: true })) {
+      const page = path.join(fontsDir, entry.name, "index.html");
+      if (entry.isDirectory() && existsSync(page)) {
         inputs[`font-${entry.name}`] = page;
       }
     }
@@ -25,35 +20,12 @@ function collectHtmlInputs(): Record<string, string> {
   return inputs;
 }
 
-function localFontPreviewPlugin(): Plugin {
-  return {
-    name: "compatifont-local-preview-fonts",
-    configureServer(server) {
-      server.middlewares.use("/local-fonts", (req, res, next) => {
-        const clean = (req.url ?? "").replace(/^\/+/, "").split("?")[0] ?? "";
-        const target = path.resolve(repoDir, "fonts", clean);
-        const fontsRoot = path.resolve(repoDir, "fonts");
-        if (!target.startsWith(fontsRoot + path.sep) || !existsSync(target)) {
-          next();
-          return;
-        }
-        res.setHeader("Content-Type", "font/ttf");
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.end(readFileSync(target));
-      });
-    },
-  };
-}
-
 export default defineConfig({
   root: siteDir,
   publicDir: path.join(siteDir, "public"),
-  plugins: [localFontPreviewPlugin()],
   build: {
     outDir: path.join(siteDir, "dist"),
     emptyOutDir: true,
-    rollupOptions: {
-      input: collectHtmlInputs(),
-    },
+    rollupOptions: { input: pages() },
   },
 });

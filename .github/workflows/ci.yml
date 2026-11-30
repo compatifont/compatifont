@@ -92,7 +92,8 @@ jobs:
         run: |
           node scripts/build-cdn.mjs
           (cd dist/cdn/v0.1.0 && sha256sum -c SHA256SUMS)
-      - name: Build and typecheck static site
+      - name: Build, typecheck and test static site
         run: |
           npm --prefix site ci || npm --prefix site install
           npm --prefix site run build
+          npm --prefix site test
