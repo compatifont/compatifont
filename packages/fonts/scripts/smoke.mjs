@@ -1,10 +1,17 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
-import { CATALOG, fontFetcher, fontUrl, resolveFamily } from "../dist/index.js";
+const execFileAsync = promisify(execFile);
+
+import { CATALOG, DEFAULT_BASE_URL, fontFetcher, fontUrl, resolveFamily } from "../dist/index.js";
+import { syncFonts } from "../dist/cli.js";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..", "..", "..");
@@ -50,6 +57,62 @@ await assert.rejects(() => badFetch("Symbol"), /SHA-256 mismatch/);
 
 const arimo = resolveFamily("Arial");
 assert.ok(arimo);
-assert.match(fontUrl(arimo, arimo.files[0]), /arimo-cf\/files\/ArimoCF-Regular\.ttf$/);
+assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.1.0");
+assert.equal(
+  fontUrl(arimo, arimo.files[0]),
+  "https://cdn.compatifont.com/v0.1.0/arimo-cf/files/ArimoCF-Regular.ttf",
+);
 
-console.log(`@compatifont/fonts smoke test passed (${CATALOG.length} families, SHA-256 verified).`);
+// Verify zero-dep syncFonts() + CLI `sync` against a local HTTP mirror (no external network).
+const server = http.createServer((req, res) => {
+  const reqPath = (req.url ?? "").replace(/^\/+/, "");
+  const filePath = path.join(repoDir, "fonts", reqPath);
+  if (!existsSync(filePath)) {
+    res.writeHead(404);
+    res.end("not found");
+    return;
+  }
+  res.writeHead(200, { "content-type": "font/ttf" });
+  res.end(readFileSync(filePath));
+});
+
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const addr = server.address();
+const baseUrl = `http://127.0.0.1:${addr.port}`;
+const tmpOut = mkdtempSync(path.join(os.tmpdir(), "compatifont-sync-"));
+try {
+  const first = await syncFonts({
+    outDir: tmpOut,
+    families: ["Calibri", "Symbol"],
+    baseUrl,
+  });
+  assert.equal(first.families, 2);
+  assert.equal(first.downloaded, 5);
+  assert.equal(first.skipped, 0);
+  assert.ok(existsSync(path.join(tmpOut, "celeborn-cf", "files", "CelebornCF-Regular.ttf")));
+  assert.ok(existsSync(path.join(tmpOut, "noto-symbols-cf", "files", "NotoSymbolsCF-Regular.ttf")));
+
+  // Re-running skips already-verified files on disk.
+  const second = await syncFonts({
+    outDir: tmpOut,
+    families: ["Calibri", "Symbol"],
+    baseUrl,
+  });
+  assert.equal(second.downloaded, 0);
+  assert.equal(second.skipped, 5);
+
+  // Verify CLI entrypoint end-to-end.
+  const cliPath = path.resolve(scriptsDir, "..", "dist", "cli.js");
+  const { stdout: cliOut } = await execFileAsync(
+    process.execPath,
+    [cliPath, "sync", "--out", tmpOut, "--families", "Arial", "--base-url", baseUrl],
+    { encoding: "utf8" },
+  );
+  assert.match(cliOut, /Synced 1 families/);
+  assert.ok(existsSync(path.join(tmpOut, "arimo-cf", "files", "ArimoCF-Regular.ttf")));
+} finally {
+  rmSync(tmpOut, { recursive: true, force: true });
+  await new Promise((resolve) => server.close(resolve));
+}
+
+console.log(`@compatifont/fonts smoke test passed (${CATALOG.length} families, SHA-256 + sync CLI verified).`);

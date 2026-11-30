@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -134,7 +134,7 @@ writeFileSync(
     {
       format: 1,
       release: "v0.1.0",
-      baseUrl: "https://raw.githubusercontent.com/osolmaz/compatifont/v0.1.0/fonts",
+      baseUrl: "https://cdn.compatifont.com/v0.1.0",
       families: catalog,
     },
     null,
@@ -147,6 +147,11 @@ execFileSync("npx", ["tsc", "-p", path.join(pkgDir, "tsconfig.json")], {
   stdio: "inherit",
   cwd: pkgDir,
 });
+
+const cliOut = path.join(distDir, "cli.js");
+if (existsSync(cliOut)) {
+  chmodSync(cliOut, 0o755);
+}
 
 const licenseSrc = path.join(repoDir, "LICENSE");
 if (existsSync(licenseSrc)) {

@@ -70,3 +70,29 @@ jobs:
         run: uvx slophammer-py@$SLOPHAMMER_VERSION dry .
       - name: Slophammer Python
         run: uvx slophammer-py@$SLOPHAMMER_VERSION check .
+
+  web-and-cdn:
+    name: JS package, CDN builder, and static site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and test @compatifont/fonts
+        run: |
+          npm --prefix packages/fonts ci || npm --prefix packages/fonts install
+          npm --prefix packages/fonts run build
+          npm --prefix packages/fonts run typecheck
+          npm --prefix packages/fonts test
+          npx --yes publint packages/fonts
+      - name: Build and verify zero-compute CDN output
+        run: |
+          node scripts/build-cdn.mjs
+          (cd dist/cdn/v0.1.0 && sha256sum -c SHA256SUMS)
+      - name: Build and typecheck static site
+        run: |
+          npm --prefix site ci || npm --prefix site install
+          npm --prefix site run build

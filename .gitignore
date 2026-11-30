@@ -6,3 +6,8 @@ __pycache__/
 /packages/fonts/LICENSE
 /packages/fonts/src/catalog.generated.ts
 /dist/
+/site/node_modules/
+/site/dist/
+/site/public/
+/site/fonts/
+/site/src/data.generated.ts

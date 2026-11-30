@@ -5,8 +5,8 @@ export { CATALOG, PACKAGE_VERSION };
 /** Default git tag used for font downloads. */
 export const DEFAULT_REF = "v0.1.0";
 
-/** Default CORS-enabled raw GitHub URL serving verified Compatifont `.ttf` files. */
-export const DEFAULT_BASE_URL = `https://raw.githubusercontent.com/osolmaz/compatifont/${DEFAULT_REF}/fonts`;
+/** Default CORS-enabled immutable CDN URL serving verified Compatifont `.ttf` files. */
+export const DEFAULT_BASE_URL = `https://cdn.compatifont.com/${DEFAULT_REF}`;
 
 /** Metadata for one `.ttf` face inside a Compatifont family. */
 export interface FontFile {

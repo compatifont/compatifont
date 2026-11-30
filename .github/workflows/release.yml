@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to publish from (e.g. v0.1.1)"
+        description: "Existing release tag to publish from (e.g. v0.1.0)"
         required: true
+        default: "v0.1.0"
         type: string
 
 permissions:
@@ -102,9 +103,69 @@ jobs:
             fi
           done
 
+  verify-cdn:
+    name: Verify live static CDN (cdn.compatifont.com)
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.validate.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Wait for Cloudflare Pages CDN and verify catalog + SHA-256
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+        run: |
+          node - <<'JS'
+          import { createHash } from "node:crypto";
+
+          const tag = process.env.TAG;
+          const baseUrl = `https://cdn.compatifont.com/${tag}`;
+          const catalogUrl = `${baseUrl}/catalog.json`;
+          const maxAttempts = 20;
+          const delayMs = 15_000;
+
+          let catalog = null;
+          for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+            try {
+              const res = await fetch(catalogUrl);
+              if (res.ok) {
+                catalog = await res.json();
+                break;
+              }
+              console.log(`Attempt ${attempt}/${maxAttempts}: ${catalogUrl} -> HTTP ${res.status}`);
+            } catch (err) {
+              console.log(`Attempt ${attempt}/${maxAttempts}: ${err instanceof Error ? err.message : err}`);
+            }
+            if (attempt < maxAttempts) {
+              await new Promise((r) => setTimeout(r, delayMs));
+            }
+          }
+          if (!catalog || !Array.isArray(catalog.families) || catalog.families.length === 0) {
+            throw new Error(`CDN catalog unavailable at ${catalogUrl}`);
+          }
+          const sampleFamily = catalog.families.find((f) => f.slug === "celeborn-cf") ?? catalog.families[0];
+          const sampleFile = sampleFamily.files[0];
+          const fontUrl = `${baseUrl}/${sampleFamily.slug}/files/${sampleFile.filename}`;
+          const fontRes = await fetch(fontUrl);
+          if (!fontRes.ok) {
+            throw new Error(`Failed to fetch ${fontUrl}: HTTP ${fontRes.status}`);
+          }
+          const bytes = Buffer.from(await fontRes.arrayBuffer());
+          const actualSha = createHash("sha256").update(bytes).digest("hex");
+          if (actualSha !== sampleFile.sha256) {
+            throw new Error(`SHA-256 mismatch at ${fontUrl}: expected ${sampleFile.sha256}, got ${actualSha}`);
+          }
+          console.log(`Verified ${fontUrl} (${bytes.length} bytes, sha256=${actualSha})`);
+          JS
+
   publish-npm:
     name: Build and publish @compatifont/fonts to npm
-    needs: validate
+    needs: [validate, verify-cdn]
     runs-on: ubuntu-24.04
     environment: release
     permissions:

@@ -10,8 +10,11 @@
     "url": "git+https://github.com/osolmaz/compatifont.git",
     "directory": "packages/fonts"
   },
-  "homepage": "https://github.com/osolmaz/compatifont",
+  "homepage": "https://compatifont.com",
   "bugs": "https://github.com/osolmaz/compatifont/issues",
+  "bin": {
+    "compatifont-fonts": "./dist/cli.js"
+  },
   "keywords": [
     "fonts",
     "opentype",

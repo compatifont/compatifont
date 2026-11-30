@@ -1,0 +1,17 @@
+{
+  "name": "compatifont-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "dev": "node scripts/generate.mjs && vite",
+    "build": "node scripts/generate.mjs && tsc --noEmit && vite build",
+    "typecheck": "node scripts/generate.mjs && tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.0"
+  }
+}

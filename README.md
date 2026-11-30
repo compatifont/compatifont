@@ -92,8 +92,13 @@ const fetchFont = fontFetcher();
 const faces = await fetchFont("Calibri"); // Uint8Array[] verified against SHA-256
 ```
 
-To self-host the `.ttf` files instead of fetching from GitHub, mirror `fonts/<slug>/files/*.ttf`
-and pass your own `baseUrl` to `fontFetcher({ baseUrl })`.
+To self-host the `.ttf` files instead of fetching from `https://cdn.compatifont.com`, run:
+
+```sh
+npx @compatifont/fonts sync --out public/fonts
+```
+
+and pass `baseUrl: "/fonts"` to `fontFetcher({ baseUrl })`.
 
 ### Fonts to be done
 
@@ -238,7 +243,9 @@ fonts/<font>/    published open font: compatifont.toml, checks/, recipe.toml, de
                  cover.svg, and its per-font Rust crate
 examples/<font>/ other makers' fonts: compatifont.toml and checks/
 bases/<base>/    upstream open base releases and their licenses
-packages/fonts/  @compatifont/fonts npm package (catalog and SHA-256-verified fetcher)
+packages/fonts/  @compatifont/fonts npm package (catalog, SHA-256-verified fetcher, sync CLI)
+scripts/         zero-compute static CDN builder (dist/cdn/ from git release tags)
+site/            compatifont.com static site (Vite + TypeScript -> site/dist/)
 tools/           font build scripts, README table generator, and tests
 docs/            format specification and notes
 ```
