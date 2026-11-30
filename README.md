@@ -1,7 +1,7 @@
 # Compatifont
 
 <p align="center">
-  <img src="docs/cover.png" alt="compatifont: A toolkit and declarative format for figuring out how well a font can replace another font. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
+  <img src="docs/cover.png" alt="compatifont: A toolkit for measuring font compatibility, and open drop-in replacements for proprietary fonts such as Arial and Times New Roman. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
 </p>
 
 Compatifont is a toolkit for measuring how well a font can replace another font, and a collection
