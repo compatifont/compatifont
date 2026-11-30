@@ -48,7 +48,7 @@ export interface FontFetcherOptions {
   readonly cache?: boolean;
 }
 
-/** Function signature compatible with `@f-office/wasm`'s `loadFontsFor`. */
+/** Function signature compatible with `@f-office/core`'s `loadFontsFor`. */
 export type FontFetcher = (family: string) => Promise<Uint8Array[] | null>;
 
 const SYMBOL_ALIASES: readonly string[] = [
@@ -116,7 +116,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 /**
- * Creates an async font fetcher directly compatible with `@f-office/wasm`'s `loadFontsFor`.
+ * Creates an async font fetcher directly compatible with `@f-office/core`'s `loadFontsFor`.
  *
  * Unknown families return `null` so callers can fall through to other font sources.
  */

@@ -10,10 +10,10 @@ The npm package ships only the typed catalog metadata and fetcher (~10 KB) — n
 npm install @compatifont/fonts
 ```
 
-## Use with `@f-office/wasm`
+## Use with `@f-office/core`
 
 ```ts
-import { init, Renderer, loadFontsFor } from "@f-office/wasm";
+import { init, Renderer, loadFontsFor } from "@f-office/core";
 import { fontFetcher } from "@compatifont/fonts";
 
 await init();
