@@ -4,21 +4,21 @@
   <img src="docs/cover.png" alt="compatifont: A toolkit and declarative format for figuring out how well a font can replace another font. The picture draws the letter R of Liberation Sans 2.1.5 over the R of Nimbus Sans 1.00. Both are 0.722 em wide, but the R of Nimbus Sans is taller, 0.729 em against 0.688 em, and has another leg. All 95 ASCII characters have equal widths in the two fonts, and 621 of the 718 characters that both fonts have." width="880">
 </p>
 
-Compatifont is a toolkit and declarative format for figuring out how well a font can replace
-another font. A description lists the values that a font shares with the font it replaces, such as
-the advance widths that Carlito shares with Calibri, so that a program without Calibri can draw a
-document with Carlito and still break the lines in the same places. The `compatifont` command
-measures these claims against the real font files, and a Rust crate reads them for programs that
-choose fonts.
+Compatifont is a toolkit for measuring how well a font can replace another font, and a collection
+of open fonts that can drop-in replace popular proprietary fonts such as Arial and Times New Roman.
+Each open font combines outlines from an open base with the layout values of the font it replaces,
+so documents keep the same line breaks and page layout without requiring proprietary font files.
+The toolkit defines a TOML description format and a command-line checker that tests compatibility
+claims against real font files, along with Rust and JavaScript libraries for choosing and loading
+replacement fonts.
 
-The format can still change before its first release.
+## Open fonts
 
-## Fonts in this repository
-
-This repository builds these open fonts, each with the layout of the font it replaces, and one
-font for the symbols of the symbol fonts, which stands in for them by a map of their characters.
-Their outlines come from open bases; the section [Open fonts](#open-fonts) tells how they are
-built.
+Each published font lives in its own folder under `fonts/` with its `.ttf` faces, recipe, build
+record, check results, credits, and `OFL.txt` license. Most fonts track the layout of a single
+proprietary family, while `Noto Symbols CF` draws the symbols of `Symbol`, `Wingdings`,
+`Wingdings 2`, `Wingdings 3`, and `Webdings` at their Unicode code points so programs can substitute
+them through a character map.
 
 <!-- readme_table.py: fonts -->
 | Font | Replaces | Base | License |
@@ -54,11 +54,63 @@ built.
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
 <!-- readme_table.py: end -->
 
-## Descriptions
+### Using the fonts
 
-A description is a TOML file for one font family. It gives the family's version and the SHA-256
-of each of its files. It also has one entry for each family that the font can replace, and that
-entry lists the items that give the same result, by their OpenType names:
+You can download the `.ttf` files directly from `fonts/<font>/files/` or from the
+[GitHub Releases](https://github.com/osolmaz/compatifont/releases) page to install them on a
+desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
+applications pick up the substitutes automatically:
+
+```sh
+compatifont export fontconfig --level layout > ~/.config/fontconfig/conf.d/60-compatifont.conf
+```
+
+Passing the default `--level widths` includes fonts that match only advance widths in addition to
+full layout matches.
+
+In Rust, the `compatifont-fonts` crate bundles the open fonts behind one Cargo feature per family,
+and each font is also published as its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`,
+and so on) with its description always available and its font bytes behind the `files` feature:
+
+```sh
+cargo add compatifont-fonts --features arimo-cf
+```
+
+In JavaScript and TypeScript, `@compatifont/fonts` ships the typed font catalog and an on-demand
+fetcher that downloads `.ttf` files as needed and checks their SHA-256 digests before returning
+them, keeping multi-megabyte font binaries out of your application bundle:
+
+```sh
+npm install @compatifont/fonts
+```
+
+```ts
+import { fontFetcher, resolveFamily } from "@compatifont/fonts";
+
+const entry = resolveFamily("Calibri"); // resolves to Celeborn CF
+const fetchFont = fontFetcher();
+const faces = await fetchFont("Calibri"); // Uint8Array[] verified against SHA-256
+```
+
+To self-host the `.ttf` files instead of fetching from GitHub, mirror `fonts/<slug>/files/*.ttf`
+and pass your own `baseUrl` to `fontFetcher({ baseUrl })`.
+
+### Fonts to be done
+
+No open base with matching widths has been found yet for these families, so they remain open until
+a suitable base turns up.
+
+| Closed font | State |
+|---|---|
+| Verdana | TBD. DejaVu Sans looks closest, but most of its Latin widths differ from Verdana's. |
+| Calibri Light | TBD. Carlito, the base of Celeborn CF, has no light face. |
+
+## Compatibility descriptions
+
+A description is a `compatifont.toml` file for one font family that records its version, the
+SHA-256 digest of each file, and one `[[compatible_with]]` entry for each family it can replace.
+Each entry lists OpenType items and records whether they are `equal`, `differs`, `absent`, or equal
+within a tolerance, leaving unchecked items out:
 
 ```toml
 [[compatible_with]]
@@ -71,22 +123,17 @@ subfamilies = { Regular = "Regular", Bold = "Bold", Italic = "Italic", "Bold Ita
 "hmtx.advanceWidth" = "equal"
 ```
 
-Each listed item is `equal`, `differs` or `absent`, or equal within a tolerance. An item that the
-entry leaves out is unchecked. The `basis` says who makes the claim. It is `maker` when the font's
-maker says so and `list` when a known list of substitutes says so, and `reference` points to that
-statement. It is `check` when this repository measured the items itself.
+The `basis` field records where a claim comes from, with `maker` for the font's author, `list` for
+a known substitute list, and `check` when `compatifont check` measured the files directly. From the
+listed items, the library computes a compatibility level of `widths` when advance widths match or
+`layout` when every value read by text layout matches. A font can ship its own `compatifont.toml`
+beside its files; the complete format is specified in [docs/SPEC.md](docs/SPEC.md).
 
-A program computes the entry's level from its items. The level is `widths` when the advance
-widths are equal, and `layout` when every value that text layout reads is equal.
-
-This repository keeps its descriptions in [`fonts/`](fonts) and the checks that measured them in
-[`checks/`](checks). The checks show that a maker's claim often holds only in part. Liberation
-Sans, for example, has the advance widths of Arial for Latin letters, but its Hebrew and some of
-its Cyrillic widths differ. A font can also ship its own description beside its files, as
-`compatifont.toml`. The full format is in [docs/SPEC.md](docs/SPEC.md).
-
-What the makers or known lists claim, and what the checks measured against the fonts installed
-with Microsoft Windows and Office:
+This repository keeps descriptions and checks for published Compatifont families in
+[`fonts/`](fonts) and for other makers' fonts in [`examples/`](examples). Comparing maker claims
+with measurements on the fonts installed with Microsoft Windows and Office shows that many claims
+hold only in part, such as Liberation Sans matching Arial on Latin letters while differing in
+Hebrew and parts of Cyrillic.
 
 <!-- readme_table.py: widths -->
 | Font | Replaces | Claimed | Measured advance widths |
@@ -125,65 +172,45 @@ with Microsoft Windows and Office:
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
 <!-- readme_table.py: end -->
 
-Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build
-changed. Each count adds up all subfamilies. The checks in each font's folder, such as
-[`examples/carlito/checks/`](examples/carlito/checks), give every item, and for
-each item the result in each script. `python3 -I -B tools/readme_table.py --write` writes both tables and the covers of this README
-from them.
+Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build changed.
+Each count sums all subfamilies, and the `checks/` folder inside each font's directory (such as
+[`examples/carlito/checks/`](examples/carlito/checks)) breaks down every item by script. Running
+`python3 -I -B tools/readme_table.py --write` regenerates the tables and cover list above from
+those files.
 
-## Install
+## Command-line tool
 
-The command needs a Rust toolchain. From a clone of this repository:
+Install `compatifont` with Cargo from a Rust toolchain:
 
 ```sh
 cargo install compatifont-cli
 ```
 
-## Measuring a font
-
-`compatifont check` compares a described font with the font that it claims to replace, item by
-item, and writes the result as a check file in the described font's folder. Run it at the top of
-the repository:
+`compatifont check` compares a described font against the matched font it replaces and writes a
+check file containing only results, counts, versions, and SHA-256 digests. Because a check file
+never stores tables or outlines from the matched font, it can be published even when the matched
+font's license forbids redistribution. Pass `--tolerance` to set the maximum difference in units of
+the matched font's em that still counts as equal within a tolerance.
 
 ```sh
 compatifont check examples/carlito/compatifont.toml --family Calibri \
   --described carlito/ --matched calibri.ttf calibrib.ttf calibrii.ttf calibriz.ttf \
-  --out examples/carlito/checks/carlito-1.104--calibri-6.27.toml
+  --out examples/carlito/checks/carlito--calibri.toml
 ```
 
-`--described` is the folder with the files of the described font, and `--matched` takes the files
-of the font that it replaces. The command also prints the `[compatible_with.items]` table that the
-measured results support, so that you can paste it into the description with `basis = "check"`.
-A check holds only results, counts, versions and SHA-256 values. It never holds a font's tables or
-outlines, so you can publish it even when the license of the matched font forbids sharing that
-font. `--tolerance` sets the largest difference, in units of the matched font's em, that still
-counts as equal within a tolerance.
-
-Two more commands check the descriptions themselves. `compatifont verify examples/carlito/compatifont.toml
-carlito/` checks that the files in a folder have the names, version, weight, style and SHA-256
-that the description gives. `compatifont validate` reads every description and check in the
-repository, and it fails when an entry with basis `check` does not list exactly the results of its
-check.
-
-## fontconfig aliases
-
-On Linux, fontconfig can offer the fonts of this list as substitutes in every program. This
-command writes an alias for every description that reaches the level `layout`:
-
-```sh
-compatifont export fontconfig --level layout > ~/.config/fontconfig/conf.d/60-compatifont.conf
-```
-
-With the default level, `widths`, it also offers the fonts that share only the advance widths.
+Two companion subcommands check the descriptions themselves. `compatifont verify` checks that the
+files in a folder match the names, version, weight, style, and SHA-256 digests listed in a
+`compatifont.toml`, while `compatifont validate` scans every description and check in a repository
+and fails if any `check` entry disagrees with its check file.
 
 ## Rust crate
 
-The crate `compatifont` reads descriptions and checks and chooses a font for a requested family.
-It reads no files and parses no fonts, so it also runs in a browser.
+The `compatifont` crate parses descriptions and checks and chooses the best substitute for a
+requested family. It performs no file I/O and parses no font binaries, so it also runs in
+WebAssembly inside a browser.
 
-```toml
-[dependencies]
-compatifont = "0.1"
+```sh
+cargo add compatifont
 ```
 
 ```rust
@@ -194,67 +221,30 @@ if let Some(best) = compatifont::choose(&descriptions, "Calibri", None).first() 
 }
 ```
 
-`choose` returns the fonts that can replace the family, with the best one first. A font at level
-`layout` comes before a font at level `widths`, and between two fonts of one level the entry with
-more equal items comes first. The third argument is the version of the requested font that the
-document was made with, when it is known. An entry for that version then comes before the entries
-for other versions.
-
-## Open fonts
-
-This repository also makes open fonts that track the layout of a closed font: Arimo CF has every
-value of Arial that text layout reads, and Tinos CF every value of Times New Roman, with the
-outlines of Arimo and Tinos. Noto Symbols CF draws the symbols of Symbol, Wingdings, Wingdings 2,
-Wingdings 3 and Webdings at their Unicode characters, with the outlines of Noto fonts, for a
-program that maps a symbol font's codes to characters. Each lives in its own folder, which is also
-its crate, with its recipe, its faces, the record of its last build, its check, its credits and
-its license.
-
-The crate `compatifont-fonts` holds the fonts for a program, each behind its own feature:
-
-```toml
-[dependencies]
-compatifont-fonts = { version = "0.1", features = ["arimo-cf"] }
-```
-
-Each font has its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf` and so on), which
-holds its description and, behind its feature `files`, its faces.
-
-## Fonts to be done
-
-No open font with the widths of these closed fonts has been found yet, so they have no open font
-here. Each stays TBD until an open base with its widths turns up.
-
-| Closed font | State |
-|---|---|
-| Verdana | TBD. DejaVu Sans looks closest, but most of its Latin widths differ from Verdana's. |
-| Calibri Light | TBD. Carlito, the base of Celeborn CF, has no light face. |
+`choose` ranks matching fonts with `layout` matches ahead of `widths` matches, breaking ties by the
+number of equal items. Passing a known document font version as the third argument prefers entries
+checked against that version.
 
 ## Repository layout
 
-`fonts/` holds only the fonts that this repository publishes, each with everything of it in
-`fonts/<font>/`; a new font starts as a copy of an existing folder. `examples/` holds the
-descriptions and checks of other makers' fonts, such as Carlito and Liberation Sans.
-[AGENTS.md](AGENTS.md) has the full tree, and `tools/tests/test_layout.py` keeps it.
+The top-level folders separate published fonts, other makers' examples, libraries, and build tools.
+See [tools/README.md](tools/README.md) for rebuilding the open fonts from committed recipes and
+verifying byte-identical output.
 
 ```text
-crates/          the format's crates and the command compatifont
-fonts/<font>/    a font that this repository publishes: compatifont.toml (the description),
-                 checks/, recipe.toml, device/, files/ (the faces), BUILD.toml and SHA256SUMS
-                 (the record of the last build), OFL.txt, FONTLOG.txt, README.md, cover.svg,
-                 Cargo.toml and src/: the font's crate
-examples/<font>/ another maker's font: compatifont.toml and checks/
-bases/<base>/    the base releases that the builds read, each with its OFL.txt
-tools/           the build (fonts.py, build/), the README's tables and the covers
-docs/            the format's specification
+crates/          compatifont, compatifont-cli, and compatifont-fonts crates
+fonts/<font>/    published open font: compatifont.toml, checks/, recipe.toml, device/,
+                 files/, BUILD.toml, SHA256SUMS, OFL.txt, FONTLOG.txt, README.md,
+                 cover.svg, and its per-font Rust crate
+examples/<font>/ other makers' fonts: compatifont.toml and checks/
+bases/<base>/    upstream open base releases and their licenses
+packages/fonts/  @compatifont/fonts npm package (catalog and SHA-256-verified fetcher)
+tools/           font build scripts, README table generator, and tests
+docs/            format specification and notes
 ```
-
-`python3 -I -B tools/fonts.py build FONT... --draft N --office DIR` builds fonts into their
-folders from committed inputs and records every input, and `tools/fonts.py check FONT... --office
-DIR` builds them again and fails on any byte ([tools/README.md](tools/README.md)).
 
 ## License
 
 The code is under the [MIT](LICENSE) license. The open fonts are under the SIL Open Font License
-1.1, in each font's `OFL.txt`, and their bases under the license in each base's folder of
+1.1 (`OFL.txt` in each font's folder), and their upstream bases are under the licenses in
 [`bases/`](bases).
