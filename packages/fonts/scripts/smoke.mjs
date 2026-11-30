@@ -57,10 +57,10 @@ await assert.rejects(() => badFetch("Symbol"), /SHA-256 mismatch/);
 
 const arimo = resolveFamily("Arial");
 assert.ok(arimo);
-assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.1.0");
+assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.1.2");
 assert.equal(
   fontUrl(arimo, arimo.files[0]),
-  "https://cdn.compatifont.com/v0.1.0/arimo-cf/files/ArimoCF-Regular.ttf",
+  "https://cdn.compatifont.com/v0.1.2/arimo-cf/files/ArimoCF-Regular.ttf",
 );
 
 // Verify zero-dep syncFonts() + CLI `sync` against a local HTTP mirror (no external network).
