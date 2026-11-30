@@ -322,15 +322,19 @@ writeFileSync(path.join(latestDir, "catalog.json"), latestRelease.catalogJson, "
 writeFileSync(path.join(latestDir, "SHA256SUMS"), latestRelease.sumsContent, "utf8");
 
 // Static Cloudflare Pages headers — zero Workers required.
+// Cloudflare Pages `_headers` supports a single trailing splat per path, so emit one rule per tag.
+const versionHeaderBlocks = builtTags.flatMap((tag) => [
+  `/${tag}/*`,
+  "  Cache-Control: public, max-age=31536000, immutable",
+  "",
+]);
 const headers = [
   "/*",
   "  Access-Control-Allow-Origin: *",
   "  Cross-Origin-Resource-Policy: cross-origin",
   "  X-Content-Type-Options: nosniff",
   "",
-  "/v*/*",
-  "  Cache-Control: public, max-age=31536000, immutable",
-  "",
+  ...versionHeaderBlocks,
   "/latest/*",
   "  Cache-Control: public, max-age=300",
   "",
