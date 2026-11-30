@@ -108,9 +108,13 @@ def test_prints_both_tables(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
         "|---|---|---|---|",
         "| [Open 1.0](https://example.org/open) | Closed 2.0 | equal widths, kerning differs | "
         "differ in 3 of 1,200 places: Hebrew, Xxxx |",
-        "| [Built CF 2.0.1](fonts/built-cf/) | Closed 2.0 (Italic only) | no claim | "
+        "| [Built CF 2.0.1](fonts/built-cf/) | Closed 2.0 (Italic only) |  | "
         "equal in all 10 places |",
     ]
+
+
+def test_claim_reports_no_claim_for_other_makers_without_maker_or_list_entry() -> None:
+    assert readme_table.claim({"compatible_with": []}, "Closed") == "no claim"
 
 
 def test_writes_the_tables_into_the_readme(tmp_path: Path) -> None:

@@ -92,25 +92,25 @@ with Microsoft Windows and Office:
 | Font | Replaces | Claimed | Measured advance widths |
 |---|---|---|---|
 | [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 | no claim | equal in all 12,634 places |
-| [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 | no claim | equal in all 2,624 places |
+| [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 |  | equal in all 12,634 places |
+| [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 |  | equal in all 2,624 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
-| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 | no claim | equal in all 6,963 places |
-| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) | no claim | equal in all 4,644 places |
-| [Caladea Math CF 6.99.1](fonts/caladea-math-cf/) | Cambria Math 6.99 (Regular only) | no claim | equal in all 4,515 places |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.98 |  | equal in all 6,963 places |
+| [Caladea CF 6.99.1](fonts/caladea-cf/) | Cambria 6.99 (Regular only) |  | equal in all 4,644 places |
+| [Caladea Math CF 6.99.1](fonts/caladea-math-cf/) | Cambria Math 6.99 (Regular only) |  | equal in all 4,515 places |
 | [Carlito 1.104](https://github.com/googlefonts/carlito) | Calibri 6.27 | equal widths | differ in 11 of 8,448 places: Latin |
-| [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 | no claim | equal in all 12,188 places |
+| [Celeborn CF 6.27.1](fonts/celeborn-cf/) | Calibri 6.27 |  | equal in all 12,188 places |
 | [Comic Relief 1.300](https://github.com/loudifier/Comic-Relief) | Comic Sans MS 5.15 | equal widths | differ in 12 of 1,166 places: Cyrillic, Greek, Latin, common signs |
-| [Comic Relief CF 5.15.1](fonts/comic-relief-cf/) | Comic Sans MS 5.15 | no claim | equal in all 2,812 places |
+| [Comic Relief CF 5.15.1](fonts/comic-relief-cf/) | Comic Sans MS 5.15 |  | equal in all 2,812 places |
 | [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
-| [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 | no claim | equal in all 11,055 places |
+| [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 |  | equal in all 11,055 places |
 | [Gelasio 1.008](https://github.com/SorkinType/Gelasio) | Georgia 5.59 | equal widths | differ in 103 of 1,796 places: Greek, Latin, combining marks, common signs |
-| [Gelasio CF 5.59.1](fonts/gelasio-cf/) | Georgia 5.59 | no claim | equal in all 2,478 places |
+| [Gelasio CF 5.59.1](fonts/gelasio-cf/) | Georgia 5.59 |  | equal in all 2,478 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |
-| [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 | no claim | equal in all 4,344 places |
+| [Intos CF 2.01.1](fonts/intos-cf/) | Aptos 2.01 |  | equal in all 4,344 places |
 | [Intos Display 1.000](https://github.com/muglug/intos) | Aptos Display 2.01 | equal widths | equal in all 2,961 places |
-| [Intos Display CF 2.01.1](fonts/intos-display-cf/) | Aptos Display 2.01 | no claim | equal in all 3,258 places |
+| [Intos Display CF 2.01.1](fonts/intos-display-cf/) | Aptos Display 2.01 |  | equal in all 3,258 places |
 | [Liberation Mono 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Courier New 6.95 | equal widths | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
 | [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
@@ -118,9 +118,9 @@ with Microsoft Windows and Office:
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
 | [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
-| [Sindar CF 5.71.1](fonts/sindar-cf/) | Segoe UI 5.71 | no claim | equal in all 13,811 places |
+| [Sindar CF 5.71.1](fonts/sindar-cf/) | Segoe UI 5.71 |  | equal in all 13,811 places |
 | [Tinos 1.340](https://github.com/googlefonts/tinos) | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| [Tinos CF 7.12.1](fonts/tinos-cf/) | Times New Roman 7.12 | no claim | equal in all 13,322 places |
+| [Tinos CF 7.12.1](fonts/tinos-cf/) | Times New Roman 7.12 |  | equal in all 13,322 places |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
 <!-- readme_table.py: end -->

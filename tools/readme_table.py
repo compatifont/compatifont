@@ -11,8 +11,8 @@ repository builds, its recipe and its cover.
   version, linked to its folder when this repository builds it and else to its homepage,
   the font it replaces with its version (and its one subfamily when the check matched only one),
   the claim of the description's entries for that family whose basis is `maker` or `list` (equal
-  advance widths, or the items that they name), and the measured advance widths: equal, or how
-  many of the compared places differ and in which scripts.
+  advance widths, or the items that they name; left empty for fonts built here), and the measured
+  advance widths: equal, or how many of the compared places differ and in which scripts.
 - `covers`: the cover `cover.svg` of each font that this repository builds, in the same order,
   linked to its folder.
 
@@ -135,10 +135,8 @@ def row(check: dict[str, Any], font: Font) -> str:
     replaces = f"{matched['family_name']} {matched['version']}"
     if len(matched["fonts"]) == 1:
         replaces += f" ({matched['fonts'][0]['subfamily_name']} only)"
-    return (
-        f"| {named(font)} | {replaces} | {claim(font.description, matched['family_name'])} | "
-        f"{measured(check)} |"
-    )
+    claimed = "" if font.recipe else claim(font.description, matched["family_name"])
+    return f"| {named(font)} | {replaces} | {claimed} | {measured(check)} |"
 
 
 def widths_table(root: str, fonts: dict[str, Font]) -> list[str]:
