@@ -7,7 +7,7 @@
     "dev": "node scripts/generate.mjs && vite",
     "build": "node scripts/generate.mjs && tsc --noEmit && vite build",
     "typecheck": "node scripts/generate.mjs && tsc --noEmit",
-    "test": "node --test scripts/",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "devDependencies": {
