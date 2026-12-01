@@ -11,7 +11,7 @@ full_name = "Noto Sans KR CF Regular"
 post_script_name = "NotoSansKRCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "9d418a6a429837e9d6f2f2855b2a5a13dac1a22e35cfd3412232eacf5c705911"
+sha256 = "534ddabd81393dd88c41700d08132dc79c4328da0f926fe86359b7430af55562"
 
 [[fonts]]
 filename = "NotoSansKRCF-Bold.ttf"
@@ -20,7 +20,7 @@ full_name = "Noto Sans KR CF Bold"
 post_script_name = "NotoSansKRCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "ddea9ac3a1774d05b56667e934130e6a5ea0bc36c68b3260c7be63cc777aa714"
+sha256 = "78e66497ddcdcb241fed948ec7c932c886f5b0aac4f5b5f8eb7f7aed65dad80b"
 
 [[compatible_with]]
 family_name = "Malgun Gothic"
@@ -38,7 +38,7 @@ subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
 "hdmx" = "absent"
 "LTSH" = "absent"
 "gasp" = "equal"
-"kern" = "differs"
+"kern" = "equal"
 "GPOS.kern" = "absent"
 "hhea.ascender" = "equal"
 "hhea.descender" = "equal"

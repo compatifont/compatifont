@@ -11,7 +11,7 @@ full_name = "Noto Hei SC CF Regular"
 post_script_name = "NotoHeiSCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "6586e37c2fad686898d8210f7cbce061d354f768ffe38ab23bf7e11056cc5030"
+sha256 = "12c1fb84bd53f2da105d7ada23a9c3a63e4426141669add8917a3a03cf73bd6b"
 
 [[compatible_with]]
 family_name = "SimHei"

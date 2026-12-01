@@ -9,7 +9,7 @@ version = "5.03.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoHeiSCCF-Regular.ttf"
-sha256 = "6586e37c2fad686898d8210f7cbce061d354f768ffe38ab23bf7e11056cc5030"
+sha256 = "12c1fb84bd53f2da105d7ada23a9c3a63e4426141669add8917a3a03cf73bd6b"
 
 [matched]
 family_name = "SimHei"
@@ -91,8 +91,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 28496
-differing = 27686
-largest_difference = 71
+differing = 27675
+largest_difference = 155
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -123,8 +123,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 28496
-differing = 28169
-largest_difference = 178
+differing = 27941
+largest_difference = 155
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"

@@ -9,12 +9,12 @@ version = "1.15.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "NotoCleanSCCF-Bold.ttf"
-sha256 = "d3426ba1ec66b13061e3a24617a09cc8f59f0718f38aecdd5eb14acdd0c55a54"
+sha256 = "89294dd8470cee0319822b6e47a5eecc55e415bf68bd6ea89d3aaa8e5e3e4898"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoCleanSCCF-Regular.ttf"
-sha256 = "bf320c8696a9bbcaf306efd1d6fc36f42c6a790e2690a396e760d1ca37e8a44d"
+sha256 = "63e018c7c0653c0a6da42ea7229fa00165f945a68a6259c39e1c5e211a9b9b21"
 
 [matched]
 family_name = "DengXian"
@@ -116,8 +116,8 @@ Zzzz = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 57572
-differing = 56237
-largest_difference = 868
+differing = 55825
+largest_difference = 1248
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -152,8 +152,8 @@ Zzzz = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 57572
-differing = 56879
-largest_difference = 1313
+differing = 56592
+largest_difference = 1257
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"
@@ -170,7 +170,7 @@ Zzzz = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 57572
-differing = 57451
+differing = 57445
 largest_difference = 1315
 
 [items."glyf.yMax".scripts]

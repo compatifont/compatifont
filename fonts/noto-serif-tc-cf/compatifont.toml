@@ -11,7 +11,7 @@ full_name = "Noto Serif TC CF Regular"
 post_script_name = "NotoSerifTCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "6ba42a0ed498638734d77122c6b084bd19fd165330adf47079ac379248cd707d"
+sha256 = "b0239a1b91a237b3b645210ce71a963c9eabd9c744dfe5cd3774e2bec08c9668"
 
 [[compatible_with]]
 family_name = "PMingLiU"

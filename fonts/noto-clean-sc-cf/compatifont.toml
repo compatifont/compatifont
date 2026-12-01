@@ -11,7 +11,7 @@ full_name = "Noto Clean SC CF Regular"
 post_script_name = "NotoCleanSCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "bf320c8696a9bbcaf306efd1d6fc36f42c6a790e2690a396e760d1ca37e8a44d"
+sha256 = "63e018c7c0653c0a6da42ea7229fa00165f945a68a6259c39e1c5e211a9b9b21"
 
 [[fonts]]
 filename = "NotoCleanSCCF-Bold.ttf"
@@ -20,7 +20,7 @@ full_name = "Noto Clean SC CF Bold"
 post_script_name = "NotoCleanSCCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "d3426ba1ec66b13061e3a24617a09cc8f59f0718f38aecdd5eb14acdd0c55a54"
+sha256 = "89294dd8470cee0319822b6e47a5eecc55e415bf68bd6ea89d3aaa8e5e3e4898"
 
 [[compatible_with]]
 family_name = "DengXian"

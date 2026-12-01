@@ -9,7 +9,7 @@ version = "7.10.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoSerifTCCF-Regular.ttf"
-sha256 = "6ba42a0ed498638734d77122c6b084bd19fd165330adf47079ac379248cd707d"
+sha256 = "b0239a1b91a237b3b645210ce71a963c9eabd9c744dfe5cd3774e2bec08c9668"
 
 [matched]
 family_name = "PMingLiU"
@@ -84,8 +84,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 28976
-differing = 28195
-largest_difference = 520
+differing = 28352
+largest_difference = 429
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -118,7 +118,7 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 28976
-differing = 28675
+differing = 28216
 largest_difference = 776
 
 [items."glyf.xMax".scripts]
