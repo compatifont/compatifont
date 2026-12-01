@@ -1,0 +1,62 @@
+# The recipe of Noto Serif TC CF, the open font in the place of PMingLiU: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned bases from the
+# public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office face
+# from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the same
+# public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Serif TC CF"
+office = "PMingLiU"
+office_version = "7.10"
+target = "word-win"
+styles = ["Regular"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Noto Serif TC"
+open_draft = "noto-serif-tc"
+release = "notofonts/noto-cjk Serif2.003"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-serif-cjk-2.003"
+license = "fonts/noto-serif-tc-cf/OFL.txt"
+prune = true
+files = { "NotoSerifCJKtc-VF.ttf" = "9e63b78b1ece809121ff29eb880c55e196294ded9d54c0ec4ece9e4fb4daf728" }
+styles = { Regular = "NotoSerifCJKtc-VF.ttf" }
+axes = { Regular = { wght = 200 } }
+
+[[borrowed]]
+name = "Noto Serif"
+release = "google/fonts ofl/notoserif"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-serif-vf-2.015"
+license = "fonts/noto-serif-tc-cf/OFL.txt"
+files = { "NotoSerif-VF.ttf" = "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713" }
+styles = { Regular = "NotoSerif-VF.ttf" }
+axes = { Regular = { wght = 295, wdth = 85 } }
+factors = { Regular = 0.923, Bold = "-", Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "2-openbrowser-win11--mingliu7_10.ttc#1"

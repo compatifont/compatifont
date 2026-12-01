@@ -1,0 +1,16 @@
+FONTLOG for Noto Serif TC CF
+
+This file provides detailed information on the Noto Serif TC CF font software,
+built as a metric-compatible open replacement for PMingLiU.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Serif TC CF Version 7.10.1
+- Built Regular face from NotoSerifCJKtc-VF.ttf (notofonts/noto-cjk Serif2.003) instantiated at
+  wght=200 to match PMingLiU's unhinted geometric stroke thickness,
+  pruned to PMingLiU's mapped code points.
+- Borrowed ASCII Latin outlines from Noto Serif (google/fonts ofl/notoserif) at uniform
+  cap-height scale 0.923x and missing symbols from Noto Sans Symbols
+  (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred PMingLiU horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and advance deltas, and aligned glyph sidebearings for ink overlap.

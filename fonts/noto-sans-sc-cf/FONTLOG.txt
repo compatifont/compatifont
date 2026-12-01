@@ -1,0 +1,18 @@
+FONTLOG for Noto Sans SC CF
+
+This file provides detailed information on the Noto Sans SC CF font software,
+built as a metric-compatible open replacement for Microsoft YaHei.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Sans SC CF Version 6.30.1
+- Built Regular and Bold faces from NotoSansCJKsc-VF.ttf (notofonts/noto-cjk Sans2.004)
+  instantiated at wght=412 (Regular) and wght=798 (Bold) to match
+  Microsoft YaHei's unhinted geometric stroke thickness, pruned to Microsoft YaHei's mapped
+  code points.
+- Borrowed ASCII Latin outlines from Noto Sans Variable Font (wdth=100,
+  wght=412 Regular and wght=691 Bold at 1.059x uniform
+  cap-height scale) and missing symbols from Noto Sans Symbols (2.003) and
+  Noto Sans Symbols 2 (2.008).
+- Transferred Microsoft YaHei horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and device tables, and aligned glyph sidebearings for ink overlap.

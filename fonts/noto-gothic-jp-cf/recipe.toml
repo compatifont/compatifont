@@ -1,0 +1,62 @@
+# The recipe of Noto Gothic JP CF, the open font in the place of MS Gothic: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned bases from the
+# public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office face
+# from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the same
+# public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Gothic JP CF"
+office = "MS Gothic"
+office_version = "5.32"
+target = "word-win"
+styles = ["Regular"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Noto Gothic JP"
+open_draft = "noto-gothic-jp"
+release = "notofonts/noto-cjk Sans2.004"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-cjk-2.004"
+license = "fonts/noto-gothic-jp-cf/OFL.txt"
+prune = true
+files = { "NotoSansCJKjp-VF.ttf" = "240c9b83bf7b386edbae39995ae7e068ed4583f484d92e4a74c34158b5f27b1a" }
+styles = { Regular = "NotoSansCJKjp-VF.ttf" }
+axes = { Regular = { wght = 435 } }
+
+[[borrowed]]
+name = "Noto Sans Mono"
+release = "google/fonts ofl/notosansmono"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-mono-vf-2.014"
+license = "fonts/noto-gothic-jp-cf/OFL.txt"
+files = { "NotoSansMono-VF.ttf" = "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081" }
+styles = { Regular = "NotoSansMono-VF.ttf" }
+axes = { Regular = { wght = 424, wdth = 62.5 } }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "0-microsoft-windows11--msgothic.ttc#0"

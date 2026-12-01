@@ -1,0 +1,18 @@
+FONTLOG for Noto Sans TC CF
+
+This file provides detailed information on the Noto Sans TC CF font software,
+built as a metric-compatible open replacement for Microsoft JhengHei.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Sans TC CF Version 6.15.1
+- Built Regular and Bold faces from NotoSansCJKtc-VF.ttf (notofonts/noto-cjk Sans2.004)
+  instantiated at wght=318 (Regular) and wght=485 (Bold) to match
+  Microsoft JhengHei's unhinted geometric stroke thickness, pruned to Microsoft JhengHei's mapped
+  code points.
+- Borrowed ASCII Latin outlines from Noto Sans Variable Font (wdth=100,
+  wght=366 Regular and wght=513 Bold at 1.059x uniform
+  cap-height scale) and missing symbols from Noto Sans Symbols (2.003) and
+  Noto Sans Symbols 2 (2.008).
+- Transferred Microsoft JhengHei horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and device tables, and aligned glyph sidebearings for ink overlap.

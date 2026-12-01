@@ -1,0 +1,20 @@
+FONTLOG for Noto Clean SC CF
+
+This file provides detailed information on the Noto Clean SC CF font software,
+built as a metric-compatible open replacement for DengXian.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Clean SC CF Version 1.15.1
+- Built Regular and Bold faces from NotoSansCJKsc-VF.ttf (notofonts/noto-cjk Sans2.004)
+  instantiated at wght=326 (Regular) and wght=477 (Bold) to match
+  DengXian's unhinted geometric stroke thickness, pruned to DengXian's mapped
+  code points.
+- Borrowed ASCII Latin outlines from Noto Sans Variable Font (wdth=92,
+  wght=340 Regular and wght=598 Bold at 0.909x uniform
+  cap-height scale) and missing symbols from Noto Sans Symbols (2.003) and
+  Noto Sans Symbols 2 (2.008).
+- Borrowed narrow percent sign (U+0025) from Noto Sans Mono Variable Font
+  (wdth=62.5, wght=334 Regular / wght=640 Bold at 0.909x).
+- Transferred DengXian horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and device tables, and aligned glyph sidebearings for ink overlap.

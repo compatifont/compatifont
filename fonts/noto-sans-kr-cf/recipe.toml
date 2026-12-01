@@ -1,0 +1,63 @@
+# The recipe of Noto Sans KR CF, the open font in the place of Malgun Gothic: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned variable bases from
+# the public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office
+# faces from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the
+# same public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Sans KR CF"
+office = "Malgun Gothic"
+office_version = "6.68"
+target = "word-win"
+styles = ["Regular", "Bold"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+[base]
+name = "Noto Sans KR"
+open_draft = "noto-sans-kr"
+release = "notofonts/noto-cjk Sans2.004"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-cjk-2.004"
+license = "fonts/noto-sans-kr-cf/OFL.txt"
+prune = true
+files = { "NotoSansCJKkr-VF.ttf" = "7715af52f5fe77153ce5678546258993982d2da61abea8d25fb89eb5aaec5ca6" }
+styles = { Regular = "NotoSansCJKkr-VF.ttf", Bold = "NotoSansCJKkr-VF.ttf" }
+axes = { Regular = { wght = 359 }, Bold = { wght = 643 } }
+
+[[borrowed]]
+name = "Noto Sans"
+release = "google/fonts ofl/notosans"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-vf-2.015"
+license = "fonts/noto-sans-kr-cf/OFL.txt"
+files = { "NotoSans-VF.ttf" = "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d" }
+styles = { Regular = "NotoSans-VF.ttf", Bold = "NotoSans-VF.ttf" }
+axes = { Regular = { wght = 366, wdth = 95 }, Bold = { wght = 640, wdth = 95 } }
+factors = { Regular = 1.007, Bold = 1.007, Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = 1.0, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = 1.0, Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "0-microsoft-windows11--malgun.ttf"
+Bold = "0-microsoft-windows11--malgunbd.ttf"

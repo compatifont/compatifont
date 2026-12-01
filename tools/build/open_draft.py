@@ -228,6 +228,15 @@ OFFICE = {
         ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
     ),
     "Yu Gothic": Office("yugoth", ("YuGothic-Regular", "YuGothic-Bold")),
+    "MS Gothic": Office("msgothic", ("MS-Gothic",)),
+    "MS Mincho": Office("msmincho", ("MS-Mincho",)),
+    "SimSun": Office("simsun", ("SimSun",)),
+    "SimHei": Office("simhei", ("SimHei",)),
+    "PMingLiU": Office("mingliu", ("PMingLiU",)),
+    "Microsoft YaHei": Office("msyh", ("MicrosoftYaHei", "MicrosoftYaHei-Bold")),
+    "Microsoft JhengHei": Office("msjh", ("MicrosoftJhengHeiRegular", "MicrosoftJhengHeiBold")),
+    "DengXian": Office("deng", ("DengXian-Regular", "DengXian-Bold")),
+    "Malgun Gothic": Office("malgun", ("MalgunGothic", "MalgunGothicBold")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -247,6 +256,23 @@ BASES = {
         "ComicRelief-{}.ttf", "Comic Relief CF", "Comic Sans MS", gpos_kerning=True
     ),
     "noto-sans-jp": Base("NotoSansJP-{}.ttf", "Noto Sans JP CF", "Yu Gothic", gpos_kerning=True),
+    "noto-gothic-jp": Base(
+        "NotoGothicJP-{}.ttf", "Noto Gothic JP CF", "MS Gothic", gpos_kerning=True
+    ),
+    "noto-serif-jp": Base("NotoSerifJP-{}.ttf", "Noto Serif JP CF", "MS Mincho", gpos_kerning=True),
+    "noto-serif-sc": Base("NotoSerifSC-{}.ttf", "Noto Serif SC CF", "SimSun", gpos_kerning=True),
+    "noto-hei-sc": Base("NotoHeiSC-{}.ttf", "Noto Hei SC CF", "SimHei", gpos_kerning=True),
+    "noto-serif-tc": Base("NotoSerifTC-{}.ttf", "Noto Serif TC CF", "PMingLiU", gpos_kerning=True),
+    "noto-sans-sc": Base(
+        "NotoSansSC-{}.ttf", "Noto Sans SC CF", "Microsoft YaHei", gpos_kerning=True
+    ),
+    "noto-sans-tc": Base(
+        "NotoSansTC-{}.ttf", "Noto Sans TC CF", "Microsoft JhengHei", gpos_kerning=True
+    ),
+    "noto-clean-sc": Base("NotoCleanSC-{}.ttf", "Noto Clean SC CF", "DengXian", gpos_kerning=True),
+    "noto-sans-kr": Base(
+        "NotoSansKR-{}.ttf", "Noto Sans KR CF", "Malgun Gothic", gpos_kerning=True
+    ),
 }
 
 

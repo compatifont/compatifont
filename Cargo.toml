@@ -7,7 +7,16 @@ members = [
     "fonts/*-cf",
 ]
 exclude = [
+    "fonts/noto-clean-sc-cf",
+    "fonts/noto-gothic-jp-cf",
+    "fonts/noto-hei-sc-cf",
     "fonts/noto-sans-jp-cf",
+    "fonts/noto-sans-kr-cf",
+    "fonts/noto-sans-sc-cf",
+    "fonts/noto-sans-tc-cf",
+    "fonts/noto-serif-jp-cf",
+    "fonts/noto-serif-sc-cf",
+    "fonts/noto-serif-tc-cf",
 ]
 
 [workspace.package]
