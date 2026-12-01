@@ -44,6 +44,10 @@ from typing import Any
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
+# `python3 -I` leaves `tools/build` off the path that imports search.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
+import bucket
+
 # uharfbuzz is a compiled module without type stubs.
 hb: Any = importlib.import_module("uharfbuzz")
 
@@ -189,7 +193,7 @@ def credit(recipe: dict[str, Any], root: str) -> str:
     parts = []
     bases = [recipe[part] for part in ("base", "arabic") if part in recipe]
     for base in [*bases, *recipe.get("merged", [])]:
-        folder = os.path.join(root, base["folder"])
+        folder = bucket.ensure_folder(root, base)
         name = next(iter(base["files"]))
         names = TTFont(os.path.join(folder, name), lazy=True)["name"]
         who: list[str] = []
@@ -252,18 +256,39 @@ def svg(title: str, lines: list[Line]) -> str:
     )
 
 
-def regular_face(font: str, root: str) -> str:
+def regular_from_bucket(font: str, root: str, bucket_id: str) -> str | None:
+    """Resolves the Regular `.ttf` face of a bucket-hosted font from local staging or the bucket."""
+    staged = sorted(
+        glob.glob(os.path.join(root, "target", "bucket-files", font, "files", "*-Regular.ttf"))
+    )
+    if staged:
+        return staged[0]
+    sums_path = os.path.join(root, "fonts", font, "SHA256SUMS")
+    if not os.path.isfile(sums_path):
+        return None
+    with open(sums_path, encoding="utf-8") as file:
+        for line in file:
+            digest, _, filename = line.strip().partition("  ")
+            if filename.endswith("-Regular.ttf"):
+                return bucket.ensure_file(root, bucket_id, f"fonts/{font}/files/{filename}", digest)
+    return None
+
+
+def regular_face(font: str, root: str, recipe: dict[str, Any] | None = None) -> str:
     found = sorted(glob.glob(os.path.join(root, FACES.format(font=font), "*-Regular.ttf")))
-    if not found:
-        raise SystemExit(f"{font}: no Regular face in {FACES.format(font=font)}")
-    return found[0]
+    if found:
+        return found[0]
+    bucket_id = (recipe or {}).get("bucket")
+    if bucket_id and (resolved := regular_from_bucket(font, root, bucket_id)) is not None:
+        return resolved
+    raise SystemExit(f"{font}: no Regular face in {FACES.format(font=font)}")
 
 
 def cover(font: str, root: str) -> str:
     """The SVG text of the cover of the open font of `fonts/<font>`."""
     with open(os.path.join(root, "fonts", font, "recipe.toml"), "rb") as file:
         recipe = tomllib.load(file)
-    face = Face(regular_face(font, root))
+    face = Face(regular_face(font, root, recipe))
     family = face.family()
     if face.draws(family):
         text = face

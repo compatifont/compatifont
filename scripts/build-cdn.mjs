@@ -19,6 +19,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveFontFile } from "./bucket-fetch.mjs";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..");
@@ -126,17 +127,13 @@ function parseManifest(tomlText, slug, fontsRoot) {
     if (!entry.filename || !entry.sha256) {
       throw new Error(`Manifest ${slug}/compatifont.toml entry missing filename or sha256`);
     }
-    const filePath = path.join(fontsRoot, slug, "files", entry.filename);
-    if (!existsSync(filePath)) {
-      throw new Error(`Missing font file referenced in ${slug}/compatifont.toml: ${entry.filename}`);
-    }
-    const buf = readFileSync(filePath);
-    const actualSha = sha256Hex(buf);
-    if (entry.sha256 !== actualSha) {
-      throw new Error(
-        `SHA-256 mismatch for ${slug}/files/${entry.filename}: manifest=${entry.sha256}, actual=${actualSha}`,
-      );
-    }
+    const { filePath, bytes: buf } = resolveFontFile(
+      repoDir,
+      fontsRoot,
+      slug,
+      entry.filename,
+      entry.sha256,
+    );
     return {
       filename: entry.filename,
       subfamilyName: entry.subfamily_name,
@@ -144,8 +141,9 @@ function parseManifest(tomlText, slug, fontsRoot) {
       postScriptName: entry.post_script_name,
       weight: entry.weight,
       style: entry.style,
-      sha256: actualSha,
+      sha256: entry.sha256,
       bytes: buf.byteLength,
+      sourcePath: filePath,
     };
   });
 
@@ -244,14 +242,14 @@ function buildReleaseDir(tag, fontsRoot, releaseOutDir) {
 
     const manifestText = readFileSync(path.join(srcFamilyDir, "compatifont.toml"), "utf8");
     const family = parseManifest(manifestText, slug, fontsRoot);
-    families.push(family);
 
     for (const file of family.files) {
-      const srcFile = path.join(srcFamilyDir, "files", file.filename);
       const dstFile = path.join(dstFilesDir, file.filename);
-      copyFileSync(srcFile, dstFile);
+      copyFileSync(file.sourcePath, dstFile);
       checksumEntries.push(`${file.sha256}  ${slug}/files/${file.filename}`);
+      delete file.sourcePath;
     }
+    families.push(family);
 
     for (const metaName of ["OFL.txt", "compatifont.toml", "SHA256SUMS"]) {
       const srcMeta = path.join(srcFamilyDir, metaName);

@@ -1,0 +1,69 @@
+# The recipe of Noto Sans JP CF, the open font in the place of Yu Gothic: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned variable bases from
+# the public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office
+# faces from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the
+# same public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Sans JP CF"
+office = "Yu Gothic"
+office_version = "1.93"
+target = "word-win"
+styles = ["Regular", "Bold"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# Noto Sans CJK JP Variable Font instantiated at the exact unhinted geometric stroke thickness
+# (`tools/stroke_weight.py`: Regular wght=280, Bold wght=563) and pruned to Yu Gothic's 16,536
+# code points before filling so unused Pan-CJK glyphs do not bloat the face or exceed 65,535 glyphs.
+[base]
+name = "Noto Sans JP"
+open_draft = "noto-sans-jp"
+release = "notofonts/noto-cjk Sans2.004"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-cjk-2.004"
+license = "fonts/noto-sans-jp-cf/OFL.txt"
+prune = true
+files = { "NotoSansCJKjp-VF.ttf" = "240c9b83bf7b386edbae39995ae7e068ed4583f484d92e4a74c34158b5f27b1a" }
+styles = { Regular = "NotoSansCJKjp-VF.ttf", Bold = "NotoSansCJKjp-VF.ttf" }
+axes = { Regular = { wght = 280 }, Bold = { wght = 563 } }
+
+# Borrowed ASCII Latin from Noto Sans Variable Font (`wdth=97`, Regular `wght=309` at 1.052x,
+# Bold `wght=543` at 1.084x uniform cap-height scale) so Latin stroke weight matches Yu Gothic
+# independently of the CJK stroke weight, plus remaining symbols from Noto Sans Symbols / Symbols 2.
+[[borrowed]]
+name = "Noto Sans"
+release = "google/fonts ofl/notosans"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-vf-2.015"
+license = "fonts/noto-sans-jp-cf/OFL.txt"
+files = { "NotoSans-VF.ttf" = "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d" }
+styles = { Regular = "NotoSans-VF.ttf", Bold = "NotoSans-VF.ttf" }
+axes = { Regular = { wght = 309, wdth = 97 }, Bold = { wght = 543, wdth = 97 } }
+factors = { Regular = 1.052, Bold = 1.084, Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = 1.0, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = 1.0, Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "0-microsoft-windows11--YuGothR.ttc#0"
+Bold = "0-microsoft-windows11--YuGothB.ttc#0"

@@ -1,0 +1,17 @@
+FONTLOG for Noto Sans JP CF
+
+This file provides detailed information on the Noto Sans JP CF font software,
+built as a metric-compatible open replacement for Yu Gothic.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Sans JP CF Version 1.93.1
+- Built Regular and Bold faces from Noto Sans CJK JP Variable Font (Sans2.004)
+  instantiated at wght=280 (Regular) and wght=563 (Bold) to match Yu Gothic's
+  unhinted geometric stroke thickness, pruned to Yu Gothic's 16,536 code points.
+- Borrowed ASCII Latin outlines from Noto Sans Variable Font (wdth=97,
+  wght=309 at 1.052x for Regular; wght=543 at 1.084x for Bold) and missing
+  symbols from Noto Sans Symbols (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred Yu Gothic horizontal advances, GPOS kerning, vertical metrics
+  (vhea/vmtx), line metrics, and advance deltas, and aligned glyph sidebearings
+  for ink overlap.

@@ -5,7 +5,6 @@
  * `examples/`. Nothing here is typed in by hand; the order of the fonts is the order of the
  * README's fonts table, which tools/readme_table.py writes.
  */
-import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "smol-toml";
@@ -13,6 +12,7 @@ import { count } from "./html.mjs";
 import { levelOf } from "./levels.mjs";
 import { markdownToHtml, section } from "./markdown.mjs";
 import { OutlineFont } from "./outline.mjs";
+import { resolveFontFile } from "../../scripts/bucket-fetch.mjs";
 
 export const REPOSITORY = "https://github.com/osolmaz/compatifont";
 
@@ -175,28 +175,34 @@ function readEntry(repoDir, entry) {
 }
 
 /**
- * @param {string} folder
+ * @param {string} repoDir
  * @param {string} slug
  * @param {any} description
- * @returns {Face[]}
+ * @returns {{ faces: Face[], paths: Map<string, string> }}
  */
-function readFaces(folder, slug, description) {
-  return description.fonts.map((/** @type {any} */ entry) => {
-    const bytes = readFileSync(path.join(folder, "files", entry.filename));
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
-    if (sha256 !== entry.sha256) {
-      throw new Error(`${slug}/files/${entry.filename}: SHA-256 differs from compatifont.toml`);
-    }
+function readFaces(repoDir, slug, description) {
+  const fontsRoot = path.join(repoDir, "fonts");
+  const paths = new Map();
+  const faces = description.fonts.map((/** @type {any} */ entry) => {
+    const { filePath, bytes } = resolveFontFile(
+      repoDir,
+      fontsRoot,
+      slug,
+      entry.filename,
+      entry.sha256,
+    );
+    paths.set(entry.filename, filePath);
     return {
       filename: entry.filename,
       subfamilyName: entry.subfamily_name,
       weight: entry.weight,
       style: entry.style,
-      sha256,
+      sha256: entry.sha256,
       bytes: bytes.byteLength,
       url: `${CDN}/${slug}/files/${entry.filename}`,
     };
   });
+  return { faces, paths };
 }
 
 /**
@@ -223,7 +229,7 @@ function readFont(repoDir, slug, number) {
   const folder = path.join(repoDir, "fonts", slug);
   const description = readToml(path.join(folder, "compatifont.toml"));
   const recipe = readToml(path.join(folder, "recipe.toml"));
-  const faces = readFaces(folder, slug, description);
+  const { faces, paths } = readFaces(repoDir, slug, description);
   const regular = faces.find((face) => face.subfamilyName === "Regular") ?? faces[0];
   if (!regular) {
     throw new Error(`${slug}: compatifont.toml lists no fonts`);
@@ -233,7 +239,7 @@ function readFont(repoDir, slug, number) {
   const merged = /** @type {{ name: string, folder: string, files: Record<string, string> }[]} */ (
     recipe.merged ?? []
   );
-  const outline = new OutlineFont(path.join(folder, "files", regular.filename));
+  const outline = new OutlineFont(paths.get(regular.filename) ?? path.join(folder, "files", regular.filename));
   return {
     slug,
     number,

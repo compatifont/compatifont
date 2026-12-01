@@ -112,6 +112,7 @@ from fontTools.ttLib.scaleUpem import scale_upem
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bucket
 from face_file import face_spec
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -437,7 +438,7 @@ def checked(recipe: Recipe, root: str, office: str) -> Inputs:
     checks."""
     found = Inputs()
     for part, entry in parts(recipe):
-        folder = os.path.join(root, entry["folder"])
+        folder = bucket.ensure_folder(root, entry)
         for name, expected in entry["files"].items():
             digest = sha256(os.path.join(folder, name))
             if digest != expected:
