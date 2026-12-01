@@ -90,6 +90,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.subset import Options as SubsetOptions
+from fontTools.subset import Subsetter
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
@@ -278,6 +280,8 @@ def clone_glyph(font: TTFont, source: str, code: int) -> str:
     """A copy of glyph `source` under a fresh name for `code`, remapping `code` in Unicode cmaps."""
     name = f"{source}.u{code:04X}"
     glyf, hmtx = table(font, "glyf"), table(font, "hmtx").metrics
+    # Decompile `vmtx` before extending the glyph order / `maxp.numGlyphs`.
+    vmtx = table(font, "vmtx").metrics if "vmtx" in font else None
     order = [*font.getGlyphOrder(), name]
     font.setGlyphOrder(order)
     glyf.glyphs[name] = copy.deepcopy(glyf[source])
@@ -285,8 +289,7 @@ def clone_glyph(font: TTFont, source: str, code: int) -> str:
     hmtx[name] = hmtx[source]
     table(font, "maxp").numGlyphs = len(order)
     table(font, "hhea").numberOfHMetrics = len(order)
-    if "vmtx" in font:
-        vmtx = table(font, "vmtx").metrics
+    if vmtx is not None:
         vmtx[name] = vmtx.get(source, (UPEM, 0))
         table(font, "vhea").numberOfVMetrics = len(order)
     for subtable in table(font, "cmap").tables:
@@ -376,21 +379,42 @@ def add_glyph(
     font: TTFont, name: str, code: int, advance: int, vertical: tuple[int, int] | None = None
 ) -> None:
     """An empty glyph `name` for the character `code` with the advance `advance`."""
+    glyf = table(font, "glyf")
+    hmtx = table(font, "hmtx").metrics
+    vmtx = table(font, "vmtx").metrics if "vmtx" in font else None
     glyph: Any = Glyph()
     glyph.numberOfContours = 0
     order = [*font.getGlyphOrder(), name]
     font.setGlyphOrder(order)
-    glyf = table(font, "glyf")
     glyf.glyphs[name] = glyph
     glyf.glyphOrder = order
     glyph.recalcBounds(glyf)
-    table(font, "hmtx").metrics[name] = (advance, 0)
-    if "vmtx" in font:
-        table(font, "vmtx").metrics[name] = vertical or (UPEM, 0)
+    hmtx[name] = (advance, 0)
+    if vmtx is not None:
+        vmtx[name] = vertical or (UPEM, 0)
         table(font, "vhea").numberOfVMetrics = len(order)
     for subtable in table(font, "cmap").tables:
         if subtable.isUnicode() and (code <= 0xFFFF or subtable.format in (12, 13)):
             subtable.cmap[code] = name
+
+
+MAX_GLYPHS = 65535
+
+
+def prune_to_office(font: TTFont, office: TTFont, keep_layout: bool = False) -> int:
+    """Subsets `font` to the code points mapped by `office`, keeping glyph names and vertical
+    tables; returns the number of glyphs removed."""
+    before = len(font.getGlyphOrder())
+    options = SubsetOptions()
+    options.glyph_names = True
+    options.notdef_outline = True
+    options.hinting = False
+    options.layout_features = ["*"] if keep_layout else []
+    options.drop_tables = []
+    subsetter = Subsetter(options)
+    subsetter.populate(unicodes=set(best_cmap(office)))
+    subsetter.subset(font)
+    return before - len(font.getGlyphOrder())
 
 
 def fill(font: TTFont, office: TTFont) -> int:
@@ -760,6 +784,7 @@ class Draft:
     as_office: bool
     fill: bool
     share: bool
+    prune: bool = False
 
     @property
     def full(self) -> str:
@@ -784,7 +809,7 @@ def parsed(argv: Sequence[str]) -> Draft:
     numbers = parser.add_mutually_exclusive_group()
     numbers.add_argument("--draft", type=int, default=1)
     numbers.add_argument("--release", type=int)
-    for flag in ("--as-office", "--fill", "--share"):
+    for flag in ("--as-office", "--fill", "--share", "--prune"):
         parser.add_argument(flag, action="store_true")
     arguments = parser.parse_args(argv)
     if arguments.release is not None and arguments.as_office:
@@ -799,6 +824,7 @@ def parsed(argv: Sequence[str]) -> Draft:
         arguments.as_office,
         arguments.fill,
         arguments.share,
+        arguments.prune,
     )
 
 
@@ -844,6 +870,9 @@ def build_face(draft: Draft, style: str, postscript: str, office: TTFont) -> str
     add_wide_map(font, office)
     if table(font, "head").unitsPerEm != UPEM:
         scale_upem(font, UPEM)
+    missing = len(set(best_cmap(office)) - set(best_cmap(font)))
+    if draft.prune or (draft.fill and len(font.getGlyphOrder()) + missing > MAX_GLYPHS):
+        prune_to_office(font, office, keep_layout=draft.base.own_layout)
     extra = f"\t{share(font, office)} shared" if draft.share else ""
     advances = set_advances(font, office)
     if draft.fill:

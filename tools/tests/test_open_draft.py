@@ -467,16 +467,18 @@ def add_vertical(font: Any, ascent: int, descent: int, line_gap: int, height: in
 
 def test_splits_shared_base_glyph_when_office_advances_differ(tmp_path: Path) -> None:
     base, office = faces(tmp_path, "Arimo", ARIAL)
-    # Map U+0041 and U+00AD in base to one glyph while Office gives them different widths.
+    # Map U+0041 and U+00AD in base to one glyph (with vertical tables!) while Office differs.
     b_path = base / "Arimo-Regular.ttf"
     b_font: Any = TTFont(b_path)
+    add_vertical(b_font, 1024, -1024, 0, 2000)
     for sub in b_font["cmap"].tables:
         if sub.isUnicode():
             sub.cmap[0x00AD] = sub.cmap[0x0041]
     b_font.save(b_path)
     for o_path in office.glob("*.ttf"):
         o_font: Any = TTFont(o_path)
-        open_draft.add_glyph(o_font, "shy", 0x00AD, 1500)
+        add_vertical(o_font, 1000, -1000, 0, 2048)
+        open_draft.add_glyph(o_font, "shy", 0x00AD, 1500, (2048, 50))
         o_font["maxp"].numGlyphs = len(o_font.getGlyphOrder())
         o_font["hhea"].numberOfHMetrics = len(o_font.getGlyphOrder())
         o_font.save(o_path)
@@ -485,6 +487,7 @@ def test_splits_shared_base_glyph_when_office_advances_differ(tmp_path: Path) ->
     cmap = draft.getBestCmap()
     assert cmap[0x0041] != cmap[0x00AD]
     assert draft["hmtx"][cmap[0x00AD]][0] == 1500
+    assert draft["vmtx"].metrics[cmap[0x00AD]] == (2048, 50)
 
 
 def test_copies_vhea_and_vmtx_and_keeps_vmtx_valid_after_fill(tmp_path: Path) -> None:
@@ -520,3 +523,20 @@ def test_builds_empty_gpos_when_office_has_gpos_without_kern_pairs(tmp_path: Pat
     draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
     assert "GPOS" in draft
     assert draft["GPOS"].table.ScriptList.ScriptRecord[0].ScriptTag == "DFLT"
+
+
+def test_prunes_unmapped_base_glyphs_to_office_coverage(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in base.glob("*.ttf"):
+        b_font: Any = TTFont(path)
+        open_draft.add_glyph(b_font, "unusedCJK", 0x9999, 2048)
+        b_font["maxp"].numGlyphs = len(b_font.getGlyphOrder())
+        b_font["hhea"].numberOfHMetrics = len(b_font.getGlyphOrder())
+        b_font.save(path)
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--fill", "--prune"],
+        write=lambda _: None,
+    )
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert "unusedCJK" not in draft.getGlyphOrder()
+    assert 0x0041 in draft.getBestCmap()

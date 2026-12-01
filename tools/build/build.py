@@ -581,6 +581,7 @@ def outlines(font: Font) -> str:
         "--as-office",
         "--fill",
         "--share",
+        *(("--prune",) if recipe["base"].get("prune") else ()),
         out=font.folder("1-open"),
     )
     build.step(
