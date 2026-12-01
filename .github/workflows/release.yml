@@ -91,7 +91,7 @@ jobs:
             published_any=0
             for crate in ${layer}; do
               ver=$(python3 -c 'import json, subprocess, sys; m = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"])); print(next(p["version"] for p in m["packages"] if p["name"] == sys.argv[1]))' "${crate}")
-              if cargo info "${crate}@${ver}" >/dev/null 2>&1; then
+              if cargo info --registry crates-io "${crate}@${ver}" >/dev/null 2>&1; then
                 echo "Skipping ${crate}@${ver} (already published)"
                 continue
               fi
