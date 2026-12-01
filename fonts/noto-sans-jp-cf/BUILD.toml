@@ -1,0 +1,22 @@
+# The record of this draft: `python3 tools/fonts.py check FONT` builds it again from
+# these inputs and fails when a file differs by one byte.
+
+command = "python3 tools/fonts.py build noto-sans-jp-cf --draft 1 --epoch 0"
+inputs = { "bases" = "0297b8e153479791d6d85d926498ab2aac84cf44", "fonts/arimo-cf/device" = "9b657ff176690b769d5eb45ddcb5ea71ae229984", "fonts/arimo-cf/recipe.toml" = "0317fb46208be4a1f8eb43cfa4fa821262d34eee", "fonts/arimo-narrow-cf/device" = "90f8583ce63a7899c88c1587feb7ddb2c3e8e8b2", "fonts/arimo-narrow-cf/recipe.toml" = "0b3bb79238007495d32077b3f67bc664d15c7ebc", "fonts/caladea-cf/device" = "1e5c8efd4f37f3bfab9410446dd339d91240c87a", "fonts/caladea-cf/recipe.toml" = "a089fa2f4a1d8e6cb81f136f726c5c82f78f293a", "fonts/caladea-math-cf/device" = "aeee844cdd22f2f6f2cdf4a83205ff96802f1301", "fonts/caladea-math-cf/recipe.toml" = "e140ef956781b2b503dea2dff181a9c5fd72319e", "fonts/celeborn-cf/device" = "22a97abc60ba11195369716fcd02857b66461316", "fonts/celeborn-cf/recipe.toml" = "2be023c15d599260fc4d7506246b8c69919d0af6", "fonts/comic-relief-cf/device" = "0f266ec9f49e4d144e7a4b7aa5488e96f0012d16", "fonts/comic-relief-cf/recipe.toml" = "e336979af3f702d089acc5a3468976819a7da7a6", "fonts/curunir-cf/device" = "2938ddcd71c63a78448d020f54b949bf0f7b9b62", "fonts/curunir-cf/recipe.toml" = "cc2ec6708175caf88c477adb67ca4b753b48210f", "fonts/gelasio-cf/device" = "59ba053253f907de2c22441c0dce34889ea3fdd6", "fonts/gelasio-cf/recipe.toml" = "33295f61f75cadc22bb1a7ffd267e72759d70d18", "fonts/intos-cf/device" = "9de0ce1ed4b0fb8bd7854e19fd0bbccf8fde1684", "fonts/intos-cf/recipe.toml" = "6d130d8fb0ee32e33c5818d7044c7aac5d77cab1", "fonts/intos-display-cf/device" = "bc80aaf27442fad78ce75753ec4855661a7c0b2c", "fonts/intos-display-cf/recipe.toml" = "083395683e4af980906718a3b075455c9e3f3726", "fonts/noto-sans-jp-cf/device" = "d8727ecb2b2234d6a7e6784377f2ce990cea6fc9", "fonts/noto-sans-jp-cf/recipe.toml" = "f861c4bcee556a01f98cae499ecc48ccd7c0930f", "fonts/noto-symbols-cf/characters.txt" = "3d42a81fec4214f8492c26faed87030c293605dd", "fonts/noto-symbols-cf/recipe.toml" = "51a41e5523e3216138cb64fe4a76b9790c4543dc", "fonts/sindar-cf/device" = "b78b702670b62e97643cfb7ff787e68e155845d8", "fonts/sindar-cf/recipe.toml" = "63c61475721f433daa851a00280b9bfcd00aa8c1", "fonts/tinos-cf/device" = "87d78f215fac7d97d531e2de096cd2c89361f01b", "fonts/tinos-cf/recipe.toml" = "89a497744c8c96713e00d0d876d8d831b2925ae0", "tools/build" = "f7f89911caf9e29c09f8dff5fae1506780c2ca8a", "tools/requirements.txt" = "26d931eb74e7b471ecae594dfa49267eb50f5a93" }
+epoch = 0
+python = "3.14.7"
+packages = { "fonttools" = "4.69.1", "uharfbuzz" = "0.57.0", "freetype-py" = "2.5.1", "numpy" = "2.5.5", "pillow" = "13.0.0" }
+
+[[fonts]]
+font = "Noto Sans JP CF"
+recipe = "fonts/noto-sans-jp-cf/recipe.toml"
+recipe_sha256 = "e531ddbdc85e1aba087e1fa9c2b77fa53ab332eb16fe5739e69d15807450e568"
+base = { release = "notofonts/noto-cjk Sans2.004", files = { "NotoSansCJKjp-VF.ttf" = "240c9b83bf7b386edbae39995ae7e068ed4583f484d92e4a74c34158b5f27b1a" } }
+borrowed = [{ release = "google/fonts ofl/notosans", files = { "NotoSans-VF.ttf" = "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d" } }, { release = "notofonts/symbols NotoSansSymbols-v2.003", files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" } }, { release = "notofonts/symbols NotoSansSymbols2-v2.008", files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" } }]
+office = { Regular = { file = "0-microsoft-windows11--YuGothR.ttc#0", version = "Version 1.93", sha256 = "27c9b8e4cc7c5cbd846d1fa978b7713938e8ae766875962c70c3986b004bbc85" }, Bold = { file = "0-microsoft-windows11--YuGothB.ttc#0", version = "Version 1.93", sha256 = "9d0437d151ddd907d72ba9ba348d670575a86e4f5cbf018de18645f2353140e5" } }
+
+[files]
+"NotoSansJPCF-Bold.ttf" = "b5ce3da50a9eda4134aceb01d24719c1b5139764a6cb49052d9e63e1c7fd0b98"
+"NotoSansJPCF-Regular.ttf" = "458f212527ccebc2d32fbf27d74fb67926e31ce6988b1020060a7e350d74afab"
+"borrowed/NotoSansJPCF-Bold.tsv" = "54bd5958000f73c75f35a227568c5d2260e7dcf9bdf6ba06ec56cab9c3338414"
+"borrowed/NotoSansJPCF-Regular.tsv" = "99b92bc356897ea14409ecca5e391dc490eebc01d1cca9f7c2456b131c42d721"

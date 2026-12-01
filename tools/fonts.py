@@ -165,27 +165,41 @@ def faces_of(font: str) -> list[str]:
 
 
 def place(font: str, out: str) -> None:
-    """Puts the build `out` of `font` into its folder: the faces into `files/`, in place of the
-    faces there, the record and its list of SHA-256 values next to them, and `src/files.rs`."""
+    """Puts the build `out` of `font` into its folder: the faces into `files/` (or into
+    `target/bucket-files/<font>/files` when the recipe declares a `bucket`), the record and its
+    list of SHA-256 values into `fonts/<font>/`, and `src/files.rs` for crate-packaged fonts."""
     record = read_record(out)
-    names = faces_of(font)
-    missing = [name for name in names if name not in record["files"]]
+    recipe = recipe_of(font)
+    face_names = faces_of(font)
+    missing = [name for name in face_names if name not in record["files"]]
     if missing:
         sys.exit(f"the build of {font} lacks {', '.join(missing)}")
     folder = os.path.join(FONTS, font)
-    files = os.path.join(folder, FILES)
+    bucket_id = recipe.get("bucket")
+    files = (
+        os.path.join("target", "bucket-files", font, FILES)
+        if bucket_id
+        else os.path.join(folder, FILES)
+    )
     if os.path.exists(files):
         shutil.rmtree(files)
     os.makedirs(files)
-    for name in names:
+    for name in face_names:
         shutil.copyfile(os.path.join(out, name), os.path.join(files, name))
     for name in RECORD_FILES:
         shutil.copyfile(os.path.join(out, name), os.path.join(folder, name))
-    os.makedirs(os.path.join(folder, "src"), exist_ok=True)
-    with open(os.path.join(folder, "src", "files.rs"), "w") as file:
-        file.write(files_rs(version_of(os.path.join(files, names[0])), names, record["files"]))
-    size = sum(os.path.getsize(os.path.join(files, name)) for name in names)
-    print(f"{font}: {len(names)} faces, {size} bytes, into {files}")
+    if not bucket_id:
+        os.makedirs(os.path.join(folder, "src"), exist_ok=True)
+        with open(os.path.join(folder, "src", "files.rs"), "w") as file:
+            file.write(
+                files_rs(
+                    version_of(os.path.join(files, face_names[0])), face_names, record["files"]
+                )
+            )
+    size = sum(os.path.getsize(os.path.join(files, name)) for name in face_names)
+    print(f"{font}: {len(face_names)} faces, {size} bytes, into {files}")
+    if bucket_id:
+        print(f"upload: hf buckets sync {files} hf://buckets/{bucket_id}/fonts/{font}/files")
 
 
 def build_one(font: str, arguments: argparse.Namespace, inputs: dict[str, str], epoch: int) -> str:

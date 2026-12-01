@@ -31,6 +31,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "georgia": "Gelasio CF",
         "segoe ui": "Sindar CF",
         "times new roman": "Tinos CF",
+        "yu gothic": "Noto Sans JP CF",
     }
 
 

@@ -227,6 +227,7 @@ OFFICE = {
         "comic",
         ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
     ),
+    "Yu Gothic": Office("yugoth", ("YuGothic-Regular", "YuGothic-Bold")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -245,6 +246,7 @@ BASES = {
     "comic-relief": Base(
         "ComicRelief-{}.ttf", "Comic Relief CF", "Comic Sans MS", gpos_kerning=True
     ),
+    "noto-sans-jp": Base("NotoSansJP-{}.ttf", "Noto Sans JP CF", "Yu Gothic", gpos_kerning=True),
 }
 
 

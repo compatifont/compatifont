@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveFontFile } from "../../../scripts/bucket-fetch.mjs";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const pkgDir = path.resolve(scriptsDir, "..");
@@ -77,14 +77,13 @@ function parseManifest(tomlText, slug) {
   }
 
   const files = fonts.map((entry) => {
-    const filePath = path.join(fontsRoot, slug, "files", entry.filename);
-    const buf = readFileSync(filePath);
-    const actualSha = createHash("sha256").update(buf).digest("hex");
-    if (entry.sha256 && entry.sha256 !== actualSha) {
-      throw new Error(
-        `SHA-256 mismatch for ${slug}/${entry.filename}: manifest=${entry.sha256}, actual=${actualSha}`,
-      );
-    }
+    const { bytes: buf } = resolveFontFile(
+      repoDir,
+      fontsRoot,
+      slug,
+      entry.filename,
+      entry.sha256,
+    );
     return {
       filename: entry.filename,
       subfamilyName: entry.subfamily_name,
@@ -92,7 +91,7 @@ function parseManifest(tomlText, slug) {
       postScriptName: entry.post_script_name,
       weight: entry.weight,
       style: entry.style,
-      sha256: actualSha,
+      sha256: entry.sha256,
       bytes: buf.byteLength,
     };
   });

@@ -506,7 +506,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     applying = commands.add_parser("apply")
     applying.add_argument("out")
     applying.add_argument("faces", nargs="+")
-    applying.add_argument("--jobs", type=int, default=1)
+    applying.add_argument(
+        "--jobs", type=int, default=int(os.environ.get("COMPATIFONT_INK_JOBS", "1"))
+    )
     applying.add_argument("--report", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "measure":
