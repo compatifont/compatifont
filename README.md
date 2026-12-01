@@ -14,9 +14,13 @@ replacement fonts.
 
 ## Open fonts
 
-Each published font lives in its own folder under `fonts/` with its `.ttf` faces, recipe, build
-record, check results, credits, and `OFL.txt` license. Most fonts track the layout of a single
-proprietary family, while `Noto Symbols CF` draws the symbols of `Symbol`, `Wingdings`,
+Each published font lives in its own folder under `fonts/` with its recipe, build record, check
+results, credits, cover specimen, and `OFL.txt` license. Smaller Latin and symbol `.ttf` faces are
+committed in `fonts/<font>/files/`, while larger East Asian `.ttf` faces live in the public
+[Hugging Face Bucket](https://huggingface.co/buckets/osolmaz/compatifont) and are served alongside
+every other family from [compatifont.com](https://compatifont.com),
+`https://cdn.compatifont.com/latest/`, and `@compatifont/fonts`. Most fonts track the layout of a
+single proprietary family, while `Noto Symbols CF` draws the symbols of `Symbol`, `Wingdings`,
 `Wingdings 2`, `Wingdings 3`, and `Webdings` at their Unicode code points so programs can substitute
 them through a character map.
 
@@ -36,7 +40,16 @@ them through a character map.
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 | [Gelasio CF](fonts/gelasio-cf/) | Georgia | [Gelasio](https://github.com/SorkinType/Gelasio) | OFL-1.1 |
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
+| [Noto Clean SC CF](fonts/noto-clean-sc-cf/) | DengXian | [Noto Clean SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Gothic JP CF](fonts/noto-gothic-jp-cf/) | MS Gothic | [Noto Gothic JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Hei SC CF](fonts/noto-hei-sc-cf/) | SimHei | [Noto Hei SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Sans JP CF](fonts/noto-sans-jp-cf/) | Yu Gothic | [Noto Sans JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Sans KR CF](fonts/noto-sans-kr-cf/) | Malgun Gothic | [Noto Sans KR](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Sans SC CF](fonts/noto-sans-sc-cf/) | Microsoft YaHei | [Noto Sans SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Sans TC CF](fonts/noto-sans-tc-cf/) | Microsoft JhengHei | [Noto Sans TC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Serif JP CF](fonts/noto-serif-jp-cf/) | MS Mincho | [Noto Serif JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Serif SC CF](fonts/noto-serif-sc-cf/) | SimSun | [Noto Serif SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Serif TC CF](fonts/noto-serif-tc-cf/) | PMingLiU | [Noto Serif TC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
@@ -53,13 +66,23 @@ them through a character map.
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <p align="center"><a href="fonts/gelasio-cf/"><img src="fonts/gelasio-cf/cover.svg" alt="Gelasio CF, with the layout of Georgia" width="880"></a></p>
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
+<p align="center"><a href="fonts/noto-clean-sc-cf/"><img src="fonts/noto-clean-sc-cf/cover.svg" alt="Noto Clean SC CF, with the layout of DengXian" width="880"></a></p>
+<p align="center"><a href="fonts/noto-gothic-jp-cf/"><img src="fonts/noto-gothic-jp-cf/cover.svg" alt="Noto Gothic JP CF, with the layout of MS Gothic" width="880"></a></p>
+<p align="center"><a href="fonts/noto-hei-sc-cf/"><img src="fonts/noto-hei-sc-cf/cover.svg" alt="Noto Hei SC CF, with the layout of SimHei" width="880"></a></p>
 <p align="center"><a href="fonts/noto-sans-jp-cf/"><img src="fonts/noto-sans-jp-cf/cover.svg" alt="Noto Sans JP CF, with the layout of Yu Gothic" width="880"></a></p>
+<p align="center"><a href="fonts/noto-sans-kr-cf/"><img src="fonts/noto-sans-kr-cf/cover.svg" alt="Noto Sans KR CF, with the layout of Malgun Gothic" width="880"></a></p>
+<p align="center"><a href="fonts/noto-sans-sc-cf/"><img src="fonts/noto-sans-sc-cf/cover.svg" alt="Noto Sans SC CF, with the layout of Microsoft YaHei" width="880"></a></p>
+<p align="center"><a href="fonts/noto-sans-tc-cf/"><img src="fonts/noto-sans-tc-cf/cover.svg" alt="Noto Sans TC CF, with the layout of Microsoft JhengHei" width="880"></a></p>
+<p align="center"><a href="fonts/noto-serif-jp-cf/"><img src="fonts/noto-serif-jp-cf/cover.svg" alt="Noto Serif JP CF, with the layout of MS Mincho" width="880"></a></p>
+<p align="center"><a href="fonts/noto-serif-sc-cf/"><img src="fonts/noto-serif-sc-cf/cover.svg" alt="Noto Serif SC CF, with the layout of SimSun" width="880"></a></p>
+<p align="center"><a href="fonts/noto-serif-tc-cf/"><img src="fonts/noto-serif-tc-cf/cover.svg" alt="Noto Serif TC CF, with the layout of PMingLiU" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ### Using the fonts
 
-You can download the `.ttf` files directly from `fonts/<font>/files/` or from the
-[GitHub Releases](https://github.com/osolmaz/compatifont/releases) page to install them on a
+You can browse every family and download `.ttf` faces directly from
+[compatifont.com](https://compatifont.com), `https://cdn.compatifont.com/latest/`, or the
+[GitHub Releases](https://github.com/osolmaz/compatifont/releases/latest) page to install them on a
 desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
 applications pick up the substitutes automatically:
 
@@ -70,17 +93,21 @@ compatifont export fontconfig --level layout > ~/.config/fontconfig/conf.d/60-co
 Passing the default `--level widths` includes fonts that match only advance widths in addition to
 full layout matches.
 
-In Rust, the `compatifont-fonts` crate bundles the open fonts behind one Cargo feature per family,
-and each font is also published as its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`,
-and so on) with its description always available and its font bytes behind the `files` feature:
+In Rust, the `compatifont` crate (with the `known` feature) carries every published family's
+description, including all East Asian families. The `compatifont-fonts` crate bundles the Latin and
+symbol fonts that fit within crates.io's package size limit behind one Cargo feature per family, and
+each of those fonts is also published as its own crate (`compatifont-arimo-cf`,
+`compatifont-tinos-cf`, and so on) with its description always available and its font bytes behind
+the `files` feature:
 
 ```sh
 cargo add compatifont-fonts --features arimo-cf
 ```
 
-In JavaScript and TypeScript, `@compatifont/fonts` ships the typed font catalog and an on-demand
-fetcher that downloads `.ttf` files as needed and checks their SHA-256 digests before returning
-them, keeping multi-megabyte font binaries out of your application bundle:
+In JavaScript and TypeScript, `@compatifont/fonts` ships the typed catalog for every published
+family (Latin, symbol, and East Asian) and an on-demand fetcher that downloads `.ttf` files as
+needed and checks their SHA-256 digests before returning them, keeping multi-megabyte font binaries
+out of your application bundle:
 
 ```sh
 npm install @compatifont/fonts
@@ -169,7 +196,17 @@ Hebrew and parts of Cyrillic.
 | [Liberation Sans 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Arial 7.06 | equal widths | differ in 354 of 9,188 places: Cyrillic, Hebrew, common signs |
 | [Liberation Serif 2.1.5](https://github.com/liberationfonts/liberation-fonts) | Times New Roman 7.12 | equal widths | differ in 424 of 9,232 places: Cyrillic, Hebrew, common signs |
 | [Nimbus Sans Narrow 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Arial Narrow 2.40 | no claim | differ in 937 of 2,620 places: Cyrillic, Greek, Latin, common signs |
+| [Noto Clean SC CF 1.15.1](fonts/noto-clean-sc-cf/) | DengXian 1.15 |  | equal in all 57,572 places |
+| [Noto Gothic JP CF 5.32.1](fonts/noto-gothic-jp-cf/) | MS Gothic 5.32 (Regular only) |  | equal in all 15,954 places |
+| [Noto Hei SC CF 5.03.1](fonts/noto-hei-sc-cf/) | SimHei 5.03 (Regular only) |  | equal in all 28,496 places |
 | [Noto Sans JP CF 1.93.1](fonts/noto-sans-jp-cf/) | Yu Gothic 1.93 |  | equal in all 33,016 places |
+| [Noto Sans KR CF 6.68.1](fonts/noto-sans-kr-cf/) | Malgun Gothic 6.68 |  | equal in all 54,262 places |
+| [Noto Sans SC CF 6.30.1](fonts/noto-sans-sc-cf/) | Microsoft YaHei 6.30 |  | equal in all 59,697 places |
+| [Noto Sans TC CF 6.15.1](fonts/noto-sans-tc-cf/) | Microsoft JhengHei 6.14 (Regular only) |  | equal in all 29,576 places |
+| [Noto Sans TC CF 6.15.1](fonts/noto-sans-tc-cf/) | Microsoft JhengHei 6.15 (Bold only) |  | equal in all 29,559 places |
+| [Noto Serif JP CF 5.32.1](fonts/noto-serif-jp-cf/) | MS Mincho 5.32 (Regular only) |  | equal in all 15,602 places |
+| [Noto Serif SC CF 5.21.1](fonts/noto-serif-sc-cf/) | SimSun 5.21 (Regular only) |  | equal in all 28,710 places |
+| [Noto Serif TC CF 7.10.1](fonts/noto-serif-tc-cf/) | PMingLiU 7.10 (Regular only) |  | equal in all 28,976 places |
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
 | [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
@@ -242,8 +279,9 @@ verifying byte-identical output.
 ```text
 crates/          compatifont, compatifont-cli, and compatifont-fonts crates
 fonts/<font>/    published open font: compatifont.toml, checks/, recipe.toml, device/,
-                 files/, BUILD.toml, SHA256SUMS, OFL.txt, FONTLOG.txt, README.md,
-                 cover.svg, and its per-font Rust crate
+                 BUILD.toml, SHA256SUMS, OFL.txt, FONTLOG.txt, README.md, cover.svg,
+                 plus files/ and a per-font Rust crate for in-repo families (larger
+                 East Asian binaries are hosted in hf://buckets/osolmaz/compatifont)
 examples/<font>/ other makers' fonts: compatifont.toml and checks/
 bases/<base>/    upstream open base releases and their licenses
 packages/fonts/  @compatifont/fonts npm package (catalog, SHA-256-verified fetcher, sync CLI)

@@ -1,0 +1,16 @@
+FONTLOG for Noto Serif SC CF
+
+This file provides detailed information on the Noto Serif SC CF font software,
+built as a metric-compatible open replacement for SimSun.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Serif SC CF Version 5.21.1
+- Built Regular face from NotoSerifCJKsc-VF.ttf (notofonts/noto-cjk Serif2.003) instantiated at
+  wght=255 to match SimSun's unhinted geometric stroke thickness,
+  pruned to SimSun's mapped code points.
+- Borrowed ASCII Latin outlines from BIZ UDMincho (googlefonts/morisawa-biz-ud-mincho 1.001) at uniform
+  cap-height scale 0.9x and missing symbols from Noto Sans Symbols
+  (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred SimSun horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and advance deltas, and aligned glyph sidebearings for ink overlap.

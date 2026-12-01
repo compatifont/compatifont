@@ -1,0 +1,16 @@
+FONTLOG for Noto Gothic JP CF
+
+This file provides detailed information on the Noto Gothic JP CF font software,
+built as a metric-compatible open replacement for MS Gothic.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Gothic JP CF Version 5.32.1
+- Built Regular face from NotoSansCJKjp-VF.ttf (notofonts/noto-cjk Sans2.004) instantiated at
+  wght=435 to match MS Gothic's unhinted geometric stroke thickness,
+  pruned to MS Gothic's mapped code points.
+- Borrowed ASCII Latin outlines from Noto Sans Mono (google/fonts ofl/notosansmono) at uniform
+  cap-height scale 1.0x and missing symbols from Noto Sans Symbols
+  (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred MS Gothic horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and advance deltas, and aligned glyph sidebearings for ink overlap.

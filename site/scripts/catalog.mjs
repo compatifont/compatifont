@@ -17,22 +17,12 @@ import { resolveFontFile } from "../../scripts/bucket-fetch.mjs";
 export const REPOSITORY = "https://github.com/osolmaz/compatifont";
 
 /**
- * The release whose faces the pages load and link from cdn.compatifont.com: the one that the npm
- * package downloads by default, read from its `DEFAULT_REF` so that the two never drift apart.
+ * Versionless CDN base URL so the landing page never drifts out of sync with release tags.
+ * `scripts/build-cdn.mjs` serves `/latest/*` from the highest published semver tag.
  */
-function cdnTag() {
-  const source = readFileSync(new URL("../../packages/fonts/src/index.ts", import.meta.url), "utf8");
-  const tag = /^export const DEFAULT_REF = "(v\d+\.\d+\.\d+)";$/m.exec(source)?.[1];
-  if (!tag) {
-    throw new Error("packages/fonts/src/index.ts has no DEFAULT_REF");
-  }
-  return tag;
-}
-
-export const CDN = `https://cdn.compatifont.com/${cdnTag()}`;
-/** The latest GitHub release that carries the zip files of the fonts. */
-export const ZIP_TAG = "v0.1.0";
-export const RELEASE_DOWNLOADS = `${REPOSITORY}/releases/download/${ZIP_TAG}`;
+export const CDN = "https://cdn.compatifont.com/latest";
+/** Versionless link to the latest GitHub release. */
+export const RELEASES_LATEST = `${REPOSITORY}/releases/latest`;
 
 /** ISO 15924 codes in words, as the README's widths table writes them. */
 const SCRIPT_NAMES = /** @type {Record<string, string>} */ ({
@@ -43,7 +33,11 @@ const SCRIPT_NAMES = /** @type {Record<string, string>} */ ({
   Cyrl: "Cyrillic",
   Geor: "Georgian",
   Grek: "Greek",
+  Hang: "Hangul",
+  Hani: "Han",
   Hebr: "Hebrew",
+  Hira: "Hiragana",
+  Kana: "Katakana",
   Latn: "Latin",
   Zinh: "combining marks",
   Zyyy: "common signs",
@@ -105,7 +99,7 @@ export function scriptName(code) {
  * @property {OutlineFont} nameOutline the face that draws its name: its own, or for a font that
  *   does not draw its name, the Regular face of the last of its merged fonts, as tools/cover.py
  * @property {string} folderUrl
- * @property {string} zipUrl
+ * @property {boolean} hasCrate
  *
  * @typedef {object} ClaimRow one check of another maker's font, as the README's widths table
  * @property {string} font
@@ -256,7 +250,7 @@ function readFont(repoDir, slug, number) {
     outline,
     nameOutline: outline.maps(description.family_name) ? outline : mergedTextFace(repoDir, merged),
     folderUrl,
-    zipUrl: `${RELEASE_DOWNLOADS}/${slug}-${description.version}.zip`,
+    hasCrate: existsSync(path.join(folder, "Cargo.toml")),
   };
 }
 

@@ -14,6 +14,26 @@ import { GROUPS, groupSummary } from "./levels.mjs";
 const SPECIMEN_SIZES = [72, 48, 36, 24, 18, 14, 12];
 const SPECIMEN_TEXT = "Sphinx of black quartz, judge my vow";
 
+/** Default waterfall specimen text for East Asian fonts by regional slug suffix. */
+function defaultSpecimenText(/** @type {Font} */ font) {
+  if (!font.replaces) {
+    return font.outline.symbols(SYMBOL_COUNT).join(" ");
+  }
+  if (font.slug.endsWith("-jp-cf")) {
+    return "すべての人間は、生れながらにして自由であり、平等である。";
+  }
+  if (font.slug.endsWith("-sc-cf")) {
+    return "人人生而自由，在尊严和权利上一律平等。";
+  }
+  if (font.slug.endsWith("-tc-cf")) {
+    return "人人生而自由，在尊嚴和權利上一律平等。";
+  }
+  if (font.slug.endsWith("-kr-cf")) {
+    return "모든 인간은 태어날 때부터 자유로우며 동등하다.";
+  }
+  return SPECIMEN_TEXT;
+}
+
 /** The lines of the character plate; a font shows each line whose characters it mostly maps. */
 const PLATE_LINES = [
   ["Capitals", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
@@ -28,6 +48,9 @@ const PLATE_LINES = [
   ["", "абвгдежзийклмнопрстуфхцчшщъыьэюя"],
   ["Hebrew", "אבגדהוזחטיכלמנסעפצקרשת"],
   ["Arabic", "أبجد هوز حطي كلمن سعفص قرشت"],
+  ["Japanese", "あいうえおかきくけこアイウエオ漢字"],
+  ["Chinese", "人人生而自由在尊严和权利上一律平等"],
+  ["Korean", "가나다라마바사아자차카타파하모든인간"],
   ["Math", "∑∏∫∮√∞∂∇±×÷≤≥≠≈≡∈∉⊂⊃∪∩→⇒↔∀∃"],
 ];
 const SYMBOL_ROWS = 6;
@@ -66,7 +89,7 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
     <div class="opening-body">
       ${measured}
       <p class="actions">
-        <a href="${font.zipUrl}">Download ${font.familyName} (.zip)</a>
+        <a href="#files">Download ${font.familyName} (.ttf)</a>
         <a href="${font.folderUrl}">Its folder on GitHub</a>
       </p>
     </div>
@@ -74,7 +97,7 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
 }
 
 function specimen(/** @type {Font} */ font) {
-  const text = font.replaces ? SPECIMEN_TEXT : font.outline.symbols(SYMBOL_COUNT).join(" ");
+  const text = defaultSpecimenText(font);
   return html`<div class="part-body specimen-controls">
       <fieldset class="styles">
         <legend>Style</legend>
@@ -246,14 +269,16 @@ function installation(/** @type {Font} */ font) {
     .join("\n\n");
   return html`<div class="part-body install">
     <p>
-      The zip file <a href="${font.zipUrl}">${font.zipUrl.split("/").at(-1)}</a> holds the faces,
-      the description, the license and the font log. On a web page, load the faces from the CDN:
+      Download each face from <a href="#files">Files</a>, or load the faces straight from the CDN on
+      a web page:
     </p>
     ${code("CSS", `the CSS for ${font.familyName}`, css)}
     <p>To copy only this font into your own site with the npm package:</p>
     ${code("Shell", "the sync command", `npx @compatifont/fonts sync --out public/fonts --families ${font.slug}`)}
-    <p>To compile it into a Rust program:</p>
-    ${code("Shell", "the cargo command", `cargo add compatifont-${font.slug} --features files`)}
+    ${font.hasCrate
+      ? html`<p>To compile it into a Rust program:</p>
+          ${code("Shell", "the cargo command", `cargo add compatifont-${font.slug} --features files`)}`
+      : ""}
   </div>`;
 }
 

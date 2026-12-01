@@ -1,0 +1,16 @@
+FONTLOG for Noto Serif JP CF
+
+This file provides detailed information on the Noto Serif JP CF font software,
+built as a metric-compatible open replacement for MS Mincho.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Serif JP CF Version 5.32.1
+- Built Regular face from NotoSerifCJKjp-VF.ttf (notofonts/noto-cjk Serif2.003) instantiated at
+  wght=200 to match MS Mincho's unhinted geometric stroke thickness,
+  pruned to MS Mincho's mapped code points.
+- Borrowed ASCII Latin outlines from BIZ UDMincho (googlefonts/morisawa-biz-ud-mincho 1.001) at uniform
+  cap-height scale 0.9x and missing symbols from Noto Sans Symbols
+  (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred MS Mincho horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and advance deltas, and aligned glyph sidebearings for ink overlap.

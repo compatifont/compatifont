@@ -1,0 +1,63 @@
+# The recipe of Noto Hei SC CF, the open font in the place of SimHei: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned bases from the
+# public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office face
+# from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the same
+# public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Hei SC CF"
+office = "SimHei"
+office_version = "5.03"
+target = "word-win"
+styles = ["Regular"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+places = "base"
+
+[base]
+name = "Noto Hei SC"
+open_draft = "noto-hei-sc"
+release = "notofonts/noto-cjk Sans2.004"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-cjk-2.004"
+license = "fonts/noto-hei-sc-cf/OFL.txt"
+prune = true
+files = { "NotoSansCJKsc-VF.ttf" = "990c807e79c25662a5a9ecf7f971baeb2bf2eab9a559e5ecf15cdfdb8561d21f" }
+styles = { Regular = "NotoSansCJKsc-VF.ttf" }
+axes = { Regular = { wght = 396 } }
+
+[[borrowed]]
+name = "Noto Sans Mono"
+release = "google/fonts ofl/notosansmono"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-mono-vf-2.014"
+license = "fonts/noto-hei-sc-cf/OFL.txt"
+files = { "NotoSansMono-VF.ttf" = "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081" }
+styles = { Regular = "NotoSansMono-VF.ttf" }
+axes = { Regular = { wght = 438, wdth = 62.5 } }
+factors = { Regular = 0.964, Bold = "-", Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "3-vhdsih-fonts--simhei.ttf"

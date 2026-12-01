@@ -1,6 +1,6 @@
 // @ts-check
 /** The home page: what Compatifont is, the fonts, the comparison, installation and the format. */
-import { CDN, REPOSITORY, RELEASE_DOWNLOADS, ZIP_TAG, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
+import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
 import { html, list } from "./html.mjs";
 import { code, document, part } from "./layout.mjs";
 
@@ -22,15 +22,16 @@ function opening(/** @type {readonly Font[]} */ fonts) {
   return html`<section class="opening" aria-labelledby="page-title">
     <h1 class="visually-hidden" id="page-title">Compatifont</h1>
     <p class="lead">
-      Compatifont is a collection of open fonts that replace the fonts of Windows and Office, such
-      as Arial, Calibri and Times New Roman. Each font keeps the advance widths of the font it
-      replaces, so a document breaks its lines and pages in the same places.
+      Compatifont is a collection of open fonts that replace the fonts of Windows and Office,
+      from Arial, Calibri and Times New Roman to Yu Gothic, Microsoft YaHei, SimSun and Malgun
+      Gothic. Each font keeps the advance widths of the font it replaces, so a document breaks its
+      lines and pages in the same places.
     </p>
     <div class="opening-body">
       <p>
         The fonts are free to use and to share under the SIL Open Font License. Their letters are
-        drawn from open fonts such as Arimo and Carlito, while their advance widths and line
-        heights are those of the fonts they replace. For every font, a check file records which
+        drawn from open fonts such as Arimo, Carlito and Noto CJK, while their advance widths and
+        line heights are those of the fonts they replace. For every font, a check file records which
         values equal the closed font’s and which still differ.
       </p>
       <p>
@@ -39,7 +40,7 @@ function opening(/** @type {readonly Font[]} */ fonts) {
         <code>compatifont check</code> measures that claim against the font files.
       </p>
       <p class="actions">
-        <a href="${`${RELEASE_DOWNLOADS}/compatifont-all-${ZIP_TAG}.zip`}">Download every font (.zip)</a>
+        <a href="${RELEASES_LATEST}">Download fonts (latest release)</a>
         <a href="${REPOSITORY}">Source code on GitHub</a>
       </p>
     </div>
@@ -139,19 +140,16 @@ function comparison() {
 }
 
 function installation() {
-  const zip = `compatifont-all-${ZIP_TAG}.zip`;
   return html`<div class="part-body install">
     <h3>Desktop</h3>
     <p>
-      The release holds the faces of every font in one zip file,
-      <a href="${`${RELEASE_DOWNLOADS}/${zip}`}">${zip}</a>. Install them as you install any font.
-      Each font’s page also links its own zip file.
+      Each font’s page links every <code>.ttf</code> face straight from the CDN, and the
+      <a href="${RELEASES_LATEST}">latest GitHub release</a> holds release archives. Install the
+      faces as you install any font.
     </p>
     <h3>Linux</h3>
-    <p>These commands install every font for your user and refresh the font cache.</p>
-    ${code("Shell", "the Linux install commands", `curl -LO \\
-  ${RELEASE_DOWNLOADS}/${zip}
-unzip ${zip} -d ~/.local/share/fonts/compatifont
+    <p>These commands download every font with SHA-256 verification and refresh the font cache.</p>
+    ${code("Shell", "the Linux install commands", `npx @compatifont/fonts sync --out ~/.local/share/fonts/compatifont
 fc-cache -f`)}
     <p>
       To make programs that ask for Arial use Arimo CF, and the same for the other fonts, write
@@ -190,8 +188,10 @@ const faces = await fetchFont("Calibri"); // Uint8Array[], each checked against 
     ${code("JavaScript", "the fetcher option", `const fetchFont = fontFetcher({ baseUrl: "/fonts" });`)}
     <h3>Rust</h3>
     <p>
-      The crate <code>compatifont-fonts</code> compiles the fonts into a program, with one feature
-      for each font.
+      The crate <code>compatifont-fonts</code> compiles the Latin and symbol fonts into a program,
+      with one feature for each font. The <code>compatifont</code> crate with its
+      <code>known</code> feature carries every published family’s description, including the larger
+      East Asian families hosted on the CDN.
     </p>
     ${code("Shell", "the cargo command", `cargo add compatifont-fonts --features arimo-cf`)}
   </div>`;
@@ -280,7 +280,7 @@ export function homePage({ fonts, claims: claimRows }, wordmark) {
   return document({
     title: "Compatifont: open fonts with the widths of Windows and Office fonts",
     description:
-      "Open fonts that replace Arial, Calibri, Times New Roman and other fonts of Windows and Office with the same advance widths, and a format and checker that measure how well one font replaces another.",
+      "Open fonts that replace Arial, Calibri, Times New Roman, SimSun, Microsoft YaHei, Yu Gothic, Malgun Gothic and other Windows and Office fonts with the same advance widths, plus a format and checker for font compatibility.",
     path: "/",
     script: "/src/home.ts",
     body,

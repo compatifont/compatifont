@@ -97,6 +97,8 @@ class Face:
     def ink(self, code: int) -> Ink | None:
         """The ink of a character's glyph, or None without ink."""
         if code not in self.drawn:
+            if len(self.drawn) >= 32:
+                self.drawn.clear()
             self.drawn[code] = self.draw(code)
         return self.drawn[code]
 

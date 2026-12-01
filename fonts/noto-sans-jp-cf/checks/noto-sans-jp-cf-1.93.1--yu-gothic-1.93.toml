@@ -9,12 +9,12 @@ version = "1.93.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "NotoSansJPCF-Bold.ttf"
-sha256 = "b5ce3da50a9eda4134aceb01d24719c1b5139764a6cb49052d9e63e1c7fd0b98"
+sha256 = "cbdd6a752a6853c3c9e2ea4320f0b266de29f3361d1e7f5613e7d1bb611a4779"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoSansJPCF-Regular.ttf"
-sha256 = "458f212527ccebc2d32fbf27d74fb67926e31ce6988b1020060a7e350d74afab"
+sha256 = "aa83e432a01678d435ee7abf9128a024e6f21d878ce2ca501b51570355df8114"
 
 [matched]
 family_name = "Yu Gothic"
@@ -38,39 +38,35 @@ Regular = "Regular"
 
 [[not_covered]]
 characters = "U+09F2-U+09F3"
-reason = "no font that Noto Sans JP CF draws from maps these characters (Bengali currency marks)"
+reason = "no font that Noto Sans JP CF draws from maps these characters (2 characters in U+09F2-U+09F3)"
 
 [[not_covered]]
 characters = "U+0E3F"
-reason = "no font that Noto Sans JP CF draws from maps this character (Thai currency symbol baht)"
+reason = "no font that Noto Sans JP CF draws from maps this character (thai currency symbol baht)"
 
 [[not_covered]]
 characters = "U+17DB"
-reason = "no font that Noto Sans JP CF draws from maps this character (Khmer currency symbol riel)"
+reason = "no font that Noto Sans JP CF draws from maps this character (khmer currency symbol riel)"
 
 [[not_covered]]
 characters = "U+2252"
-reason = "no font that Noto Sans JP CF draws from maps this character (mathematical operator)"
+reason = "no font that Noto Sans JP CF draws from maps this character (approximately equal to or the image of)"
 
 [[not_covered]]
 characters = "U+229E"
-reason = "no font that Noto Sans JP CF draws from maps this character (mathematical operator)"
+reason = "no font that Noto Sans JP CF draws from maps this character (squared plus)"
 
 [[not_covered]]
 characters = "U+239B-U+23AD"
-reason = "no font that Noto Sans JP CF draws from maps these characters (mathematical bracket pieces)"
+reason = "no font that Noto Sans JP CF draws from maps these characters (19 characters in U+239B-U+23AD)"
 
 [[not_covered]]
 characters = "U+332C"
-reason = "no font that Noto Sans JP CF draws from maps this character (CJK Compatibility squared katakana paatu)"
+reason = "no font that Noto Sans JP CF draws from maps this character (square paatu)"
 
 [[not_covered]]
-characters = "U+1B000"
-reason = "no font that Noto Sans JP CF draws from maps this character (Kana Supplement archaic katakana)"
-
-[[not_covered]]
-characters = "U+1B001"
-reason = "no font that Noto Sans JP CF draws from maps this character (Kana Supplement archaic hiragana)"
+characters = "U+1B000-U+1B001"
+reason = "no font that Noto Sans JP CF draws from maps these characters (2 characters in U+1B000-U+1B001)"
 
 [items."hmtx.advanceWidth"]
 result = "equal"
@@ -90,8 +86,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 33016
-differing = 31474
-largest_difference = 829
+differing = 31653
+largest_difference = 890
 
 [items."glyf.xMin".scripts]
 Cyrl = "differs"
@@ -122,8 +118,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 33016
-differing = 32186
-largest_difference = 1383
+differing = 32207
+largest_difference = 878
 
 [items."glyf.xMax".scripts]
 Cyrl = "differs"
@@ -138,7 +134,7 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 33016
-differing = 32338
+differing = 32334
 largest_difference = 1018
 
 [items."glyf.yMax".scripts]

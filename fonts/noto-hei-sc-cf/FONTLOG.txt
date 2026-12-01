@@ -1,0 +1,16 @@
+FONTLOG for Noto Hei SC CF
+
+This file provides detailed information on the Noto Hei SC CF font software,
+built as a metric-compatible open replacement for SimHei.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Hei SC CF Version 5.03.1
+- Built Regular face from NotoSansCJKsc-VF.ttf (notofonts/noto-cjk Sans2.004) instantiated at
+  wght=396 to match SimHei's unhinted geometric stroke thickness,
+  pruned to SimHei's mapped code points.
+- Borrowed ASCII Latin outlines from Noto Sans Mono (google/fonts ofl/notosansmono) at uniform
+  cap-height scale 0.964x and missing symbols from Noto Sans Symbols
+  (2.003) and Noto Sans Symbols 2 (2.008).
+- Transferred SimHei horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and advance deltas, and aligned glyph sidebearings for ink overlap.

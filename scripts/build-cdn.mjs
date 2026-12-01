@@ -313,11 +313,14 @@ try {
   rmSync(tmpRoot, { recursive: true, force: true });
 }
 
-// Emit /latest/ pointing to the highest semver release.
+// Emit /latest/ pointing to the highest semver release, plus Cloudflare Pages `_redirects`
+// so `/latest/<slug>/files/<File>.ttf` and manifests always serve the latest release with no
+// version number required in landing-page links.
 const latestDir = path.join(outDir, "latest");
 mkdirSync(latestDir, { recursive: true });
 writeFileSync(path.join(latestDir, "catalog.json"), latestRelease.catalogJson, "utf8");
 writeFileSync(path.join(latestDir, "SHA256SUMS"), latestRelease.sumsContent, "utf8");
+writeFileSync(path.join(outDir, "_redirects"), `/latest/* /${latestRelease.tag}/:splat 200\n`, "utf8");
 
 // Static Cloudflare Pages headers — zero Workers required.
 // Cloudflare Pages `_headers` supports a single trailing splat per path, so emit one rule per tag.

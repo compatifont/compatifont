@@ -1,0 +1,88 @@
+format = 1
+family_name = "Noto Sans KR CF"
+version = "6.68.1"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/osolmaz/compatifont"
+
+[[fonts]]
+filename = "NotoSansKRCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Sans KR CF Regular"
+post_script_name = "NotoSansKRCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "534ddabd81393dd88c41700d08132dc79c4328da0f926fe86359b7430af55562"
+
+[[fonts]]
+filename = "NotoSansKRCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Noto Sans KR CF Bold"
+post_script_name = "NotoSansKRCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "78e66497ddcdcb241fed948ec7c932c886f5b0aac4f5b5f8eb7f7aed65dad80b"
+
+[[compatible_with]]
+family_name = "Malgun Gothic"
+version = "6.68"
+basis = "check"
+reference = "fonts/noto-sans-kr-cf/checks/noto-sans-kr-cf-6.68.1--malgun-gothic-6.68.toml"
+subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "equal"
+"GPOS.kern" = "absent"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 4 }
+"GSUB" = "equal"
+"GPOS" = "equal"
+"MATH" = "absent"
+"vhea" = "equal"
+"vmtx" = "differs"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+223C"
+reason = "no font that Noto Sans KR CF draws from maps this character (tilde operator)"
+
+[[compatible_with.not_covered]]
+characters = "U+2252"
+reason = "no font that Noto Sans KR CF draws from maps this character (approximately equal to or the image of)"

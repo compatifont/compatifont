@@ -438,12 +438,15 @@ class Added:
         self.start = (len(table.LookupList.Lookup), len(table.FeatureList.FeatureRecord))
         self.lookups = [list(record.Feature.LookupListIndex) for record in table.FeatureList.FeatureRecord]
         self.languages = [list(lang.FeatureIndex) for _, lang in languages(table)]
-        gdef = font["GDEF"].table
-        if gdef.Version < 0x00010002 or gdef.MarkGlyphSetsDef is None:
-            gdef.Version = 0x00010002
-            gdef.MarkGlyphSetsDef = otTables.MarkGlyphSetsDef()
-            gdef.MarkGlyphSetsDef.MarkSetTableFormat, gdef.MarkGlyphSetsDef.Coverage = 1, []
-        self.sets = len(gdef.MarkGlyphSetsDef.Coverage)
+        if "GDEF" in font:
+            gdef = font["GDEF"].table
+            if gdef.Version < 0x00010002 or gdef.MarkGlyphSetsDef is None:
+                gdef.Version = 0x00010002
+                gdef.MarkGlyphSetsDef = otTables.MarkGlyphSetsDef()
+                gdef.MarkGlyphSetsDef.MarkSetTableFormat, gdef.MarkGlyphSetsDef.Coverage = 1, []
+            self.sets = len(gdef.MarkGlyphSetsDef.Coverage)
+        else:
+            self.sets = 0
         self.kerning, self.anchors, self.stacked = {}, {}, collections.defaultdict(dict)
         self.stack_scripts = set()
 
@@ -456,8 +459,9 @@ class Added:
             record.Feature.LookupCount = len(lookups)
         for (_, lang), indexes in zip(languages(table), self.languages):
             lang.FeatureIndex, lang.FeatureCount = list(indexes), len(indexes)
-        sets = font["GDEF"].table.MarkGlyphSetsDef
-        del sets.Coverage[self.sets:]
+        sets = font["GDEF"].table.MarkGlyphSetsDef if "GDEF" in font else None
+        if sets is not None:
+            del sets.Coverage[self.sets:]
         glyph_map = font.getReverseGlyphMap(rebuild=True)
         order = font.getGlyphOrder()
         features = []
@@ -487,6 +491,19 @@ class Added:
                 groups[frozenset(firsts)].append(mark)
             built = []
             for firsts, group in sorted(groups.items(), key=lambda item: sorted(item[1])):
+                if sets is None:
+                    gdef = newTable("GDEF")
+                    gdef.table = otTables.GDEF()
+                    gdef.table.Version = 0x00010002
+                    gdef.table.GlyphClassDef = None
+                    gdef.table.AttachList = None
+                    gdef.table.LigCaretList = None
+                    gdef.table.MarkAttachClassDef = None
+                    gdef.table.MarkGlyphSetsDef = otTables.MarkGlyphSetsDef()
+                    gdef.table.MarkGlyphSetsDef.MarkSetTableFormat = 1
+                    gdef.table.MarkGlyphSetsDef.Coverage = []
+                    font["GDEF"] = gdef
+                    sets = gdef.table.MarkGlyphSetsDef
                 sets.Coverage.append(otl.buildCoverage(firsts | set(group), glyph_map))
                 subtables = [mark_to_mark(mark, by_mark[mark], glyph_map) for mark in group]
                 built.append(otl.buildLookup(subtables, markFilterSet=len(sets.Coverage) - 1))
@@ -498,7 +515,8 @@ class Added:
                     table.LookupList.Lookup.append(copy.deepcopy(lookup) if passes else lookup)
                     lookups.append(len(table.LookupList.Lookup) - 1)
             features.append(("mkmk", script, lookups))
-        sets.MarkSetCount = len(sets.Coverage)
+        if sets is not None:
+            sets.MarkSetCount = len(sets.Coverage)
         table.LookupList.LookupCount = len(table.LookupList.Lookup)
         arabic = {
             index for script in table.ScriptList.ScriptRecord if script.ScriptTag == "arab"

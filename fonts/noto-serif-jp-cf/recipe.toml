@@ -1,0 +1,75 @@
+# The recipe of Noto Serif JP CF, the open font in the place of MS Mincho: what
+# `python3 tools/fonts.py build` makes it from. The build downloads the pinned bases from the
+# public Hugging Face Bucket `osolmaz/compatifont` (verified by SHA-256) and reads the Office face
+# from the Office font folder. Built `.ttf` faces are staged outside Git and hosted in the same
+# public bucket so Git stays text-only for large CJK families.
+
+font = "Noto Serif JP CF"
+office = "MS Mincho"
+office_version = "5.32"
+target = "word-win"
+styles = ["Regular"]
+bucket = "osolmaz/compatifont"
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+places = "base"
+
+[base]
+name = "Noto Serif JP"
+open_draft = "noto-serif-jp"
+release = "notofonts/noto-cjk Serif2.003"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-serif-cjk-2.003"
+license = "fonts/noto-serif-jp-cf/OFL.txt"
+prune = true
+files = { "NotoSerifCJKjp-VF.ttf" = "c2ff7cffb6ef75193d4406b030eab5aa6503c48004acec6b040327e2fe1e9e51" }
+styles = { Regular = "NotoSerifCJKjp-VF.ttf" }
+axes = { Regular = { wght = 200 } }
+
+[[borrowed]]
+name = "BIZ UDMincho"
+release = "googlefonts/morisawa-biz-ud-mincho 1.001"
+bucket = "osolmaz/compatifont"
+folder = "bases/biz-udmincho-1.001"
+license = "fonts/noto-serif-jp-cf/OFL.txt"
+pattern = "BIZUDMincho-Regular.ttf"
+files = { "BIZUDMincho-Regular.ttf" = "468ee6d9b149ca144809e03841bf18740ecf014e055a00da6ecaf1aaf4165af2" }
+factors = { Regular = 0.9, Bold = "-", Italic = "-", BoldItalic = "-" }
+replaces = ["U+0021-U+007E", "U+00A1-U+00A6", "U+00A9-U+00AF", "U+00B2-U+00B3", "U+00B5", "U+00B7-U+00D6", "U+00D8-U+00F6", "U+00F8-U+00FF", "U+2013-U+2014"]
+
+[[borrowed]]
+name = "Noto Sans Mono"
+release = "google/fonts ofl/notosansmono"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-mono-vf-2.014"
+license = "fonts/noto-serif-jp-cf/OFL.txt"
+files = { "NotoSansMono-VF.ttf" = "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081" }
+styles = { Regular = "NotoSansMono-VF.ttf" }
+axes = { Regular = { wght = 300, wdth = 62.5 } }
+factors = { Regular = 0.9, Bold = "-", Italic = "-", BoldItalic = "-" }
+characters = ["U+2504-U+250B", "U+250D-U+250E", "U+2511-U+2512", "U+2515-U+2516", "U+2519-U+251A", "U+251E-U+251F", "U+2521-U+2522", "U+2526-U+2527", "U+2529-U+252A", "U+252D-U+252E", "U+2531-U+2532", "U+2535-U+2536", "U+2539-U+253A", "U+253D-U+253E", "U+2540-U+2541", "U+2543-U+254A", "U+254C-U+2595", "U+25A2-U+25B1", "U+25B4-U+25BB", "U+25BE-U+25C5", "U+25C8-U+25CA", "U+25CC-U+25CD", "U+25D0-U+25EE"]
+replaces = ["U+2504-U+250B", "U+250D-U+250E", "U+2511-U+2512", "U+2515-U+2516", "U+2519-U+251A", "U+251E-U+251F", "U+2521-U+2522", "U+2526-U+2527", "U+2529-U+252A", "U+252D-U+252E", "U+2531-U+2532", "U+2535-U+2536", "U+2539-U+253A", "U+253D-U+253E", "U+2540-U+2541", "U+2543-U+254A", "U+254C-U+2595", "U+25A2-U+25B1", "U+25B4-U+25BB", "U+25BE-U+25C5", "U+25C8-U+25CA", "U+25CC-U+25CD", "U+25D0-U+25EE"]
+
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+pattern = "NotoSansSymbols-Regular.ttf"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 1.0, Bold = "-", Italic = "-", BoldItalic = "-" }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "2-openbrowser-win11--msmincho5_32.ttc#0"

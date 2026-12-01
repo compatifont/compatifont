@@ -1,0 +1,119 @@
+format = 1
+family_name = "Noto Hei SC CF"
+version = "5.03.1"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/osolmaz/compatifont"
+
+[[fonts]]
+filename = "NotoHeiSCCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Hei SC CF Regular"
+post_script_name = "NotoHeiSCCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "12c1fb84bd53f2da105d7ada23a9c3a63e4426141669add8917a3a03cf73bd6b"
+
+[[compatible_with]]
+family_name = "SimHei"
+version = "5.03"
+basis = "check"
+reference = "fonts/noto-hei-sc-cf/checks/noto-hei-sc-cf-5.03.1--simhei-5.03.toml"
+subfamilies = { "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "absent"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 26 }
+"GSUB" = "equal"
+"GPOS" = "equal"
+"MATH" = "absent"
+"vhea" = "equal"
+"vmtx" = "equal"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+2252"
+reason = "no font that Noto Hei SC CF draws from maps this character (approximately equal to or the image of)"
+
+[[compatible_with.not_covered]]
+characters = "U+E78D-U+E796"
+reason = "no font that Noto Hei SC CF draws from maps these characters (10 characters in U+E78D-U+E796)"
+
+[[compatible_with.not_covered]]
+characters = "U+E7C7"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e7c7)"
+
+[[compatible_with.not_covered]]
+characters = "U+E816-U+E818"
+reason = "no font that Noto Hei SC CF draws from maps these characters (3 characters in U+E816-U+E818)"
+
+[[compatible_with.not_covered]]
+characters = "U+E81E"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e81e)"
+
+[[compatible_with.not_covered]]
+characters = "U+E826"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e826)"
+
+[[compatible_with.not_covered]]
+characters = "U+E82B-U+E82C"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E82B-U+E82C)"
+
+[[compatible_with.not_covered]]
+characters = "U+E831-U+E832"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E831-U+E832)"
+
+[[compatible_with.not_covered]]
+characters = "U+E83B"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e83b)"
+
+[[compatible_with.not_covered]]
+characters = "U+E843"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e843)"
+
+[[compatible_with.not_covered]]
+characters = "U+E854-U+E855"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E854-U+E855)"
+
+[[compatible_with.not_covered]]
+characters = "U+E864"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e864)"

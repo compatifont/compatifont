@@ -16,13 +16,22 @@ import { syncFonts } from "../dist/cli.js";
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..", "..", "..");
 
-assert.equal(CATALOG.length, 14, "expected 14 Compatifont families");
+assert.equal(CATALOG.length, 23, "expected 23 Compatifont families");
 assert.equal(resolveFamily("Calibri")?.slug, "celeborn-cf");
 assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Times New Roman")?.slug, "tinos-cf");
 assert.equal(resolveFamily("Curunir CF")?.slug, "curunir-cf");
 assert.equal(resolveFamily("Symbol")?.slug, "noto-symbols-cf");
 assert.equal(resolveFamily("Yu Gothic")?.slug, "noto-sans-jp-cf");
+assert.equal(resolveFamily("MS Gothic")?.slug, "noto-gothic-jp-cf");
+assert.equal(resolveFamily("MS Mincho")?.slug, "noto-serif-jp-cf");
+assert.equal(resolveFamily("SimSun")?.slug, "noto-serif-sc-cf");
+assert.equal(resolveFamily("SimHei")?.slug, "noto-hei-sc-cf");
+assert.equal(resolveFamily("PMingLiU")?.slug, "noto-serif-tc-cf");
+assert.equal(resolveFamily("Microsoft YaHei")?.slug, "noto-sans-sc-cf");
+assert.equal(resolveFamily("Microsoft JhengHei")?.slug, "noto-sans-tc-cf");
+assert.equal(resolveFamily("DengXian")?.slug, "noto-clean-sc-cf");
+assert.equal(resolveFamily("Malgun Gothic")?.slug, "noto-sans-kr-cf");
 assert.equal(resolveFamily("Unknown Font Name"), undefined);
 
 // Verify fetcher downloads, checks SHA-256, and caches cleanly using local files as a mock fetch.
@@ -58,10 +67,10 @@ await assert.rejects(() => badFetch("Symbol"), /SHA-256 mismatch/);
 
 const arimo = resolveFamily("Arial");
 assert.ok(arimo);
-assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.1.2");
+assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.2.0");
 assert.equal(
   fontUrl(arimo, arimo.files[0]),
-  "https://cdn.compatifont.com/v0.1.2/arimo-cf/files/ArimoCF-Regular.ttf",
+  "https://cdn.compatifont.com/v0.2.0/arimo-cf/files/ArimoCF-Regular.ttf",
 );
 
 // Verify zero-dep syncFonts() + CLI `sync` against a local HTTP mirror (no external network).

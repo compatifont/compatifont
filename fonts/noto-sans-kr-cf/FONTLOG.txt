@@ -1,0 +1,18 @@
+FONTLOG for Noto Sans KR CF
+
+This file provides detailed information on the Noto Sans KR CF font software,
+built as a metric-compatible open replacement for Malgun Gothic.
+
+ChangeLog
+
+2026-12-01 (Compatifont) Noto Sans KR CF Version 6.68.1
+- Built Regular and Bold faces from NotoSansCJKkr-VF.ttf (notofonts/noto-cjk Sans2.004)
+  instantiated at wght=359 (Regular) and wght=643 (Bold) to match
+  Malgun Gothic's unhinted geometric stroke thickness, pruned to Malgun Gothic's mapped
+  code points.
+- Borrowed ASCII Latin outlines from Noto Sans Variable Font (wdth=95,
+  wght=366 Regular and wght=640 Bold at 1.007x uniform
+  cap-height scale) and missing symbols from Noto Sans Symbols (2.003) and
+  Noto Sans Symbols 2 (2.008).
+- Transferred Malgun Gothic horizontal advances, vertical metrics (vhea/vmtx),
+  line metrics, and device tables, and aligned glyph sidebearings for ink overlap.

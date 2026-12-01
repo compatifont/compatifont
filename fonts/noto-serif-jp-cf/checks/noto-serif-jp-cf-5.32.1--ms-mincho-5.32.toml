@@ -1,0 +1,823 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Noto Serif JP CF"
+version = "5.32.1"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "NotoSerifJPCF-Regular.ttf"
+sha256 = "b068b363c743020ce8a4a602c68cabcb52efda9f6d7512311ee9141cbe684471"
+
+[matched]
+family_name = "MS Mincho"
+version = "5.32"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "2-openbrowser-win11--msmincho5_32.ttc#0"
+sha256 = "ceb8d745001f56b61ce768d84172d35bdf68e498423c9320dcb22e7c900944c2"
+
+[subfamilies]
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+01F5"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin small letter g with acute)"
+
+[[not_covered]]
+characters = "U+01FA-U+01FC"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+01FA-U+01FC)"
+
+[[not_covered]]
+characters = "U+01FE-U+01FF"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+01FE-U+01FF)"
+
+[[not_covered]]
+characters = "U+025B"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin small letter open e)"
+
+[[not_covered]]
+characters = "U+025D"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin small letter reversed open e with hook)"
+
+[[not_covered]]
+characters = "U+0262-U+0263"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+0262-U+0263)"
+
+[[not_covered]]
+characters = "U+0269-U+026B"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+0269-U+026B)"
+
+[[not_covered]]
+characters = "U+0274"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin letter small capital n)"
+
+[[not_covered]]
+characters = "U+0276-U+0278"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+0276-U+0278)"
+
+[[not_covered]]
+characters = "U+027C"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin small letter r with long leg)"
+
+[[not_covered]]
+characters = "U+027F-U+0280"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+027F-U+0280)"
+
+[[not_covered]]
+characters = "U+0285-U+0287"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+0285-U+0287)"
+
+[[not_covered]]
+characters = "U+028F"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin letter small capital y)"
+
+[[not_covered]]
+characters = "U+0293"
+reason = "no font that Noto Serif JP CF draws from maps this character (latin small letter ezh with curl)"
+
+[[not_covered]]
+characters = "U+0296-U+0297"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+0296-U+0297)"
+
+[[not_covered]]
+characters = "U+0299-U+029C"
+reason = "no font that Noto Serif JP CF draws from maps these characters (4 characters in U+0299-U+029C)"
+
+[[not_covered]]
+characters = "U+029E-U+02A0"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+029E-U+02A0)"
+
+[[not_covered]]
+characters = "U+02A3-U+02A8"
+reason = "no font that Noto Serif JP CF draws from maps these characters (6 characters in U+02A3-U+02A8)"
+
+[[not_covered]]
+characters = "U+0374-U+0375"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+0374-U+0375)"
+
+[[not_covered]]
+characters = "U+037A"
+reason = "no font that Noto Serif JP CF draws from maps this character (greek ypogegrammeni)"
+
+[[not_covered]]
+characters = "U+037E"
+reason = "no font that Noto Serif JP CF draws from maps this character (greek question mark)"
+
+[[not_covered]]
+characters = "U+0387"
+reason = "no font that Noto Serif JP CF draws from maps this character (greek ano teleia)"
+
+[[not_covered]]
+characters = "U+0460-U+0486"
+reason = "no font that Noto Serif JP CF draws from maps these characters (39 characters in U+0460-U+0486)"
+
+[[not_covered]]
+characters = "U+0492-U+04C4"
+reason = "no font that Noto Serif JP CF draws from maps these characters (51 characters in U+0492-U+04C4)"
+
+[[not_covered]]
+characters = "U+04C7-U+04C8"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+04C7-U+04C8)"
+
+[[not_covered]]
+characters = "U+04CB-U+04CC"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+04CB-U+04CC)"
+
+[[not_covered]]
+characters = "U+04D0-U+04EB"
+reason = "no font that Noto Serif JP CF draws from maps these characters (28 characters in U+04D0-U+04EB)"
+
+[[not_covered]]
+characters = "U+04EE-U+04F5"
+reason = "no font that Noto Serif JP CF draws from maps these characters (8 characters in U+04EE-U+04F5)"
+
+[[not_covered]]
+characters = "U+04F8-U+04F9"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+04F8-U+04F9)"
+
+[[not_covered]]
+characters = "U+09F2-U+09F3"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+09F2-U+09F3)"
+
+[[not_covered]]
+characters = "U+0E3F"
+reason = "no font that Noto Serif JP CF draws from maps this character (thai currency symbol baht)"
+
+[[not_covered]]
+characters = "U+17DB"
+reason = "no font that Noto Serif JP CF draws from maps this character (khmer currency symbol riel)"
+
+[[not_covered]]
+characters = "U+1E80-U+1E85"
+reason = "no font that Noto Serif JP CF draws from maps these characters (6 characters in U+1E80-U+1E85)"
+
+[[not_covered]]
+characters = "U+2017"
+reason = "no font that Noto Serif JP CF draws from maps this character (double low line)"
+
+[[not_covered]]
+characters = "U+201B"
+reason = "no font that Noto Serif JP CF draws from maps this character (single high-reversed-9 quotation mark)"
+
+[[not_covered]]
+characters = "U+201F"
+reason = "no font that Noto Serif JP CF draws from maps this character (double high-reversed-9 quotation mark)"
+
+[[not_covered]]
+characters = "U+2023-U+2024"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2023-U+2024)"
+
+[[not_covered]]
+characters = "U+2031"
+reason = "no font that Noto Serif JP CF draws from maps this character (per ten thousand sign)"
+
+[[not_covered]]
+characters = "U+2034"
+reason = "no font that Noto Serif JP CF draws from maps this character (triple prime)"
+
+[[not_covered]]
+characters = "U+2036-U+2038"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2036-U+2038)"
+
+[[not_covered]]
+characters = "U+203D"
+reason = "no font that Noto Serif JP CF draws from maps this character (interrobang)"
+
+[[not_covered]]
+characters = "U+2040-U+2041"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2040-U+2041)"
+
+[[not_covered]]
+characters = "U+2043"
+reason = "no font that Noto Serif JP CF draws from maps this character (hyphen bullet)"
+
+[[not_covered]]
+characters = "U+2045-U+2046"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2045-U+2046)"
+
+[[not_covered]]
+characters = "U+2070"
+reason = "no font that Noto Serif JP CF draws from maps this character (superscript zero)"
+
+[[not_covered]]
+characters = "U+2075-U+208E"
+reason = "no font that Noto Serif JP CF draws from maps these characters (26 characters in U+2075-U+208E)"
+
+[[not_covered]]
+characters = "U+20A0-U+20A8"
+reason = "no font that Noto Serif JP CF draws from maps these characters (9 characters in U+20A0-U+20A8)"
+
+[[not_covered]]
+characters = "U+20AA"
+reason = "no font that Noto Serif JP CF draws from maps this character (new sheqel sign)"
+
+[[not_covered]]
+characters = "U+20AD-U+20B1"
+reason = "no font that Noto Serif JP CF draws from maps these characters (5 characters in U+20AD-U+20B1)"
+
+[[not_covered]]
+characters = "U+2101-U+2102"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2101-U+2102)"
+
+[[not_covered]]
+characters = "U+2104"
+reason = "no font that Noto Serif JP CF draws from maps this character (centre line symbol)"
+
+[[not_covered]]
+characters = "U+2106-U+2108"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2106-U+2108)"
+
+[[not_covered]]
+characters = "U+210B-U+210E"
+reason = "no font that Noto Serif JP CF draws from maps these characters (4 characters in U+210B-U+210E)"
+
+[[not_covered]]
+characters = "U+2110-U+2112"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2110-U+2112)"
+
+[[not_covered]]
+characters = "U+2114-U+2115"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2114-U+2115)"
+
+[[not_covered]]
+characters = "U+2117-U+2120"
+reason = "no font that Noto Serif JP CF draws from maps these characters (10 characters in U+2117-U+2120)"
+
+[[not_covered]]
+characters = "U+2123-U+2125"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2123-U+2125)"
+
+[[not_covered]]
+characters = "U+2128-U+212A"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2128-U+212A)"
+
+[[not_covered]]
+characters = "U+212C-U+212D"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+212C-U+212D)"
+
+[[not_covered]]
+characters = "U+212F-U+2134"
+reason = "no font that Noto Serif JP CF draws from maps these characters (6 characters in U+212F-U+2134)"
+
+[[not_covered]]
+characters = "U+2136-U+2138"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2136-U+2138)"
+
+[[not_covered]]
+characters = "U+2152"
+reason = "no font that Noto Serif JP CF draws from maps this character (vulgar fraction one tenth)"
+
+[[not_covered]]
+characters = "U+2156-U+215F"
+reason = "no font that Noto Serif JP CF draws from maps these characters (10 characters in U+2156-U+215F)"
+
+[[not_covered]]
+characters = "U+219A-U+21AE"
+reason = "no font that Noto Serif JP CF draws from maps these characters (21 characters in U+219A-U+21AE)"
+
+[[not_covered]]
+characters = "U+21B0-U+21B7"
+reason = "no font that Noto Serif JP CF draws from maps these characters (8 characters in U+21B0-U+21B7)"
+
+[[not_covered]]
+characters = "U+21BA-U+21C3"
+reason = "no font that Noto Serif JP CF draws from maps these characters (10 characters in U+21BA-U+21C3)"
+
+[[not_covered]]
+characters = "U+21C7-U+21CA"
+reason = "no font that Noto Serif JP CF draws from maps these characters (4 characters in U+21C7-U+21CA)"
+
+[[not_covered]]
+characters = "U+21CD-U+21CF"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+21CD-U+21CF)"
+
+[[not_covered]]
+characters = "U+21D1"
+reason = "no font that Noto Serif JP CF draws from maps this character (upwards double arrow)"
+
+[[not_covered]]
+characters = "U+21D3"
+reason = "no font that Noto Serif JP CF draws from maps this character (downwards double arrow)"
+
+[[not_covered]]
+characters = "U+21D5-U+21E5"
+reason = "no font that Noto Serif JP CF draws from maps these characters (17 characters in U+21D5-U+21E5)"
+
+[[not_covered]]
+characters = "U+2201"
+reason = "no font that Noto Serif JP CF draws from maps this character (complement)"
+
+[[not_covered]]
+characters = "U+2204"
+reason = "no font that Noto Serif JP CF draws from maps this character (there does not exist)"
+
+[[not_covered]]
+characters = "U+220C-U+220E"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+220C-U+220E)"
+
+[[not_covered]]
+characters = "U+2210"
+reason = "no font that Noto Serif JP CF draws from maps this character (n-ary coproduct)"
+
+[[not_covered]]
+characters = "U+2214"
+reason = "no font that Noto Serif JP CF draws from maps this character (dot plus)"
+
+[[not_covered]]
+characters = "U+2216-U+2217"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2216-U+2217)"
+
+[[not_covered]]
+characters = "U+221B-U+221C"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+221B-U+221C)"
+
+[[not_covered]]
+characters = "U+2221-U+2222"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2221-U+2222)"
+
+[[not_covered]]
+characters = "U+2224"
+reason = "no font that Noto Serif JP CF draws from maps this character (does not divide)"
+
+[[not_covered]]
+characters = "U+222F-U+2233"
+reason = "no font that Noto Serif JP CF draws from maps these characters (5 characters in U+222F-U+2233)"
+
+[[not_covered]]
+characters = "U+2238-U+223C"
+reason = "no font that Noto Serif JP CF draws from maps these characters (5 characters in U+2238-U+223C)"
+
+[[not_covered]]
+characters = "U+223E-U+2242"
+reason = "no font that Noto Serif JP CF draws from maps these characters (5 characters in U+223E-U+2242)"
+
+[[not_covered]]
+characters = "U+2244"
+reason = "no font that Noto Serif JP CF draws from maps this character (not asymptotically equal to)"
+
+[[not_covered]]
+characters = "U+2246-U+2247"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2246-U+2247)"
+
+[[not_covered]]
+characters = "U+2249-U+224B"
+reason = "no font that Noto Serif JP CF draws from maps these characters (3 characters in U+2249-U+224B)"
+
+[[not_covered]]
+characters = "U+224D-U+2251"
+reason = "no font that Noto Serif JP CF draws from maps these characters (5 characters in U+224D-U+2251)"
+
+[[not_covered]]
+characters = "U+2253-U+225F"
+reason = "no font that Noto Serif JP CF draws from maps these characters (13 characters in U+2253-U+225F)"
+
+[[not_covered]]
+characters = "U+2263"
+reason = "no font that Noto Serif JP CF draws from maps this character (strictly equivalent to)"
+
+[[not_covered]]
+characters = "U+2268-U+2269"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2268-U+2269)"
+
+[[not_covered]]
+characters = "U+226C-U+226D"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+226C-U+226D)"
+
+[[not_covered]]
+characters = "U+2270-U+2271"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2270-U+2271)"
+
+[[not_covered]]
+characters = "U+2274-U+2275"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2274-U+2275)"
+
+[[not_covered]]
+characters = "U+2278-U+2281"
+reason = "no font that Noto Serif JP CF draws from maps these characters (10 characters in U+2278-U+2281)"
+
+[[not_covered]]
+characters = "U+2288-U+2289"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2288-U+2289)"
+
+[[not_covered]]
+characters = "U+228C-U+2294"
+reason = "no font that Noto Serif JP CF draws from maps these characters (9 characters in U+228C-U+2294)"
+
+[[not_covered]]
+characters = "U+229A-U+229F"
+reason = "no font that Noto Serif JP CF draws from maps these characters (6 characters in U+229A-U+229F)"
+
+[[not_covered]]
+characters = "U+22A1-U+22A4"
+reason = "no font that Noto Serif JP CF draws from maps these characters (4 characters in U+22A1-U+22A4)"
+
+[[not_covered]]
+characters = "U+22A6-U+22BE"
+reason = "no font that Noto Serif JP CF draws from maps these characters (25 characters in U+22A6-U+22BE)"
+
+[[not_covered]]
+characters = "U+22C0-U+22C3"
+reason = "no font that Noto Serif JP CF draws from maps these characters (4 characters in U+22C0-U+22C3)"
+
+[[not_covered]]
+characters = "U+22C7-U+22D9"
+reason = "no font that Noto Serif JP CF draws from maps these characters (19 characters in U+22C7-U+22D9)"
+
+[[not_covered]]
+characters = "U+22DC-U+22EE"
+reason = "no font that Noto Serif JP CF draws from maps these characters (19 characters in U+22DC-U+22EE)"
+
+[[not_covered]]
+characters = "U+22F0-U+22F1"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+22F0-U+22F1)"
+
+[[not_covered]]
+characters = "U+2310"
+reason = "no font that Noto Serif JP CF draws from maps this character (reversed not sign)"
+
+[[not_covered]]
+characters = "U+2320-U+2321"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2320-U+2321)"
+
+[[not_covered]]
+characters = "U+2985-U+2986"
+reason = "no font that Noto Serif JP CF draws from maps these characters (2 characters in U+2985-U+2986)"
+
+[[not_covered]]
+characters = "U+332C"
+reason = "no font that Noto Serif JP CF draws from maps this character (square paatu)"
+
+[[not_covered]]
+characters = "U+FDFC"
+reason = "no font that Noto Serif JP CF draws from maps this character (rial sign)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 15602
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 15602
+differing = 15194
+largest_difference = 68
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 15602
+differing = 15475
+largest_difference = 120
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 15602
+differing = 15437
+largest_difference = 154
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 15602
+differing = 15516
+largest_difference = 127
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "differs"
+compared = 1
+differing = 1
+
+[items.cmap]
+result = "subset"
+missing = 532
+compared = 16134
+differing = 532
+
+[items.cmap.scripts]
+Hani = "equal"
+Hira = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Beng]
+result = "subset"
+missing = 2
+
+[items.cmap.scripts.Cyrl]
+result = "subset"
+missing = 130
+
+[items.cmap.scripts.Grek]
+result = "subset"
+missing = 2
+
+[items.cmap.scripts.Kana]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Khmr]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 49
+
+[items.cmap.scripts.Zinh]
+result = "subset"
+missing = 2
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 344
+
+[items.GSUB]
+result = "differs"
+compared = 158378
+differing = 694
+
+[items.GSUB.scripts]
+Cyrl = "differs"
+Grek = "equal"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 158378
+differing = 694
+
+[items.GPOS.scripts]
+Cyrl = "differs"
+Grek = "equal"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.vmtx]
+result = "equal"
+compared = 15602
+differing = 0
+
+[items.vmtx.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0
