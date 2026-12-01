@@ -9,12 +9,12 @@ version = "6.30.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "NotoSansSCCF-Bold.ttf"
-sha256 = "5e63e2912ac407cc2cde5489235c620e8cdaab00448979004f033b733c531075"
+sha256 = "fcc4593116d471fb4131930f7a05e92c0d174df3b86138f7e75fbbc5e98de6ab"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoSansSCCF-Regular.ttf"
-sha256 = "eac1e88a72d4d17aabbe0dc4deb8a7273cf784044aab68fc60bbb065a77dc4ff"
+sha256 = "bd79946e2252b68568a8b48c73a7417b55b52a8716a8d914dd17c0bc5e39ec11"
 
 [matched]
 family_name = "Microsoft YaHei"
@@ -72,8 +72,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 59697
-differing = 57057
-largest_difference = 839
+differing = 59385
+largest_difference = 1949
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -90,7 +90,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 59697
-differing = 59029
+differing = 59025
 largest_difference = 1197
 
 [items."glyf.yMin".scripts]
@@ -108,8 +108,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 59697
-differing = 59208
-largest_difference = 1169
+differing = 59277
+largest_difference = 1965
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"
@@ -126,7 +126,7 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 59697
-differing = 59602
+differing = 59601
 largest_difference = 1077
 
 [items."glyf.yMax".scripts]
@@ -181,14 +181,13 @@ compared = 6
 differing = 0
 
 [items.kern]
-result = "differs"
-compared = 1770
-differing = 14
-largest_difference = 150
+result = "equal"
+compared = 1756
+differing = 0
 
 [items.kern.scripts]
-Grek = "differs"
-Latn = "differs"
+Grek = "equal"
+Latn = "equal"
 Zyyy = "equal"
 
 [items."GPOS.kern"]

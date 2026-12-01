@@ -9,7 +9,7 @@ version = "6.15.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "NotoSansTCCF-Bold.ttf"
-sha256 = "48a615b39760470f9f80f8cb8462a412616d3a99aa50d5f0782c8903941cae0f"
+sha256 = "48ec961e6c120f6228c7ae7af1d57c8ca66936750a621bb6ad788c81719bedb0"
 
 [matched]
 family_name = "Microsoft JhengHei"
@@ -60,8 +60,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 29559
-differing = 29007
-largest_difference = 811
+differing = 29462
+largest_difference = 697
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -77,7 +77,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 29559
-differing = 29345
+differing = 29344
 largest_difference = 1126
 
 [items."glyf.yMin".scripts]
@@ -94,8 +94,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 29559
-differing = 29328
-largest_difference = 1167
+differing = 29451
+largest_difference = 1030
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"

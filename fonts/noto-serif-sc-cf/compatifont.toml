@@ -11,7 +11,7 @@ full_name = "Noto Serif SC CF Regular"
 post_script_name = "NotoSerifSCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "251ae71ebcfa2edd7318beb3857df7d425db503608cb708c5d6e759d0a637a67"
+sha256 = "847b00e628f57810d63865aaaa8a19dd231c85b61678c51d6d42d3b5f9bcf083"
 
 [[compatible_with]]
 family_name = "SimSun"

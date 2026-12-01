@@ -9,7 +9,7 @@ version = "6.15.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoSansTCCF-Regular.ttf"
-sha256 = "cf0d1eb3c506adf00066e65db7e90983b76e153c51b831bb54a522471627b89d"
+sha256 = "da5a782d30445c71fde89c0992628b02c9a8eabaff075fcb51cca4e59166cb97"
 
 [matched]
 family_name = "Microsoft JhengHei"
@@ -60,8 +60,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 29576
-differing = 28709
-largest_difference = 871
+differing = 29428
+largest_difference = 708
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -77,7 +77,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 29576
-differing = 29334
+differing = 29333
 largest_difference = 1188
 
 [items."glyf.yMin".scripts]
@@ -94,8 +94,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 29576
-differing = 29327
-largest_difference = 1167
+differing = 29390
+largest_difference = 1037
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"
@@ -163,13 +163,12 @@ compared = 3
 differing = 0
 
 [items.kern]
-result = "differs"
-compared = 587
-differing = 4
-largest_difference = 150
+result = "equal"
+compared = 583
+differing = 0
 
 [items.kern.scripts]
-Latn = "differs"
+Latn = "equal"
 Zyyy = "equal"
 
 [items."GPOS.kern"]

@@ -11,7 +11,7 @@ full_name = "Noto Sans SC CF Regular"
 post_script_name = "NotoSansSCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "eac1e88a72d4d17aabbe0dc4deb8a7273cf784044aab68fc60bbb065a77dc4ff"
+sha256 = "bd79946e2252b68568a8b48c73a7417b55b52a8716a8d914dd17c0bc5e39ec11"
 
 [[fonts]]
 filename = "NotoSansSCCF-Bold.ttf"
@@ -20,7 +20,7 @@ full_name = "Noto Sans SC CF Bold"
 post_script_name = "NotoSansSCCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "5e63e2912ac407cc2cde5489235c620e8cdaab00448979004f033b733c531075"
+sha256 = "fcc4593116d471fb4131930f7a05e92c0d174df3b86138f7e75fbbc5e98de6ab"
 
 [[compatible_with]]
 family_name = "Microsoft YaHei"
@@ -38,7 +38,7 @@ subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
 "hdmx" = "equal"
 "LTSH" = "equal"
 "gasp" = "equal"
-"kern" = "differs"
+"kern" = "equal"
 "GPOS.kern" = "absent"
 "hhea.ascender" = "equal"
 "hhea.descender" = "equal"

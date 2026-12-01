@@ -9,7 +9,7 @@ version = "5.32.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoGothicJPCF-Regular.ttf"
-sha256 = "814f58699b56f0b79af63199f9c3718a21f9e7074b6038b908e84483a811a487"
+sha256 = "fa56a2a584a225b558afa1083f1e027873a6c07ce2fa06420bbdf615b8a5beb2"
 
 [matched]
 family_name = "MS Gothic"
@@ -247,8 +247,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 15954
-differing = 15079
-largest_difference = 64
+differing = 15659
+largest_difference = 69
 
 [items."glyf.xMin".scripts]
 Cyrl = "differs"
@@ -263,7 +263,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 15954
-differing = 15503
+differing = 15490
 largest_difference = 116
 
 [items."glyf.yMin".scripts]
@@ -279,7 +279,7 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 15954
-differing = 15716
+differing = 15771
 largest_difference = 224
 
 [items."glyf.xMax".scripts]
@@ -295,7 +295,7 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 15954
-differing = 15913
+differing = 15912
 largest_difference = 126
 
 [items."glyf.yMax".scripts]

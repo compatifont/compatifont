@@ -9,7 +9,7 @@ version = "5.21.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoSerifSCCF-Regular.ttf"
-sha256 = "251ae71ebcfa2edd7318beb3857df7d425db503608cb708c5d6e759d0a637a67"
+sha256 = "847b00e628f57810d63865aaaa8a19dd231c85b61678c51d6d42d3b5f9bcf083"
 
 [matched]
 family_name = "SimSun"
@@ -60,8 +60,8 @@ Zzzz = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 28710
-differing = 27924
-largest_difference = 90
+differing = 27582
+largest_difference = 155
 
 [items."glyf.xMin".scripts]
 Bopo = "differs"
@@ -94,8 +94,8 @@ Zzzz = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 28710
-differing = 28458
-largest_difference = 139
+differing = 28289
+largest_difference = 154
 
 [items."glyf.xMax".scripts]
 Bopo = "differs"

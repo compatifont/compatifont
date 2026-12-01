@@ -11,7 +11,7 @@ full_name = "Noto Sans TC CF Regular"
 post_script_name = "NotoSansTCCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "cf0d1eb3c506adf00066e65db7e90983b76e153c51b831bb54a522471627b89d"
+sha256 = "da5a782d30445c71fde89c0992628b02c9a8eabaff075fcb51cca4e59166cb97"
 
 [[fonts]]
 filename = "NotoSansTCCF-Bold.ttf"
@@ -20,7 +20,7 @@ full_name = "Noto Sans TC CF Bold"
 post_script_name = "NotoSansTCCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "48a615b39760470f9f80f8cb8462a412616d3a99aa50d5f0782c8903941cae0f"
+sha256 = "48ec961e6c120f6228c7ae7af1d57c8ca66936750a621bb6ad788c81719bedb0"
 
 [[compatible_with]]
 family_name = "Microsoft JhengHei"
@@ -38,7 +38,7 @@ subfamilies = { "Regular" = "Regular" }
 "hdmx" = "equal"
 "LTSH" = "equal"
 "gasp" = "equal"
-"kern" = "differs"
+"kern" = "equal"
 "GPOS.kern" = "absent"
 "hhea.ascender" = "equal"
 "hhea.descender" = "equal"
