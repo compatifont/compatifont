@@ -4,10 +4,13 @@
 
 Celeborn CF is an open font that tracks the layout of Calibri. Its outlines are its own, from
 Carlito and the fonts below, and every value of Calibri that a layout reads, such as each glyph's
-advance, the line values and the kerning, is Calibri's, so that a document set in Calibri breaks
-its lines and pages in the same places with Celeborn CF. Its checks in [`checks/`](checks) name
-the version of Calibri that it matches, and its description lists the characters of Calibri that
-it does not map yet, each with the reason.
+advance and the line values, is Calibri's, so that a document set in Calibri breaks its lines and
+pages in the same places with Celeborn CF. Kerning is an exception: the `kern` table gives each
+pair Calibri's value, but the `kern` feature of the `GPOS` table gives some pairs values other than
+Calibri's, so text that a program kerns can break its lines in other places. Its checks in
+[`checks/`](checks) name the version of Calibri that it matches and count the pairs that differ,
+and its description lists the characters of Calibri that it does not map yet, each with the
+reason.
 
 ## Credits
 

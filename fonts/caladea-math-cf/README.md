@@ -4,10 +4,13 @@
 
 Caladea Math CF is an open font that tracks the layout of Cambria Math. Its outlines are its own,
 from Caladea, Noto Serif and open math fonts, and every value of Cambria Math that a layout reads,
-such as each glyph's advance, the line values, the kerning and the numbers of its math table, is
-Cambria Math's, so that a document set in Cambria Math breaks its lines and pages in the same
-places with Caladea Math CF. Its checks in [`checks/`](checks) name the version of Cambria Math
-that it matches, and its description lists what it does not map.
+such as each glyph's advance, the line values and the numbers of its math table, is Cambria
+Math's, so that a document set in Cambria Math breaks its lines and pages in the same places with
+Caladea Math CF. Kerning is an exception: the `kern` table gives each pair Cambria Math's value,
+but the `kern` feature of the `GPOS` table gives some pairs values other than Cambria Math's, so
+text that a program kerns can break its lines in other places. Its checks in [`checks/`](checks)
+name the version of Cambria Math that it matches and count the pairs that differ, and its
+description lists what it does not map.
 
 Its math table holds Cambria Math's numbers: the constants, each glyph's italic correction, top
 accent place and math kerns, and the size of each larger or wider form and of each part of a

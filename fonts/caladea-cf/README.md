@@ -3,10 +3,13 @@
 <p align="center"><img src="cover.svg" alt="Caladea CF" width="880"></p>
 
 Caladea CF is an open font that tracks the layout of Cambria. Its outlines are its own, from
-Caladea and the open fonts below, and every value of Cambria that a layout reads, such as each glyph's
-advance, the line values and the kerning, is Cambria's, so that a document set in Cambria breaks
-its lines and pages in the same places with Caladea CF. Its checks in [`checks/`](checks) name the
-versions of Cambria that it matches, and its description lists what it does not map.
+Caladea and the open fonts below, and every value of Cambria that a layout reads, such as each
+glyph's advance and the line values, is Cambria's, so that a document set in Cambria breaks its
+lines and pages in the same places with Caladea CF. Kerning is an exception: the `kern` table gives
+each pair Cambria's value, but the `kern` feature of the `GPOS` table gives some pairs values other
+than Cambria's, so text that a program kerns can break its lines in other places. Its checks in
+[`checks/`](checks) name the versions of Cambria that it matches and count the pairs that differ,
+and its description lists what it does not map.
 
 ## Credits
 

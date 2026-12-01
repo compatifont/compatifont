@@ -3,11 +3,13 @@
 <p align="center"><img src="cover.svg" alt="Intos CF" width="880"></p>
 
 Intos CF is an open font that tracks the layout of Aptos. Its outlines are its own, from Intos
-and the fonts below, and every value of Aptos that a layout reads, such as each glyph's advance,
-the line values and the kerning, is Aptos's, so that a document set in Aptos breaks its lines and
-pages in the same places with Intos CF. Its checks in [`checks/`](checks) name the version of
-Aptos that it matches, and its description lists the characters of Aptos that it does not map
-yet, each with the reason.
+and the fonts below, and every value of Aptos that a layout reads, such as each glyph's advance
+and the line values, is Aptos's, so that a document set in Aptos breaks its lines and pages in the
+same places with Intos CF. Kerning is an exception: the `kern` table gives each pair Aptos's value,
+but the `kern` feature of the `GPOS` table gives some pairs values other than Aptos's, so text that
+a program kerns can break its lines in other places. Its checks in [`checks/`](checks) name the
+version of Aptos that it matches and count the pairs that differ, and its description lists the
+characters of Aptos that it does not map yet, each with the reason.
 
 ## Credits
 

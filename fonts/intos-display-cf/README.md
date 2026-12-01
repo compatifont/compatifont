@@ -4,10 +4,13 @@
 
 Intos Display CF is an open font that tracks the layout of Aptos Display. Its outlines are its
 own, from Intos Display and the fonts below, and every value of Aptos Display that a layout reads,
-such as each glyph's advance, the line values and the kerning, is Aptos Display's, so that a
-document set in Aptos Display breaks its lines and pages in the same places with Intos Display CF.
-Its checks in [`checks/`](checks) name the version of Aptos Display that it matches, and its
-description lists the characters of Aptos Display that it does not map yet, each with the reason.
+such as each glyph's advance and the line values, is Aptos Display's, so that a document set in
+Aptos Display breaks its lines and pages in the same places with Intos Display CF. Kerning is an
+exception: the `kern` table gives each pair Aptos Display's value, but the `kern` feature of the
+`GPOS` table gives some pairs values other than Aptos Display's, so text that a program kerns can
+break its lines in other places. Its checks in [`checks/`](checks) name the version of Aptos
+Display that it matches and count the pairs that differ, and its description lists the characters
+of Aptos Display that it does not map yet, each with the reason.
 
 Like Aptos Display, it has a Regular, a Bold and an Italic face and no Bold Italic: for bold italic
 text, a program slants the Bold face, as it does with Aptos Display.
