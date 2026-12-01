@@ -1,0 +1,416 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Noto Hei SC CF"
+version = "5.03.1"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "NotoHeiSCCF-Regular.ttf"
+sha256 = "6586e37c2fad686898d8210f7cbce061d354f768ffe38ab23bf7e11056cc5030"
+
+[matched]
+family_name = "SimHei"
+version = "5.03"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "3-vhdsih-fonts--simhei.ttf"
+sha256 = "239732dc801fcb5af27adc7725cca6b3010e16bad3114fa532aad117ea566548"
+
+[subfamilies]
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+2252"
+reason = "no font that Noto Hei SC CF draws from maps this character (approximately equal to or the image of)"
+
+[[not_covered]]
+characters = "U+E78D-U+E796"
+reason = "no font that Noto Hei SC CF draws from maps these characters (10 characters in U+E78D-U+E796)"
+
+[[not_covered]]
+characters = "U+E7C7"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e7c7)"
+
+[[not_covered]]
+characters = "U+E816-U+E818"
+reason = "no font that Noto Hei SC CF draws from maps these characters (3 characters in U+E816-U+E818)"
+
+[[not_covered]]
+characters = "U+E81E"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e81e)"
+
+[[not_covered]]
+characters = "U+E826"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e826)"
+
+[[not_covered]]
+characters = "U+E82B-U+E82C"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E82B-U+E82C)"
+
+[[not_covered]]
+characters = "U+E831-U+E832"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E831-U+E832)"
+
+[[not_covered]]
+characters = "U+E83B"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e83b)"
+
+[[not_covered]]
+characters = "U+E843"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e843)"
+
+[[not_covered]]
+characters = "U+E854-U+E855"
+reason = "no font that Noto Hei SC CF draws from maps these characters (2 characters in U+E854-U+E855)"
+
+[[not_covered]]
+characters = "U+E864"
+reason = "no font that Noto Hei SC CF draws from maps this character (u+e864)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 28496
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Bopo = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 28496
+differing = 27686
+largest_difference = 71
+
+[items."glyf.xMin".scripts]
+Bopo = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 28496
+differing = 28397
+largest_difference = 140
+
+[items."glyf.yMin".scripts]
+Bopo = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 28496
+differing = 28169
+largest_difference = 178
+
+[items."glyf.xMax".scripts]
+Bopo = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 28496
+differing = 28463
+largest_difference = 103
+
+[items."glyf.yMax".scripts]
+Bopo = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 26
+compared = 28522
+differing = 26
+
+[items.cmap.scripts]
+Bopo = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Zzzz]
+result = "subset"
+missing = 25
+
+[items.GSUB]
+result = "equal"
+compared = 104154
+differing = 0
+
+[items.GSUB.scripts]
+Bopo = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "equal"
+compared = 104154
+differing = 0
+
+[items.GPOS.scripts]
+Bopo = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.vmtx]
+result = "equal"
+compared = 28496
+differing = 0
+
+[items.vmtx.scripts]
+Bopo = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zyyy = "equal"
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

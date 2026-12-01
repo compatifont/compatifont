@@ -1,0 +1,585 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Noto Gothic JP CF"
+version = "5.32.1"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "NotoGothicJPCF-Regular.ttf"
+sha256 = "814f58699b56f0b79af63199f9c3718a21f9e7074b6038b908e84483a811a487"
+
+[matched]
+family_name = "MS Gothic"
+version = "5.32"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "0-microsoft-windows11--msgothic.ttc#0"
+sha256 = "4bde3e6392b96910fb59094c6c1a4dbfae18fee78d0bf13dc30616837c4f95db"
+
+[subfamilies]
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+09F2-U+09F3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+09F2-U+09F3)"
+
+[[not_covered]]
+characters = "U+0E3F"
+reason = "no font that Noto Gothic JP CF draws from maps this character (thai currency symbol baht)"
+
+[[not_covered]]
+characters = "U+17DB"
+reason = "no font that Noto Gothic JP CF draws from maps this character (khmer currency symbol riel)"
+
+[[not_covered]]
+characters = "U+219A-U+219B"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+219A-U+219B)"
+
+[[not_covered]]
+characters = "U+219F"
+reason = "no font that Noto Gothic JP CF draws from maps this character (upwards two headed arrow)"
+
+[[not_covered]]
+characters = "U+21A1"
+reason = "no font that Noto Gothic JP CF draws from maps this character (downwards two headed arrow)"
+
+[[not_covered]]
+characters = "U+21A5"
+reason = "no font that Noto Gothic JP CF draws from maps this character (upwards arrow from bar)"
+
+[[not_covered]]
+characters = "U+21A7-U+21AE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+21A7-U+21AE)"
+
+[[not_covered]]
+characters = "U+21B0-U+21B7"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+21B0-U+21B7)"
+
+[[not_covered]]
+characters = "U+21BA-U+21C3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (10 characters in U+21BA-U+21C3)"
+
+[[not_covered]]
+characters = "U+21C7-U+21CA"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (4 characters in U+21C7-U+21CA)"
+
+[[not_covered]]
+characters = "U+21CD-U+21CF"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+21CD-U+21CF)"
+
+[[not_covered]]
+characters = "U+21D5-U+21D9"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (5 characters in U+21D5-U+21D9)"
+
+[[not_covered]]
+characters = "U+21DC-U+21E5"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (10 characters in U+21DC-U+21E5)"
+
+[[not_covered]]
+characters = "U+2214"
+reason = "no font that Noto Gothic JP CF draws from maps this character (dot plus)"
+
+[[not_covered]]
+characters = "U+2216-U+2217"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2216-U+2217)"
+
+[[not_covered]]
+characters = "U+221B-U+221C"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+221B-U+221C)"
+
+[[not_covered]]
+characters = "U+2221-U+2222"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2221-U+2222)"
+
+[[not_covered]]
+characters = "U+2224"
+reason = "no font that Noto Gothic JP CF draws from maps this character (does not divide)"
+
+[[not_covered]]
+characters = "U+222F-U+2233"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (5 characters in U+222F-U+2233)"
+
+[[not_covered]]
+characters = "U+2239-U+223B"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+2239-U+223B)"
+
+[[not_covered]]
+characters = "U+223E-U+2240"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+223E-U+2240)"
+
+[[not_covered]]
+characters = "U+2242"
+reason = "no font that Noto Gothic JP CF draws from maps this character (minus tilde)"
+
+[[not_covered]]
+characters = "U+2244"
+reason = "no font that Noto Gothic JP CF draws from maps this character (not asymptotically equal to)"
+
+[[not_covered]]
+characters = "U+2246"
+reason = "no font that Noto Gothic JP CF draws from maps this character (approximately but not actually equal to)"
+
+[[not_covered]]
+characters = "U+224D-U+2253"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (7 characters in U+224D-U+2253)"
+
+[[not_covered]]
+characters = "U+2256"
+reason = "no font that Noto Gothic JP CF draws from maps this character (ring in equal to)"
+
+[[not_covered]]
+characters = "U+2258-U+225E"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (7 characters in U+2258-U+225E)"
+
+[[not_covered]]
+characters = "U+2263"
+reason = "no font that Noto Gothic JP CF draws from maps this character (strictly equivalent to)"
+
+[[not_covered]]
+characters = "U+2268-U+2269"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2268-U+2269)"
+
+[[not_covered]]
+characters = "U+226D"
+reason = "no font that Noto Gothic JP CF draws from maps this character (not equivalent to)"
+
+[[not_covered]]
+characters = "U+2278-U+2279"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2278-U+2279)"
+
+[[not_covered]]
+characters = "U+227C-U+2281"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+227C-U+2281)"
+
+[[not_covered]]
+characters = "U+228C-U+228D"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+228C-U+228D)"
+
+[[not_covered]]
+characters = "U+228F-U+2290"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+228F-U+2290)"
+
+[[not_covered]]
+characters = "U+229D-U+229F"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+229D-U+229F)"
+
+[[not_covered]]
+characters = "U+22A1"
+reason = "no font that Noto Gothic JP CF draws from maps this character (squared dot operator)"
+
+[[not_covered]]
+characters = "U+22A6-U+22B3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (14 characters in U+22A6-U+22B3)"
+
+[[not_covered]]
+characters = "U+22B6-U+22B7"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22B6-U+22B7)"
+
+[[not_covered]]
+characters = "U+22B9-U+22BE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+22B9-U+22BE)"
+
+[[not_covered]]
+characters = "U+22C0-U+22C1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22C0-U+22C1)"
+
+[[not_covered]]
+characters = "U+22C7"
+reason = "no font that Noto Gothic JP CF draws from maps this character (division times)"
+
+[[not_covered]]
+characters = "U+22CB-U+22CC"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22CB-U+22CC)"
+
+[[not_covered]]
+characters = "U+22CF"
+reason = "no font that Noto Gothic JP CF draws from maps this character (curly logical and)"
+
+[[not_covered]]
+characters = "U+22D2-U+22D9"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+22D2-U+22D9)"
+
+[[not_covered]]
+characters = "U+22DC-U+22E1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+22DC-U+22E1)"
+
+[[not_covered]]
+characters = "U+22E4-U+22EE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (11 characters in U+22E4-U+22EE)"
+
+[[not_covered]]
+characters = "U+22F0-U+22F1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22F0-U+22F1)"
+
+[[not_covered]]
+characters = "U+2985-U+2986"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2985-U+2986)"
+
+[[not_covered]]
+characters = "U+332C"
+reason = "no font that Noto Gothic JP CF draws from maps this character (square paatu)"
+
+[[not_covered]]
+characters = "U+FDFC"
+reason = "no font that Noto Gothic JP CF draws from maps this character (rial sign)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 15954
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 15954
+differing = 15079
+largest_difference = 64
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 15954
+differing = 15503
+largest_difference = 116
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 15954
+differing = 15716
+largest_difference = 224
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 15954
+differing = 15913
+largest_difference = 126
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items.VDMX]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 1
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "differs"
+compared = 1
+differing = 1
+
+[items.cmap]
+result = "subset"
+missing = 173
+compared = 16127
+differing = 173
+
+[items.cmap.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Latn = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Beng]
+result = "subset"
+missing = 2
+
+[items.cmap.scripts.Kana]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Khmr]
+result = "subset"
+missing = 1
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 168
+
+[items.GSUB]
+result = "differs"
+compared = 230098
+differing = 4323
+largest_difference = 128
+
+[items.GSUB.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 230098
+differing = 5019
+largest_difference = 276
+
+[items.GPOS.scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "equal"
+compared = 3
+differing = 0
+
+[items.vmtx]
+result = "equal"
+compared = 15954
+differing = 0
+
+[items.vmtx.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

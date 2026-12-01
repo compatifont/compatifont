@@ -1,0 +1,275 @@
+format = 1
+family_name = "Noto Gothic JP CF"
+version = "5.32.1"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/osolmaz/compatifont"
+
+[[fonts]]
+filename = "NotoGothicJPCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Gothic JP CF Regular"
+post_script_name = "NotoGothicJPCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "814f58699b56f0b79af63199f9c3718a21f9e7074b6038b908e84483a811a487"
+
+[[compatible_with]]
+family_name = "MS Gothic"
+version = "5.32"
+basis = "check"
+reference = "fonts/noto-gothic-jp-cf/checks/noto-gothic-jp-cf-5.32.1--ms-gothic-5.32.toml"
+subfamilies = { "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "absent"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "differs"
+"cmap" = { result = "subset", missing = 173 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "equal"
+"vmtx" = "equal"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+09F2-U+09F3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+09F2-U+09F3)"
+
+[[compatible_with.not_covered]]
+characters = "U+0E3F"
+reason = "no font that Noto Gothic JP CF draws from maps this character (thai currency symbol baht)"
+
+[[compatible_with.not_covered]]
+characters = "U+17DB"
+reason = "no font that Noto Gothic JP CF draws from maps this character (khmer currency symbol riel)"
+
+[[compatible_with.not_covered]]
+characters = "U+219A-U+219B"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+219A-U+219B)"
+
+[[compatible_with.not_covered]]
+characters = "U+219F"
+reason = "no font that Noto Gothic JP CF draws from maps this character (upwards two headed arrow)"
+
+[[compatible_with.not_covered]]
+characters = "U+21A1"
+reason = "no font that Noto Gothic JP CF draws from maps this character (downwards two headed arrow)"
+
+[[compatible_with.not_covered]]
+characters = "U+21A5"
+reason = "no font that Noto Gothic JP CF draws from maps this character (upwards arrow from bar)"
+
+[[compatible_with.not_covered]]
+characters = "U+21A7-U+21AE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+21A7-U+21AE)"
+
+[[compatible_with.not_covered]]
+characters = "U+21B0-U+21B7"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+21B0-U+21B7)"
+
+[[compatible_with.not_covered]]
+characters = "U+21BA-U+21C3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (10 characters in U+21BA-U+21C3)"
+
+[[compatible_with.not_covered]]
+characters = "U+21C7-U+21CA"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (4 characters in U+21C7-U+21CA)"
+
+[[compatible_with.not_covered]]
+characters = "U+21CD-U+21CF"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+21CD-U+21CF)"
+
+[[compatible_with.not_covered]]
+characters = "U+21D5-U+21D9"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (5 characters in U+21D5-U+21D9)"
+
+[[compatible_with.not_covered]]
+characters = "U+21DC-U+21E5"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (10 characters in U+21DC-U+21E5)"
+
+[[compatible_with.not_covered]]
+characters = "U+2214"
+reason = "no font that Noto Gothic JP CF draws from maps this character (dot plus)"
+
+[[compatible_with.not_covered]]
+characters = "U+2216-U+2217"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2216-U+2217)"
+
+[[compatible_with.not_covered]]
+characters = "U+221B-U+221C"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+221B-U+221C)"
+
+[[compatible_with.not_covered]]
+characters = "U+2221-U+2222"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2221-U+2222)"
+
+[[compatible_with.not_covered]]
+characters = "U+2224"
+reason = "no font that Noto Gothic JP CF draws from maps this character (does not divide)"
+
+[[compatible_with.not_covered]]
+characters = "U+222F-U+2233"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (5 characters in U+222F-U+2233)"
+
+[[compatible_with.not_covered]]
+characters = "U+2239-U+223B"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+2239-U+223B)"
+
+[[compatible_with.not_covered]]
+characters = "U+223E-U+2240"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+223E-U+2240)"
+
+[[compatible_with.not_covered]]
+characters = "U+2242"
+reason = "no font that Noto Gothic JP CF draws from maps this character (minus tilde)"
+
+[[compatible_with.not_covered]]
+characters = "U+2244"
+reason = "no font that Noto Gothic JP CF draws from maps this character (not asymptotically equal to)"
+
+[[compatible_with.not_covered]]
+characters = "U+2246"
+reason = "no font that Noto Gothic JP CF draws from maps this character (approximately but not actually equal to)"
+
+[[compatible_with.not_covered]]
+characters = "U+224D-U+2253"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (7 characters in U+224D-U+2253)"
+
+[[compatible_with.not_covered]]
+characters = "U+2256"
+reason = "no font that Noto Gothic JP CF draws from maps this character (ring in equal to)"
+
+[[compatible_with.not_covered]]
+characters = "U+2258-U+225E"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (7 characters in U+2258-U+225E)"
+
+[[compatible_with.not_covered]]
+characters = "U+2263"
+reason = "no font that Noto Gothic JP CF draws from maps this character (strictly equivalent to)"
+
+[[compatible_with.not_covered]]
+characters = "U+2268-U+2269"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2268-U+2269)"
+
+[[compatible_with.not_covered]]
+characters = "U+226D"
+reason = "no font that Noto Gothic JP CF draws from maps this character (not equivalent to)"
+
+[[compatible_with.not_covered]]
+characters = "U+2278-U+2279"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2278-U+2279)"
+
+[[compatible_with.not_covered]]
+characters = "U+227C-U+2281"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+227C-U+2281)"
+
+[[compatible_with.not_covered]]
+characters = "U+228C-U+228D"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+228C-U+228D)"
+
+[[compatible_with.not_covered]]
+characters = "U+228F-U+2290"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+228F-U+2290)"
+
+[[compatible_with.not_covered]]
+characters = "U+229D-U+229F"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (3 characters in U+229D-U+229F)"
+
+[[compatible_with.not_covered]]
+characters = "U+22A1"
+reason = "no font that Noto Gothic JP CF draws from maps this character (squared dot operator)"
+
+[[compatible_with.not_covered]]
+characters = "U+22A6-U+22B3"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (14 characters in U+22A6-U+22B3)"
+
+[[compatible_with.not_covered]]
+characters = "U+22B6-U+22B7"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22B6-U+22B7)"
+
+[[compatible_with.not_covered]]
+characters = "U+22B9-U+22BE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+22B9-U+22BE)"
+
+[[compatible_with.not_covered]]
+characters = "U+22C0-U+22C1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22C0-U+22C1)"
+
+[[compatible_with.not_covered]]
+characters = "U+22C7"
+reason = "no font that Noto Gothic JP CF draws from maps this character (division times)"
+
+[[compatible_with.not_covered]]
+characters = "U+22CB-U+22CC"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22CB-U+22CC)"
+
+[[compatible_with.not_covered]]
+characters = "U+22CF"
+reason = "no font that Noto Gothic JP CF draws from maps this character (curly logical and)"
+
+[[compatible_with.not_covered]]
+characters = "U+22D2-U+22D9"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (8 characters in U+22D2-U+22D9)"
+
+[[compatible_with.not_covered]]
+characters = "U+22DC-U+22E1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (6 characters in U+22DC-U+22E1)"
+
+[[compatible_with.not_covered]]
+characters = "U+22E4-U+22EE"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (11 characters in U+22E4-U+22EE)"
+
+[[compatible_with.not_covered]]
+characters = "U+22F0-U+22F1"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+22F0-U+22F1)"
+
+[[compatible_with.not_covered]]
+characters = "U+2985-U+2986"
+reason = "no font that Noto Gothic JP CF draws from maps these characters (2 characters in U+2985-U+2986)"
+
+[[compatible_with.not_covered]]
+characters = "U+332C"
+reason = "no font that Noto Gothic JP CF draws from maps this character (square paatu)"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFC"
+reason = "no font that Noto Gothic JP CF draws from maps this character (rial sign)"

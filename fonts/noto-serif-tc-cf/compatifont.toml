@@ -1,0 +1,111 @@
+format = 1
+family_name = "Noto Serif TC CF"
+version = "7.10.1"
+spdx_license = "OFL-1.1"
+homepage = "https://github.com/osolmaz/compatifont"
+
+[[fonts]]
+filename = "NotoSerifTCCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Serif TC CF Regular"
+post_script_name = "NotoSerifTCCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "6ba42a0ed498638734d77122c6b084bd19fd165330adf47079ac379248cd707d"
+
+[[compatible_with]]
+family_name = "PMingLiU"
+version = "7.10"
+basis = "check"
+reference = "fonts/noto-serif-tc-cf/checks/noto-serif-tc-cf-7.10.1--pmingliu-7.10.toml"
+subfamilies = { "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "absent"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 15 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "equal"
+"vmtx" = "equal"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+0085"
+reason = "no font that Noto Serif TC CF draws from maps this character (u+0085)"
+
+[[compatible_with.not_covered]]
+characters = "U+0088"
+reason = "no font that Noto Serif TC CF draws from maps this character (u+0088)"
+
+[[compatible_with.not_covered]]
+characters = "U+008A"
+reason = "no font that Noto Serif TC CF draws from maps this character (u+008a)"
+
+[[compatible_with.not_covered]]
+characters = "U+0091-U+0094"
+reason = "no font that Noto Serif TC CF draws from maps these characters (4 characters in U+0091-U+0094)"
+
+[[compatible_with.not_covered]]
+characters = "U+0096-U+0098"
+reason = "no font that Noto Serif TC CF draws from maps these characters (3 characters in U+0096-U+0098)"
+
+[[compatible_with.not_covered]]
+characters = "U+009A"
+reason = "no font that Noto Serif TC CF draws from maps this character (u+009a)"
+
+[[compatible_with.not_covered]]
+characters = "U+009F"
+reason = "no font that Noto Serif TC CF draws from maps this character (u+009f)"
+
+[[compatible_with.not_covered]]
+characters = "U+2216"
+reason = "no font that Noto Serif TC CF draws from maps this character (set minus)"
+
+[[compatible_with.not_covered]]
+characters = "U+2252"
+reason = "no font that Noto Serif TC CF draws from maps this character (approximately equal to or the image of)"
+
+[[compatible_with.not_covered]]
+characters = "U+2263"
+reason = "no font that Noto Serif TC CF draws from maps this character (strictly equivalent to)"
