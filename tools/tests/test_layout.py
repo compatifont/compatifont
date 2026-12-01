@@ -4,14 +4,33 @@ its folder of examples/ with its description and no recipe."""
 
 import os
 import subprocess
+import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOP = {"crates", "fonts", "examples", "bases", "tools", "docs", "packages", "scripts", "site"}
+BUCKET_BUILT = (
+    "compatifont.toml", "recipe.toml", "BUILD.toml", "SHA256SUMS", "OFL.txt",
+    "FONTLOG.txt", "README.md", "cover.svg",
+)  # fmt: skip
 BUILT = (
-    "compatifont.toml", "recipe.toml", "files/", "BUILD.toml", "SHA256SUMS", "OFL.txt",
-    "FONTLOG.txt", "README.md", "cover.svg", "Cargo.toml", "src/lib.rs", "src/files.rs",
+    *BUCKET_BUILT, "files/", "Cargo.toml", "src/lib.rs", "src/files.rs",
 )  # fmt: skip
 NEEDS = {"fonts": BUILT, "examples": ("compatifont.toml",)}
+
+
+def is_bucket_font(font: str) -> bool:
+    """Whether `fonts/<font>/recipe.toml` declares off-Git HF Bucket binary storage."""
+    recipe = os.path.join(ROOT, "fonts", font, "recipe.toml")
+    if not os.path.isfile(recipe):
+        return False
+    with open(recipe, "rb") as file:
+        return bool(tomllib.load(file).get("bucket"))
+
+
+def required_for(place: str, font: str) -> tuple[str, ...]:
+    if place == "fonts" and is_bucket_font(font):
+        return BUCKET_BUILT
+    return NEEDS[place]
 
 
 def problems(paths: list[str]) -> list[str]:
@@ -32,7 +51,11 @@ def problems(paths: list[str]) -> list[str]:
             [inside, *(f"{part}/" for part in parts[2:-1])]
         )
     for (place, font), inside in sorted(by_font.items()):
-        found += [f"{place}/{font}/: no {name}" for name in NEEDS[place] if name not in inside]
+        found += [
+            f"{place}/{font}/: no {name}"
+            for name in required_for(place, font)
+            if name not in inside
+        ]
         if place == "examples" and "recipe.toml" in inside:
             found.append(f"{place}/{font}/: a recipe, which belongs to a font of fonts/")
     return found

@@ -8,6 +8,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 
+/**
+ * @param {Buffer} buffer
+ * @returns {string}
+ */
 function sha256Hex(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
@@ -32,7 +36,7 @@ export function readRecipeBucket(recipePath) {
     }
     const match = /^bucket\s*=\s*"([^"]+)"$/.exec(line);
     if (match) {
-      return match[1];
+      return match[1] ?? null;
     }
   }
   return null;
