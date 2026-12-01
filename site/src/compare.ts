@@ -40,11 +40,47 @@ const SAMPLES: readonly Sample[] = [
     text: "يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق. وقد وهبوا عقلاً وضميرًا وعليهم أن يعامل بعضهم بعضًا بروح الإخاء.",
   },
   {
+    label: "Japanese",
+    script: "Hira",
+    text: "すべての人間は、生れながらにして自由であり、かつ、尊厳と権利とについて平等である。人間は、理性と良心とを授けられており、互いに同胞の精神をもって行動しなければならない。",
+  },
+  {
+    label: "Chinese (Simplified)",
+    script: "Hani",
+    text: "人人生而自由，在尊严和权利上一律平等。他们赋有理性和良心，并应以兄弟关系的精神相对待。",
+  },
+  {
+    label: "Chinese (Traditional)",
+    script: "Hani",
+    text: "人人生而自由，在尊嚴和權利上一律平等。他們賦有理性和良心，並應以兄弟關係的精神相對待。",
+  },
+  {
+    label: "Korean",
+    script: "Hang",
+    text: "모든 인간은 태어날 때부터 자유로우며 그 존엄과 권리에 있어 동등하다. 인간은 천부적으로 이성과 양심을 부여받았으며 서로 형제애의 정신으로 행동하여야 한다.",
+  },
+  {
     label: "Figures and signs",
     script: null,
     text: "0123456789 ½ ¼ ¾ % ‰ € £ $ ¥ § ¶ † ‡ © ® & @ # * ( ) [ ] { } / “ ” ‘ ’ « » – — …",
   },
 ];
+
+function preferredSampleLabel(font: CatalogFont): string | null {
+  if (font.slug.includes("-jp-")) {
+    return "Japanese";
+  }
+  if (font.slug.includes("-kr-")) {
+    return "Korean";
+  }
+  if (font.slug.includes("-tc-")) {
+    return "Chinese (Traditional)";
+  }
+  if (font.slug.includes("-sc-")) {
+    return "Chinese (Simplified)";
+  }
+  return null;
+}
 
 const DEFAULT_SLUG = "arimo-cf";
 const DEFAULT_SIZE_PX = 28;
@@ -154,12 +190,16 @@ export function mountComparison(host: HTMLElement): void {
   const measures = element("div", { class: "measures" });
   host.replaceChildren(element("div", { class: "compare-controls" }, fields, textField, status), proofHost, measures);
 
-  const fillChoices = (): void => {
+  const fillChoices = (resetSample = false): void => {
     styleSelect.replaceChildren(...font.faces.map((face, index) => option(String(index), face.subfamilyName)));
     const samples = SAMPLES.filter((sample) => sample.script === null || font.scripts.includes(sample.script));
-    const chosen = sampleSelect.selectedOptions[0]?.textContent;
+    const chosen = resetSample ? undefined : sampleSelect.selectedOptions[0]?.textContent;
     sampleSelect.replaceChildren(...samples.map((sample) => option(sample.label, sample.label)));
-    const keep = samples.find((sample) => sample.label === chosen) ?? samples[0];
+    const preferred = preferredSampleLabel(font);
+    const keep =
+      samples.find((sample) => sample.label === chosen) ??
+      (preferred ? samples.find((sample) => sample.label === preferred) : undefined) ??
+      samples[0];
     sampleSelect.value = keep?.label ?? "";
     if (keep && (chosen !== keep.label || textArea.value === "")) {
       textArea.value = keep.text;
@@ -293,7 +333,7 @@ export function mountComparison(host: HTMLElement): void {
 
   fontSelect.addEventListener("change", () => {
     font = fonts.find((candidate) => candidate.slug === fontSelect.value) ?? font;
-    fillChoices();
+    fillChoices(true);
     rerender();
   });
   sampleSelect.addEventListener("change", () => {
