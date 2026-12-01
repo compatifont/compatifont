@@ -236,3 +236,20 @@ def test_fails_a_move_that_no_list_allows(tmp_path: Path) -> None:
         "'moved outside OUTLINES, or both a hamza and a vowel mark fails': 1} "
         "Arabic rise 0"
     )
+
+
+def test_passes_a_base_glyph_cloned_for_a_distinct_office_advance(tmp_path: Path) -> None:
+    base = face(tmp_path / "base.ttf", EM, {0x2D: (100, 500, 300, 380)})
+    draft_path = tmp_path / "draft.ttf"
+    face(draft_path, EM, {0x2D: (100, 500, 300, 380)})
+    draft: Any = TTFont(draft_path)
+    draft.setGlyphOrder([*draft.getGlyphOrder(), "u002D.u00AD"])
+    draft["glyf"]["u002D.u00AD"] = draft["glyf"]["u002D"]
+    draft["glyf"].glyphOrder = draft.getGlyphOrder()
+    draft["hmtx"]["u002D.u00AD"] = (1400, 100)
+    draft["maxp"].numGlyphs = len(draft.getGlyphOrder())
+    draft["hhea"].numberOfHMetrics = len(draft.getGlyphOrder())
+    draft.save(draft_path)
+    code, lines = checked([str(draft_path), base])
+    assert code == 0
+    assert "'from the base passes': 2" in lines[0]

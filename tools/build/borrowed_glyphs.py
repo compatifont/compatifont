@@ -190,12 +190,20 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
     return lines
 
 
+def parse_codes(codes: str) -> frozenset[int]:
+    """The code points of a comma-separated list of `U+XXXX` or inclusive `U+XXXX-U+YYYY` ranges."""
+    found: set[int] = set()
+    for item in codes.split(","):
+        start_text, sep, end_text = item.partition("-")
+        start = int(start_text.removeprefix("U+"), 16)
+        end = int(end_text.removeprefix("U+"), 16) if sep else start
+        found.update(range(start, end + 1))
+    return frozenset(found)
+
+
 def listed(pairs: Sequence[Sequence[str]]) -> dict[str, frozenset[int]]:
-    """The characters of each pair of a font's name and its list U+XXXX,...."""
-    return {
-        name: frozenset(int(code.removeprefix("U+"), 16) for code in codes.split(","))
-        for name, codes in pairs
-    }
+    """The characters of each pair of a font's name and its list U+XXXX[,U+XXXX-U+YYYY,...]."""
+    return {name: parse_codes(codes) for name, codes in pairs}
 
 
 def units_per_em(font: TTFont) -> int:

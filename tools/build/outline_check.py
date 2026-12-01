@@ -321,11 +321,26 @@ class Check:
             return "assembled from borrowed parts", listed and ours == expected
         return self.other(name, ours)
 
+    def base_name(self, name: str) -> str:
+        """Base's name of a glyph that `open_draft.set_advances` split when two Office characters
+        gave one base glyph different advances: `.uXXXX` added to the base glyph's name."""
+        if name in self.base_names:
+            return name
+        stem, _, suffix = name.rpartition(".")
+        if stem in self.base_names and suffix.startswith("u") and len(suffix) >= 5:
+            try:
+                int(suffix[1:], 16)
+            except ValueError:
+                return name
+            return stem
+        return name
+
     def other(self, name: str, ours: Contours) -> tuple[str, bool]:
         if not ours:
             return "empty", True
-        if name in self.base_names:
-            return "from the base", moved_only(ours, contours(self.base, name, self.slant))
+        base_glyph = self.base_name(name)
+        if base_glyph in self.base_names:
+            return "from the base", moved_only(ours, contours(self.base, base_glyph, self.slant))
         if self.noto is not None and self.noto_name(name) in self.noto_names:
             noto = contours(self.noto, self.noto_name(name), (self.scale, 0, 0, self.scale, 0, 0))
             return "Noto's by name", moved_only(ours, noto)

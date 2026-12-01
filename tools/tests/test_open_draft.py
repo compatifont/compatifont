@@ -448,3 +448,75 @@ def test_takes_both_code_page_ranges_of_the_office_face(tmp_path: Path) -> None:
     open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
     os2: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")["OS/2"]
     assert (os2.ulCodePageRange1, os2.ulCodePageRange2) == (0x400001FF, 0xFFFF0000)
+
+
+def add_vertical(font: Any, ascent: int, descent: int, line_gap: int, height: int) -> None:
+    """Adds `vhea` and `vmtx` tables to `font` with `height` advance height for every glyph."""
+    vhea: Any = newTable("vhea")
+    vhea.tableVersion = 0x00011000
+    vhea.ascent, vhea.descent, vhea.lineGap = ascent, descent, line_gap
+    vhea.advanceHeightMax, vhea.minTopSideBearing, vhea.minBottomSideBearing = height, 0, 0
+    vhea.yMaxExtent, vhea.caretSlopeRise, vhea.caretSlopeRun, vhea.caretOffset = height, 0, 1, 0
+    vhea.reserved0 = vhea.reserved1 = vhea.reserved2 = vhea.reserved3 = vhea.reserved4 = 0
+    vhea.metricDataFormat = 0
+    vhea.numberOfVMetrics = len(font.getGlyphOrder())
+    vmtx: Any = newTable("vmtx")
+    vmtx.metrics = {name: (height, 0) for name in font.getGlyphOrder()}
+    font["vhea"], font["vmtx"] = vhea, vmtx
+
+
+def test_splits_shared_base_glyph_when_office_advances_differ(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    # Map U+0041 and U+00AD in base to one glyph while Office gives them different widths.
+    b_path = base / "Arimo-Regular.ttf"
+    b_font: Any = TTFont(b_path)
+    for sub in b_font["cmap"].tables:
+        if sub.isUnicode():
+            sub.cmap[0x00AD] = sub.cmap[0x0041]
+    b_font.save(b_path)
+    for o_path in office.glob("*.ttf"):
+        o_font: Any = TTFont(o_path)
+        open_draft.add_glyph(o_font, "shy", 0x00AD, 1500)
+        o_font["maxp"].numGlyphs = len(o_font.getGlyphOrder())
+        o_font["hhea"].numberOfHMetrics = len(o_font.getGlyphOrder())
+        o_font.save(o_path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    cmap = draft.getBestCmap()
+    assert cmap[0x0041] != cmap[0x00AD]
+    assert draft["hmtx"][cmap[0x00AD]][0] == 1500
+
+
+def test_copies_vhea_and_vmtx_and_keeps_vmtx_valid_after_fill(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in base.glob("*.ttf"):
+        font: Any = TTFont(path)
+        add_vertical(font, 1024, -1024, 0, 2000)
+        font.save(path)
+    for path in office.glob("*.ttf"):
+        office_font: Any = TTFont(path)
+        open_draft.add_glyph(office_font, "extra", 0x4E00, 2048)
+        office_font["maxp"].numGlyphs = len(office_font.getGlyphOrder())
+        office_font["hhea"].numberOfHMetrics = len(office_font.getGlyphOrder())
+        add_vertical(office_font, 1000, -1000, 48, 2048)
+        office_font["vmtx"].metrics["extra"] = (2048, 120)
+        office_font.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office), "--fill"], write=lambda _: None)
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert (draft["vhea"].ascent, draft["vhea"].descent, draft["vhea"].lineGap) == (1000, -1000, 48)
+    assert draft["vmtx"].metrics["fill4E00"] == (2048, 120)
+    assert set(draft["vmtx"].metrics) == set(draft.getGlyphOrder())
+
+
+def test_builds_empty_gpos_when_office_has_gpos_without_kern_pairs(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        font: Any = TTFont(path)
+        if "kern" in font:
+            del font["kern"]
+        font["GPOS"] = open_draft.empty_gpos()
+        font.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert "GPOS" in draft
+    assert draft["GPOS"].table.ScriptList.ScriptRecord[0].ScriptTag == "DFLT"

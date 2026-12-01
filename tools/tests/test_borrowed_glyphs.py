@@ -250,3 +250,8 @@ def test_centers_a_curved_glyph_by_its_ink_and_not_by_its_points(tmp_path: Path)
     # The ink runs from 0 up to the curve's peak, 537.5, its middle 268.75; the points reach 550.
     # The Office ink's middle is 368.5: a move of about 100 up, where the points would give 94.
     assert abs(borrowed_glyphs.risen(glyph, office, 0x41) - 100) <= 1
+
+
+def test_parses_single_code_points_and_inclusive_ranges() -> None:
+    found = borrowed_glyphs.listed([("Latin", "U+0041-U+0043,U+005A")])
+    assert found == {"Latin": frozenset({0x41, 0x42, 0x43, 0x5A})}

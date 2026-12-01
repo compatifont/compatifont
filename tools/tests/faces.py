@@ -7,8 +7,10 @@ from typing import Any
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables._f_v_a_r import Axis
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
+from fontTools.ttLib.tables._g_v_a_r import TupleVariation
 from fontTools.ttLib.tables.ttProgram import Program
 
 # A rectangle from left to right and from bottom to top, in font units.
@@ -84,4 +86,41 @@ def cff_face(path: Path) -> str:
     builder.setupOS2()
     builder.setupPost()
     builder.save(str(path))
+    return str(path)
+
+
+def variable_face(path: Path, em: int = 1000, thin: int = 40, bold: int = 240) -> str:
+    """A variable TrueType face with a `wght` axis (100..900) and a `wdth` axis (50..100), whose
+    glyph `u0041` is a vertical bar growing in width from `thin` at wght=100 to `bold` at
+    wght=900."""
+    face(path, em, {0x41: (100, 100 + thin, 0, 700)})
+    font: Any = TTFont(path)
+    fvar: Any = newTable("fvar")
+    wght: Any = Axis()
+    wght.axisTag, wght.minValue, wght.defaultValue, wght.maxValue = "wght", 100.0, 100.0, 900.0
+    wght.axisNameID = 256
+    wdth: Any = Axis()
+    wdth.axisTag, wdth.minValue, wdth.defaultValue, wdth.maxValue = "wdth", 50.0, 100.0, 100.0
+    wdth.axisNameID = 257
+    font["name"].setName("Weight", 256, 3, 1, 0x409)
+    font["name"].setName("Width", 257, 3, 1, 0x409)
+    fvar.axes, fvar.instances = [wght, wdth], []
+    font["fvar"] = fvar
+    delta = bold - thin
+    gvar: Any = newTable("gvar")
+    gvar.variations = {
+        ".notdef": [],
+        "u0041": [
+            TupleVariation(
+                {"wght": (0.0, 1.0, 1.0)},
+                [(0, 0), (0, 0), (delta, 0), (delta, 0), None, None, None, None],
+            ),
+            TupleVariation(
+                {"wdth": (-1.0, -1.0, 0.0)},
+                [(0, 0), (0, 0), (-10, 0), (-10, 0), None, None, None, None],
+            ),
+        ],
+    }
+    font["gvar"] = gvar
+    font.save(path)
     return str(path)

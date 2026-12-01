@@ -55,6 +55,8 @@ def main(argv):
                 for code in extra:
                     del table.cmap[code]
         font["glyf"], font["hmtx"]
+        vmtx = font["vmtx"].metrics if "vmtx" in font else None
+        office_vmtx = own["vmtx"].metrics if "vmtx" in own else None
         order = list(font.getGlyphOrder())
         known = set(order)
         filled = added = left = 0
@@ -73,12 +75,20 @@ def main(argv):
                 known.add(name)
                 font["glyf"][name] = TTGlyphPen(None).glyph()
                 font["hmtx"].metrics[name] = (office_hmtx[office_name][0], 0)
+                if vmtx is not None:
+                    vmtx[name] = (
+                        office_vmtx[office_name]
+                        if office_vmtx is not None
+                        else (font["head"].unitsPerEm, 0)
+                    )
                 added += 1
             mapping[code] = name
         font.setGlyphOrder(order)
         font["glyf"].setGlyphOrder(order)
         font["maxp"].numGlyphs = len(order)
         font["hhea"].numberOfHMetrics = len(order)
+        if vmtx is not None:
+            font["vhea"].numberOfVMetrics = len(order)
         if any(code > 0xFFFF for code in mapping):
             full_table(font)
         for table in font["cmap"].tables:

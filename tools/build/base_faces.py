@@ -52,7 +52,7 @@ import math
 import os
 import sys
 from array import array
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from fontTools.misc.roundTools import otRound
@@ -64,6 +64,7 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables, ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
+from fontTools.varLib.instancer import instantiateVariableFont
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -207,13 +208,29 @@ def squeeze(font: Any, factor: float, characters: Iterable[int] = ()) -> None:  
     hhea.caretOffset = otRound(hhea.caretOffset * factor)
 
 
+def instantiate(font: Any, coords: Mapping[str, float]) -> Any:  # noqa: ANN401 - a fontTools face
+    """A static face from the variable `font` at the axis coordinates `coords`."""
+    if "fvar" not in font:
+        sys.exit("--axes: the base face is not a variable font")
+    static = instantiateVariableFont(font, dict(coords))
+    if "vmtx" in static:
+        _ = static["vmtx"].metrics
+    return static
+
+
 def prepared(
-    path: str, out: str, factor: float | None = None, characters: Sequence[int] = ()
+    path: str,
+    out: str,
+    factor: float | None = None,
+    characters: Sequence[int] = (),
+    axes: Mapping[str, float] | None = None,
 ) -> str:
-    """The face at `path` written to `out` at 2048 units per em with TrueType outlines, with
-    `factor` squeezed across but for the glyphs of `characters`; returns its line of the
-    output."""
+    """The face at `path` written to `out` at 2048 units per em with TrueType outlines, optionally
+    instantiated at variable-font `axes` and with `factor` squeezed across but for the glyphs of
+    `characters`; returns its line of the output."""
     font: Any = TTFont(path)
+    if axes:
+        font = instantiate(font, axes)
     units = font["head"].unitsPerEm
     if units != UPEM:
         scale_upem(font, UPEM)
@@ -224,30 +241,68 @@ def prepared(
         squeeze(font, factor, characters)
     font.save(out)
     line = f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
+    if axes:
+        shown = ",".join(f"{tag}={value:g}" for tag, value in sorted(axes.items()))
+        line = f"{line}\tinstantiated {shown}"
     if factor is None:
         return line
     kept = f", {len(characters)} characters kept" if characters else ""
     return f"{line}\tsqueezed to {factor} across{kept}"
 
 
-def options(pairs: list[str]) -> tuple[float | None, dict[str, list[int]], list[str]]:
-    """The factor of --squeeze, the characters of each style's --unsqueezed and the pairs after
-    them."""
-    if pairs[0] != "--squeeze":
-        return None, {}, pairs
-    if len(pairs) < 3:
-        sys.exit(__doc__)
-    factor, pairs = float(pairs[1]), pairs[2:]
+def parse_axes(spec: str) -> tuple[str, dict[str, float]]:
+    """Parses `STYLE=TAG:VAL[,TAG:VAL]...` for `--axes`."""
+    style, _, coords_text = spec.partition("=")
+    if style not in STYLES or not coords_text:
+        sys.exit(f"--axes {spec}: not STYLE=TAG:VAL[,TAG:VAL]... for one style once")
+    coords: dict[str, float] = {}
+    for item in coords_text.split(","):
+        tag, sep, raw = item.partition(":")
+        if not sep or len(tag) != 4:
+            sys.exit(f"--axes {spec}: bad axis coordinate {item!r}")
+        try:
+            coords[tag] = float(raw)
+        except ValueError:
+            sys.exit(f"--axes {spec}: bad axis value {raw!r}")
+    return style, coords
+
+
+def parse_unsqueezed(spec: str) -> tuple[str, list[int]]:
+    """Parses `STYLE=U+XXXX,...` for `--unsqueezed`."""
+    style, _, codes = spec.partition("=")
+    if style not in STYLES or not codes:
+        sys.exit(f"--unsqueezed {spec}: not STYLE=U+XXXX,... for one style once")
+    return style, [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
+
+
+def options(
+    pairs: list[str],
+) -> tuple[float | None, dict[str, list[int]], dict[str, dict[str, float]], list[str]]:
+    """The factor of --squeeze, the characters of each style's --unsqueezed, the coordinates of
+    each style's --axes, and the pairs after them."""
+    factor: float | None = None
     kept: dict[str, list[int]] = {}
-    while pairs[0] == "--unsqueezed":
+    axes: dict[str, dict[str, float]] = {}
+    while pairs and pairs[0].startswith("--"):
+        flag = pairs[0]
         if len(pairs) < 3:
             sys.exit(__doc__)
-        style, _, codes = pairs[1].partition("=")
-        if style not in STYLES or not codes or style in kept:
-            sys.exit(f"--unsqueezed {pairs[1]}: not STYLE=U+XXXX,... for one style once")
-        kept[style] = [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
+        if flag == "--squeeze":
+            factor = float(pairs[1])
+        elif flag == "--unsqueezed" and factor is not None:
+            style, codes = parse_unsqueezed(pairs[1])
+            if style in kept:
+                sys.exit(f"--unsqueezed {pairs[1]}: not STYLE=U+XXXX,... for one style once")
+            kept[style] = codes
+        elif flag == "--axes":
+            style, coords = parse_axes(pairs[1])
+            if style in axes:
+                sys.exit(f"--axes {pairs[1]}: not STYLE=TAG:VAL[,TAG:VAL]... for one style once")
+            axes[style] = coords
+        else:
+            sys.exit(__doc__)
         pairs = pairs[2:]
-    return factor, kept, pairs
+    return factor, kept, axes, pairs
 
 
 def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
@@ -314,7 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) < 4:
         sys.exit(__doc__)
     out, base, family = arguments[0], arguments[1], arguments[2]
-    factor, kept, pairs = options(arguments[3:])
+    factor, kept, axes, pairs = options(arguments[3:])
     os.makedirs(out, exist_ok=True)
     written = set()
     for pair in pairs:
@@ -322,10 +377,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if style not in STYLES or not name:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         path = os.path.join(out, f"{family}-{style}.ttf")
-        print(prepared(os.path.join(base, name), path, factor, kept.get(style, [])))
+        print(
+            prepared(os.path.join(base, name), path, factor, kept.get(style, []), axes.get(style))
+        )
         written.add(style)
     if set(kept) - written:
         sys.exit(f"--unsqueezed {', '.join(sorted(set(kept) - written))}: a style not written")
+    if set(axes) - written:
+        sys.exit(f"--axes {', '.join(sorted(set(axes) - written))}: a style not written")
     if slants is not None:
         write_slanted(out, family, written, slants)
     return 0
