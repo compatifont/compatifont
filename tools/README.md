@@ -51,6 +51,10 @@ The build and the checks of the open fonts. Run them from the repository's root.
   glyphs, scaled by FACTOR, leave unshared at each angle, measured Segoe UI's Nuskhuri against
   Noto Sans Georgian's for Sindar CF:
   `uv run python3 -I -B tools/slant_angle.py UPRIGHT ITALIC [--from DEGREES] [--to DEGREES] [--step DEGREES] [--range RANGES] [--ink FACTOR]`.
+- `stroke_weight.py`: measures unhinted geometric stroke thickness (`2 * ink_area / ink_perimeter`
+  at 220 px/em) and binary-searches variable-font `wght` (and `wdth`) coordinates for CJK and
+  borrowed ASCII bases against a Windows reference font:
+  `uv run python3 -I -B tools/stroke_weight.py ...`.
 - `requirements.txt`: the Python packages of the build, each at one version.
 - `sources/`: the free fonts that the bases come from, and their first comparison with the closed
   fonts ([sources/README.md](sources/README.md)).

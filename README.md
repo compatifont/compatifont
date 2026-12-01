@@ -14,9 +14,13 @@ replacement fonts.
 
 ## Open fonts
 
-Each published font lives in its own folder under `fonts/` with its `.ttf` faces, recipe, build
-record, check results, credits, and `OFL.txt` license. Most fonts track the layout of a single
-proprietary family, while `Noto Symbols CF` draws the symbols of `Symbol`, `Wingdings`,
+Each published font lives in its own folder under `fonts/` with its recipe, build record, check
+results, credits, cover specimen, and `OFL.txt` license. Smaller Latin and symbol `.ttf` faces are
+committed in `fonts/<font>/files/`, while larger East Asian `.ttf` faces live in the public
+[Hugging Face Bucket](https://huggingface.co/buckets/osolmaz/compatifont) and are served alongside
+every other family from [compatifont.com](https://compatifont.com),
+`https://cdn.compatifont.com/latest/`, and `@compatifont/fonts`. Most fonts track the layout of a
+single proprietary family, while `Noto Symbols CF` draws the symbols of `Symbol`, `Wingdings`,
 `Wingdings 2`, `Wingdings 3`, and `Webdings` at their Unicode code points so programs can substitute
 them through a character map.
 
@@ -76,8 +80,9 @@ them through a character map.
 
 ### Using the fonts
 
-You can download the `.ttf` files directly from `fonts/<font>/files/` or from the
-[GitHub Releases](https://github.com/osolmaz/compatifont/releases) page to install them on a
+You can browse every family and download `.ttf` faces directly from
+[compatifont.com](https://compatifont.com), `https://cdn.compatifont.com/latest/`, or the
+[GitHub Releases](https://github.com/osolmaz/compatifont/releases/latest) page to install them on a
 desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
 applications pick up the substitutes automatically:
 
@@ -88,17 +93,21 @@ compatifont export fontconfig --level layout > ~/.config/fontconfig/conf.d/60-co
 Passing the default `--level widths` includes fonts that match only advance widths in addition to
 full layout matches.
 
-In Rust, the `compatifont-fonts` crate bundles the open fonts behind one Cargo feature per family,
-and each font is also published as its own crate (`compatifont-arimo-cf`, `compatifont-tinos-cf`,
-and so on) with its description always available and its font bytes behind the `files` feature:
+In Rust, the `compatifont` crate (with the `known` feature) carries every published family's
+description, including all East Asian families. The `compatifont-fonts` crate bundles the Latin and
+symbol fonts that fit within crates.io's package size limit behind one Cargo feature per family, and
+each of those fonts is also published as its own crate (`compatifont-arimo-cf`,
+`compatifont-tinos-cf`, and so on) with its description always available and its font bytes behind
+the `files` feature:
 
 ```sh
 cargo add compatifont-fonts --features arimo-cf
 ```
 
-In JavaScript and TypeScript, `@compatifont/fonts` ships the typed font catalog and an on-demand
-fetcher that downloads `.ttf` files as needed and checks their SHA-256 digests before returning
-them, keeping multi-megabyte font binaries out of your application bundle:
+In JavaScript and TypeScript, `@compatifont/fonts` ships the typed catalog for every published
+family (Latin, symbol, and East Asian) and an on-demand fetcher that downloads `.ttf` files as
+needed and checks their SHA-256 digests before returning them, keeping multi-megabyte font binaries
+out of your application bundle:
 
 ```sh
 npm install @compatifont/fonts
@@ -270,8 +279,9 @@ verifying byte-identical output.
 ```text
 crates/          compatifont, compatifont-cli, and compatifont-fonts crates
 fonts/<font>/    published open font: compatifont.toml, checks/, recipe.toml, device/,
-                 files/, BUILD.toml, SHA256SUMS, OFL.txt, FONTLOG.txt, README.md,
-                 cover.svg, and its per-font Rust crate
+                 BUILD.toml, SHA256SUMS, OFL.txt, FONTLOG.txt, README.md, cover.svg,
+                 plus files/ and a per-font Rust crate for in-repo families (larger
+                 East Asian binaries are hosted in hf://buckets/osolmaz/compatifont)
 examples/<font>/ other makers' fonts: compatifont.toml and checks/
 bases/<base>/    upstream open base releases and their licenses
 packages/fonts/  @compatifont/fonts npm package (catalog, SHA-256-verified fetcher, sync CLI)

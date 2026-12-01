@@ -14,6 +14,26 @@ import { GROUPS, groupSummary } from "./levels.mjs";
 const SPECIMEN_SIZES = [72, 48, 36, 24, 18, 14, 12];
 const SPECIMEN_TEXT = "Sphinx of black quartz, judge my vow";
 
+/** Default waterfall specimen text for East Asian fonts by regional slug suffix. */
+function defaultSpecimenText(/** @type {Font} */ font) {
+  if (!font.replaces) {
+    return font.outline.symbols(SYMBOL_COUNT).join(" ");
+  }
+  if (font.slug.endsWith("-jp-cf")) {
+    return "すべての人間は、生れながらにして自由であり、平等である。";
+  }
+  if (font.slug.endsWith("-sc-cf")) {
+    return "人人生而自由，在尊严和权利上一律平等。";
+  }
+  if (font.slug.endsWith("-tc-cf")) {
+    return "人人生而自由，在尊嚴和權利上一律平等。";
+  }
+  if (font.slug.endsWith("-kr-cf")) {
+    return "모든 인간은 태어날 때부터 자유로우며 동등하다.";
+  }
+  return SPECIMEN_TEXT;
+}
+
 /** The lines of the character plate; a font shows each line whose characters it mostly maps. */
 const PLATE_LINES = [
   ["Capitals", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
@@ -77,7 +97,7 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
 }
 
 function specimen(/** @type {Font} */ font) {
-  const text = font.replaces ? SPECIMEN_TEXT : font.outline.symbols(SYMBOL_COUNT).join(" ");
+  const text = defaultSpecimenText(font);
   return html`<div class="part-body specimen-controls">
       <fieldset class="styles">
         <legend>Style</legend>

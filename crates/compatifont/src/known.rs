@@ -35,5 +35,18 @@ mod tests {
             .map(|choice| choice.description.family_name.as_str())
             .collect();
         assert_eq!(order[..2], ["Celeborn CF", "Carlito"], "{order:?}");
+        for (office, version, expected) in [
+            ("SimSun", "5.21", "Noto Serif SC CF"),
+            ("Microsoft YaHei", "6.30", "Noto Sans SC CF"),
+            ("Yu Gothic", "1.93", "Noto Sans JP CF"),
+            ("Malgun Gothic", "6.68", "Noto Sans KR CF"),
+        ] {
+            let best = crate::choose(&known, office, Some(version));
+            assert_eq!(
+                best.first().map(|c| c.description.family_name.as_str()),
+                Some(expected),
+                "expected {expected} for {office} {version}"
+            );
+        }
     }
 }
