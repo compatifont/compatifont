@@ -31,6 +31,20 @@ def test_draws_each_script_that_the_font_has_and_credits_its_bases() -> None:
     ]
 
 
+def test_east_asian_cover_includes_regional_characters() -> None:
+    text = cover.cover("noto-serif-sc-cf", ROOT)
+    assert "<title>Noto Serif SC CF</title>" in text
+    rows = [line for line in text.splitlines() if line.startswith("<g transform=")]
+    # Name + 2 Simplified Chinese lines + 4/5 Latin/punctuation lines + scripts + credit
+    assert rows[1].count("<use ") == len("人人生而自由，在尊严和权利上一律平等。")  # noqa: RUF001
+    assert rows[2].count("<use ") == len("天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。")  # noqa: RUF001
+    # Unmapped Hangul characters in Noto CJK designer names must not render as .notdef tofu.
+    face_sc = cover.Face(
+        cover.regular_face("noto-serif-sc-cf", ROOT, {"bucket": "osolmaz/compatifont"})
+    )
+    assert cover.printable(face_sc, "Sandoll 산돌, Park 박") == "Sandoll, Park"
+
+
 def test_names_the_designer_and_the_maker_of_each_base() -> None:
     recipe = {
         "font": "Arimo CF",

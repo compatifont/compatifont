@@ -60,6 +60,38 @@ SCRIPTS = (
     ("Hebrew", "אבגד הוזח"),
     ("Arabic", "أبجد هوز حطي"),
 )
+# Regional East Asian specimen lines shown prominently on each East Asian font's cover,
+# matched by regional slug suffix so each font displays its own writing system and glyph forms.
+EAST_ASIAN_LINES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "-sc-cf",
+        (
+            "人人生而自由，在尊严和权利上一律平等。",  # noqa: RUF001
+            "天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。",  # noqa: RUF001
+        ),
+    ),
+    (
+        "-tc-cf",
+        (
+            "人人生而自由，在尊嚴和權利上一律平等。",  # noqa: RUF001
+            "天地玄黃，宇宙洪荒。日月盈昃，辰宿列張。",  # noqa: RUF001
+        ),
+    ),
+    (
+        "-jp-cf",
+        (
+            "あいうえおかきくけこ アイウエオカキクケコ",
+            "すべての人間は、生れながらにして自由であり平等。",
+        ),
+    ),
+    (
+        "-kr-cf",
+        (
+            "가나다라마바사아자차카타파하 한글 漢字",
+            "모든 인간은 태어날 때부터 자유로우며 동등하다.",
+        ),
+    ),
+)
 LINES = (
     ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", LINE_SIZE),
     ("abcdefghijklmnopqrstuvwxyz", LINE_SIZE),
@@ -188,6 +220,12 @@ def same(name: str) -> str:
     return " ".join(name.replace("&", " and ").casefold().split())
 
 
+def printable(face: Face, text: str) -> str:
+    """`text` without characters `face` does not map (avoids .notdef tofu in credit lines)."""
+    kept = "".join(char for char in text if char == " " or ord(char) in face.cmap)
+    return " ".join(kept.split()).replace(" ,", ",").replace(" )", ")").replace("( ", "(")
+
+
 def credit(recipe: dict[str, Any], root: str) -> str:
     """Who designed and made each base of the recipe, from the bases' own name tables."""
     parts = []
@@ -293,6 +331,12 @@ def cover(font: str, root: str) -> str:
     if face.draws(family):
         text = face
         lines = [shaped(face, family, NAME_SIZE)]
+        for suffix, ea_samples in EAST_ASIAN_LINES:
+            if font.endswith(suffix):
+                lines += [
+                    shaped(face, sample, LINE_SIZE) for sample in ea_samples if face.draws(sample)
+                ]
+                break
         lines += [shaped(face, sample, size) for sample, size in LINES if face.draws(sample)]
         scripts = [sample for _, sample in SCRIPTS if face.draws(sample)]
         if scripts:
@@ -302,7 +346,7 @@ def cover(font: str, root: str) -> str:
         purpose = f"for the symbols of {listed(recipe['stands_in_for'])}"
         lines = [shaped(text, family, NAME_SIZE), shaped(text, purpose, SMALL_SIZE)]
         lines += [shaped(face, row, LINE_SIZE) for row in face.symbols()]
-    first, *rest = wrapped(text, credit(recipe, root), CREDIT_SIZE)
+    first, *rest = wrapped(text, printable(text, credit(recipe, root)), CREDIT_SIZE)
     lines += [replace(first, gap=CREDIT_SIZE), *rest]
     return svg(family, lines)
 
