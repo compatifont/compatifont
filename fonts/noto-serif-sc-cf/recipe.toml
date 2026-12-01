@@ -37,7 +37,7 @@ license = "fonts/noto-serif-sc-cf/OFL.txt"
 pattern = "BIZUDMincho-Regular.ttf"
 files = { "BIZUDMincho-Regular.ttf" = "468ee6d9b149ca144809e03841bf18740ecf014e055a00da6ecaf1aaf4165af2" }
 factors = { Regular = 0.9, Bold = "-", Italic = "-", BoldItalic = "-" }
-replaces = ["U+0021-U+007E"]
+replaces = ["U+0021-U+007E", "U+00A1-U+00A3", "U+00A5-U+00A6", "U+00A9-U+00AF", "U+00B2-U+00B6", "U+00B8-U+00D6", "U+00D8-U+00F6", "U+00F8-U+00FF"]
 
 [[borrowed]]
 name = "Noto Sans Symbols"

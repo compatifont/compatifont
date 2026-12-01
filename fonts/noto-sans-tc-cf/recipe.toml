@@ -41,6 +41,19 @@ factors = { Regular = 1.059, Bold = 1.059, Italic = "-", BoldItalic = "-" }
 replaces = ["U+0021-U+0048", "U+004A-U+007E", "U+2013-U+2014", "U+2018-U+2022", "U+2025-U+2026"]
 
 [[borrowed]]
+name = "Noto Sans Mono"
+release = "google/fonts ofl/notosansmono"
+bucket = "osolmaz/compatifont"
+folder = "bases/noto-sans-mono-vf-2.014"
+license = "fonts/noto-sans-tc-cf/OFL.txt"
+files = { "NotoSansMono-VF.ttf" = "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081" }
+styles = { Regular = "NotoSansMono-VF.ttf", Bold = "NotoSansMono-VF.ttf" }
+axes = { Regular = { wght = 366, wdth = 100 }, Bold = { wght = 513, wdth = 100 } }
+factors = { Regular = 1.059, Bold = 1.059, Italic = "-", BoldItalic = "-" }
+characters = ["U+2500-U+2502", "U+250C", "U+2510", "U+2514", "U+2518", "U+251C-U+251D", "U+2524-U+2525", "U+252C", "U+2534", "U+253C", "U+253F", "U+2550-U+2574", "U+2576", "U+2581-U+258F", "U+2593-U+2595", "U+25A0-U+25A1", "U+25B3", "U+25BD", "U+25C6-U+25C7", "U+25CC", "U+25CE", "U+25E2-U+25E5"]
+replaces = ["U+2500-U+2502", "U+250C", "U+2510", "U+2514", "U+2518", "U+251C-U+251D", "U+2524-U+2525", "U+252C", "U+2534", "U+253C", "U+253F", "U+2550-U+2574", "U+2576", "U+2581-U+258F", "U+2593-U+2595", "U+25A0-U+25A1", "U+25B3", "U+25BD", "U+25C6-U+25C7", "U+25CC", "U+25CE", "U+25E2-U+25E5"]
+
+[[borrowed]]
 name = "Noto Sans Symbols"
 release = "notofonts/symbols NotoSansSymbols-v2.003"
 folder = "bases/noto-sans-symbols-2.003"
