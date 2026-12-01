@@ -84,9 +84,36 @@ Every base font must carry an open license (OFL-1.1 or Apache-2.0) and match the
 | KR Batang (`Batang`) | **Noto Serif CJK KR** (TTF), Nanum Myeongjo | Covers Korean Hanja and Hangul in Myeongjo style. |
 | KR Gulim (`Gulim`) | Korean rounded OFL candidates (to be audited) | Needs a base with all 11,172 Hangul syllables and rounded terminals. |
 
-### Mixed Latin and punctuation widths
+### Matching stroke thickness with variable-font interpolation
 
-Full-width CJK ideographs are almost always 1.0 em wide, so matching their advance widths is straightforward. The main layout risk sits in the proportional ASCII letters, digits and punctuation inside `SimSun`, `DengXian`, `Microsoft YaHei`, `Microsoft JhengHei`, `PMingLiU`, `Yu Gothic`, `Meiryo` and `Malgun Gothic`. Before building the first CJK draft, we will run `tools/coverage_gap.py` and width comparisons on the Latin block of each candidate base. Where a CJK base's Latin widths diverge from the Windows target, we can pair the CJK outlines with a width-matched open Latin base (such as `Arimo`, `Carlito`, or `Tinos`), following the same borrowed-glyph rules already used for `Celeborn CF` and `Sindar CF`.
+Every Microsoft East Asian font in Windows ships as static TrueType files (one fixed weight per file, no `fvar` axis). Both Windows and Noto label their default faces "Regular (`400`)", yet their actual stroke widths vary widely across families — and within a single Windows font, the Latin strokes are often noticeably heavier than the CJK strokes (for example, `Microsoft JhengHei` and `SimHei`).
+
+Because `Noto Sans CJK` (`wght` 100–900) and `Noto Serif CJK` (`wght` 200–900) ship as official OpenType Variable Fonts built from interpolation-compatible designer masters — and `Noto Sans`, `Noto Serif`, and `Noto Sans Mono` ship with continuous `wght` (100–900) and `wdth` (62.5–100) axes — our methodology is:
+
+1. **Measure unhinted geometric stroke thickness, not total pixel count.** Total ink area equals `stroke length × stroke thickness`, so matching pixel count forces a font with slightly larger ideograph boxes (longer strokes) to use thinner strokes. Instead, we strip hinting (`fpgm`, `prep`, `cvt `, `EBDT`) from both the Windows reference and the open candidate, rasterize isolated characters at high resolution (220 px/em), and measure geometric stroke thickness as `2 × ink_area / ink_perimeter`.
+2. **Solve `cjk_wght` and `latin_wght` independently.** We binary-search `cjk_wght` on a regional CJK sample, and independently binary-search `latin_wght` on ASCII **after** applying the uniform cap-height scale factor (`win_H_cap / open_H_cap`), so uniform height scaling never thins out the borrowed Latin strokes.
+3. **Instantiate statically into each Compatifont face.** `tools/build/base_faces.py` takes optional variable-axis coordinates (`weight`, `width`) in each family's recipe and runs `fontTools.varLib.instancer` deterministically, producing authentic designer-interpolated static outlines with zero outline stretching or synthetic bolding.
+
+| Windows target | Variable CJK base | `cjk_wght` (stroke diff) | Borrowed ASCII base (uniform cap-height scale) | `latin_wght` (stroke diff) | Windows kerning |
+| --- | --- | --- | --- | --- | --- |
+| `Microsoft YaHei` R | Noto Sans CJK SC | `412` (`0.0%`) | `Noto Sans` VF (`wdth=100`, `1.06×`) | `412` (`+0.1%`) | 583 `kern` pairs |
+| `SimSun` | Noto Serif CJK SC | `255` (`0.0%`) | `BIZ UDMincho` (0.5 em mono serif, `0.90×`) | static (`+16.9%`) | none |
+| `MS Gothic` | Noto Sans CJK JP | `435` (`+0.1%`) | `Noto Sans Mono` VF (`wdth=62.5`, `1.00×`) | `424` (`-0.2%`) | none |
+| `MS Mincho` | Noto Serif CJK JP | `200` (`+2.1%`) | `BIZ UDMincho` (0.5 em mono serif, `0.90×`) | static (`+17.7%`) | none |
+| `SimHei` | Noto Sans CJK SC | `396` (`+0.1%`) | `Noto Sans Mono` VF (`wdth=62.5`, `0.96×`) | `438` (`-0.4%`) | none |
+| `PMingLiU` | Noto Serif CJK TC | `200` (`+1.5%`) | `Noto Serif` VF (`wdth=85`, `0.92×`) | `295` (`+0.1%`) | none |
+| `Yu Gothic` R | Noto Sans CJK JP | `280` (`+0.2%`) | `Noto Sans` VF (`wdth=97`, `1.05×`) | `309` (`+0.4%`) | `GPOS.kern` |
+| `Microsoft JhengHei` R | Noto Sans CJK TC | `318` (`-0.2%`) | `Noto Sans` VF (`wdth=100`, `1.06×`) | `366` (`-0.4%`) | 583 `kern` pairs |
+| `DengXian` R | Noto Sans CJK SC | `326` (`+0.5%`) | `Noto Sans` VF (`wdth=92`, `0.91×`) + mono `%` | `340` (`+0.3%`) | none |
+| `Malgun Gothic` R | Noto Sans CJK KR | `359` (`0.0%`) | `Noto Sans` VF (`wdth=95`, `1.01×`) | `366` (`-0.3%`) | 583 `kern` pairs |
+
+### Mixed Latin, sidebearings and kerning
+
+Full-width CJK ideographs are almost always 1.0 em wide, so matching their advance widths is straightforward. Latin ASCII is where collisions happen if widths do not match:
+
+- **Half-width monospace ASCII (`0.500 em`)** in `SimSun`, `MS Mincho`, `MS Gothic`, and `SimHei` cannot take proportional Latin outlines from Noto CJK (where `W`, `m`, and `%` are 0.83–0.94 em wide). Each of those four targets borrows a native `0.500 em` monospaced OFL ASCII base (`BIZ UDMincho`, `BIZ UDGothic`, or `Noto Sans Mono` VF at `wdth=62.5`), scaled once uniformly to the Windows Latin cap height.
+- **Narrow proportional ASCII** in `PMingLiU`, `DengXian`, and `Malgun Gothic` borrows `Noto Serif` VF or `Noto Sans` VF at the matching `wght` and `wdth` axes (again scaled once uniformly to match the Windows Latin cap height, never stretched per glyph).
+- **Sidebearings and kerning.** `open_draft.py` centers each outline by half the advance delta so sidebearings stay balanced, `ink_overlap.py` aligns glyph ink inside each advance box, and `open_draft.py` + `office_values.py` transfer the Windows `kern` table (`YaHei`, `JhengHei`, `Malgun`) and `GPOS.kern` lookups (`Yu Gothic`) verbatim.
 
 ## Tooling and packaging work
 
