@@ -11,6 +11,20 @@ const repoDir = path.resolve(pkgDir, "..", "..");
 const fontsRoot = path.join(repoDir, "fonts");
 const distDir = path.join(pkgDir, "dist");
 
+function readStandsInFor(slug) {
+  const recipePath = path.join(fontsRoot, slug, "recipe.toml");
+  if (!existsSync(recipePath)) {
+    return [];
+  }
+  const text = readFileSync(recipePath, "utf8");
+  const match = /^\s*stands_in_for\s*=\s*(\[[^\]]*\])/m.exec(text);
+  if (!match) {
+    return [];
+  }
+  const parsed = JSON.parse(match[1]);
+  return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
+}
+
 function parseManifest(tomlText, slug) {
   const lines = tomlText.split(/\r?\n/);
   const root = {};
@@ -96,6 +110,7 @@ function parseManifest(tomlText, slug) {
     };
   });
 
+  const standsInFor = readStandsInFor(slug);
   return {
     slug,
     familyName: root.family_name,
@@ -103,6 +118,7 @@ function parseManifest(tomlText, slug) {
     spdxLicense: root.spdx_license ?? "OFL-1.1",
     files,
     compatibleWith: dedupCompat,
+    ...(standsInFor.length > 0 ? { standsInFor } : {}),
   };
 }
 

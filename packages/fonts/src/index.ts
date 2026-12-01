@@ -34,6 +34,8 @@ export interface FontFamily {
   readonly spdxLicense: string;
   readonly files: readonly FontFile[];
   readonly compatibleWith: readonly CompatibleTarget[];
+  /** Families whose symbols this font draws via a character map (e.g. Symbol, Wingdings). */
+  readonly standsInFor?: readonly string[];
 }
 
 /** Options for {@link fontFetcher}. */
@@ -50,14 +52,6 @@ export interface FontFetcherOptions {
 
 /** Function signature compatible with `@f-office/core`'s `loadFontsFor`. */
 export type FontFetcher = (family: string) => Promise<Uint8Array[] | null>;
-
-const SYMBOL_ALIASES: readonly string[] = [
-  "symbol",
-  "wingdings",
-  "wingdings 2",
-  "wingdings 3",
-  "webdings",
-];
 
 function normalizeName(name: string): string {
   return name
@@ -78,11 +72,10 @@ const INDEX: ReadonlyMap<string, FontFamily> = (() => {
         map.set(key, family);
       }
     }
-    if (family.slug === "noto-symbols-cf") {
-      for (const alias of SYMBOL_ALIASES) {
-        if (!map.has(alias)) {
-          map.set(alias, family);
-        }
+    for (const alias of family.standsInFor ?? []) {
+      const key = normalizeName(alias);
+      if (!map.has(key)) {
+        map.set(key, family);
       }
     }
   }

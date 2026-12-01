@@ -22,6 +22,15 @@ assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Times New Roman")?.slug, "tinos-cf");
 assert.equal(resolveFamily("Curunir CF")?.slug, "curunir-cf");
 assert.equal(resolveFamily("Symbol")?.slug, "noto-symbols-cf");
+assert.equal(resolveFamily("Wingdings")?.slug, "noto-symbols-cf");
+assert.equal(resolveFamily("Webdings")?.slug, "noto-symbols-cf");
+assert.deepEqual(resolveFamily("Noto Symbols CF")?.standsInFor, [
+  "Symbol",
+  "Wingdings",
+  "Wingdings 2",
+  "Wingdings 3",
+  "Webdings",
+]);
 assert.equal(resolveFamily("Yu Gothic")?.slug, "noto-sans-jp-cf");
 assert.equal(resolveFamily("MS Gothic")?.slug, "noto-gothic-jp-cf");
 assert.equal(resolveFamily("MS Mincho")?.slug, "noto-serif-jp-cf");
