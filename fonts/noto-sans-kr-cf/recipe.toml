@@ -14,6 +14,7 @@ bucket = "osolmaz/compatifont"
 # A character that no base draws stays unmapped, so that a program falls back to another font,
 # rather than taking an empty glyph.
 missing = "unmapped"
+places = "base"
 
 [base]
 name = "Noto Sans KR"
@@ -37,7 +38,7 @@ files = { "NotoSans-VF.ttf" = "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e5
 styles = { Regular = "NotoSans-VF.ttf", Bold = "NotoSans-VF.ttf" }
 axes = { Regular = { wght = 366, wdth = 95 }, Bold = { wght = 640, wdth = 95 } }
 factors = { Regular = 1.007, Bold = 1.007, Italic = "-", BoldItalic = "-" }
-replaces = ["U+0021-U+007E"]
+replaces = ["U+0021-U+0048", "U+004A-U+007E", "U+2013-U+2014", "U+2018-U+2022", "U+2025-U+2026"]
 
 [[borrowed]]
 name = "Noto Sans Symbols"

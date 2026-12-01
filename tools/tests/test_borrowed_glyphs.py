@@ -255,3 +255,43 @@ def test_centers_a_curved_glyph_by_its_ink_and_not_by_its_points(tmp_path: Path)
 def test_parses_single_code_points_and_inclusive_ranges() -> None:
     found = borrowed_glyphs.listed([("Latin", "U+0041-U+0043,U+005A")])
     assert found == {"Latin": frozenset({0x41, 0x42, 0x43, 0x5A})}
+
+
+def test_splits_a_shared_glyph_before_replacing_one_character(tmp_path: Path) -> None:
+    draft_path = face(tmp_path / "Draft-Regular.ttf", 2048, {0x5C: (0, 600, 0, 1200)})
+    draft: Any = TTFont(draft_path)
+    for subtable in draft["cmap"].tables:
+        if subtable.isUnicode():
+            subtable.cmap[0xA5] = subtable.cmap[0x5C]
+    draft.save(draft_path)
+    office = face(
+        tmp_path / "office.ttf",
+        2048,
+        {0x5C: (0, 600, 0, 1200), 0xA5: (0, 600, 0, 1200)},
+    )
+    face(
+        tmp_path / "Latin-Regular.ttf",
+        2048,
+        {0x5C: (10, 410, 0, 1100), 0xA5: (20, 720, 0, 1300)},
+    )
+    borrowed_glyphs.main(
+        [
+            str(tmp_path / "out"),
+            office,
+            draft_path,
+            "--font",
+            "Latin",
+            f"{tmp_path}/Latin-{{}}.ttf",
+            "1.0,-,-,-",
+            "--replace",
+            "Latin",
+            "U+005C,U+00A5",
+        ]
+    )
+    built: Any = TTFont(tmp_path / "out" / "Draft-Regular.ttf")
+    cmap = built.getBestCmap()
+    assert cmap[0x5C] != cmap[0xA5]
+    bs = built["glyf"][cmap[0x5C]]
+    yen = built["glyf"][cmap[0xA5]]
+    assert bs.xMax - bs.xMin == 400
+    assert yen.xMax - yen.xMin == 700

@@ -39,6 +39,7 @@ U+XXXX,...]`
 import argparse
 import itertools
 import os
+import sys
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -50,6 +51,10 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from open_draft import clone_glyph
 
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 
@@ -170,7 +175,16 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
     glyf: Any = face["glyf"]
     hmtx: Any = face["hmtx"]
     lines = []
-    replaced = [code for font in fonts for code in font.replaces]
+    replaced = {code for font in fonts for code in font.replaces}
+    # Split any glyph shared by a replaced character and another character (such as U+005C and
+    # U+00A5 in Windows Japanese fonts) so replacing one does not overwrite the other.
+    by_glyph: dict[str, list[int]] = {}
+    for code, name in sorted((face.getBestCmap() or {}).items()):
+        by_glyph.setdefault(name, []).append(code)
+    for name, codes in by_glyph.items():
+        if len(codes) > 1 and any(code in replaced for code in codes):
+            for code in codes[1:]:
+                clone_glyph(face, name, code)
     for name, code in wanted(face, office, replaced).items():
         source = source_of(fonts, code)
         if source is None:
