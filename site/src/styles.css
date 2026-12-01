@@ -415,12 +415,14 @@ svg.outline {
   color: var(--red);
 }
 
+/* The facts are smaller than the name of the matched font, on the same line height, so that when
+   both wrap, their second lines still share a baseline. */
 .entry-facts {
   grid-column: widths / end;
   display: grid;
   grid-template-columns: subgrid;
   font-size: var(--small);
-  line-height: var(--small-line);
+  line-height: var(--line);
 }
 
 .entry-facts > div {
@@ -550,11 +552,17 @@ table {
   line-height: var(--small-line);
 }
 
+/* Cells share the first baseline of their row, also when one is in a smaller or fixed-width face. */
 th,
 td {
   padding: 0.375rem 1.25rem 0.375rem 0;
   text-align: left;
-  vertical-align: top;
+  vertical-align: baseline;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
 }
 
 thead th {
@@ -1079,17 +1087,17 @@ input[type="radio"] {
 
   .entry-replaces {
     font-size: var(--small);
+    line-height: var(--small-line);
   }
 
+  /* One fact to a line, each value on one tab, so that the values stand in one column down the
+     list, also when a value wraps. */
   .entry-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-  }
-
-  .entry-facts > div {
-    display: flex;
-    gap: 0.375rem;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+    line-height: var(--small-line);
   }
 
   .entry-facts dt {
