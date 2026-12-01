@@ -260,9 +260,33 @@ def differing_marks(texts, theirs, ours, mark_glyphs):
     return found
 
 
+def ensure_gpos(font):
+    """Creates a minimal empty `GPOS` table with a `DFLT` script record when `font` lacks one."""
+    if "GPOS" in font:
+        return
+    lang = otTables.LangSys()
+    lang.LookupOrder, lang.ReqFeatureIndex, lang.FeatureIndex, lang.FeatureCount = None, 0xFFFF, [], 0
+    script = otTables.Script()
+    script.DefaultLangSys, script.LangSysRecord, script.LangSysCount = lang, [], 0
+    record = otTables.ScriptRecord()
+    record.ScriptTag, record.Script = "DFLT", script
+    gpos = otTables.GPOS()
+    gpos.Version = 0x00010000
+    gpos.ScriptList = otTables.ScriptList()
+    gpos.ScriptList.ScriptRecord, gpos.ScriptList.ScriptCount = [record], 1
+    gpos.FeatureList = otTables.FeatureList()
+    gpos.FeatureList.FeatureRecord, gpos.FeatureList.FeatureCount = [], 0
+    gpos.LookupList = otTables.LookupList()
+    gpos.LookupList.Lookup, gpos.LookupList.LookupCount = [], 0
+    table = newTable("GPOS")
+    table.table = gpos
+    font["GPOS"] = table
+
+
 def add_scripts(font, office):
     """Gives the face's `GPOS` a script record of its own, a copy of `DFLT`'s, for each script
     that the Office face's `GPOS` lists and the face's does not; returns how many."""
+    ensure_gpos(font)
     table = font["GPOS"].table
     have = {record.ScriptTag for record in table.ScriptList.ScriptRecord}
     default = next((record for record in table.ScriptList.ScriptRecord if record.ScriptTag == "DFLT"), None)

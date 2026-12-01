@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from faces import cff_face, face
+from faces import cff_face, face, variable_face
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
@@ -232,3 +232,60 @@ def test_refuses_a_slant_without_an_angle_and_a_written_upright_style(
         base_faces.main(
             [str(tmp_path / "out"), str(tmp_path / "base"), "B", "Regular=up.ttf", *slant]
         )
+
+
+def test_instantiates_a_variable_face_at_requested_axes(tmp_path: Path, capsys: Any) -> None:
+    (tmp_path / "base").mkdir()
+    variable_face(tmp_path / "base" / "Var.ttf", em=1000, thin=40, bold=240)
+    out = tmp_path / "out"
+    args = [
+        str(out),
+        str(tmp_path / "base"),
+        "Base",
+        "--axes",
+        "Regular=wght:500,wdth:100",
+        "--axes",
+        "Bold=wght:900",
+        "Regular=Var.ttf",
+        "Bold=Var.ttf",
+    ]
+    assert base_faces.main(args) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].endswith("\tinstantiated wdth=100,wght=500")
+    assert lines[1].endswith("\tinstantiated wght=900")
+    regular: Any = TTFont(out / "Base-Regular.ttf")
+    bold: Any = TTFont(out / "Base-Bold.ttf")
+    assert "fvar" not in regular
+    assert regular["head"].unitsPerEm == 2048
+    # At wght=500, width grows from 40 to 140 in 1000 upem -> xMax = 240 * 2.048 = 492.
+    assert regular["glyf"]["u0041"].xMax == round(240 * 2.048)
+    assert bold["glyf"]["u0041"].xMax == round(340 * 2.048)
+
+
+def test_refuses_bad_axes_options_or_non_variable_base(tmp_path: Path) -> None:
+    (tmp_path / "base").mkdir()
+    face(tmp_path / "base" / "Static.ttf", 2048, {0x41: (0, 100, 0, 700)})
+    variable_face(tmp_path / "base" / "Var.ttf")
+    out, base = str(tmp_path / "out"), str(tmp_path / "base")
+    with pytest.raises(SystemExit, match="not a variable font"):
+        base_faces.main([out, base, "B", "--axes", "Regular=wght:400", "Regular=Static.ttf"])
+    for bad in ("wght:400", "Oblique=wght:400", "Regular=", "Regular=wg:400", "Regular=wght:abc"):
+        with pytest.raises(SystemExit, match="--axes"):
+            base_faces.main([out, base, "B", "--axes", bad, "Regular=Var.ttf"])
+    with pytest.raises(SystemExit, match="once"):
+        base_faces.main(
+            [
+                out,
+                base,
+                "B",
+                "--axes",
+                "Regular=wght:400",
+                "--axes",
+                "Regular=wght:500",
+                "Regular=Var.ttf",
+            ]
+        )
+    with pytest.raises(SystemExit, match="Bold: a style not written"):
+        base_faces.main([out, base, "B", "--axes", "Bold=wght:700", "Regular=Var.ttf"])
+    with pytest.raises(SystemExit):
+        base_faces.main([out, base, "B", "--unknown", "x", "Regular=Var.ttf"])

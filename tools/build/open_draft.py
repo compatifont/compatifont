@@ -90,6 +90,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.subset import Options as SubsetOptions
+from fontTools.subset import Subsetter
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
@@ -274,17 +276,43 @@ def office_faces(folder: str, office: str) -> dict[str, str]:
     return found
 
 
+def clone_glyph(font: TTFont, source: str, code: int) -> str:
+    """A copy of glyph `source` under a fresh name for `code`, remapping `code` in Unicode cmaps."""
+    name = f"{source}.u{code:04X}"
+    glyf, hmtx = table(font, "glyf"), table(font, "hmtx").metrics
+    # Decompile `vmtx` before extending the glyph order / `maxp.numGlyphs`.
+    vmtx = table(font, "vmtx").metrics if "vmtx" in font else None
+    order = [*font.getGlyphOrder(), name]
+    font.setGlyphOrder(order)
+    glyf.glyphs[name] = copy.deepcopy(glyf[source])
+    glyf.glyphOrder = order
+    hmtx[name] = hmtx[source]
+    table(font, "maxp").numGlyphs = len(order)
+    table(font, "hhea").numberOfHMetrics = len(order)
+    if vmtx is not None:
+        vmtx[name] = vmtx.get(source, (UPEM, 0))
+        table(font, "vhea").numberOfVMetrics = len(order)
+    for subtable in table(font, "cmap").tables:
+        if subtable.isUnicode() and (code <= 0xFFFF or subtable.format in (12, 13)):
+            subtable.cmap[code] = name
+    return name
+
+
 def set_advances(font: TTFont, office: TTFont) -> int:
-    """The Office font's advance for each glyph of a character that both map; returns the glyphs
-    changed."""
+    """The Office font's advance for each glyph of a character that both map, splitting a shared
+    base glyph when two Office characters give it different advances; returns the glyphs changed."""
     office_cmap, office_hmtx = best_cmap(office), table(office, "hmtx").metrics
     hmtx, glyf = table(font, "hmtx").metrics, table(font, "glyf")
     shifts: dict[str, int] = {}
-    for code, name in best_cmap(font).items():
+    for code, name in sorted(best_cmap(font).items()):
         other = office_cmap.get(code)
-        if other is None or name in shifts:
+        if other is None:
             continue
         advance = office_hmtx[other][0]
+        if name in shifts:
+            if hmtx[name][0] == advance:
+                continue
+            name = clone_glyph(font, name, code)
         shifts[name] = (advance - hmtx[name][0]) // 2
         hmtx[name] = (advance, hmtx[name][1])
     for name, shift in shifts.items():
@@ -347,31 +375,83 @@ def decompose(font: TTFont) -> int:
     return count
 
 
-def add_glyph(font: TTFont, name: str, code: int, advance: int) -> None:
+def add_glyph(
+    font: TTFont, name: str, code: int, advance: int, vertical: tuple[int, int] | None = None
+) -> None:
     """An empty glyph `name` for the character `code` with the advance `advance`."""
+    glyf = table(font, "glyf")
+    hmtx = table(font, "hmtx").metrics
+    vmtx = table(font, "vmtx").metrics if "vmtx" in font else None
     glyph: Any = Glyph()
     glyph.numberOfContours = 0
-    font.setGlyphOrder([*font.getGlyphOrder(), name])
-    glyf = table(font, "glyf")
+    order = [*font.getGlyphOrder(), name]
+    font.setGlyphOrder(order)
     glyf.glyphs[name] = glyph
-    glyf.glyphOrder = font.getGlyphOrder()
+    glyf.glyphOrder = order
     glyph.recalcBounds(glyf)
-    table(font, "hmtx").metrics[name] = (advance, 0)
+    hmtx[name] = (advance, 0)
+    if vmtx is not None:
+        vmtx[name] = vertical or (UPEM, 0)
+        table(font, "vhea").numberOfVMetrics = len(order)
     for subtable in table(font, "cmap").tables:
         if subtable.isUnicode() and (code <= 0xFFFF or subtable.format in (12, 13)):
             subtable.cmap[code] = name
+
+
+MAX_GLYPHS = 65535
+
+
+def prune_to_office(font: TTFont, office: TTFont, keep_layout: bool = False) -> int:
+    """Subsets `font` to the code points mapped by `office`, keeping glyph names and vertical
+    tables; returns the number of glyphs removed."""
+    before = len(font.getGlyphOrder())
+    options = SubsetOptions()
+    options.glyph_names = True
+    options.notdef_outline = True
+    options.hinting = False
+    options.layout_features = ["*"] if keep_layout else []
+    options.drop_tables = []
+    subsetter = Subsetter(options)
+    subsetter.populate(unicodes=set(best_cmap(office)))
+    subsetter.subset(font)
+    return before - len(font.getGlyphOrder())
 
 
 def fill(font: TTFont, office: TTFont) -> int:
     """An empty glyph with the Office font's advance for each character that the Office font maps
     and the face does not; returns the count."""
     cmap, office_hmtx = best_cmap(font), table(office, "hmtx").metrics
+    office_vmtx = table(office, "vmtx").metrics if "vmtx" in office else None
     missing = [(code, name) for code, name in sorted(best_cmap(office).items()) if code not in cmap]
     for code, name in missing:
-        add_glyph(font, f"fill{code:04X}", code, office_hmtx[name][0])
+        vertical = office_vmtx[name] if office_vmtx is not None else None
+        add_glyph(font, f"fill{code:04X}", code, office_hmtx[name][0], vertical)
     table(font, "maxp").numGlyphs = len(font.getGlyphOrder())
     table(font, "hhea").numberOfHMetrics = len(font.getGlyphOrder())
     return len(missing)
+
+
+def set_vertical(font: TTFont, office: TTFont) -> None:
+    """Copies `vhea` line fields and per-character `vmtx` metrics from `office` when `office` has
+    both vertical tables."""
+    if "vhea" not in office or "vmtx" not in office:
+        return
+    order = font.getGlyphOrder()
+    if "vhea" not in font or "vmtx" not in font:
+        font["vhea"] = copy.deepcopy(table(office, "vhea"))
+        vmtx_table: Any = newTable("vmtx")
+        vmtx_table.metrics = {name: (UPEM, 0) for name in order}
+        font["vmtx"] = vmtx_table
+    vhea, office_vhea = table(font, "vhea"), table(office, "vhea")
+    for field in ("ascent", "descent", "lineGap"):
+        setattr(vhea, field, getattr(office_vhea, field))
+    vmtx, office_vmtx = table(font, "vmtx").metrics, table(office, "vmtx").metrics
+    office_cmap = best_cmap(office)
+    for code, name in best_cmap(font).items():
+        other = office_cmap.get(code)
+        if other is not None:
+            vmtx[name] = office_vmtx[other]
+    vhea.numberOfVMetrics = len(order)
 
 
 def set_face_values(font: TTFont, office: TTFont) -> None:
@@ -439,6 +519,32 @@ def set_kern_table(font: TTFont, pairs: dict[tuple[str, str], int]) -> None:
     font["kern"] = kern
 
 
+def empty_gpos() -> Any:  # noqa: ANN401 - a fontTools table
+    """An empty `GPOS` table with a `DFLT` default language system."""
+    lang: Any = ot_table("LangSys")
+    lang.LookupOrder, lang.ReqFeatureIndex, lang.FeatureIndex, lang.FeatureCount = (
+        None,
+        0xFFFF,
+        [],
+        0,
+    )
+    script: Any = ot_table("Script")
+    script.DefaultLangSys, script.LangSysRecord, script.LangSysCount = lang, [], 0
+    record: Any = ot_table("ScriptRecord")
+    record.ScriptTag, record.Script = "DFLT", script
+    gpos: Any = ot_table("GPOS")
+    gpos.Version = 0x00010000
+    gpos.ScriptList = ot_table("ScriptList")
+    gpos.ScriptList.ScriptRecord, gpos.ScriptList.ScriptCount = [record], 1
+    gpos.FeatureList = ot_table("FeatureList")
+    gpos.FeatureList.FeatureRecord, gpos.FeatureList.FeatureCount = [], 0
+    gpos.LookupList = ot_table("LookupList")
+    gpos.LookupList.Lookup, gpos.LookupList.LookupCount = [], 0
+    wrapped: Any = newTable("GPOS")
+    wrapped.table = gpos
+    return wrapped
+
+
 def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
     """The Office font's kern table pairs by character as a kern table, and as the GPOS kern
     feature, or for a base with `gpos_kerning` the Office font's own GPOS pair lookups, or for a
@@ -458,6 +564,9 @@ def set_kerning(font: TTFont, office: TTFont, base: Base) -> int:
     if base.gpos_kerning:
         font["GPOS"] = gpos_kerning(font, office)
         return len(pairs)
+    if not pairs:
+        font["GPOS"] = empty_gpos()
+        return 0
     rules = "\n".join(f"  pos \\{a} \\{b} {v};" for (a, b), v in sorted(pairs.items()))
     addOpenTypeFeaturesFromString(
         font,
@@ -675,6 +784,7 @@ class Draft:
     as_office: bool
     fill: bool
     share: bool
+    prune: bool = False
 
     @property
     def full(self) -> str:
@@ -699,7 +809,7 @@ def parsed(argv: Sequence[str]) -> Draft:
     numbers = parser.add_mutually_exclusive_group()
     numbers.add_argument("--draft", type=int, default=1)
     numbers.add_argument("--release", type=int)
-    for flag in ("--as-office", "--fill", "--share"):
+    for flag in ("--as-office", "--fill", "--share", "--prune"):
         parser.add_argument(flag, action="store_true")
     arguments = parser.parse_args(argv)
     if arguments.release is not None and arguments.as_office:
@@ -714,6 +824,7 @@ def parsed(argv: Sequence[str]) -> Draft:
         arguments.as_office,
         arguments.fill,
         arguments.share,
+        arguments.prune,
     )
 
 
@@ -759,10 +870,14 @@ def build_face(draft: Draft, style: str, postscript: str, office: TTFont) -> str
     add_wide_map(font, office)
     if table(font, "head").unitsPerEm != UPEM:
         scale_upem(font, UPEM)
+    missing = len(set(best_cmap(office)) - set(best_cmap(font)))
+    if draft.prune or (draft.fill and len(font.getGlyphOrder()) + missing > MAX_GLYPHS):
+        prune_to_office(font, office, keep_layout=draft.base.own_layout)
     extra = f"\t{share(font, office)} shared" if draft.share else ""
     advances = set_advances(font, office)
     if draft.fill:
         extra += f"\t{decompose(font)} decomposed\t{fill(font, office)} empty"
+    set_vertical(font, office)
     set_face_values(font, office)
     pairs = set_kerning(font, office, draft.base)
     own = f"{draft.postscript}-{stem}"

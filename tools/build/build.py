@@ -108,12 +108,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.scaleUpem import scale_upem
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from face_file import face_spec
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
+UPEM = 2048
+BITMAP_TABLES = ("EBDT", "EBLC", "EBSC", "CBDT", "CBLC")
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow")
 LISTS = (
@@ -138,18 +141,35 @@ Recipe = dict[str, Any]
 Command = Callable[[str], Sequence[str]]
 
 
+def normalize_office_upem(face: Any) -> bool:  # noqa: ANN401 - a fontTools face
+    """Scales `face` to 2048 units per em when its em square differs (e.g. 256 or 1024 in legacy
+    Windows CJK fonts), dropping embedded bitmap strikes first; returns whether it changed."""
+    if face["head"].unitsPerEm == UPEM:
+        return False
+    for tag in BITMAP_TABLES:
+        if tag in face:
+            del face[tag]
+    scale_upem(face, UPEM)
+    return True
+
+
 def office_file(spec: str, folder: str) -> str:
-    """The Office face `spec` in `folder`, where the steps read it: a link to its file, or for a
-    face of a collection that face alone as a file of its own, its tables unchanged."""
+    """The Office face `spec` in `folder`, where the steps read it: a link to its file when it is
+    already a single 2048-upem face, else a standalone 2048-upem copy in `folder`."""
     path, number = face_spec(spec)
     stem = os.path.splitext(os.path.basename(path))[0]
-    if number < 0:
+    probe: Any = TTFont(path, fontNumber=max(number, 0), lazy=True)
+    needs_scale = probe["head"].unitsPerEm != UPEM
+    if number < 0 and not needs_scale:
         link = os.path.join(folder, os.path.basename(path))
         os.symlink(os.path.realpath(path), link)
         return link
-    single = os.path.join(folder, f"{stem}.ttf")
-    face = TTFont(path, fontNumber=number, recalcBBoxes=False, recalcTimestamp=False)
-    face.save(single, reorderTables=False)
+    single = os.path.join(folder, f"{stem}.ttf" if number >= 0 else os.path.basename(path))
+    face: Any = TTFont(path, fontNumber=max(number, 0), recalcBBoxes=False, recalcTimestamp=False)
+    if normalize_office_upem(face):
+        face.save(single)
+    else:
+        face.save(single, reorderTables=False)
     return single
 
 
@@ -496,18 +516,37 @@ def slanted(base: dict[str, Any]) -> list[str]:
     return ["--slant", str(base["slant"]), *pairs]
 
 
+def axis_options(entry: dict[str, Any]) -> list[str]:
+    """The `--axes STYLE=TAG:VAL,...` options of `base_faces.py` for an entry's `axes`."""
+    found: list[str] = []
+    for style, coords in entry.get("axes", {}).items():
+        spec = ",".join(f"{tag}:{value}" for tag, value in sorted(coords.items()))
+        found += ["--axes", f"{style}={spec}"]
+    return found
+
+
+def validate_base_options(recipe: Recipe) -> None:
+    """Checks that base options requiring `styles` or `squeeze` are consistent."""
+    base = recipe["base"]
+    if "slant" in base and "styles" not in base:
+        raise SystemExit(f"{recipe['font']}: a base with `slant` needs `styles`")
+    if "squeeze" in base and "styles" not in base:
+        raise SystemExit(f"{recipe['font']}: a squeeze of the base needs the base's styles")
+    if "axes" in base and "styles" not in base:
+        raise SystemExit(f"{recipe['font']}: a base with `axes` needs `styles`")
+    if "unsqueezed" in base and "squeeze" not in base:
+        raise SystemExit(f"{recipe['font']}: characters kept unsqueezed need a squeeze")
+    if set(base.get("unsqueezed", {})) - set(base.get("styles", {})):
+        raise SystemExit(f"{recipe['font']}: `unsqueezed` names a style that the base lacks")
+    if set(base.get("axes", {})) - set(base.get("styles", {})):
+        raise SystemExit(f"{recipe['font']}: `axes` names a style that the base lacks")
+
+
 def outlines(font: Font) -> str:
     """Steps 1 to 3: the faces with the base's outlines, the borrowed glyphs and the Arabic;
     returns the folder of the last."""
     build, recipe = font.build, font.recipe
-    if "slant" in recipe["base"] and "styles" not in recipe["base"]:
-        raise SystemExit(f"{recipe['font']}: a base with `slant` needs `styles`")
-    if "squeeze" in recipe["base"] and "styles" not in recipe["base"]:
-        raise SystemExit(f"{recipe['font']}: a squeeze of the base needs the base's styles")
-    if "unsqueezed" in recipe["base"] and "squeeze" not in recipe["base"]:
-        raise SystemExit(f"{recipe['font']}: characters kept unsqueezed need a squeeze")
-    if set(recipe["base"].get("unsqueezed", {})) - set(recipe["base"].get("styles", {})):
-        raise SystemExit(f"{recipe['font']}: `unsqueezed` names a style that the base lacks")
+    validate_base_options(recipe)
     if "styles" in recipe["base"]:
         styles = [f"{style}={name}" for style, name in recipe["base"]["styles"].items()]
         name = recipe["base"]["name"].replace(" ", "")
@@ -524,6 +563,7 @@ def outlines(font: Font) -> str:
                 for style, codes in kept.items()
                 for option in ("--unsqueezed", f"{style}={','.join(codes)}")
             ),
+            *axis_options(recipe["base"]),
             *styles,
             *slanted(recipe["base"]),
             out=font.folder("0-base"),
@@ -541,6 +581,7 @@ def outlines(font: Font) -> str:
         "--as-office",
         "--fill",
         "--share",
+        *(("--prune",) if recipe["base"].get("prune") else ()),
         out=font.folder("1-open"),
     )
     build.step(
@@ -583,31 +624,38 @@ def font_slant(recipe: Recipe) -> float:
     return float(found[0])
 
 
+def needs_borrowed_step(entry: dict[str, Any]) -> bool:
+    """Whether a borrowed font entry runs `base_faces.py` in step 2a."""
+    return "slanted" in entry or "axes" in entry or ("styles" in entry and "pattern" not in entry)
+
+
 def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
     """The file of a borrowed font's faces with `{}` for the style: the font's own, or for a font
-    with `slanted` styles the faces that `slanted_borrowed` writes."""
-    if "slanted" in entry:
+    prepared in step 2a the faces that `slanted_borrowed` writes."""
+    if needs_borrowed_step(entry):
         family = entry["name"].replace(" ", "")
         return os.path.join(font.folder(f"2a-{family}"), f"{family}-{{}}.ttf")
     return os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
 
 
 def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
-    """Step 2a for a borrowed font without the Office font's italic styles: its upright faces,
-    and its italic styles as them slanted by the font's one slant (`base_faces.py --slant`), or
-    by the borrowed font's own `slant`, with which an upright style may be slanted too."""
+    """Step 2a for a borrowed font that needs `base_faces.py`: instantiating variable axes,
+    converting/scaling styles, and optionally slanting italic styles."""
     family = entry["name"].replace(" ", "")
     out = font.folder(f"2a-{family}")
-    pairs = [f"{style}={upright}" for style, upright in entry["slanted"].items()]
+    slant_args: list[str] = []
+    if "slanted" in entry:
+        pairs = [f"{style}={upright}" for style, upright in entry["slanted"].items()]
+        angle = str(entry["slant"] if "slant" in entry else font_slant(font.recipe))
+        slant_args = ["--slant", angle, *pairs]
     font.build.step(
         "base_faces.py",
         out,
         font.inputs.folders[entry["name"]],
         family,
+        *axis_options(entry),
         *(f"{style}={name}" for style, name in entry["styles"].items()),
-        "--slant",
-        str(entry["slant"] if "slant" in entry else font_slant(font.recipe)),
-        *pairs,
+        *slant_args,
         out=out,
     )
 
@@ -621,7 +669,7 @@ def borrowed(font: Font, last: str) -> str:
     for entry in font.recipe["borrowed"]:
         if "factors" not in entry:
             continue
-        if "slanted" in entry:
+        if needs_borrowed_step(entry):
             slanted_borrowed(font, entry)
         factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
         options += ["--font", entry["name"], borrowed_pattern(font, entry), factors]

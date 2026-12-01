@@ -903,3 +903,66 @@ def test_takes_n_ary_glyphs_from_the_n_ary_fonts_and_no_other_glyph(
         "--radicals",
         "U+221A",
     )
+
+
+def test_office_file_normalizes_small_upem_and_symlinks_2048(tmp_path: Path) -> None:
+    from faces import face as make_face
+    from fontTools.ttLib import TTFont
+
+    small = Path(make_face(tmp_path / "small.ttf", 256, {0x41: (10, 100, 0, 180)}))
+    normal = Path(make_face(tmp_path / "normal.ttf", 2048, {0x41: (80, 800, 0, 1440)}))
+    out = tmp_path / "office"
+    out.mkdir()
+    scaled_path = Path(build.office_file(str(small), str(out)))
+    linked_path = Path(build.office_file(str(normal), str(out)))
+    assert not scaled_path.is_symlink()
+    assert linked_path.is_symlink()
+    scaled_font: Any = TTFont(scaled_path)
+    assert scaled_font["head"].unitsPerEm == 2048
+    assert scaled_font["glyf"]["u0041"].xMax == 800
+
+
+def test_passes_base_and_borrowed_variable_axes_to_base_faces(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    ea_recipe = recipe(
+        styles=["Regular"],
+        borrowed=[
+            {
+                "name": "Noto Sans",
+                "release": "2.015",
+                "folder": "bases/noto-sans",
+                "files": {},
+                "styles": {"Regular": "NotoSans-VF.ttf"},
+                "axes": {"Regular": {"wght": 309, "wdth": 97}},
+                "factors": {"Regular": 1.05, "Bold": "-", "Italic": "-", "BoldItalic": "-"},
+                "replaces": ["U+0021-U+007E"],
+            }
+        ],
+    )
+    ea_recipe["base"]["styles"] = {"Regular": "NotoSansCJKjp-VF.ttf"}
+    ea_recipe["base"]["axes"] = {"Regular": {"wght": 280}}
+    inputs = build.Inputs(
+        folders={"base": "bases/noto-cjk", "Noto Sans": "bases/noto-sans"},
+        office={"Regular": (str(tmp_path / "office" / FILES["Regular"]), "", "")},
+    )
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"), ea_recipe, inputs, str(tmp_path / "work"), 1, None
+    )
+    build.outlines(font)
+    assert "--axes" in steps.commands[0]
+    assert "Regular=wght:280" in steps.commands[0]
+    borrowed_step = next(cmd for cmd in steps.commands if "2a-NotoSans" in " ".join(cmd))
+    assert "Regular=wdth:97,wght:309" in borrowed_step
+    bad = {"font": "bad", "base": {"name": "X", "axes": {"Regular": {"wght": 300}}}}
+    with pytest.raises(SystemExit, match="needs `styles`"):
+        build.validate_base_options(bad)
+    bad_style = {
+        "font": "bad",
+        "base": {"name": "X", "styles": {"Regular": "a.ttf"}, "axes": {"Bold": {"wght": 700}}},
+    }
+    with pytest.raises(SystemExit, match="style that the base lacks"):
+        build.validate_base_options(bad_style)
