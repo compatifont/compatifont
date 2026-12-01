@@ -76,7 +76,8 @@ export class OutlineFont {
 
   /**
    * `text` as an inline SVG one em high per CSS `font-size`, hidden from assistive technology:
-   * the caller writes the text beside it for readers.
+   * the caller writes the text beside it for readers. Its width in em is also the custom property
+   * `--em`, from which the stylesheet makes a line too long for its box smaller.
    * @param {string} text
    * @param {string} [className]
    */
@@ -86,7 +87,7 @@ export class OutlineFont {
     const height = Math.round((EM_TOP + EM_BOTTOM) * this.upem);
     const width = (advance / this.upem).toFixed(3);
     return new Html(
-      `<svg class="${escapeHtml(className)}" viewBox="0 ${-top} ${advance} ${height}" ` +
+      `<svg class="${escapeHtml(className)}" viewBox="0 ${-top} ${advance} ${height}" style="--em: ${width}" ` +
         `width="${width}em" height="${EM_TOP + EM_BOTTOM}em" overflow="visible" aria-hidden="true" focusable="false">` +
         `<path d="${d}"/></svg>`,
     );
