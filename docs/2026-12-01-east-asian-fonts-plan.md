@@ -1,5 +1,7 @@
 # East Asian fonts plan
 
+> **Status:** Wave 1 is complete and published — see [docs/2026-12-01-east-asian-wave1.md](2026-12-01-east-asian-wave1.md) for the final ten families, solved variable-font stroke weights, pipeline refinements, and verification results.
+
 ## TL;DR
 
 Compatifont currently ships 13 font families covering Latin, Greek, Cyrillic, Arabic, Hebrew, Indic, math and symbols, with no East Asian fonts or bases yet. To match Word for Windows on East Asian documents, each Windows family will get its own Compatifont family pairing a regional open base (Simplified Chinese, Traditional Chinese, Japanese, or Korean) in the matching typographic style with the closed font's metrics and widths. Before starting the first draft, five decisions need confirmation (build order, Latin width pairing, character coverage scope, file packaging, and family names).
