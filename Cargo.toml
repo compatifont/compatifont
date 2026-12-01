@@ -6,6 +6,9 @@ members = [
     "crates/compatifont-fonts",
     "fonts/*-cf",
 ]
+exclude = [
+    "fonts/noto-sans-jp-cf",
+]
 
 [workspace.package]
 version = "0.1.0"

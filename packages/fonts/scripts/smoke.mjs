@@ -16,12 +16,13 @@ import { syncFonts } from "../dist/cli.js";
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..", "..", "..");
 
-assert.equal(CATALOG.length, 13, "expected 13 Compatifont families");
+assert.equal(CATALOG.length, 14, "expected 14 Compatifont families");
 assert.equal(resolveFamily("Calibri")?.slug, "celeborn-cf");
 assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Times New Roman")?.slug, "tinos-cf");
 assert.equal(resolveFamily("Curunir CF")?.slug, "curunir-cf");
 assert.equal(resolveFamily("Symbol")?.slug, "noto-symbols-cf");
+assert.equal(resolveFamily("Yu Gothic")?.slug, "noto-sans-jp-cf");
 assert.equal(resolveFamily("Unknown Font Name"), undefined);
 
 // Verify fetcher downloads, checks SHA-256, and caches cleanly using local files as a mock fetch.
