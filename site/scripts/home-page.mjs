@@ -1,6 +1,6 @@
 // @ts-check
 /** The home page: what Compatifont is, the fonts, the comparison, installation and the format. */
-import { CDN, REPOSITORY, RELEASE_DOWNLOADS, ZIP_TAG, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
+import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
 import { html, list } from "./html.mjs";
 import { code, document, part } from "./layout.mjs";
 
@@ -39,7 +39,7 @@ function opening(/** @type {readonly Font[]} */ fonts) {
         <code>compatifont check</code> measures that claim against the font files.
       </p>
       <p class="actions">
-        <a href="${`${RELEASE_DOWNLOADS}/compatifont-all-${ZIP_TAG}.zip`}">Download every font (.zip)</a>
+        <a href="${RELEASES_LATEST}">Download fonts (latest release)</a>
         <a href="${REPOSITORY}">Source code on GitHub</a>
       </p>
     </div>
@@ -139,19 +139,16 @@ function comparison() {
 }
 
 function installation() {
-  const zip = `compatifont-all-${ZIP_TAG}.zip`;
   return html`<div class="part-body install">
     <h3>Desktop</h3>
     <p>
-      The release holds the faces of every font in one zip file,
-      <a href="${`${RELEASE_DOWNLOADS}/${zip}`}">${zip}</a>. Install them as you install any font.
-      Each font’s page also links its own zip file.
+      Each font’s page links every <code>.ttf</code> face straight from the CDN, and the
+      <a href="${RELEASES_LATEST}">latest GitHub release</a> holds release archives. Install the
+      faces as you install any font.
     </p>
     <h3>Linux</h3>
-    <p>These commands install every font for your user and refresh the font cache.</p>
-    ${code("Shell", "the Linux install commands", `curl -LO \\
-  ${RELEASE_DOWNLOADS}/${zip}
-unzip ${zip} -d ~/.local/share/fonts/compatifont
+    <p>These commands download every font with SHA-256 verification and refresh the font cache.</p>
+    ${code("Shell", "the Linux install commands", `npx @compatifont/fonts sync --out ~/.local/share/fonts/compatifont
 fc-cache -f`)}
     <p>
       To make programs that ask for Arial use Arimo CF, and the same for the other fonts, write

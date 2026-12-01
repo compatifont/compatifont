@@ -28,6 +28,9 @@ const PLATE_LINES = [
   ["", "абвгдежзийклмнопрстуфхцчшщъыьэюя"],
   ["Hebrew", "אבגדהוזחטיכלמנסעפצקרשת"],
   ["Arabic", "أبجد هوز حطي كلمن سعفص قرشت"],
+  ["Japanese", "あいうえおかきくけこアイウエオ漢字"],
+  ["Chinese", "人人生而自由在尊严和权利上一律平等"],
+  ["Korean", "가나다라마바사아자차카타파하모든인간"],
   ["Math", "∑∏∫∮√∞∂∇±×÷≤≥≠≈≡∈∉⊂⊃∪∩→⇒↔∀∃"],
 ];
 const SYMBOL_ROWS = 6;
@@ -66,7 +69,7 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
     <div class="opening-body">
       ${measured}
       <p class="actions">
-        <a href="${font.zipUrl}">Download ${font.familyName} (.zip)</a>
+        <a href="#files">Download ${font.familyName} (.ttf)</a>
         <a href="${font.folderUrl}">Its folder on GitHub</a>
       </p>
     </div>
@@ -246,14 +249,16 @@ function installation(/** @type {Font} */ font) {
     .join("\n\n");
   return html`<div class="part-body install">
     <p>
-      The zip file <a href="${font.zipUrl}">${font.zipUrl.split("/").at(-1)}</a> holds the faces,
-      the description, the license and the font log. On a web page, load the faces from the CDN:
+      Download each face from <a href="#files">Files</a>, or load the faces straight from the CDN on
+      a web page:
     </p>
     ${code("CSS", `the CSS for ${font.familyName}`, css)}
     <p>To copy only this font into your own site with the npm package:</p>
     ${code("Shell", "the sync command", `npx @compatifont/fonts sync --out public/fonts --families ${font.slug}`)}
-    <p>To compile it into a Rust program:</p>
-    ${code("Shell", "the cargo command", `cargo add compatifont-${font.slug} --features files`)}
+    ${font.hasCrate
+      ? html`<p>To compile it into a Rust program:</p>
+          ${code("Shell", "the cargo command", `cargo add compatifont-${font.slug} --features files`)}`
+      : ""}
   </div>`;
 }
 
