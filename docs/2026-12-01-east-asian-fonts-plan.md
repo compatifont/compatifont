@@ -24,6 +24,23 @@ Latin terms like "serif" and "sans-serif" fit East Asian type poorly, because Ea
 | Regular script (calligraphic) | **Kaiti** (楷体, China), **Kaisho** (楷書, Japan), **Gungsuh** (궁서, Korea) | Formal brush handwriting with visible entry angles and flowing hooks | `KaiTi`, `Gungsuh` |
 | Imitation Song | **FangSong** (仿宋, China) | Narrower, slanted horizontal strokes and light calligraphic weight, standard in Chinese government and legal documents | `FangSong`, `STFangsong` |
 
+### Term origins
+
+- **Songti** (宋体) combines *Song* (宋, Song dynasty, 960 to 1279) with *ti* (体, "body" or "style"), after Song woodblock printing where cutting along the grain kept horizontal strokes thin and vertical strokes thick.
+- **Mingti** (明體), **Mincho** (明朝) and **Myeongjo** (명조) combine *Ming* (明, Ming dynasty, 1368 to 1644) with *ti* ("style") or *chao* (朝, "dynasty"). The print style began under the Song, sharpened into its familiar form under the Ming, and reached Japan and Korea as Ming-era lead type in the 1800s, which is why mainland China names it after the Song while Taiwan, Hong Kong, Japan and Korea name it after the Ming.
+- **Uroko** (鱗) is Japanese for "fish scale" and names the small triangular wedge at the right end of a horizontal stroke where a brush originally pressed down to stop.
+- **Batang** (바탕) is a native Korean word meaning "ground" or "foundation" (standard body text), adopted by the Korean Ministry of Culture in 1993 to replace *Myeongjo*.
+- **Heiti** (黑体) means "black style" (*hei* 黑 "black" plus *ti* 体 "style"), because thick uniform strokes make a page look darker than Songti.
+- **Gothic** (ゴシック) and **Godik** (고딕) come from 19th-century English and American printing, which called sans-serif faces "Gothic" (as in Franklin Gothic). Japan kept the borrowed name (*Goshikku*) for even-stroke Japanese type, and Korean adopted it as *Godik*.
+- **Dotum** (돋움) comes from native Korean *dot-uda* (돋우다, "to raise up" or "make stand out"), coined alongside *Batang* in 1993 for even-stroke type that stands out crisply on the page.
+- **Yuanti** (圆体) means "round style" (*yuan* 圆 "round" plus *ti* 体), while **YouYuan** (幼圆) adds *you* (幼, "slender" or "delicate") to mean "slender round". **Maru Gothic** (丸ゴシック) adds *maru* (丸, "round" or "circle") to *Gothic*. **Gulim** (굴림) comes from native Korean *gul-lida* (굴리다, "to roll") and means "rolled" or "rounded".
+- **Kaiti** (楷体) and **Kaisho** (楷書) use *kai* (楷, "model" or "standard", originally a straight-growing tree used as a metaphor for order) with *ti* ("style") or *sho* (書, "writing"), naming the standard brush script children still learn first. **Gungsuh** (궁서, 宮書) means "palace script" (*gung* 宮 "palace" plus *seo* 書 "writing"), after the Hangul brush style developed by Joseon-era royal court ladies.
+- **FangSong** (仿宋) literally means "imitation Song" (*fang* 仿 "imitate" plus *Song* 宋). Type designers in Beijing created it in 1915 to revive the softer, calligraphic woodblock look of actual Song-dynasty books after "Songti" had settled into the stiffer Ming-era form.
+- **Hanzi** (汉字), **Kanji** (漢字) and **Hanja** (漢字) are the same two characters, *Han* (漢, the Han dynasty) plus *zi/ji/ja* (字, "character"), pronounced in Chinese, Japanese and Korean.
+- **Kana** (仮名) combines *ka* (仮, "borrowed" or "provisional") with *na* (名, "name" or "character"), contrasted with *Mana* (真名, "true characters", meaning Kanji). **Hiragana** (平仮名) means "plain kana" and **Katakana** (片仮名) means "fragmentary kana", because each Katakana sign comes from one piece of a Kanji.
+- **Hangul** (한글) combines native Korean *han* (한, "great" and "Korean") with *geul* (글, "script" or "writing"), coined in the 1910s.
+- **Zenkaku** (全角) and **Hankaku** (半角) literally mean "full square" and "half square", from the square em body of East Asian movable type.
+
 ### Writing systems and widths
 
 Four writing-system details affect how Compatifont must build and test these fonts.
