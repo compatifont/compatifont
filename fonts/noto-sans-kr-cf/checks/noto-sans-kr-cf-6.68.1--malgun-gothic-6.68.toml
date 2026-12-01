@@ -1,0 +1,399 @@
+format = 1
+checker = "compatifont 0.1.0"
+tolerance = 0
+
+[described]
+family_name = "Noto Sans KR CF"
+version = "6.68.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "NotoSansKRCF-Bold.ttf"
+sha256 = "ddea9ac3a1774d05b56667e934130e6a5ea0bc36c68b3260c7be63cc777aa714"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "NotoSansKRCF-Regular.ttf"
+sha256 = "9d418a6a429837e9d6f2f2855b2a5a13dac1a22e35cfd3412232eacf5c705911"
+
+[matched]
+family_name = "Malgun Gothic"
+version = "6.68"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "0-microsoft-windows11--malgunbd.ttf"
+sha256 = "a541834fb9cdde9bd6d2c3ff1565cb0bb5ccf7a15e4e9daf2cb58d9b1cf282aa"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "0-microsoft-windows11--malgun.ttf"
+sha256 = "0086c19e81d293a542e7d75564c645fb58070cc850aefebf8fa1c397858e510c"
+
+[subfamilies]
+Bold = "Bold"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+223C"
+reason = "no font that Noto Sans KR CF draws from maps this character (tilde operator)"
+
+[[not_covered]]
+characters = "U+2252"
+reason = "no font that Noto Sans KR CF draws from maps this character (approximately equal to or the image of)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 54262
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hang = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 54262
+differing = 52806
+largest_difference = 711
+
+[items."glyf.xMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hang = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 54262
+differing = 53015
+largest_difference = 1506
+
+[items."glyf.yMin".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hang = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 54262
+differing = 52405
+largest_difference = 1174
+
+[items."glyf.xMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hang = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 54262
+differing = 53921
+largest_difference = 1071
+
+[items."glyf.yMax".scripts]
+Cyrl = "differs"
+Grek = "differs"
+Hang = "differs"
+Hani = "differs"
+Hira = "differs"
+Kana = "differs"
+Latn = "differs"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 6
+differing = 0
+
+[items.kern]
+result = "differs"
+compared = 1666
+differing = 4
+largest_difference = 150
+
+[items.kern.scripts]
+Grek = "equal"
+Latn = "differs"
+Zyyy = "equal"
+
+[items."GPOS.kern"]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 496
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 4
+compared = 54266
+differing = 4
+
+[items.cmap.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hang = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 4
+
+[items.GSUB]
+result = "equal"
+compared = 241092
+differing = 0
+
+[items.GSUB.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hang = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "equal"
+compared = 241092
+differing = 0
+
+[items.GPOS.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hang = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "equal"
+compared = 6
+differing = 0
+
+[items.vmtx]
+result = "differs"
+compared = 54262
+differing = 2
+largest_difference = 144
+
+[items.vmtx.scripts]
+Cyrl = "equal"
+Grek = "equal"
+Hang = "equal"
+Hani = "equal"
+Hira = "equal"
+Kana = "equal"
+Latn = "equal"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0
