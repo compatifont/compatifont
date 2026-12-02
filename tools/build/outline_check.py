@@ -70,7 +70,7 @@ from fontTools.ttLib import TTFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
-from extrapolate import Extrapolation, extrapolate_font
+from extrapolate import Extrapolation, extrapolate_font, read_advances
 from face_file import open_face
 
 # A contour as its points (x, y, on curve), and a glyph as its contours.
@@ -354,6 +354,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("base")
     parser.add_argument("--slant", type=float, default=0, metavar="DEGREES")
     parser.add_argument("--extrapolate", metavar="AXIS:START:END:TX:TY:SX:SY")
+    parser.add_argument("--advances", metavar="OFFICE_FACE")
     for flag in ("--noto", "--outlines", "--hamza", "--marks", "--drawn-new"):
         parser.add_argument(flag)
     parser.add_argument("--borrowed", action="append", default=[])
@@ -370,7 +371,8 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     arguments = parsed(argv)
     draft, base = TTFont(arguments.draft), TTFont(arguments.base)
     if arguments.extrapolate:
-        base, _ = extrapolate_font(base, Extrapolation.parse(arguments.extrapolate))
+        advs = read_advances(arguments.advances) if arguments.advances else None
+        base, _ = extrapolate_font(base, Extrapolation.parse(arguments.extrapolate), advs)
     if units_per_em(draft) != units_per_em(base):
         raise SystemExit("the draft and its base have other units per em")
     noto = TTFont(arguments.noto) if arguments.noto else None

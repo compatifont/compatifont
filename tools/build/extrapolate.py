@@ -23,12 +23,100 @@ from fontTools.misc.roundTools import otRound
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 MIN_CONTOUR_AREA = 500.0
 AREA_TOLERANCE = 0.05
 GUARD_STEPS = 9
 CU2QU_MAX_ERR = 1.0
+ADV_FIT_MIN_SX = 0.68
+ADV_FIT_MAX_SX = 1.16
+ADV_FIT_UP_BLEND = 0.85
+ADV_FIT_SHRINK_MARGIN = 0.985
+ADV_FIT_SHRINK_THRESHOLD = 1.06
+ADV_FIT_MIN_TX = 1.45
+ADV_FIT_MAX_TX = 2.40
+STEM_PROBE_CODEPOINT = 0x0049  # Latin capital I
+
+
+def read_advances(path: str) -> dict[int, int]:
+    """Reads only codepoint-to-advance widths from `path` (never reads outlines)."""
+    font: Any = TTFont(path, lazy=True)
+    cmap = font.getBestCmap() or {}
+    hmtx = font["hmtx"].metrics
+    return {cp: int(hmtx[name][0]) for cp, name in cmap.items() if name in hmtx}
+
+
+def _parse_codepoint(token: str) -> int:
+    """Parses a hex codepoint (`U+0040` or `0040`) into an integer."""
+    raw = token.removeprefix("U+").removeprefix("u+")
+    try:
+        return int(raw, 16)
+    except ValueError:
+        sys.exit(f"--extrapolate: bad codepoint {token!r}")
+
+
+def _parse_scale_x_entries(val: str) -> dict[int, float]:
+    """Parses `HEX*FACTOR,...` entries for a `scale_x` clause."""
+    parsed: dict[int, float] = {}
+    for entry in (tok for tok in val.split(",") if tok):
+        if "*" not in entry:
+            sys.exit(f"--extrapolate: expected HEX*FACTOR in scale_x, got {entry!r}")
+        cp_str, fx_str = entry.split("*", 1)
+        fx = float(fx_str)
+        if fx <= 0:
+            sys.exit(f"--extrapolate: non-positive scale_x factor {fx_str!r}")
+        parsed[_parse_codepoint(cp_str)] = fx
+    return parsed
+
+
+@dataclass(frozen=True)
+class _Overrides:
+    """Per-codepoint step-0 extrapolation overrides parsed from CLI or recipe."""
+
+    advance_fit: bool = False
+    keep_start: frozenset[int] = frozenset()
+    keep_end: frozenset[int] = frozenset()
+    uncapped_width: frozenset[int] = frozenset()
+    scale_x: tuple[tuple[int, float], ...] = ()
+
+
+def _parse_codepoint_set(val: str) -> frozenset[int]:
+    """Parses a comma-separated list of hex codepoints."""
+    return frozenset(_parse_codepoint(tok) for tok in val.split(",") if tok)
+
+
+def _parse_overrides(chunks: list[str]) -> _Overrides:
+    """Parses optional `;key=value` suffix clauses."""
+    adv_fit = False
+    keep_start: set[int] = set()
+    keep_end: set[int] = set()
+    uncapped: set[int] = set()
+    scale_x: dict[int, float] = {}
+    for clause in chunks:
+        if "=" not in clause:
+            sys.exit(f"--extrapolate: malformed clause {clause!r}")
+        key, val = clause.split("=", 1)
+        if key == "advance_fit":
+            adv_fit = val == "1"
+        elif key == "keep_start":
+            keep_start.update(_parse_codepoint_set(val))
+        elif key == "keep_end":
+            keep_end.update(_parse_codepoint_set(val))
+        elif key == "uncapped_width":
+            uncapped.update(_parse_codepoint_set(val))
+        elif key == "scale_x":
+            scale_x.update(_parse_scale_x_entries(val))
+        else:
+            sys.exit(f"--extrapolate: unknown clause {key!r}")
+    return _Overrides(
+        advance_fit=adv_fit,
+        keep_start=frozenset(keep_start),
+        keep_end=frozenset(keep_end),
+        uncapped_width=frozenset(uncapped),
+        scale_x=tuple(sorted(scale_x.items())),
+    )
 
 
 @dataclass(frozen=True)
@@ -43,6 +131,11 @@ class Extrapolation:
     sx: float
     sy: float
     min_contour_area: float = MIN_CONTOUR_AREA
+    advance_fit: bool = False
+    keep_start: frozenset[int] = frozenset()
+    keep_end: frozenset[int] = frozenset()
+    uncapped_width: frozenset[int] = frozenset()
+    scale_x: tuple[tuple[int, float], ...] = ()
 
     @property
     def reference_t(self) -> float:
@@ -50,14 +143,31 @@ class Extrapolation:
         return 1.0 if (self.tx + self.ty) >= 1.0 else 0.0
 
     def format_spec(self) -> str:
-        """Compact CLI representation `AXIS:START:END:TX:TY:SX:SY`."""
+        """Compact CLI representation `AXIS:START:END:TX:TY:SX:SY[;key=val...]`."""
         values = (self.start, self.end, self.tx, self.ty, self.sx, self.sy)
-        return ":".join([self.axis, *(f"{value:g}" for value in values)])
+        base = ":".join([self.axis, *(f"{value:g}" for value in values)])
+        clauses: list[str] = []
+        if self.advance_fit:
+            clauses.append("advance_fit=1")
+        if self.keep_start:
+            clauses.append("keep_start=" + ",".join(f"{cp:04X}" for cp in sorted(self.keep_start)))
+        if self.keep_end:
+            clauses.append("keep_end=" + ",".join(f"{cp:04X}" for cp in sorted(self.keep_end)))
+        if self.uncapped_width:
+            clauses.append(
+                "uncapped_width=" + ",".join(f"{cp:04X}" for cp in sorted(self.uncapped_width))
+            )
+        if self.scale_x:
+            clauses.append(
+                "scale_x=" + ",".join(f"{cp:04X}*{fx:g}" for cp, fx in sorted(self.scale_x))
+            )
+        return ";".join([base, *clauses])
 
     @classmethod
     def parse(cls, spec: str) -> Extrapolation:
-        """Parses `AXIS:START:END:TX:TY:SX:SY` into an `Extrapolation`."""
-        parts = spec.split(":")
+        """Parses `AXIS:START:END:TX:TY:SX:SY[;key=val...]` into an `Extrapolation`."""
+        head, *rest = spec.split(";")
+        parts = head.split(":")
         if len(parts) != 7 or len(parts[0]) != 4:
             sys.exit(f"--extrapolate {spec}: expected AXIS:START:END:TX:TY:SX:SY")
         try:
@@ -66,11 +176,34 @@ class Extrapolation:
             sys.exit(f"--extrapolate {spec}: non-numeric parameter")
         if start == end or sx <= 0 or sy <= 0:
             sys.exit(f"--extrapolate {spec}: start and end must differ and sx, sy must be positive")
-        return cls(axis=parts[0], start=start, end=end, tx=tx, ty=ty, sx=sx, sy=sy)
+        ov = _parse_overrides(rest)
+        return cls(
+            axis=parts[0],
+            start=start,
+            end=end,
+            tx=tx,
+            ty=ty,
+            sx=sx,
+            sy=sy,
+            advance_fit=ov.advance_fit,
+            keep_start=ov.keep_start,
+            keep_end=ov.keep_end,
+            uncapped_width=ov.uncapped_width,
+            scale_x=ov.scale_x,
+        )
 
     @classmethod
     def from_table(cls, table: dict[str, Any]) -> Extrapolation:
         """Builds an `Extrapolation` from a recipe's `[base.extrapolate.<Style>]` table."""
+        keep_start = frozenset(_parse_codepoint(str(cp)) for cp in table.get("keep_start", ()))
+        keep_end = frozenset(_parse_codepoint(str(cp)) for cp in table.get("keep_end", ()))
+        uncapped = frozenset(_parse_codepoint(str(cp)) for cp in table.get("uncapped_width", ()))
+        scale_x = tuple(
+            sorted(
+                (_parse_codepoint(str(cp)), float(fx))
+                for cp, fx in table.get("scale_x", {}).items()
+            )
+        )
         return cls(
             axis=str(table["axis"]),
             start=float(table["from"]),
@@ -80,6 +213,11 @@ class Extrapolation:
             sx=float(table["sx"]),
             sy=float(table["sy"]),
             min_contour_area=float(table.get("min_contour_area", MIN_CONTOUR_AREA)),
+            advance_fit=bool(table.get("advance_fit", False)),
+            keep_start=keep_start,
+            keep_end=keep_end,
+            uncapped_width=uncapped,
+            scale_x=scale_x,
         )
 
 
@@ -324,11 +462,13 @@ def _extrapolate_simple(
     name: str,
     spec: Extrapolation,
     upem: int = 2048,
+    cap_width: bool = True,
 ) -> tuple[Any, bool]:
     """Extrapolates one simple glyph with point-compatible masters.
 
-    Caps excessive wide-glyph outer-width growth between masters before extrapolating so outlier
-    jumps are not multiplied by `tx` while modest outward thickening is preserved.
+    Caps excessive wide-glyph outer-width growth between masters before extrapolating unless
+    `cap_width` is False, so outlier jumps are not multiplied by `tx` while modest outward
+    thickening is preserved.
     """
     c1, e1, fl1 = glyf_start[name].getCoordinates(glyf_start)
     c2, e2, _fl2 = glyf_end[name].getCoordinates(glyf_end)
@@ -337,7 +477,8 @@ def _extrapolate_simple(
     a1 = np.array(list(c1), dtype=np.float64)
     a2 = np.array(list(c2), dtype=np.float64)
     ref_t = spec.reference_t
-    _normalize_master_x(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem, MAX_WIDTH_GROWTH_EM_RATIO * upem)
+    max_growth = MAX_WIDTH_GROWTH_EM_RATIO * upem if cap_width else float("inf")
+    _normalize_master_x(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem, max_growth)
     ref_path, ref_count = _extrapolated_path(a1, a2, list(e1), list(fl1), spec, ref_t, ref_t)
     path, guarded = _guard_topology(
         a1, a2, list(e1), list(fl1), spec, ref_count, abs(ref_path.area)
@@ -360,13 +501,188 @@ def _scale_vertical_metrics(font: Any, sy: float) -> None:  # noqa: ANN401 - fon
     os2.sTypoLineGap = otRound(os2.sTypoLineGap * sy)
 
 
+def _scale_master_simple(
+    glyf_src: Any,  # noqa: ANN401 - fontTools glyf
+    out_glyf: Any,  # noqa: ANN401 - fontTools glyf
+    name: str,
+    sx: float,
+    sy: float,
+) -> Any:  # noqa: ANN401 - fontTools glyph
+    """Scales one simple master glyph by `(sx, sy)` without extrapolating across masters."""
+    c, e, fl = glyf_src[name].getCoordinates(glyf_src)
+    coords = np.array(list(c), dtype=np.float64)
+    coords[:, 0] *= sx
+    coords[:, 1] *= sy
+    return _path_to_glyph(coords_to_path(coords, list(e), list(fl)), out_glyf)
+
+
+def _scale_glyph_x(glyph: Any, out_glyf: Any, factor: float) -> Any:  # noqa: ANN401 - fontTools
+    """Scales a simple glyph's x coordinates horizontally around its ink-box center by `factor`."""
+    coords, _ends, _flags = glyph.getCoordinates(out_glyf)
+    cx = 0.5 * (glyph.xMin + glyph.xMax)
+    for idx, (x, y) in enumerate(coords):
+        coords[idx] = (otRound(cx + (x - cx) * factor), y)
+    glyph.coordinates = coords
+    glyph.recalcBounds(out_glyf)
+    return glyph
+
+
+@dataclass(frozen=True)
+class _GlyphContext:
+    """Resolved per-glyph overrides and stem calibration for `extrapolate_font`."""
+
+    keep_start: frozenset[str]
+    keep_end: frozenset[str]
+    uncapped: frozenset[str]
+    scale_x: dict[str, float]
+    target_adv: dict[str, int]
+    s_start: float
+    ds: float
+    s_target: float
+
+
+def _stem_calibration(
+    g1: Any,  # noqa: ANN401 - fontTools glyf
+    g2: Any,  # noqa: ANN401 - fontTools glyf
+    cmap: dict[int, int | str],
+    spec: Extrapolation,
+) -> tuple[float, float, float]:
+    """Measures `(s_start, ds, s_target)` from `I` (`U+0049`) for stem-preserving `tx`."""
+    probe = cmap.get(STEM_PROBE_CODEPOINT)
+    if isinstance(probe, str) and probe in g1 and probe in g2:
+        s1 = float(g1[probe].xMax - g1[probe].xMin)
+        s2 = float(g2[probe].xMax - g2[probe].xMin)
+        if s1 > 0 and s2 > s1:
+            return s1, s2 - s1, (s1 + spec.tx * (s2 - s1)) * spec.sx
+    return 191.0, 104.0, (191.0 + spec.tx * 104.0) * spec.sx
+
+
+def _make_glyph_context(
+    font: Any,  # noqa: ANN401 - fontTools face
+    g1: Any,  # noqa: ANN401 - fontTools glyf
+    g2: Any,  # noqa: ANN401 - fontTools glyf
+    spec: Extrapolation,
+    advances: dict[int, int] | None,
+) -> _GlyphContext:
+    """Resolves codepoint overrides and target advances to glyph names."""
+    cmap = font.getBestCmap() or {}
+    target_adv = (
+        {cmap[cp]: adv for cp, adv in advances.items() if cp in cmap and adv > 0}
+        if advances
+        else {}
+    )
+    s_start, ds, s_target = _stem_calibration(g1, g2, cmap, spec)
+    return _GlyphContext(
+        keep_start=frozenset(cmap[cp] for cp in spec.keep_start if cp in cmap),
+        keep_end=frozenset(cmap[cp] for cp in spec.keep_end if cp in cmap),
+        uncapped=frozenset(cmap[cp] for cp in spec.uncapped_width if cp in cmap),
+        scale_x={cmap[cp]: fx for cp, fx in spec.scale_x if cp in cmap},
+        target_adv=target_adv,
+        s_start=s_start,
+        ds=ds,
+        s_target=s_target,
+    )
+
+
+def _advance_fit_spec(
+    spec: Extrapolation,
+    raw_sx: float,
+    ctx: _GlyphContext,
+) -> Extrapolation:
+    """Returns a per-glyph `Extrapolation` fitting `raw_sx` while holding stem weight constant."""
+    if raw_sx < spec.sx:
+        scaled = raw_sx * ADV_FIT_SHRINK_MARGIN if raw_sx < ADV_FIT_SHRINK_THRESHOLD else raw_sx
+        sx_g = float(np.clip(scaled, ADV_FIT_MIN_SX, spec.sx))
+    else:
+        blended = spec.sx + ADV_FIT_UP_BLEND * (raw_sx - spec.sx)
+        sx_g = float(np.clip(blended, spec.sx, ADV_FIT_MAX_SX))
+    tx_g = float(
+        np.clip((ctx.s_target / sx_g - ctx.s_start) / ctx.ds, ADV_FIT_MIN_TX, ADV_FIT_MAX_TX)
+    )
+    return Extrapolation(
+        axis=spec.axis,
+        start=spec.start,
+        end=spec.end,
+        tx=tx_g,
+        ty=spec.ty,
+        sx=sx_g,
+        sy=spec.sy,
+        min_contour_area=spec.min_contour_area,
+    )
+
+
+def _build_simple_glyph(
+    g1: Any,  # noqa: ANN401 - fontTools glyf
+    g2: Any,  # noqa: ANN401 - fontTools glyf
+    out_g: Any,  # noqa: ANN401 - fontTools glyf
+    name: str,
+    spec: Extrapolation,
+    upem: int,
+    ref_adv: int,
+    ctx: _GlyphContext,
+) -> tuple[Any, bool]:
+    """Builds one simple glyph with stem-compensated advance fitting and explicit overrides."""
+    if name in ctx.keep_start:
+        w1 = float(g1[name].xMax - g1[name].xMin)
+        t_adv = ctx.target_adv.get(name)
+        sx_s = (t_adv / w1) if (t_adv and w1 > t_adv) else 1.0
+        glyph, was_guarded = _scale_master_simple(g1, out_g, name, sx_s, spec.sy), False
+    elif name in ctx.keep_end:
+        glyph, was_guarded = _scale_master_simple(g2, out_g, name, spec.sx, spec.sy), False
+    elif name in ctx.uncapped:
+        glyph, was_guarded = _extrapolate_simple(g1, g2, out_g, name, spec, upem, cap_width=False)
+    else:
+        glyph_spec = spec
+        w1 = float(g1[name].xMax - g1[name].xMin)
+        t_adv = ctx.target_adv.get(name)
+        if spec.advance_fit and t_adv and ref_adv > 0 and w1 >= WIDE_GLYPH_EM_RATIO * upem:
+            glyph_spec = _advance_fit_spec(spec, t_adv / ref_adv, ctx)
+        glyph, was_guarded = _extrapolate_simple(g1, g2, out_g, name, glyph_spec, upem)
+    if name in ctx.scale_x:
+        glyph = _scale_glyph_x(glyph, out_g, ctx.scale_x[name])
+    return glyph, was_guarded
+
+
+def _align_sidebearing(
+    glyph: Any,  # noqa: ANN401 - fontTools glyph
+    out_g: Any,  # noqa: ANN401 - fontTools glyf
+    ref_gl: Any,  # noqa: ANN401 - fontTools glyph
+    ref_adv: int,
+    out_adv: int,
+) -> None:
+    """Places `glyph` inside `out_adv` preserving the reference master's `lsb / (lsb + rsb)`."""
+    ref_lsb = ref_gl.xMin
+    ref_tot = ref_adv - (ref_gl.xMax - ref_gl.xMin)
+    frac = min(0.80, max(0.20, ref_lsb / ref_tot)) if ref_tot > 20 else 0.5
+    room = out_adv - (glyph.xMax - glyph.xMin)
+    target_lsb = otRound(room * frac) if room >= 0 else otRound(0.5 * room)
+    shift = target_lsb - glyph.xMin
+    if shift != 0:
+        coords, _ends, _flags = glyph.getCoordinates(out_g)
+        coords.translate((shift, 0))
+        glyph.coordinates = coords
+        glyph.recalcBounds(out_g)
+
+
+def _refresh_composites(out_font: Any) -> None:  # noqa: ANN401 - fontTools face
+    """Recalculates composite glyph bounds and updates their horizontal sidebearings."""
+    out_g, out_h = out_font["glyf"], out_font["hmtx"].metrics
+    for name in out_font.getGlyphOrder():
+        if out_g[name].isComposite():
+            out_g[name].recalcBounds(out_g)
+            out_h[name] = (out_h[name][0], out_g[name].xMin)
+
+
 def extrapolate_font(
     font: Any,  # noqa: ANN401 - fontTools face
     spec: Extrapolation,
+    advances: dict[int, int] | None = None,
 ) -> tuple[Any, list[str]]:
     """Extrapolates a static TrueType face from variable `font` using `spec`.
 
-    Returns `(static_font, guarded_glyph_names)`.
+    When `spec.advance_fit` is True and `advances` gives target advance widths per codepoint,
+    each wide glyph adapts horizontally to its advance ratio while compensating `tx` to keep
+    vertical stem thickness constant. Returns `(static_font, guarded_glyph_names)`.
     """
     if "fvar" not in font:
         sys.exit("--extrapolate: the base face is not a variable font")
@@ -378,22 +694,24 @@ def extrapolate_font(
     out_font: Any = copy.deepcopy(end_font if spec.reference_t == 1.0 else start_font)
     g1, g2, out_g = start_font["glyf"], end_font["glyf"], out_font["glyf"]
     h1, h2, out_h = start_font["hmtx"].metrics, end_font["hmtx"].metrics, out_font["hmtx"].metrics
+    ref_g, ref_h = (g2, h2) if spec.reference_t == 1.0 else (g1, h1)
     upem = int(out_font["head"].unitsPerEm)
+    ctx = _make_glyph_context(out_font, g1, g2, spec, advances)
     guarded: list[str] = []
     for name in out_font.getGlyphOrder():
-        adv = _scaled_advance(h1[name][0], h2[name][0], spec)
-        gl1, gl2 = g1[name], g2[name]
-        if gl1.numberOfContours > 0 and gl2.numberOfContours > 0:
-            glyph, was_guarded = _extrapolate_simple(g1, g2, out_g, name, spec, upem)
+        adv = ctx.target_adv.get(name) or _scaled_advance(h1[name][0], h2[name][0], spec)
+        if g1[name].numberOfContours > 0 and g2[name].numberOfContours > 0:
+            glyph, was_guarded = _build_simple_glyph(
+                g1, g2, out_g, name, spec, upem, ref_h[name][0], ctx
+            )
+            if spec.advance_fit:
+                _align_sidebearing(glyph, out_g, ref_g[name], ref_h[name][0], adv)
             out_g[name] = glyph
             if was_guarded:
                 guarded.append(name)
         elif out_g[name].isComposite():
             out_g[name] = _scale_composite(out_g[name], spec.sx, spec.sy)
         out_h[name] = (adv, out_g[name].xMin if out_g[name].numberOfContours > 0 else 0)
-    for name in out_font.getGlyphOrder():
-        if out_g[name].isComposite():
-            out_g[name].recalcBounds(out_g)
-            out_h[name] = (out_h[name][0], out_g[name].xMin)
+    _refresh_composites(out_font)
     _scale_vertical_metrics(out_font, spec.sy)
     return out_font, guarded

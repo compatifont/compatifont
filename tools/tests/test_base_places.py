@@ -107,7 +107,7 @@ def test_balanced_centers_glyphs_inside_their_advance(tmp_path: Path, capsys: An
     base_places.main([str(tmp_path / "out"), str(tmp_path / "base"), path, "--balanced"])
     assert capsys.readouterr().out == "Draft-Regular.ttf: 2 glyphs at their base's place\n"
     out_font: Any = TTFont(tmp_path / "out" / "Draft-Regular.ttf")
-    # A: centered inside 1200 -> xMin = 200
-    assert out_font["glyf"]["u0041"].xMin == 200
-    # B: centered inside 800 -> xMin = -50
+    # A: preserves Base's lsb/(lsb+rsb) = 100/224 inside 400u room -> xMin = 179
+    assert out_font["glyf"]["u0041"].xMin == 179
+    # B: overhangs 800 advance -> centered at xMin = -50
     assert out_font["glyf"]["u0042"].xMin == -50

@@ -70,7 +70,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from extrapolate import Extrapolation, extrapolate_font
+from extrapolate import Extrapolation, extrapolate_font, read_advances
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -231,6 +231,7 @@ def prepared(
     characters: Sequence[int] = (),
     axes: Mapping[str, float] | None = None,
     extrapolation: Extrapolation | None = None,
+    advances: dict[int, int] | None = None,
 ) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines, optionally
     instantiated at variable-font `axes` or extrapolated by `extrapolation` and with `factor`
@@ -238,7 +239,7 @@ def prepared(
     font: Any = TTFont(path)
     guarded: list[str] = []
     if extrapolation is not None:
-        font, guarded = extrapolate_font(font, extrapolation)
+        font, guarded = extrapolate_font(font, extrapolation, advances)
     elif axes:
         font = instantiate(font, axes)
     units = font["head"].unitsPerEm
@@ -317,6 +318,7 @@ class BaseOptions:
     kept: dict[str, list[int]] = dataclass_field(default_factory=dict)
     axes: dict[str, dict[str, float]] = dataclass_field(default_factory=dict)
     extrapolations: dict[str, Extrapolation] = dataclass_field(default_factory=dict)
+    advances: dict[str, str] = dataclass_field(default_factory=dict)
 
 
 def _record_unique(table: dict[str, Any], style: str, value: Any, flag: str, spec: str) -> None:  # noqa: ANN401
@@ -339,6 +341,11 @@ def _apply_option(parsed: BaseOptions, flag: str, value: str) -> None:
     elif flag == "--extrapolate":
         style, extrap = parse_extrapolate(value)
         _record_unique(parsed.extrapolations, style, extrap, flag, value)
+    elif flag == "--advances":
+        style, _, adv_path = value.partition("=")
+        if style not in STYLES or not adv_path:
+            sys.exit(f"--advances {value}: not STYLE=PATH for one style once")
+        _record_unique(parsed.advances, style, adv_path, flag, value)
     else:
         sys.exit(__doc__)
 
@@ -419,6 +426,7 @@ def _check_written_styles(opts: BaseOptions, written: set[str]) -> None:
         ("--unsqueezed", opts.kept),
         ("--axes", opts.axes),
         ("--extrapolate", opts.extrapolations),
+        ("--advances", opts.advances),
     ):
         missing = set(mapping) - written
         if missing:
@@ -442,6 +450,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if style not in STYLES or not name:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         path = os.path.join(out, f"{family}-{style}.ttf")
+        adv_path = opts.advances.get(style)
         print(
             prepared(
                 os.path.join(base, name),
@@ -450,6 +459,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 opts.kept.get(style, []),
                 opts.axes.get(style),
                 opts.extrapolations.get(style),
+                read_advances(adv_path) if adv_path else None,
             )
         )
         written.add(style)

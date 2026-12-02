@@ -299,6 +299,101 @@ def test_preserves_contour_edge_monotonicity() -> None:
     assert ext[2, 1] <= ext[3, 1] + 1e-6
 
 
+def test_per_codepoint_keep_and_scale_x_overrides(tmp_path: Path) -> None:
+    def box(x0: int, x1: int, y0: int = 0, y1: int = 1000) -> Any:
+        pen = TTGlyphPen(None)
+        _box_contours(pen, x0, x1, y0, y1)
+        return pen.glyph()
+
+    # Order puts A=0x41, B=0x42, C=0x43 via _make_master's cmap assignment.
+    vf_path = _build_two_master_vf(
+        tmp_path,
+        m400={"A": box(100, 300), "B": box(100, 300), "C": box(100, 500)},
+        m700={"A": box(50, 350), "B": box(50, 350), "C": box(50, 550)},
+        adv400={"A": 400, "B": 400, "C": 600},
+        adv700={"A": 400, "B": 400, "C": 600},
+    )
+    table = {
+        "axis": "wght",
+        "from": 400,
+        "to": 700,
+        "tx": 2.0,
+        "ty": 2.0,
+        "sx": 1.1,
+        "sy": 1.0,
+        "keep_start": ["U+0041"],
+        "keep_end": ["U+0042"],
+        "scale_x": {"U+0043": 0.5},
+    }
+    spec = extrapolate.Extrapolation.from_table(table)
+    roundtripped = extrapolate.Extrapolation.parse(spec.format_spec())
+    assert roundtripped == spec
+    out, _ = extrapolate.extrapolate_font(TTFont(vf_path), roundtripped)
+    # A kept at start (width 200, unscaled horizontally), B kept at end (width 300 * 1.1 = 330),
+    # C extrapolated (400 -> 500 -> 600, * 1.1 = 660) then scaled by 0.5 -> 330.
+    assert out["glyf"]["A"].xMax - out["glyf"]["A"].xMin == 200
+    assert out["glyf"]["B"].xMax - out["glyf"]["B"].xMin == 330
+    assert out["glyf"]["C"].xMax - out["glyf"]["C"].xMin == 330
+    for bad in (
+        "wght:400:700:2:2:1:1;badclause",
+        "wght:400:700:2:2:1:1;unknown=0041",
+        "wght:400:700:2:2:1:1;keep_start=ZZZZ",
+        "wght:400:700:2:2:1:1;scale_x=0041",
+        "wght:400:700:2:2:1:1;scale_x=0041*-1",
+    ):
+        with pytest.raises(SystemExit, match="--extrapolate"):
+            extrapolate.Extrapolation.parse(bad)
+
+
+def test_advance_fit_scales_wide_glyphs_and_reads_advances(tmp_path: Path) -> None:
+    def box(x0: int, x1: int, y0: int = 0, y1: int = 1000) -> Any:
+        pen = TTGlyphPen(None)
+        _box_contours(pen, x0, x1, y0, y1)
+        return pen.glyph()
+
+    # A=0x41 (wide, shrinks for target_adv < ref_adv), B=0x42 (uncapped), C=0x43 (keep_start).
+    vf_path = _build_two_master_vf(
+        tmp_path,
+        m400={"A": box(100, 1100), "B": box(100, 600), "C": box(100, 900)},
+        m700={"A": box(100, 1120), "B": box(100, 720), "C": box(100, 920)},
+        adv400={"A": 1200, "B": 700, "C": 1000},
+        adv700={"A": 1200, "B": 800, "C": 1000},
+    )
+    adv_face = face(
+        tmp_path / "office.ttf",
+        2048,
+        {0x41: (0, 800, 0, 1000), 0x42: (0, 800, 0, 1000), 0x43: (0, 600, 0, 1000)},
+    )
+    font_adv: Any = TTFont(adv_face)
+    font_adv["hmtx"]["u0041"] = (900, 0)
+    font_adv["hmtx"]["u0042"] = (900, 0)
+    font_adv["hmtx"]["u0043"] = (600, 0)
+    font_adv.save(adv_face)
+    advs = extrapolate.read_advances(adv_face)
+    assert advs[0x41] == 900 and advs[0x43] == 600
+    spec = extrapolate.Extrapolation.from_table(
+        {
+            "axis": "wght",
+            "from": 400,
+            "to": 700,
+            "tx": 2.0,
+            "ty": 2.0,
+            "sx": 1.1,
+            "sy": 1.0,
+            "advance_fit": True,
+            "keep_start": ["U+0043"],
+            "uncapped_width": ["U+0042"],
+        }
+    )
+    assert extrapolate.Extrapolation.parse(spec.format_spec()) == spec
+    out, _ = extrapolate.extrapolate_font(TTFont(vf_path), spec, advs)
+    # A shrinks to fit 900 advance; B keeps uncapped growth (500 + 2*120 = 740, *1.1 = 814);
+    # C (keep_start, width 800) fits into 600 advance.
+    assert out["glyf"]["A"].xMax - out["glyf"]["A"].xMin < 900
+    assert out["glyf"]["B"].xMax - out["glyf"]["B"].xMin >= 800
+    assert out["glyf"]["C"].xMax - out["glyf"]["C"].xMin <= 605
+
+
 def test_refuses_non_variable_font(tmp_path: Path) -> None:
     static = face(tmp_path / "static.ttf", 2048, {0x41: (0, 100, 0, 700)})
     spec = extrapolate.Extrapolation("wght", 400, 700, 2.0, 2.0, 1.1, 1.0)

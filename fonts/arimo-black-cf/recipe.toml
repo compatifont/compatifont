@@ -37,6 +37,18 @@ tx = 2.08
 ty = 2.05
 sx = 1.10
 sy = 1.0405
+# Scale wide glyphs horizontally to their Arial Black / Arimo Bold advance ratio while compensating
+# `tx` to keep vertical stem thickness uniform across the face (reads advance widths only, never
+# closed outlines).
+advance_fit = true
+# Keep math symbols that Arial Black leaves at Regular weight (√, ∞, ∫) and the underscore (_) at
+# Arimo's 400 master (Arimo's 700 underscore is thinner than 400: 78u vs 130u).
+keep_start = ["U+005F", "U+221A", "U+221E", "U+222B"]
+# Keep superscript 5 (top arm stays clearly separated) and Nordic mark ₻ (clean un-pinched loop)
+# at Arimo's 700 master.
+keep_end = ["U+2075", "U+20BB"]
+# Let lowercase r keep its full Regular -> Bold horizontal growth (matching Arial Black's r reach).
+uncapped_width = ["U+0072"]
 
 # The Office face of the one style, a file of the target's font folder.
 [office_faces]
