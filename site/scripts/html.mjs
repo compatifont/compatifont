@@ -78,3 +78,11 @@ export function list(/** @type {readonly string[]} */ items) {
   }
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
+
+/** Wraps a trailing "CF" suffix in `<abbr title="Compatifont">CF</abbr>`. */
+export function familyLabel(/** @type {string} */ name) {
+  if (name.endsWith(" CF")) {
+    return html`${name.slice(0, -3)} <abbr title="Compatifont">CF</abbr>`;
+  }
+  return html`${name}`;
+}
