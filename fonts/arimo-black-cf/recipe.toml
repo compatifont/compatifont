@@ -1,0 +1,40 @@
+# The recipe of Arimo Black CF, the open font in the place of Arial Black: what `python3
+# tools/fonts.py build` makes it from. The build reads the Office face from the Office font folder
+# and records it by version and SHA-256 in the draft's BUILD.toml; the folder `device` beside it
+# holds the device data that `python3 tools/fonts.py measure` takes from a layout engine.
+
+font = "Arimo Black CF"
+office = "Arial Black"
+office_version = "5.23"
+target = "word-win"
+# Arial Black has one face.
+styles = ["Regular"]
+
+# Arimo's variable weight face, extrapolated beyond Bold (700) in step 0 (`extrapolate`): Arial
+# Black is a single heavy display face whose vertical stem (454 units), horizontal crossbar
+# (360 units) and cap height (1466 units) lie beyond Arimo's 400..700 weight axis. One set of
+# extrapolation parameters (tx=2.22, ty=2.05, sx=1.08, sy=1.0405) applies across the whole face,
+# with skia-pathops overlap removal and automatic contour/ink-area guards for tight counters and
+# backwards-thinning rules. The exception of the outline rule in AGENTS.md; after step 0 each
+# glyph moves sideways only.
+[base]
+name = "Arimo"
+release = "google/fonts ofl/arimo 903d466732"
+folder = "bases/arimo-vf-903d466732"
+license = "bases/arimo-vf-903d466732/OFL.txt"
+open_draft = "arimo-black"
+styles = { Regular = "Arimo[wght].ttf" }
+files = { "Arimo[wght].ttf" = "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca" }
+
+[base.extrapolate.Regular]
+axis = "wght"
+from = 400.0
+to = 700.0
+tx = 2.22
+ty = 2.05
+sx = 1.08
+sy = 1.0405
+
+# The Office face of the one style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-ariblk.ttf"

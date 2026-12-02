@@ -161,6 +161,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "compatifont-arimo-black-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-arimo-cf"
 version = "0.1.0"
 
@@ -209,6 +213,7 @@ name = "compatifont-fonts"
 version = "0.1.0"
 dependencies = [
  "compatifont",
+ "compatifont-arimo-black-cf",
  "compatifont-arimo-cf",
  "compatifont-arimo-narrow-cf",
  "compatifont-caladea-cf",

@@ -29,6 +29,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
     let expected: &[&str] = &[
         #[cfg(feature = "arimo-cf")]
         "Arimo CF",
+        #[cfg(feature = "arimo-black-cf")]
+        "Arimo Black CF",
         #[cfg(feature = "arimo-narrow-cf")]
         "Arimo Narrow CF",
         #[cfg(feature = "tinos-cf")]

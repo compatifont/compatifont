@@ -1,0 +1,28 @@
+FONTLOG for Arimo Black CF
+==========================
+
+This file tells the history of Arimo Black CF and the credits of the font that it is drawn from.
+
+Basic font information
+----------------------
+
+Arimo Black CF is an open font that tracks the layout of Arial Black: each glyph's advance, the
+line values and the kerning that a layout reads are Arial Black's, and the outlines are Arimo's
+variable weight face extrapolated beyond Bold with one face-wide parameter set (with overlap
+removal and automatic contour and ink-area guards). After step 0, each glyph keeps its
+extrapolated outline and moves only sideways; nothing moves up or down. It is licensed under the
+SIL Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-12-02 First draft, built from Arimo's variable weight face extrapolated beyond Bold at Arial
+Black's values, with Arial Black's GPOS kerning and measured device metrics.
+
+Acknowledgements
+----------------
+
+Arimo Black CF is drawn from this font, under the SIL Open Font License 1.1:
+
+N: Steve Matteson
+D: Arimo, the base of the outlines (googlefonts/arimo), made by Monotype Imaging Inc.

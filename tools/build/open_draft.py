@@ -2,20 +2,22 @@
 [--as-office] [--fill] [--share]: a draft of an open font in the place of an Office font, a
 preview that is never shipped: a face of the base for each face of the Office font, each with the
 advances, line values and kerning of the matching Office face. BASE is arimo, arimo-narrow,
-tinos, carlito, caladea, caladea-math, intos, intos-display, cousine, gelasio, selawik or
-comic-relief.
+arimo-black, tinos, carlito, caladea, caladea-math, intos, intos-display, cousine, gelasio,
+selawik or comic-relief.
 
 Arimo CF is built from Arimo (`--base arimo`, the default: BASE_DIR holds
 Arimo-{Regular,Bold,Italic,BoldItalic}.ttf) and takes Arial's values; Arimo Narrow CF from
 Arimo's faces squeezed across by step 0 of the build (`--base arimo-narrow`) and takes Arial
-Narrow's; Tinos CF from Tinos (`--base tinos`) and takes Times New Roman's; Celeborn CF from
-Carlito (`--base carlito`) and takes Calibri's; Caladea CF from Caladea (`--base caladea`) and
-takes Cambria's; Caladea Math CF from Caladea's Regular (`--base caladea-math`) and takes Cambria
-Math's, its one face; Intos CF from Intos (`--base intos`) and takes Aptos's; Intos Display CF
-from Intos Display (`--base intos-display`) and takes Aptos Display's, in Regular, Bold and Italic
-only, as Aptos Display has no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes
-Courier New's; Gelasio CF from Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from
-Selawik (`--base selawik`) and takes Segoe UI's; Comic Relief CF from Comic Relief (`--base
+Narrow's; Arimo Black CF from Arimo's variable weight face extrapolated beyond Bold by step 0 of
+the build (`--base arimo-black`) and takes Arial Black's, its one face; Tinos CF from Tinos
+(`--base tinos`) and takes Times New Roman's; Celeborn CF from Carlito (`--base carlito`) and
+takes Calibri's; Caladea CF from Caladea (`--base caladea`) and takes Cambria's; Caladea Math CF
+from Caladea's Regular (`--base caladea-math`) and takes Cambria Math's, its one face; Intos CF
+from Intos (`--base intos`) and takes Aptos's; Intos Display CF from Intos Display
+(`--base intos-display`) and takes Aptos Display's, in Regular, Bold and Italic only, as Aptos
+Display has no Bold Italic; Curunír CF from Cousine (`--base cousine`) and takes Courier New's;
+Gelasio CF from Gelasio (`--base gelasio`) and takes Georgia's; Sindar CF from Selawik
+(`--base selawik`) and takes Segoe UI's; Comic Relief CF from Comic Relief (`--base
 comic-relief`) and takes Comic Sans MS's. Selawik and Comic Relief have no italic faces: step 0
 of the build slants their upright faces into them.
 The bases' hinting programs go, so that the deltas of `advance_deltas.py` alone give their device
@@ -188,6 +190,7 @@ OFFICE = {
         "arialn",
         ("ArialNarrow", "ArialNarrow-Bold", "ArialNarrow-Italic", "ArialNarrow-BoldItalic"),
     ),
+    "Arial Black": Office("ariblk", ("Arial-Black",)),
     "Times New Roman": Office(
         "times",
         (
@@ -241,6 +244,7 @@ OFFICE = {
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
     "arimo-narrow": Base("Arimo-{}.ttf", "Arimo Narrow CF", "Arial Narrow"),
+    "arimo-black": Base("Arimo-{}.ttf", "Arimo Black CF", "Arial Black", gpos_kerning=True),
     "tinos": Base("Tinos-{}.ttf", "Tinos CF", "Times New Roman"),
     "carlito": Base("Carlito-{}.ttf", "Celeborn CF", "Calibri", gpos_kerning=True),
     "caladea": Base("Caladea-{}.ttf", "Caladea CF", "Cambria", gpos_kerning=True),

@@ -191,6 +191,17 @@ crate names as well", "ok good, do it like that".
   recorded exception?", and Onur answered "yes it can". The outline check compares each glyph
   with the base's face after this step.
 
+  One exception for a closed font whose weight lies beyond the axis range of its open variable
+  base: step 0 of the build (`tools/build/base_faces.py --extrapolate`, implemented in
+  `tools/build/extrapolate.py`) extrapolates each point-compatible simple glyph along one variable
+  axis (`start`..`end`) with one set of face-wide parameters `(tx, ty, sx, sy)` recorded in the
+  recipe, cleans self-intersections with `skia-pathops`, and automatically eases back glyphs whose
+  contour count drops or whose ink area inverts; composite offsets scale by `(sx, sy)` and nothing
+  else changes after step 0 except sideways moves. It holds for Arimo Black CF, whose base
+  `Arimo[wght].ttf` runs from 400 to 700 while Arial Black is a heavy 900 display face (approved by
+  Onur on 2026-12-02). The outline check (`tools/build/outline_check.py --extrapolate`) replays the
+  same extrapolation from the variable base and checks every built glyph against it.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its

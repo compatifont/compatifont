@@ -250,7 +250,9 @@ def _extrapolate_simple(
 
 
 def _scale_vertical_metrics(font: Any, sy: float) -> None:  # noqa: ANN401 - fontTools face
-    """Scales `hhea` and `OS/2` vertical metrics by `sy`."""
+    """Scales `hhea` and `OS/2` vertical metrics by `sy` and strips stale `STAT`."""
+    if "STAT" in font:
+        del font["STAT"]
     hhea, os2 = font["hhea"], font["OS/2"]
     hhea.ascent = otRound(hhea.ascent * sy)
     hhea.descent = otRound(hhea.descent * sy)
