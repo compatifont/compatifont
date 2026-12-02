@@ -43,14 +43,14 @@ PLACES = ("fonts", "examples")
 # first (the owner, 2026-11-28: "font order follows the representation of fonts in the dataset like
 # Arimo Tinos Celeborn symbol one etc"), by the documents that draw the closed font in F-Office's
 # font usage data, except Comic Relief CF right after Celeborn CF (the owner, 2026-11-29: "comic
-# sans is the most popular font after calibri, order like that in the repo"). A font that is not
-# listed comes after them.
+# sans is the most popular font after calibri, order like that in the repo"). Unlisted layout
+# fonts come after them by folder name, and symbol-map fonts (recipes without `office`, such as
+# Noto Symbols CF) come last.
 ORDER = (
     "arimo-cf",
     "tinos-cf",
     "celeborn-cf",
     "comic-relief-cf",
-    "noto-symbols-cf",
     "caladea-cf",
     "caladea-math-cf",
     "intos-cf",
@@ -169,11 +169,18 @@ def bases(recipe: dict[str, Any]) -> str:
 
 
 def published(fonts: dict[str, Font]) -> list[Font]:
-    """The fonts that this repository builds, in the order of ORDER, then any other by its folder's
-    name."""
+    """The fonts that this repository builds, in the order of ORDER, then any other layout font by
+    its folder's name, and symbol-map fonts (recipes without `office`) last."""
     built = [font for font in fonts.values() if font.recipe]
     rank = {key: place for place, key in enumerate(ORDER)}
-    return sorted(built, key=lambda font: (rank.get(font.key, len(ORDER)), font.key))
+    return sorted(
+        built,
+        key=lambda font: (
+            "office" not in (font.recipe or {}),
+            rank.get(font.key, len(ORDER)),
+            font.key,
+        ),
+    )
 
 
 def fonts_table(fonts: dict[str, Font]) -> list[str]:
