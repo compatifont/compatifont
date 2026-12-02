@@ -23,6 +23,13 @@ Black's values, with Arial Black's GPOS kerning and measured device metrics.
 balanced sidebearing placement inside Arial Black's advances, and borrowed the arrows of Noto Sans
 Math.
 
+2026-12-02 Draft 3: aligned opposite-master horizontal centers before extrapolation and centered
+glyphs symmetrically inside each Arial Black advance.
+
+2026-12-02 Draft 4: clamped inverted off-curve handles during extrapolation (fixing the notch on
+2 and curve pinches on ~, r, u, ф) and allowed a capped 1.5% em outward width growth so lowercase,
+Greek, Cyrillic, and digits match Arial Black's spacing without bloating wide uppercase.
+
 Acknowledgements
 ----------------
 
