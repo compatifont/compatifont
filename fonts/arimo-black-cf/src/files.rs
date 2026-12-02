@@ -7,6 +7,6 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "ArimoBlackCF-Regular.ttf",
         include_bytes!("../files/ArimoBlackCF-Regular.ttf"),
-        "8b7834575bd3f4b484a035ba2359444ffe63ad2c5c82158a2b574fb394d01d11",
+        "08bab83ac654dd56697b44ea9dd88f0c5db712c752938dbd8e86af4aa75761bb",
     ),
 ];
