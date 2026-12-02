@@ -9,7 +9,7 @@ version = "5.23.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoBlackCF-Regular.ttf"
-sha256 = "08bab83ac654dd56697b44ea9dd88f0c5db712c752938dbd8e86af4aa75761bb"
+sha256 = "302363ed536761fff828555a16d988cd777e0e7a2e689c952780b12228f3ea97"
 
 [matched]
 family_name = "Arial Black"

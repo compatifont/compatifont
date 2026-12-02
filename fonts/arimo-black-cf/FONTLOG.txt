@@ -30,6 +30,10 @@ glyphs symmetrically inside each Arial Black advance.
 2 and curve pinches on ~, r, u, ф) and allowed a capped 1.5% em outward width growth so lowercase,
 Greek, Cyrillic, and digits match Arial Black's spacing without bloating wide uppercase.
 
+2026-12-02 Draft 5: replaced 2D handle clamping with tangent-preserving per-axis curve edge
+monotonicity projection so horizontal on-curve overshoots (the inner arch cusp on 2 and diagonal
+kink on Cyrillic к) are removed cleanly at full Black weight.
+
 Acknowledgements
 ----------------
 
