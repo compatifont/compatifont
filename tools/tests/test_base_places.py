@@ -87,18 +87,14 @@ def test_needs_one_office_face_for_each_face(tmp_path: Path) -> None:
         )
 
 
-def test_balanced_preserves_base_asymmetry_and_centers_overhangs(
-    tmp_path: Path, capsys: Any
-) -> None:
+def test_balanced_centers_glyphs_inside_their_advance(tmp_path: Path, capsys: Any) -> None:
     (tmp_path / "base").mkdir()
-    # Base A: lsb=100, width=800, rsb=124 (adv=1024, asymmetry=-24)
-    # Base B: lsb=100, width=900, rsb=24 (adv=1024)
     face(
         tmp_path / "base" / "Base-Regular.ttf",
         2048,
         {0x41: (100, 900, 0, 1400), 0x42: (100, 1000, 0, 1400)},
     )
-    # Draft A has wider advance 1200 and was shoved right to xMin=350; Draft B overhangs adv 800.
+    # Draft A (width 800, adv 1200) was shoved right to xMin=350; Draft B (width 900) overhangs 800.
     path = face(
         tmp_path / "Draft-Regular.ttf",
         2048,
@@ -111,7 +107,7 @@ def test_balanced_preserves_base_asymmetry_and_centers_overhangs(
     base_places.main([str(tmp_path / "out"), str(tmp_path / "base"), path, "--balanced"])
     assert capsys.readouterr().out == "Draft-Regular.ttf: 2 glyphs at their base's place\n"
     out_font: Any = TTFont(tmp_path / "out" / "Draft-Regular.ttf")
-    # A: new_sb=400, target=round(0.5*(400 + 100 - 124))=188
-    assert out_font["glyf"]["u0041"].xMin == 188
-    # B: new_sb=-100 -> centered at -50
+    # A: centered inside 1200 -> xMin = 200
+    assert out_font["glyf"]["u0041"].xMin == 200
+    # B: centered inside 800 -> xMin = -50
     assert out_font["glyf"]["u0042"].xMin == -50
