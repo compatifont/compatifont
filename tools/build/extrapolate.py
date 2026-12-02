@@ -234,14 +234,15 @@ def _scaled_advance(a_start: int, a_end: int, spec: Extrapolation) -> int:
 WIDE_GLYPH_EM_RATIO = 0.2
 
 
-def _normalize_master_width(a1: np.ndarray, a2: np.ndarray, ref_t: float, min_width: float) -> None:
-    """Normalizes the opposite master's x span to the reference master's when it grew wider."""
+def _normalize_master_x(a1: np.ndarray, a2: np.ndarray, ref_t: float, min_width: float) -> None:
+    """Aligns the opposite master's x center (and wide-glyph span) to the reference master's."""
     opp, ref = (a1, a2) if ref_t == 1.0 else (a2, a1)
+    c_opp = 0.5 * float(opp[:, 0].min() + opp[:, 0].max())
+    c_ref = 0.5 * float(ref[:, 0].min() + ref[:, 0].max())
     w_opp = float(opp[:, 0].max() - opp[:, 0].min())
     w_ref = float(ref[:, 0].max() - ref[:, 0].min())
-    if w_opp >= min_width and w_ref > w_opp:
-        center = 0.5 * float(opp[:, 0].min() + opp[:, 0].max())
-        opp[:, 0] = center + (opp[:, 0] - center) * (w_ref / w_opp)
+    scale = (w_ref / w_opp) if w_opp >= min_width and w_ref > w_opp else 1.0
+    opp[:, 0] = c_ref + (opp[:, 0] - c_opp) * scale
 
 
 def _extrapolate_simple(
@@ -264,7 +265,7 @@ def _extrapolate_simple(
     a1 = np.array(list(c1), dtype=np.float64)
     a2 = np.array(list(c2), dtype=np.float64)
     ref_t = spec.reference_t
-    _normalize_master_width(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem)
+    _normalize_master_x(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem)
     ref_path, ref_count = _extrapolated_path(a1, a2, list(e1), list(fl1), spec, ref_t, ref_t)
     path, guarded = _guard_topology(
         a1, a2, list(e1), list(fl1), spec, ref_count, abs(ref_path.area)

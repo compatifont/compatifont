@@ -1,5 +1,5 @@
 format = 1
-checker = "compatifont 0.2.2"
+checker = "compatifont 0.2.0"
 tolerance = 0
 
 [described]
@@ -9,7 +9,7 @@ version = "5.23.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoBlackCF-Regular.ttf"
-sha256 = "518c1d57e38fee75e3d9c53dd8c00b9aab059741ce37639262fb80c29fd43ae2"
+sha256 = "8b7834575bd3f4b484a035ba2359444ffe63ad2c5c82158a2b574fb394d01d11"
 
 [matched]
 family_name = "Arial Black"
@@ -39,8 +39,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 667
-differing = 661
-largest_difference = 576
+differing = 659
+largest_difference = 508
 
 [items."glyf.xMin".scripts]
 Cyrl = "differs"
@@ -63,8 +63,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 667
-differing = 658
-largest_difference = 517
+differing = 659
+largest_difference = 586
 
 [items."glyf.xMax".scripts]
 Cyrl = "differs"

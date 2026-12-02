@@ -121,26 +121,14 @@ def place(face: TTFont, base: TTFont, back: Callable[[str], bool] = lambda _name
     return moved
 
 
-def balanced_target(
-    face_bounds: tuple[int, int],
-    face_adv: int,
-    base_bounds: tuple[int, int],
-    base_adv: int,
-) -> int:
-    """Target left edge preserving the base glyph's sidebearing asymmetry inside `face_adv`."""
+def balanced_target(face_bounds: tuple[int, int], face_adv: int) -> int:
+    """Target left edge centering the glyph's ink inside `face_adv`."""
     width = face_bounds[1] - face_bounds[0]
-    new_sb = face_adv - width
-    if new_sb < 0:
-        return round(new_sb * 0.5)
-    base_lsb = base_bounds[0]
-    base_rsb = base_adv - base_bounds[1]
-    target = round(0.5 * (new_sb + base_lsb - base_rsb))
-    return max(0, min(new_sb, target))
+    return round(0.5 * (face_adv - width))
 
 
 def place_balanced(face: TTFont, base: TTFont) -> int:
-    """Moves each non-Arabic glyph with a base outline to preserve its base sidebearing balance
-    inside its new advance width (or centered if wider than its advance)."""
+    """Centers each non-Arabic glyph with a base outline inside its advance width."""
     glyf: Any = face["glyf"]
     hmtx: Any = face["hmtx"]
     base_hmtx: Any = base["hmtx"]
@@ -148,9 +136,9 @@ def place_balanced(face: TTFont, base: TTFont) -> int:
     for name in face.getGlyphOrder():
         if name not in base_hmtx.metrics or ARABIC_PART.match(name) or hmtx[name][0] <= 0:
             continue
-        ours, theirs = x_bounds(face, name), x_bounds(base, name)
-        if ours is not None and theirs is not None:
-            targets[name] = balanced_target(ours, hmtx[name][0], theirs, base_hmtx[name][0])
+        ours = x_bounds(face, name)
+        if ours is not None:
+            targets[name] = balanced_target(ours, hmtx[name][0])
     moved = 0
     for composite in (False, True):
         for name, target in targets.items():

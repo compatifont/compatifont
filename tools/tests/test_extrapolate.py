@@ -271,9 +271,10 @@ def test_wide_glyph_width_normalization_prevents_over_expansion(tmp_path: Path) 
     )
     wide = out["glyf"]["wide"]
     stem = out["glyf"]["stem"]
-    # Wide glyph stays capped near its bold outer width (1200) instead of blowing up to 1400.
+    # Wide glyph stays capped near its bold outer width (1200) and centered at bold's center (700).
     assert wide.xMax - wide.xMin == 1200
-    # Single-stem glyph keeps full extrapolation (190 + 2.0 * 100 = 390).
+    assert (wide.xMin, wide.xMax) == (100, 1300)
+    # Single-stem glyph keeps full extrapolation (190 + 2.0 * 100 = 390) centered at bold's center.
     assert stem.xMax - stem.xMin == 390
 
 
