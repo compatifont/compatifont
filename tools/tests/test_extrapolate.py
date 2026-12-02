@@ -258,7 +258,9 @@ def test_refuses_non_variable_font(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="not a variable font"):
         extrapolate.extrapolate_font(TTFont(static), spec)
     vf = variable_face(tmp_path / "var.ttf", em=1000, thin=40, bold=240)
+    font = TTFont(vf)
     extrapolated, _ = extrapolate.extrapolate_font(
-        TTFont(vf), extrapolate.Extrapolation("wght", 100, 900, 1.25, 1.25, 1.0, 1.0)
+        font, extrapolate.Extrapolation("wght", 100, 900, 1.25, 1.25, 1.0, 1.0)
     )
+    assert "STAT" not in extrapolated
     assert extrapolated["glyf"]["u0041"].xMax > 340

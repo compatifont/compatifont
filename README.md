@@ -39,6 +39,7 @@ them through a character map.
 | [Intos Display CF](fonts/intos-display-cf/) | Aptos Display | [Intos Display](https://github.com/muglug/intos) | OFL-1.1 |
 | [Gelasio CF](fonts/gelasio-cf/) | Georgia | [Gelasio](https://github.com/SorkinType/Gelasio) | OFL-1.1 |
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
+| [Arimo Black CF](fonts/arimo-black-cf/) | Arial Black | [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo) | OFL-1.1 |
 | [Noto Clean SC CF](fonts/noto-clean-sc-cf/) | DengXian | [Noto Clean SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Gothic JP CF](fonts/noto-gothic-jp-cf/) | MS Gothic | [Noto Gothic JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Hei SC CF](fonts/noto-hei-sc-cf/) | SimHei | [Noto Hei SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
@@ -65,6 +66,7 @@ them through a character map.
 <p align="center"><a href="fonts/intos-display-cf/"><img src="fonts/intos-display-cf/cover.svg" alt="Intos Display CF, with the layout of Aptos Display" width="880"></a></p>
 <p align="center"><a href="fonts/gelasio-cf/"><img src="fonts/gelasio-cf/cover.svg" alt="Gelasio CF, with the layout of Georgia" width="880"></a></p>
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
+<p align="center"><a href="fonts/arimo-black-cf/"><img src="fonts/arimo-black-cf/cover.svg" alt="Arimo Black CF, with the layout of Arial Black" width="880"></a></p>
 <p align="center"><a href="fonts/noto-clean-sc-cf/"><img src="fonts/noto-clean-sc-cf/cover.svg" alt="Noto Clean SC CF, with the layout of DengXian" width="880"></a></p>
 <p align="center"><a href="fonts/noto-gothic-jp-cf/"><img src="fonts/noto-gothic-jp-cf/cover.svg" alt="Noto Gothic JP CF, with the layout of MS Gothic" width="880"></a></p>
 <p align="center"><a href="fonts/noto-hei-sc-cf/"><img src="fonts/noto-hei-sc-cf/cover.svg" alt="Noto Hei SC CF, with the layout of SimHei" width="880"></a></p>
@@ -173,6 +175,7 @@ Hebrew and parts of Cyrillic.
 | Font | Replaces | Claimed | Measured advance widths |
 |---|---|---|---|
 | [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
+| [Arimo Black CF 5.23.1](fonts/arimo-black-cf/) | Arial Black 5.23 (Regular only) |  | equal in all 667 places |
 | [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 |  | equal in all 12,634 places |
 | [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 |  | equal in all 2,624 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |

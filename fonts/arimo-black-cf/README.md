@@ -1,0 +1,40 @@
+# Arimo Black CF
+
+<p align="center"><img src="cover.svg" alt="Arimo Black CF" width="880"></p>
+
+Arimo Black CF is an open font that tracks the layout of Arial Black. Its outlines are Arimo's,
+extrapolated beyond Bold along its weight axis with one face-wide parameter set so its vertical
+stems, horizontal crossbars and cap height match Arial Black, with overlap removal and automatic
+counter and ink-area guards. Every value of Arial Black that a layout reads, such as each glyph's
+advance, the line values and the kerning, is Arial Black's, so that a document set in Arial Black
+breaks its lines and pages in the same places with Arimo Black CF. Its checks in
+[`checks/`](checks) name the version of Arial Black that it matches.
+
+## Credits
+
+Arimo Black CF is drawn from Arimo, designed by Steve Matteson and made by Monotype Imaging Inc.
+(googlefonts/arimo). Its license reserves no font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
+this repository changed in it.
+
+## Use
+
+The face is in [`files/`](files): `ArimoBlackCF-Regular.ttf`. A Rust program compiles it in with
+the crate `compatifont-fonts` and its feature `arimo-black-cf`:
+
+```toml
+compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-black-cf"] }
+```
+
+The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+
+## Build
+
+`python3 -I -B tools/fonts.py build arimo-black-cf --draft N --office DIR` builds it from
+[`recipe.toml`](recipe.toml), the device data in [`device/`](device) and the base, from the
+repository's root, and writes the record [`BUILD.toml`](BUILD.toml) of every input.
+`python3 -I -B tools/fonts.py check arimo-black-cf --office DIR` builds it again from that record
+and fails unless every byte is equal.
+
+## License
+
+SIL Open Font License 1.1, in [`OFL.txt`](OFL.txt).
