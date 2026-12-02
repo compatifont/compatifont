@@ -90,7 +90,7 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
       ${measured}
       <p class="actions">
         <a href="#files">Download ${font.familyName} (.ttf)</a>
-        <a href="${font.folderUrl}">Its folder on GitHub</a>
+        <a href="${font.folderUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </div>
   </section>`;
