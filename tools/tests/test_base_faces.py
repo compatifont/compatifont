@@ -289,3 +289,56 @@ def test_refuses_bad_axes_options_or_non_variable_base(tmp_path: Path) -> None:
         base_faces.main([out, base, "B", "--axes", "Bold=wght:700", "Regular=Var.ttf"])
     with pytest.raises(SystemExit):
         base_faces.main([out, base, "B", "--unknown", "x", "Regular=Var.ttf"])
+
+
+def test_extrapolates_a_variable_face_and_rejects_bad_flags(tmp_path: Path, capsys: Any) -> None:
+    (tmp_path / "base").mkdir()
+    variable_face(tmp_path / "base" / "Var.ttf", em=1000, thin=40, bold=240)
+    out = tmp_path / "out"
+    spec = "Regular=wght:100:900:1.25:1.25:1.1:1.0"
+    assert (
+        base_faces.main(
+            [str(out), str(tmp_path / "base"), "Base", "--extrapolate", spec, "Regular=Var.ttf"]
+        )
+        == 0
+    )
+    line = capsys.readouterr().out.splitlines()[0]
+    assert "\textrapolated wght:100:900:1.25:1.25:1.1:1 (0 guarded)" in line
+    result: Any = TTFont(out / "Base-Regular.ttf")
+    assert "fvar" not in result
+    assert result["head"].unitsPerEm == 2048
+    with pytest.raises(SystemExit, match="conflicts with --axes"):
+        base_faces.main(
+            [
+                str(out),
+                str(tmp_path / "base"),
+                "Base",
+                "--axes",
+                "Regular=wght:500",
+                "--extrapolate",
+                spec,
+                "Regular=Var.ttf",
+            ]
+        )
+    with pytest.raises(SystemExit, match="--extrapolate"):
+        base_faces.main(
+            [
+                str(out),
+                str(tmp_path / "base"),
+                "Base",
+                "--extrapolate",
+                "Oblique=wght:100:900:1:1:1:1",
+                "Regular=Var.ttf",
+            ]
+        )
+    with pytest.raises(SystemExit, match="Bold: a style not written"):
+        base_faces.main(
+            [
+                str(out),
+                str(tmp_path / "base"),
+                "Base",
+                "--extrapolate",
+                "Bold=wght:100:900:1.2:1.2:1:1",
+                "Regular=Var.ttf",
+            ]
+        )

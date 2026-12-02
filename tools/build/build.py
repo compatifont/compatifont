@@ -113,13 +113,14 @@ from fontTools.ttLib.scaleUpem import scale_upem
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bucket
+from extrapolate import Extrapolation
 from face_file import face_spec
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 UPEM = 2048
 BITMAP_TABLES = ("EBDT", "EBLC", "EBSC", "CBDT", "CBLC")
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
-PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow")
+PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow", "skia-pathops")
 LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
@@ -526,21 +527,37 @@ def axis_options(entry: dict[str, Any]) -> list[str]:
     return found
 
 
+def extrapolate_options(entry: dict[str, Any]) -> list[str]:
+    """The `--extrapolate STYLE=AXIS:START:END:TX:TY:SX:SY` options for an entry's `extrapolate`."""
+    found: list[str] = []
+    for style, table in entry.get("extrapolate", {}).items():
+        found += ["--extrapolate", f"{style}={Extrapolation.from_table(table).format_spec()}"]
+    return found
+
+
+def _check_style_keys(recipe: Recipe, base: dict[str, Any], key: str) -> None:
+    """Exits if `base[key]` names a style not present in `base['styles']`."""
+    if set(base.get(key, {})) - set(base.get("styles", {})):
+        raise SystemExit(f"{recipe['font']}: `{key}` names a style that the base lacks")
+
+
 def validate_base_options(recipe: Recipe) -> None:
     """Checks that base options requiring `styles` or `squeeze` are consistent."""
     base = recipe["base"]
-    if "slant" in base and "styles" not in base:
-        raise SystemExit(f"{recipe['font']}: a base with `slant` needs `styles`")
     if "squeeze" in base and "styles" not in base:
         raise SystemExit(f"{recipe['font']}: a squeeze of the base needs the base's styles")
-    if "axes" in base and "styles" not in base:
-        raise SystemExit(f"{recipe['font']}: a base with `axes` needs `styles`")
+    for key in ("slant", "axes", "extrapolate"):
+        if key in base and "styles" not in base:
+            raise SystemExit(f"{recipe['font']}: a base with `{key}` needs `styles`")
     if "unsqueezed" in base and "squeeze" not in base:
         raise SystemExit(f"{recipe['font']}: characters kept unsqueezed need a squeeze")
-    if set(base.get("unsqueezed", {})) - set(base.get("styles", {})):
-        raise SystemExit(f"{recipe['font']}: `unsqueezed` names a style that the base lacks")
-    if set(base.get("axes", {})) - set(base.get("styles", {})):
-        raise SystemExit(f"{recipe['font']}: `axes` names a style that the base lacks")
+    for key in ("unsqueezed", "axes", "extrapolate"):
+        _check_style_keys(recipe, base, key)
+    overlap = set(base.get("axes", {})) & set(base.get("extrapolate", {}))
+    if overlap:
+        raise SystemExit(
+            f"{recipe['font']}: `axes` and `extrapolate` overlap on {', '.join(sorted(overlap))}"
+        )
 
 
 def outlines(font: Font) -> str:
@@ -565,6 +582,7 @@ def outlines(font: Font) -> str:
                 for option in ("--unsqueezed", f"{style}={','.join(codes)}")
             ),
             *axis_options(recipe["base"]),
+            *extrapolate_options(recipe["base"]),
             *styles,
             *slanted(recipe["base"]),
             out=font.folder("0-base"),

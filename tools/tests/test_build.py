@@ -966,3 +966,55 @@ def test_passes_base_and_borrowed_variable_axes_to_base_faces(
     }
     with pytest.raises(SystemExit, match="style that the base lacks"):
         build.validate_base_options(bad_style)
+
+
+def test_passes_base_extrapolate_options_and_validates_conflicts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = Steps(tmp_path / "work")
+    monkeypatch.setattr(build.Build, "run", steps)
+    office_faces(tmp_path / "office", ())
+    ext_recipe = recipe(styles=["Regular"])
+    ext_recipe["base"]["styles"] = {"Regular": "Arimo-VF.ttf"}
+    ext_recipe["base"]["extrapolate"] = {
+        "Regular": {
+            "axis": "wght",
+            "from": 400,
+            "to": 700,
+            "tx": 1.93,
+            "ty": 2.05,
+            "sx": 1.16,
+            "sy": 1.04,
+        }
+    }
+    inputs = build.Inputs(
+        folders={"base": "bases/arimo-vf"},
+        office={"Regular": (str(tmp_path / "office" / FILES["Regular"]), "", "")},
+    )
+    font = build.prepared(
+        str(tmp_path / "recipe.toml"), ext_recipe, inputs, str(tmp_path / "work"), 1, None
+    )
+    build.outlines(font)
+    assert "--extrapolate" in steps.commands[0]
+    assert "Regular=wght:400:700:1.93:2.05:1.16:1.04" in steps.commands[0]
+    overlap = {
+        "font": "bad",
+        "base": {
+            "name": "X",
+            "styles": {"Regular": "a.ttf"},
+            "axes": {"Regular": {"wght": 700}},
+            "extrapolate": {
+                "Regular": {
+                    "axis": "wght",
+                    "from": 400,
+                    "to": 700,
+                    "tx": 2.0,
+                    "ty": 2.0,
+                    "sx": 1.1,
+                    "sy": 1.0,
+                }
+            },
+        },
+    }
+    with pytest.raises(SystemExit, match="overlap"):
+        build.validate_base_options(overlap)
