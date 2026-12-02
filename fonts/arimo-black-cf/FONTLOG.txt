@@ -34,6 +34,10 @@ Greek, Cyrillic, and digits match Arial Black's spacing without bloating wide up
 monotonicity projection so horizontal on-curve overshoots (the inner arch cusp on 2 and diagonal
 kink on Cyrillic к) are removed cleanly at full Black weight.
 
+2026-12-02 Draft 6: added stem-compensated advance-ratio horizontal scaling (reading advance widths
+only) and proportional sidebearing balancing; kept _, √, ∞ and ∫ at Arimo 400 (Regular), ⁵ and ₻
+at Arimo 700 (Bold), and let r keep its full horizontal growth.
+
 Acknowledgements
 ----------------
 

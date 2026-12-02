@@ -10,7 +10,7 @@ full_name = "Arimo Black CF Regular"
 post_script_name = "ArimoBlackCF-Regular"
 weight = 900
 style = "normal"
-sha256 = "302363ed536761fff828555a16d988cd777e0e7a2e689c952780b12228f3ea97"
+sha256 = "e2d13a6bf3f0e5cf634473f3d7e12e8e02ab16cf38bf5dbcced922af497e6e38"
 
 [[compatible_with]]
 family_name = "Arial Black"
