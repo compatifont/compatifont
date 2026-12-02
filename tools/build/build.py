@@ -527,11 +527,15 @@ def axis_options(entry: dict[str, Any]) -> list[str]:
     return found
 
 
-def extrapolate_options(entry: dict[str, Any]) -> list[str]:
-    """The `--extrapolate STYLE=AXIS:START:END:TX:TY:SX:SY` options for an entry's `extrapolate`."""
+def extrapolate_options(recipe: Recipe, office_folder: str) -> list[str]:
+    """The `--extrapolate` (and optional `--advances`) options for a recipe's `extrapolate`."""
     found: list[str] = []
-    for style, table in entry.get("extrapolate", {}).items():
-        found += ["--extrapolate", f"{style}={Extrapolation.from_table(table).format_spec()}"]
+    office_faces = recipe.get("office_faces", {})
+    for style, table in recipe["base"].get("extrapolate", {}).items():
+        spec = Extrapolation.from_table(table)
+        found += ["--extrapolate", f"{style}={spec.format_spec()}"]
+        if spec.advance_fit and style in office_faces:
+            found += ["--advances", f"{style}={os.path.join(office_folder, office_faces[style])}"]
     return found
 
 
@@ -582,7 +586,7 @@ def outlines(font: Font) -> str:
                 for option in ("--unsqueezed", f"{style}={','.join(codes)}")
             ),
             *axis_options(recipe["base"]),
-            *extrapolate_options(recipe["base"]),
+            *extrapolate_options(recipe, font.office),
             *styles,
             *slanted(recipe["base"]),
             out=font.folder("0-base"),
