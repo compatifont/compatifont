@@ -1,19 +1,12 @@
 // @ts-check
 /** The home page: what Compatifont is, the fonts, the comparison, installation and the format. */
-import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
+import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths } from "./catalog.mjs";
 import { familyLabel, html, list } from "./html.mjs";
 import { code, document, part } from "./layout.mjs";
 
 /**
  * @typedef {import("./catalog.mjs").Font} Font
- * @typedef {import("./catalog.mjs").Entry} Entry
  */
-
-/** Entries limited to some scripts that reach a higher level than the main entry. */
-function higherEntries(/** @type {Font} */ font) {
-  const main = mainEntry(font);
-  return font.entries.filter((entry) => entry.scripts !== null && entry.level === "layout" && main?.level !== "layout");
-}
 
 const SPEC = `${REPOSITORY}/blob/main/docs/SPEC.md`;
 
@@ -65,24 +58,14 @@ function opening(/** @type {readonly Font[]} */ fonts) {
   </section>`;
 }
 
-/** The level of a font in words, with the mark of its footnote. */
-function levelCell(/** @type {Font} */ font, /** @type {number | null} */ note) {
+/** The level of a font in words. */
+function levelCell(/** @type {Font} */ font) {
   const main = mainEntry(font);
-  if (!main) {
-    return "none";
-  }
-  return html`${main.level ?? "none"}${note === null ? "" : html`<sup><a href="${`#note-${note}`}" id="${`ref-${note}`}">${note}</a></sup>`}`;
+  return main?.level ?? "none";
 }
 
 function catalogue(/** @type {readonly Font[]} */ fonts) {
-  /** @type {{ number: number, font: Font, entries: Entry[] }[]} */
-  const notes = [];
   const rows = fonts.map((font) => {
-    const higher = higherEntries(font);
-    const note = higher.length > 0 ? notes.length + 1 : null;
-    if (note !== null) {
-      notes.push({ number: note, font, entries: higher });
-    }
     const main = mainEntry(font);
     const replaces = font.replaces ?? list(font.standsInFor);
     return html`<li class="entry">
@@ -91,7 +74,7 @@ function catalogue(/** @type {readonly Font[]} */ fonts) {
       <a class="entry-name" href="${`/fonts/${font.slug}/`}">${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${font.familyName}</span></a>
       <dl class="entry-facts">
         <div><dt>Advance widths</dt><dd>${main?.check ? measuredWidths(main.check) : "none shared, by a map of characters"}</dd></div>
-        <div><dt>Level</dt><dd>${levelCell(font, note)}</dd></div>
+        <div><dt>Level</dt><dd>${levelCell(font)}</dd></div>
         <div><dt>Styles</dt><dd>${font.faces.length}</dd></div>
       </dl>
     </li>`;
@@ -103,8 +86,9 @@ function catalogue(/** @type {readonly Font[]} */ fonts) {
         setting it apart from the open base font it builds on. A place is
         one character in one style, and the advance widths count the places where the
         check compared the two fonts. The level is <em>widths</em> when every advance width is
-        equal, and <em>layout</em> when every value that text layout reads is equal too. The
-        <a href="${SPEC}">specification</a> lists those values.
+        equal, and <em>layout</em> when every value that text layout reads is equal too. Each
+        font’s page lists per-script checks, and the <a href="${SPEC}">specification</a> lists
+        every value.
       </p>
     </div>
     <div class="catalogue">
@@ -116,16 +100,6 @@ function catalogue(/** @type {readonly Font[]} */ fonts) {
       </div>
       <ol class="entries">
         ${rows}
-      </ol>
-      <ol class="notes">
-        ${notes.map(
-          ({ number, font, entries }) => html`<li id="${`note-${number}`}">
-            ${font.familyName} reaches <em>layout</em> in
-            ${list(entries.flatMap((entry) => (entry.scripts ?? []).map(scriptName)))}, and
-            <em>${mainEntry(font)?.level}</em> in all of ${mainEntry(font)?.familyName}.
-            <a href="${`#ref-${number}`}" aria-label="Back to the table">↩</a>
-          </li>`,
-        )}
       </ol>
     </div>`;
 }

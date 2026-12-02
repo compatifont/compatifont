@@ -475,37 +475,6 @@ svg.outline {
   text-align: right;
 }
 
-.notes {
-  margin: var(--half) 0 0 calc(var(--u) * 2);
-  padding: 0;
-  max-width: 44rem;
-  list-style: none;
-  font-size: var(--small);
-  line-height: var(--small-line);
-  color: var(--ink-2);
-  counter-reset: note;
-}
-
-.notes li {
-  counter-increment: note;
-}
-
-.notes li::before {
-  content: counter(note) "  ";
-  font-weight: 700;
-  color: var(--ink);
-}
-
-sup {
-  margin-left: 0.1em;
-  font-size: 0.72em;
-  line-height: 0;
-}
-
-sup a {
-  text-decoration: none;
-}
-
 /* Code -------------------------------------------------------------------------------------- */
 
 .code {
@@ -1123,10 +1092,6 @@ input[type="radio"] {
   .entry-facts > div:last-child dd {
     padding-right: 0;
     text-align: left;
-  }
-
-  .notes {
-    margin-left: 0;
   }
 
   .waterfall-size,

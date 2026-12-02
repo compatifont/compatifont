@@ -182,15 +182,22 @@ impl Check {
     }
 
     /// The results of the items, as a `[compatible_with.items]` table lists them for
-    /// `scripts`: for an item of characters, the results of those scripts combined, and no
-    /// entry when the check has none of them; for every other item, its result. With `None`,
-    /// every item's result.
+    /// `scripts`: for an absent item or a per-character item with zero compared entries, its
+    /// whole-font result (which holds for every script); for any other item of characters, the
+    /// results of those scripts combined, and no entry when the check has none of them; for
+    /// every other item, its result. With `None`, every item's result.
     #[must_use]
     pub fn results(&self, scripts: Option<&[Script]>) -> BTreeMap<Item, ItemResult> {
         self.items
             .iter()
             .filter_map(|(item, checked)| {
                 let result = match scripts {
+                    Some(_)
+                        if checked.result == ItemResult::Absent
+                            || (checked.scripts.is_empty() && checked.compared == 0) =>
+                    {
+                        checked.result
+                    }
                     Some(scripts) if item.per_character() => ItemResult::combine(
                         scripts
                             .iter()
@@ -402,6 +409,31 @@ largest_difference = 2
         let only_arabic = check.results(Some(&[arabic]));
         assert!(!only_arabic.contains_key(&Item::Cmap));
         assert!(only_arabic.contains_key(&Item::HheaLineGap));
+
+        let mut with_absent = check;
+        with_absent.items.insert(
+            Item::Kern,
+            CheckedItem {
+                result: ItemResult::Absent,
+                compared: 0,
+                differing: 0,
+                largest_difference: None,
+                scripts: BTreeMap::new(),
+            },
+        );
+        with_absent.items.insert(
+            Item::GposKern,
+            CheckedItem {
+                result: ItemResult::Equal,
+                compared: 0,
+                differing: 0,
+                largest_difference: None,
+                scripts: BTreeMap::new(),
+            },
+        );
+        let scoped = with_absent.results(Some(&[latin]));
+        assert_eq!(scoped.get(&Item::Kern), Some(&ItemResult::Absent));
+        assert_eq!(scoped.get(&Item::GposKern), Some(&ItemResult::Equal));
     }
 
     fn entry_for(check: &Check) -> (Description, CompatibleWith) {
