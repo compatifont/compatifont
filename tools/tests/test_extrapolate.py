@@ -205,6 +205,28 @@ def test_topology_guard_prevents_closed_hole_and_fused_gap(tmp_path: Path) -> No
     assert out["glyf"]["hook"].numberOfContours == 1
 
 
+def test_area_inversion_guard_prevents_backwards_master_thinning(tmp_path: Path) -> None:
+    def bar(height: int) -> Any:
+        pen = TTGlyphPen(None)
+        _box_contours(pen, 0, 1000, -height, 0)
+        return pen.glyph()
+
+    # Like Arimo's underscore: bold master (80) is thinner than regular (130).
+    vf_path = _build_two_master_vf(
+        tmp_path,
+        m400={"underscore": bar(130)},
+        m700={"underscore": bar(80)},
+        adv400={"underscore": 1000},
+        adv700={"underscore": 1000},
+    )
+    out, guarded = extrapolate.extrapolate_font(
+        TTFont(vf_path), extrapolate.Extrapolation("wght", 400, 700, 2.0, 2.0, 1.0, 1.0)
+    )
+    assert guarded == ["underscore"]
+    g = out["glyf"]["underscore"]
+    assert g.yMax - g.yMin >= 76
+
+
 def test_strips_dust_contours_and_handles_all_offcurve_start() -> None:
     # All off-curve contour (TrueType implied start midpoint)
     pts = np.array([[0, 0], [0, 200], [200, 200], [200, 0]], dtype=np.float64)
