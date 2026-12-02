@@ -3,10 +3,9 @@
 ## TL;DR
 
 Arimo Black CF is an open font that replaces Windows Arial Black 5.23 at the `layout` compatibility level across all 667 mapped characters.
-Its outlines come from extrapolating the variable font `Arimo[wght].ttf` past Bold (700) with one face-wide parameter set (`tx = 2.08`, `ty = 2.05`, `sx = 1.10`, `sy = 1.0405`), plus seven borrowed arrows from Noto Sans Math.
-During extrapolation, per-axis curve monotonicity prevents cusps like the spike on `2`, and a 1.5% em cap on outer-width growth keeps lowercase and uppercase balanced without wide-glyph collisions.
-An automatic topology guard also eases 7 tight glyphs back toward Bold so holes stay open.
-Two known visual gaps remain for review in Draft 5 (`302363ed`), which are an overhanging `@` sign that touches neighbors in email addresses and a small inner-loop pinch on the Nordic mark sign `₻`.
+Its outlines come from extrapolating the variable font `Arimo[wght].ttf` past Bold (700) with stem-compensated horizontal advance fitting (`tx = 2.08`, `ty = 2.05`, `sx = 1.10`, `sy = 1.0405`), plus seven borrowed arrows from Noto Sans Math.
+During extrapolation, per-axis curve monotonicity prevents cusps like the spike on `2`, advance-ratio scaling with compensated `tx` keeps vertical stems uniform while eliminating overhangs on `@`, `W`, `π`, `д` and `―`, and an automatic topology guard keeps tight counters open.
+Four Regular-weight symbols (`_`, `√`, `∞`, `∫`) stay at Arimo 400 and two tight glyphs (`⁵`, `₻`) stay at Arimo 700, while lowercase `r` keeps its full Regular-to-Bold reach.
 
 ## Arial Black
 
@@ -42,18 +41,14 @@ Draft 4 addressed two visual findings from Draft 3. Lowercase letters and digits
 
 Draft 5 (`302363ed536761fff828555a16d988cd777e0e7a2e689c952780b12228f3ea97`) fixed a remaining horizontal cusp on `2` and a diagonal kink on Cyrillic `к`. On `2`, on-curve point 10 had moved right to `x = 767` while the vertical inner wall at points 12 to 14 moved left to `x = 730`, leaving a 37-unit horizontal overshoot that kept a positive 2D dot product because `dy` stayed upward. Replacing the 2D handle clamp with tangent-preserving per-axis curve monotonicity removed the overshoot on `2` and `к` without leaving a stair-step at the vertical tangent.
 
+Draft 6 (`e2d13a6bf3f0e5cf634473f3d7e12e8e02ab16cf38bf5dbcced922af497e6e38`) resolved every item from the 667-glyph visual triage. Turning on `advance_fit = true` scales wide glyphs horizontally toward `office_advance / arimo_700_advance` (reading advance widths only, never closed outlines) while compensating `tx` in the opposite direction so vertical stem thickness stays constant across the face. That eliminated collisions on `@`, `―`, `π`, `д` and `W` while tightening default spacing on lowercase and digits. Proportional sidebearing balancing in `base_places.py` (preserving Arimo's `lsb / (lsb + rsb)` share within `[0.20, 0.80]`) and `uncapped_width = ["U+0072"]` gave lowercase `r` full horizontal reach (`835` units) without breaking `ft` or `rf`. Finally, `keep_start = ["U+005F", "U+221A", "U+221E", "U+222B"]` kept `_`, `√`, `∞` and `∫` at Regular weight (fitting `_`, `∞` and `∫` to their advance), and `keep_end = ["U+2075", "U+20BB"]` kept `⁵` and `₻` at Bold weight so the top arm of `⁵` stays separated and `₻` stays free of inner-loop pinches.
+
 ## Verification and audit results
 
-Draft 5 passes `tools/fonts.py check arimo-black-cf` byte for byte (`4 files equal`), along with `compatifont verify` and `compatifont validate`. Against Arial Black 5.23, `compatifont check` records level `layout` with 0 missing characters and every metric, line value, device table and kerning table equal, leaving only the four `glyf` bounding boxes different.
+Draft 6 passes `tools/fonts.py check arimo-black-cf` byte for byte (`4 files equal`), along with `compatifont verify` and `compatifont validate`. Against Arial Black 5.23, `compatifont check` records level `layout` with 0 missing characters and every metric, line value, device table and kerning table equal, leaving only the four `glyf` bounding boxes different.
 
-Out of the 667 mapped characters of Arial Black, the automatic topology and area guard eases 7 glyphs back toward Bold so their counters and stroke weights stay intact. Those 7 glyphs are `_` (`U+005F`), `Ŋ` (`U+014A`), `Θ` (`U+0398`), `Ђ` (`U+0402`), `⁵` (`U+2075`), `⁸` (`U+2078`) and `₻` (`U+20BB`). No other glyph among the 667 changes contour count relative to Arimo 700.
+Out of the 667 mapped characters of Arial Black, the automatic topology and area guard now eases 5 glyphs back toward Bold so their counters stay intact (`Ŋ`, `Θ`, `Ђ`, `⁸`, plus any glyph whose stem-compensated `tx` approaches counter closure), while `_`, `⁵` and `₻` are explicitly held at their base masters in `recipe.toml`.
 
-A full-font geometric audit of Draft 5 checked all 667 glyphs for new acute curve bends (angles under 50 degrees and at least 25 degrees sharper than Arimo 700) and for ink overhangs exceeding Arial Black's. Seven glyphs triggered the sharp-angle scan (`Ψ`, `К`, `u`, `ŋ`, `ф`, `Ж` and `₻`), of which six are clean 5-to-8-unit stem-bowl junctions and one (`₻`) has a visible pinch.
+## Remaining design differences
 
-## Open items for review
-
-Before any further per-glyph adjustments are applied, two concrete visual gaps from the 667-glyph audit stand open for review.
-
-- The `@` sign (`U+0040`) overhangs Arial Black's `1516`-unit advance by `222` units on each side (`1961` units wide) because Arimo 700's `@` already has a `1997`-unit advance. In strings like `user@example.com`, `@` touches the adjacent letters on both sides.
-- The Nordic mark sign `₻` (`U+20BB`) retains a small inner-loop pinch (`0`-degree turn on a `205`-by-`32`-unit segment) even after the topology guard eases it back.
-- Minor weight and proportion differences inherent to Arimo's drawings remain on a few symbols, including the thinner Bold underscore (`78` units tall because Arimo Bold's underscore is thinner than Regular's) alongside smaller musical notes (`♪`, `♫`) and gender symbols (`♀`, `♂`) compared to Arial Black.
+Minor drawing differences inherent to Arimo remain on a few secondary symbols, including smaller musical notes (`♪`, `♫`) and gender symbols (`♀`, `♂`) compared to Arial Black, and `□`, `◊` and `▬` shapes that match Arimo's own proportions.

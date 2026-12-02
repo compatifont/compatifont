@@ -9,7 +9,7 @@ version = "5.23.1"
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoBlackCF-Regular.ttf"
-sha256 = "302363ed536761fff828555a16d988cd777e0e7a2e689c952780b12228f3ea97"
+sha256 = "e2d13a6bf3f0e5cf634473f3d7e12e8e02ab16cf38bf5dbcced922af497e6e38"
 
 [matched]
 family_name = "Arial Black"
@@ -39,8 +39,8 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 667
-differing = 661
-largest_difference = 490
+differing = 659
+largest_difference = 678
 
 [items."glyf.xMin".scripts]
 Cyrl = "differs"
@@ -63,8 +63,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 667
-differing = 658
-largest_difference = 568
+differing = 661
+largest_difference = 400
 
 [items."glyf.xMax".scripts]
 Cyrl = "differs"
