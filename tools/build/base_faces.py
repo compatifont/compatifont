@@ -53,6 +53,8 @@ import os
 import sys
 from array import array
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from typing import Any
 
 from fontTools.misc.roundTools import otRound
@@ -65,6 +67,10 @@ from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables, ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.varLib.instancer import instantiateVariableFont
+
+# `python3 -I` leaves the script's folder off the path that imports search.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extrapolate import Extrapolation, extrapolate_font
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -224,12 +230,16 @@ def prepared(
     factor: float | None = None,
     characters: Sequence[int] = (),
     axes: Mapping[str, float] | None = None,
+    extrapolation: Extrapolation | None = None,
 ) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines, optionally
-    instantiated at variable-font `axes` and with `factor` squeezed across but for the glyphs of
-    `characters`; returns its line of the output."""
+    instantiated at variable-font `axes` or extrapolated by `extrapolation` and with `factor`
+    squeezed across but for the glyphs of `characters`; returns its line of the output."""
     font: Any = TTFont(path)
-    if axes:
+    guarded: list[str] = []
+    if extrapolation is not None:
+        font, guarded = extrapolate_font(font, extrapolation)
+    elif axes:
         font = instantiate(font, axes)
     units = font["head"].unitsPerEm
     if units != UPEM:
@@ -240,14 +250,38 @@ def prepared(
     if factor is not None:
         squeeze(font, factor, characters)
     font.save(out)
+    return _format_prepared(out, units, converted, axes, extrapolation, guarded, factor, characters)
+
+
+def _format_prepared(
+    out: str,
+    units: int,
+    converted: int,
+    axes: Mapping[str, float] | None,
+    extrapolation: Extrapolation | None,
+    guarded: Sequence[str],
+    factor: float | None,
+    characters: Sequence[int],
+) -> str:
+    """Formats the summary line for one prepared face."""
     line = f"{os.path.basename(out)}\t{units} to {UPEM} units per em\t{converted} glyphs converted"
-    if axes:
+    if extrapolation is not None:
+        line = f"{line}\textrapolated {extrapolation.format_spec()} ({len(guarded)} guarded)"
+    elif axes:
         shown = ",".join(f"{tag}={value:g}" for tag, value in sorted(axes.items()))
         line = f"{line}\tinstantiated {shown}"
     if factor is None:
         return line
     kept = f", {len(characters)} characters kept" if characters else ""
     return f"{line}\tsqueezed to {factor} across{kept}"
+
+
+def parse_extrapolate(spec: str) -> tuple[str, Extrapolation]:
+    """Parses `STYLE=AXIS:START:END:TX:TY:SX:SY` for `--extrapolate`."""
+    style, _, raw = spec.partition("=")
+    if style not in STYLES or not raw:
+        sys.exit(f"--extrapolate {spec}: not STYLE=AXIS:START:END:TX:TY:SX:SY for one style once")
+    return style, Extrapolation.parse(raw)
 
 
 def parse_axes(spec: str) -> tuple[str, dict[str, float]]:
@@ -275,34 +309,53 @@ def parse_unsqueezed(spec: str) -> tuple[str, list[int]]:
     return style, [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
 
 
-def options(
-    pairs: list[str],
-) -> tuple[float | None, dict[str, list[int]], dict[str, dict[str, float]], list[str]]:
-    """The factor of --squeeze, the characters of each style's --unsqueezed, the coordinates of
-    each style's --axes, and the pairs after them."""
+@dataclass
+class BaseOptions:
+    """Parsed leading options of `base_faces.py` before `STYLE=FILE...`."""
+
     factor: float | None = None
-    kept: dict[str, list[int]] = {}
-    axes: dict[str, dict[str, float]] = {}
+    kept: dict[str, list[int]] = dataclass_field(default_factory=dict)
+    axes: dict[str, dict[str, float]] = dataclass_field(default_factory=dict)
+    extrapolations: dict[str, Extrapolation] = dataclass_field(default_factory=dict)
+
+
+def _record_unique(table: dict[str, Any], style: str, value: Any, flag: str, spec: str) -> None:  # noqa: ANN401
+    """Stores `value` under `style` or exits if `style` was already given for `flag`."""
+    if style in table:
+        sys.exit(f"{flag} {spec}: for one style once")
+    table[style] = value
+
+
+def _apply_option(parsed: BaseOptions, flag: str, value: str) -> None:
+    """Applies one `--flag VALUE` pair into `parsed`."""
+    if flag == "--squeeze":
+        parsed.factor = float(value)
+    elif flag == "--unsqueezed" and parsed.factor is not None:
+        style, codes = parse_unsqueezed(value)
+        _record_unique(parsed.kept, style, codes, flag, value)
+    elif flag == "--axes":
+        style, coords = parse_axes(value)
+        _record_unique(parsed.axes, style, coords, flag, value)
+    elif flag == "--extrapolate":
+        style, extrap = parse_extrapolate(value)
+        _record_unique(parsed.extrapolations, style, extrap, flag, value)
+    else:
+        sys.exit(__doc__)
+
+
+def options(pairs: list[str]) -> tuple[BaseOptions, list[str]]:
+    """Parses leading flags (`--squeeze`, `--unsqueezed`, `--axes`, `--extrapolate`) and returns
+    `(BaseOptions, remaining_pairs)`."""
+    parsed = BaseOptions()
     while pairs and pairs[0].startswith("--"):
-        flag = pairs[0]
         if len(pairs) < 3:
             sys.exit(__doc__)
-        if flag == "--squeeze":
-            factor = float(pairs[1])
-        elif flag == "--unsqueezed" and factor is not None:
-            style, codes = parse_unsqueezed(pairs[1])
-            if style in kept:
-                sys.exit(f"--unsqueezed {pairs[1]}: not STYLE=U+XXXX,... for one style once")
-            kept[style] = codes
-        elif flag == "--axes":
-            style, coords = parse_axes(pairs[1])
-            if style in axes:
-                sys.exit(f"--axes {pairs[1]}: not STYLE=TAG:VAL[,TAG:VAL]... for one style once")
-            axes[style] = coords
-        else:
-            sys.exit(__doc__)
+        _apply_option(parsed, pairs[0], pairs[1])
         pairs = pairs[2:]
-    return factor, kept, axes, pairs
+    overlap = set(parsed.axes) & set(parsed.extrapolations)
+    if overlap:
+        sys.exit(f"--extrapolate conflicts with --axes on {', '.join(sorted(overlap))}")
+    return parsed, pairs
 
 
 def slant(degrees: float) -> tuple[float, float, float, float, float, float]:
@@ -360,6 +413,18 @@ def write_slanted(out: str, family: str, written: set[str], arguments: Sequence[
         print(slanted(face.format(upright), face.format(style), degrees))
 
 
+def _check_written_styles(opts: BaseOptions, written: set[str]) -> None:
+    """Exits if any style-scoped option names a style not written."""
+    for flag, mapping in (
+        ("--unsqueezed", opts.kept),
+        ("--axes", opts.axes),
+        ("--extrapolate", opts.extrapolations),
+    ):
+        missing = set(mapping) - written
+        if missing:
+            sys.exit(f"{flag} {', '.join(sorted(missing))}: a style not written")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     slants: list[str] | None = None
@@ -369,7 +434,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(arguments) < 4:
         sys.exit(__doc__)
     out, base, family = arguments[0], arguments[1], arguments[2]
-    factor, kept, axes, pairs = options(arguments[3:])
+    opts, pairs = options(arguments[3:])
     os.makedirs(out, exist_ok=True)
     written = set()
     for pair in pairs:
@@ -378,13 +443,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.exit(f"{pair}: not STYLE=FILE with STYLE one of {', '.join(STYLES)}")
         path = os.path.join(out, f"{family}-{style}.ttf")
         print(
-            prepared(os.path.join(base, name), path, factor, kept.get(style, []), axes.get(style))
+            prepared(
+                os.path.join(base, name),
+                path,
+                opts.factor,
+                opts.kept.get(style, []),
+                opts.axes.get(style),
+                opts.extrapolations.get(style),
+            )
         )
         written.add(style)
-    if set(kept) - written:
-        sys.exit(f"--unsqueezed {', '.join(sorted(set(kept) - written))}: a style not written")
-    if set(axes) - written:
-        sys.exit(f"--axes {', '.join(sorted(set(axes) - written))}: a style not written")
+    _check_written_styles(opts, written)
     if slants is not None:
         write_slanted(out, family, written, slants)
     return 0

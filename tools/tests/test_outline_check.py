@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from faces import Box, face, with_one_point
+from faces import Box, face, variable_face, with_one_point
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
@@ -75,6 +75,34 @@ def test_slants_the_base_for_a_face_that_the_build_slants(tmp_path: Path) -> Non
     code, lines = checked([str(draft), base, "--slant", "10"])
     assert (code, lines[1:]) == (1, ["fails: u0041", "fails: u0042"])
     assert checked([str(draft), base])[0] == 1
+
+
+def test_extrapolates_the_base_for_an_extrapolated_draft(tmp_path: Path) -> None:
+    var_base = variable_face(tmp_path / "var.ttf", em=2048, thin=100, bold=300)
+    (tmp_path / "out").mkdir()
+    spec = "wght:100:900:1.25:1.25:1.1:1.0"
+    assert (
+        base_faces.main(
+            [
+                str(tmp_path / "out"),
+                str(tmp_path),
+                "Draft",
+                "--extrapolate",
+                f"Regular={spec}",
+                "Regular=var.ttf",
+            ]
+        )
+        == 0
+    )
+    draft_path = tmp_path / "out" / "Draft-Regular.ttf"
+    draft: Any = TTFont(draft_path)
+    draft["glyf"]["u0041"].coordinates.translate((25, 0))
+    draft.save(draft_path)
+    assert checked([str(draft_path), var_base, "--extrapolate", spec])[0] == 0
+    assert (
+        checked([str(draft_path), var_base, "--extrapolate", "wght:100:900:1.5:1.5:1.1:1.0"])[0]
+        == 1
+    )
 
 
 def test_passes_a_contour_of_one_point_that_the_base_has_too(tmp_path: Path) -> None:
