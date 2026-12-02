@@ -3,7 +3,7 @@ import { CATALOG, PACKAGE_VERSION } from "./catalog.generated.js";
 export { CATALOG, PACKAGE_VERSION };
 
 /** Default git tag used for font downloads. */
-export const DEFAULT_REF = "v0.2.0";
+export const DEFAULT_REF = "v0.2.1";
 
 /** Default CORS-enabled immutable CDN URL serving verified Compatifont `.ttf` files. */
 export const DEFAULT_BASE_URL = `https://cdn.compatifont.com/${DEFAULT_REF}`;
