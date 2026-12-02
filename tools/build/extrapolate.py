@@ -26,6 +26,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.varLib.instancer import instantiateVariableFont
 
 MIN_CONTOUR_AREA = 500.0
+AREA_TOLERANCE = 0.05
 GUARD_STEPS = 9
 CU2QU_MAX_ERR = 1.0
 
@@ -157,6 +158,15 @@ def _extrapolated_path(
     return _strip_dust(simplified, spec.min_contour_area)
 
 
+def _area_valid(area: float, ref_area: float, ref_t: float) -> bool:
+    """Checks that ink area did not invert relative to the nearest master."""
+    if ref_area <= 0:
+        return True
+    if ref_t == 1.0:
+        return area >= ref_area * (1.0 - AREA_TOLERANCE)
+    return 0 < area <= ref_area * (1.0 + AREA_TOLERANCE)
+
+
 def _guard_topology(
     start_pts: np.ndarray,
     end_pts_coords: np.ndarray,
@@ -164,12 +174,14 @@ def _guard_topology(
     flags: list[int],
     spec: Extrapolation,
     ref_contours: int,
+    ref_area: float,
 ) -> tuple[pathops.Path, bool]:
-    """Extrapolates a glyph, easing `(tx, ty)` toward `spec.reference_t` if topology breaks."""
-    path, count = _extrapolated_path(start_pts, end_pts_coords, ends, flags, spec, spec.tx, spec.ty)
-    if count == ref_contours:
-        return path, False
+    """Extrapolates a glyph, easing `(tx, ty)` toward `spec.reference_t` if contour topology or
+    ink area inverts."""
     ref_t = spec.reference_t
+    path, count = _extrapolated_path(start_pts, end_pts_coords, ends, flags, spec, spec.tx, spec.ty)
+    if count == ref_contours and _area_valid(abs(path.area), ref_area, ref_t):
+        return path, False
     best_path, _ = _extrapolated_path(start_pts, end_pts_coords, ends, flags, spec, ref_t, ref_t)
     low, high = 0.0, 1.0
     for _ in range(GUARD_STEPS):
@@ -179,7 +191,7 @@ def _guard_topology(
         cand, cand_count = _extrapolated_path(
             start_pts, end_pts_coords, ends, flags, spec, cand_tx, cand_ty
         )
-        if cand_count == ref_contours:
+        if cand_count == ref_contours and _area_valid(abs(cand.area), ref_area, ref_t):
             best_path, low = cand, mid
         else:
             high = mid
@@ -224,20 +236,16 @@ def _extrapolate_simple(
 ) -> tuple[Any, bool]:
     """Extrapolates one simple glyph with point-compatible masters."""
     c1, e1, fl1 = glyf_start[name].getCoordinates(glyf_start)
-    c2, e2, fl2 = glyf_end[name].getCoordinates(glyf_end)
+    c2, e2, _fl2 = glyf_end[name].getCoordinates(glyf_end)
     if len(c1) != len(c2) or list(e1) != list(e2):
         sys.exit(f"--extrapolate: {name} has incompatible contour points across masters")
     a1 = np.array(list(c1), dtype=np.float64)
     a2 = np.array(list(c2), dtype=np.float64)
-    ref_pts = a2 if spec.reference_t == 1.0 else a1
-    ref_ends, ref_flags = (
-        (list(e2), list(fl2)) if spec.reference_t == 1.0 else (list(e1), list(fl1))
+    ref_t = spec.reference_t
+    ref_path, ref_count = _extrapolated_path(a1, a2, list(e1), list(fl1), spec, ref_t, ref_t)
+    path, guarded = _guard_topology(
+        a1, a2, list(e1), list(fl1), spec, ref_count, abs(ref_path.area)
     )
-    ref_raw = pathops.simplify(
-        coords_to_path(ref_pts, ref_ends, ref_flags), fix_winding=True, clockwise=True
-    )
-    _, ref_count = _strip_dust(ref_raw, spec.min_contour_area)
-    path, guarded = _guard_topology(a1, a2, list(e1), list(fl1), spec, ref_count)
     return _path_to_glyph(path, out_glyf), guarded
 
 
