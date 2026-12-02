@@ -159,4 +159,4 @@ Five choices should be settled before creating the first East Asian folder under
 2. **Character coverage scope.** Match the full `cmap` of each Windows target (~16,000 to 30,000 code points, 10 to 25 MB per weight) from draft 1, or build a core subset first and expand later?
 3. **Sibling faces in `.ttc` collections.** Ship each family as separate `.ttf` files (for example `SimSun` and `NSimSun` as separate folders or faces) to match `fonts/<name>/files/*.ttf`, or add `.ttc` output support so sibling faces share one outline table on disk?
 4. **Vertical metrics timing.** Match `vhea` and `vmtx` in draft 1, or lock horizontal layout first and add vertical metrics in a follow-up pass?
-5. **Family naming.** Use descriptive base-derived names (such as `Noto Serif JP CF` or `BIZ UDMincho CF`) or distinct Compatifont family names matching the rest of the catalog?
+5. **Family naming.** Decided. See [docs/2026-12-02-font-naming.md](2026-12-02-font-naming.md) for the two-tier naming policy (canonical `Noto Sans`/`Noto Serif <Region> CF` for Tier 1 regional flagships, and `<Place> <Style> CF` or `<Base> CF` for Tier 2 and dedicated bases).
