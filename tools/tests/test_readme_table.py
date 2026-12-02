@@ -170,15 +170,16 @@ def test_names_the_fonts_and_bases_of_a_font_that_stands_in_by_a_map() -> None:
 
 
 def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
-    def font(key: str) -> readme_table.Font:
-        return readme_table.Font({"family_name": key}, f"fonts/{key}/", {"office": "x"}, key)
+    def font(key: str, recipe: dict[str, object] | None = None) -> readme_table.Font:
+        return readme_table.Font(
+            {"family_name": key}, f"fonts/{key}/", recipe or {"office": "x"}, key
+        )
 
     keys = [
         "a-cf",
         "caladea-cf",
         "caladea-math-cf",
         "celeborn-cf",
-        "noto-symbols-cf",
         "intos-cf",
         "intos-display-cf",
         "curunir-cf",
@@ -188,12 +189,14 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
         "b-cf",
     ]
     fonts = {key: font(key) for key in keys}
+    fonts["noto-symbols-cf"] = font(
+        "noto-symbols-cf", {"kind": "merge", "stands_in_for": ["Symbol"]}
+    )
     fonts["open"] = readme_table.Font({"family_name": "open"}, "https://example.org", None, "open")
     assert [found.key for found in readme_table.published(fonts)] == [
         "arimo-cf",
         "tinos-cf",
         "celeborn-cf",
-        "noto-symbols-cf",
         "caladea-cf",
         "caladea-math-cf",
         "intos-cf",
@@ -202,4 +205,5 @@ def test_orders_the_published_fonts_by_the_list_then_by_folder() -> None:
         "intos-display-cf",
         "a-cf",
         "b-cf",
+        "noto-symbols-cf",
     ]

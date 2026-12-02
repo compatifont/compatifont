@@ -31,7 +31,6 @@ them through a character map.
 | [Tinos CF](fonts/tinos-cf/) | Times New Roman | [Tinos](https://github.com/googlefonts/tinos) | OFL-1.1 |
 | [Celeborn CF](fonts/celeborn-cf/) | Calibri | [Carlito](https://github.com/google/fonts/tree/main/ofl/carlito) | OFL-1.1 |
 | [Comic Relief CF](fonts/comic-relief-cf/) | Comic Sans MS | [Comic Relief](https://github.com/loudifier/Comic-Relief) | OFL-1.1 |
-| [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Caladea CF](fonts/caladea-cf/) | Cambria | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Caladea Math CF](fonts/caladea-math-cf/) | Cambria Math | [Caladea](https://github.com/huertatipografica/Caladea) | OFL-1.1 |
 | [Intos CF](fonts/intos-cf/) | Aptos | [Intos](https://github.com/muglug/intos) | OFL-1.1 |
@@ -50,6 +49,7 @@ them through a character map.
 | [Noto Serif JP CF](fonts/noto-serif-jp-cf/) | MS Mincho | [Noto Serif JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Serif SC CF](fonts/noto-serif-sc-cf/) | SimSun | [Noto Serif SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Serif TC CF](fonts/noto-serif-tc-cf/) | PMingLiU | [Noto Serif TC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
 <!-- readme_table.py: covers -->
@@ -57,7 +57,6 @@ them through a character map.
 <p align="center"><a href="fonts/tinos-cf/"><img src="fonts/tinos-cf/cover.svg" alt="Tinos CF, with the layout of Times New Roman" width="880"></a></p>
 <p align="center"><a href="fonts/celeborn-cf/"><img src="fonts/celeborn-cf/cover.svg" alt="Celeborn CF, with the layout of Calibri" width="880"></a></p>
 <p align="center"><a href="fonts/comic-relief-cf/"><img src="fonts/comic-relief-cf/cover.svg" alt="Comic Relief CF, with the layout of Comic Sans MS" width="880"></a></p>
-<p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <p align="center"><a href="fonts/caladea-cf/"><img src="fonts/caladea-cf/cover.svg" alt="Caladea CF, with the layout of Cambria" width="880"></a></p>
 <p align="center"><a href="fonts/caladea-math-cf/"><img src="fonts/caladea-math-cf/cover.svg" alt="Caladea Math CF, with the layout of Cambria Math" width="880"></a></p>
 <p align="center"><a href="fonts/intos-cf/"><img src="fonts/intos-cf/cover.svg" alt="Intos CF, with the layout of Aptos" width="880"></a></p>
@@ -76,6 +75,7 @@ them through a character map.
 <p align="center"><a href="fonts/noto-serif-jp-cf/"><img src="fonts/noto-serif-jp-cf/cover.svg" alt="Noto Serif JP CF, with the layout of MS Mincho" width="880"></a></p>
 <p align="center"><a href="fonts/noto-serif-sc-cf/"><img src="fonts/noto-serif-sc-cf/cover.svg" alt="Noto Serif SC CF, with the layout of SimSun" width="880"></a></p>
 <p align="center"><a href="fonts/noto-serif-tc-cf/"><img src="fonts/noto-serif-tc-cf/cover.svg" alt="Noto Serif TC CF, with the layout of PMingLiU" width="880"></a></p>
+<p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <!-- readme_table.py: end -->
 
 ### Using the fonts
