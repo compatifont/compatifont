@@ -190,3 +190,157 @@ reason = "Mirza, the base of the Arabic, lacks these characters"
 [[compatible_with.not_covered]]
 characters = "U+FE73"
 reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with]]
+family_name = "Courier New"
+version = "6.95"
+scripts = ["Latn", "Cyrl", "Grek", "Armn", "Copt", "Zinh"]
+basis = "check"
+reference = "fonts/curunir-cf/checks/curunir-cf-6.95.1--courier-new-6.95.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = "equal"
+"GSUB" = "equal"
+"GPOS" = "equal"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0609-U+060A"
+reason = "Mirza, the base of the Arabic, maps these characters to empty glyphs"
+
+[[compatible_with.not_covered]]
+characters = "U+060D"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+061C-U+061E"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+066A"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[compatible_with.not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+06D4"
+reason = "Mirza, the base of the Arabic, maps this character to an empty glyph"
+
+[[compatible_with.not_covered]]
+characters = "U+06E5"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C1"
+reason = "no font that Curunír CF draws from maps this character (Currency Symbols)"
+
+[[compatible_with.not_covered]]
+characters = "U+F301"
+reason = "no font that Curunír CF draws from maps this character (Private Use Area)"
+
+[[compatible_with.not_covered]]
+characters = "U+FBC0"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+FD88"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+FDF2"
+reason = "Mirza's Bold face, the base of the Bold face's Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+FDF4"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFA-U+FDFB"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+FE73"
+reason = "Mirza, the base of the Arabic, lacks this character"

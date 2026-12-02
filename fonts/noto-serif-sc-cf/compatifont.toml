@@ -85,3 +85,77 @@ reason = "no font that Noto Serif SC CF draws from maps these characters (13 cha
 [[compatible_with.not_covered]]
 characters = "U+E815-U+E864"
 reason = "no font that Noto Serif SC CF draws from maps these characters (80 characters in U+E815-U+E864)"
+
+[[compatible_with]]
+family_name = "SimSun"
+version = "5.21"
+scripts = ["Hani", "Hira", "Kana", "Bopo", "Latn", "Cyrl", "Grek", "Zyyy"]
+basis = "check"
+reference = "fonts/noto-serif-sc-cf/checks/noto-serif-sc-cf-5.21.1--simsun-5.21.toml"
+subfamilies = { "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "absent"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "absent"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = "equal"
+"GSUB" = "equal"
+"GPOS" = "equal"
+"MATH" = "absent"
+"vhea" = "equal"
+"vmtx" = "equal"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+E76C"
+reason = "no font that Noto Serif SC CF draws from maps this character (u+e76c)"
+
+[[compatible_with.not_covered]]
+characters = "U+E7C7-U+E7C8"
+reason = "no font that Noto Serif SC CF draws from maps these characters (2 characters in U+E7C7-U+E7C8)"
+
+[[compatible_with.not_covered]]
+characters = "U+E7E7-U+E7F3"
+reason = "no font that Noto Serif SC CF draws from maps these characters (13 characters in U+E7E7-U+E7F3)"
+
+[[compatible_with.not_covered]]
+characters = "U+E815-U+E864"
+reason = "no font that Noto Serif SC CF draws from maps these characters (80 characters in U+E815-U+E864)"

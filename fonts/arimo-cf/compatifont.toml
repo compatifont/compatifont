@@ -152,3 +152,5 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "GPOS" = "equal"
 "MATH" = "absent"
 "vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
