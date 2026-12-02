@@ -16,10 +16,10 @@ places = "balanced"
 # Arimo's variable weight face, extrapolated beyond Bold (700) in step 0 (`extrapolate`): Arial
 # Black is a single heavy display face whose vertical stem (454 units), horizontal crossbar
 # (360 units) and cap height (1466 units) lie beyond Arimo's 400..700 weight axis. One set of
-# extrapolation parameters (tx=2.13, ty=2.05, sx=1.10, sy=1.0405) applies across the whole face,
-# with outer-width normalization for wide glyphs, skia-pathops overlap removal and automatic
-# contour/ink-area guards for tight counters and backwards-thinning rules. The exception of the
-# outline rule in AGENTS.md; after step 0 each glyph moves sideways only.
+# extrapolation parameters (tx=2.08, ty=2.05, sx=1.10, sy=1.0405) applies across the whole face,
+# with capped wide-glyph outer-width growth, inverted-handle clamping, skia-pathops overlap removal
+# and automatic contour/ink-area guards for tight counters and backwards-thinning rules. The
+# exception of the outline rule in AGENTS.md; after step 0 each glyph moves sideways only.
 [base]
 name = "Arimo"
 release = "google/fonts ofl/arimo 903d466732"
@@ -33,7 +33,7 @@ files = { "Arimo[wght].ttf" = "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a
 axis = "wght"
 from = 400.0
 to = 700.0
-tx = 2.13
+tx = 2.08
 ty = 2.05
 sx = 1.10
 sy = 1.0405
