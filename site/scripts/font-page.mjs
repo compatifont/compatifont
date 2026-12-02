@@ -1,7 +1,7 @@
 // @ts-check
 /** The page of one font: its specimen, its characters, what its checks measured, its files. */
 import { CDN, REPOSITORY, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
-import { html, list, size } from "./html.mjs";
+import { familyLabel, html, list, size } from "./html.mjs";
 import { code, document, part } from "./layout.mjs";
 import { GROUPS, groupSummary } from "./levels.mjs";
 
@@ -66,8 +66,8 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
   const main = mainEntry(font);
   const styles = list(font.faces.map((face) => face.subfamilyName));
   const lead = font.replaces
-    ? html`${font.familyName} is an open font that tracks the layout of ${font.replaces}.`
-    : html`${font.familyName} is an open font for the symbols of ${list(font.standsInFor)}.`;
+    ? html`${familyLabel(font.familyName)} is a Compatifont open font that tracks the layout of ${font.replaces}.`
+    : html`${familyLabel(font.familyName)} is a Compatifont open font for the symbols of ${list(font.standsInFor)}.`;
   const measured = main?.check
     ? html`<p>
         Its letters are drawn from ${font.base} and the other fonts under

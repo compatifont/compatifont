@@ -1,7 +1,7 @@
 // @ts-check
 /** The home page: what Compatifont is, the fonts, the comparison, installation and the format. */
 import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
-import { html, list } from "./html.mjs";
+import { familyLabel, html, list } from "./html.mjs";
 import { code, document, part } from "./layout.mjs";
 
 /**
@@ -53,8 +53,8 @@ function opening(/** @type {readonly Font[]} */ fonts) {
       </div>
       <figcaption>
         <span>
-          ${arimo?.familyName} Bold. Type designers try a typeface on the word Hamburgefonstiv,
-          which holds most of the shapes that the other letters are made of.
+          ${arimo ? familyLabel(arimo.familyName) : ""} Bold. Type designers try a typeface on the
+          word Hamburgefonstiv, which holds most of the shapes that the other letters are made of.
         </span>
         <span class="plate-note" hidden>
           The red outline is Arial Bold from this computer, at the same size and place. Each letter
@@ -98,7 +98,9 @@ function catalogue(/** @type {readonly Font[]} */ fonts) {
   });
   return html`<div class="part-body">
       <p>
-        Each font tracks the layout of one font of Windows or Office, named before it. A place is
+        Each font tracks the layout of one font of Windows or Office, named before it. The
+        <abbr title="Compatifont">CF</abbr> at the end of each name stands for Compatifont,
+        setting it apart from the open base font it builds on. A place is
         one character in one style, and the advance widths count the places where the
         check compared the two fonts. The level is <em>widths</em> when every advance width is
         equal, and <em>layout</em> when every value that text layout reads is equal too. The

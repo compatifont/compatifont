@@ -69,6 +69,13 @@ a:hover {
   color: var(--red);
 }
 
+abbr[title] {
+  text-decoration: underline dotted var(--hairline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: help;
+}
+
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
