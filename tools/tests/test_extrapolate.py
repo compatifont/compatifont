@@ -271,11 +271,29 @@ def test_wide_glyph_width_normalization_prevents_over_expansion(tmp_path: Path) 
     )
     wide = out["glyf"]["wide"]
     stem = out["glyf"]["stem"]
-    # Wide glyph stays capped near its bold outer width (1200) and centered at bold's center (700).
-    assert wide.xMax - wide.xMin == 1200
-    assert (wide.xMin, wide.xMax) == (100, 1300)
+    # Wide glyph caps growth to MAX_WIDTH_GROWTH_EM_RATIO (~31u) instead of +200u, centered at 700.
+    assert 1225 <= wide.xMax - wide.xMin <= 1235
+    assert abs((wide.xMin + wide.xMax) / 2 - 700) <= 1
     # Single-stem glyph keeps full extrapolation (190 + 2.0 * 100 = 390) centered at bold's center.
     assert stem.xMax - stem.xMin == 390
+
+
+def test_clamps_inverted_offcurve_handles() -> None:
+    # Off-curve point (pt 1) crosses past on-curve anchor (pt 2) vertically, like Arimo's `2`,
+    # and an off-curve pair (pt 3, pt 4) flips horizontally.
+    ref = np.array(
+        [[0.0, 0.0], [100.0, 985.0], [100.0, 1022.0], [300.0, 1000.0], [400.0, 1000.0]],
+        dtype=np.float64,
+    )
+    ext = np.array(
+        [[0.0, 0.0], [100.0, 1020.0], [100.0, 1005.0], [420.0, 1000.0], [380.0, 1000.0]],
+        dtype=np.float64,
+    )
+    flags = [1, 0, 1, 0, 0]
+    extrapolate._clamp_inverted_handles(ext, ref, [4], flags)
+    assert np.allclose(ext[1], ext[2])
+    assert np.allclose(ext[3], [400.0, 1000.0])
+    assert np.allclose(ext[4], [400.0, 1000.0])
 
 
 def test_refuses_non_variable_font(tmp_path: Path) -> None:

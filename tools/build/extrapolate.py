@@ -139,6 +139,34 @@ def _strip_dust(path: pathops.Path, min_area: float) -> tuple[pathops.Path, int]
     return clean, len(kept)
 
 
+def _clamp_inverted_handles(
+    coords: np.ndarray,
+    ref_coords: np.ndarray,
+    ends: list[int],
+    flags: list[int],
+) -> None:
+    """Clamps off-curve handles that flipped past an adjacent point during extrapolation."""
+    start = 0
+    for end in ends:
+        count = end - start + 1
+        for offset in range(count):
+            i = start + offset
+            j = start + (offset + 1) % count
+            on_i, on_j = bool(flags[i] & 1), bool(flags[j] & 1)
+            if on_i and on_j:
+                continue
+            if float(np.dot(coords[j] - coords[i], ref_coords[j] - ref_coords[i])) >= 0.0:
+                continue
+            if on_i:
+                coords[j] = coords[i]
+            elif on_j:
+                coords[i] = coords[j]
+            else:
+                mid = 0.5 * (coords[i] + coords[j])
+                coords[i], coords[j] = mid, mid
+        start = end + 1
+
+
 def _extrapolated_path(
     start_pts: np.ndarray,
     end_pts_coords: np.ndarray,
@@ -148,10 +176,15 @@ def _extrapolated_path(
     tx: float,
     ty: float,
 ) -> tuple[pathops.Path, int]:
-    """Extrapolates contour coordinates, simplifies overlaps, and strips dust contours."""
+    """Extrapolates contours, clamps flipped handles, simplifies overlaps, and strips dust."""
     coords = start_pts.copy()
     coords[:, 0] = (start_pts[:, 0] + tx * (end_pts_coords[:, 0] - start_pts[:, 0])) * spec.sx
     coords[:, 1] = (start_pts[:, 1] + ty * (end_pts_coords[:, 1] - start_pts[:, 1])) * spec.sy
+    ref_src = end_pts_coords if spec.reference_t == 1.0 else start_pts
+    ref_coords = ref_src.copy()
+    ref_coords[:, 0] *= spec.sx
+    ref_coords[:, 1] *= spec.sy
+    _clamp_inverted_handles(coords, ref_coords, ends, flags)
     simplified = pathops.simplify(
         coords_to_path(coords, ends, flags), fix_winding=True, clockwise=True
     )
@@ -229,19 +262,25 @@ def _scaled_advance(a_start: int, a_end: int, spec: Extrapolation) -> int:
 
 
 # Minimum opposite-master ink width (as a share of units per em) above which outer-width growth
-# between masters is normalized before extrapolating, so single-stem glyphs (`I`, `i`, `l`) keep
-# their full stem thickening while wider glyphs do not over-expand horizontally.
+# between masters is capped before extrapolating, so single-stem glyphs (`I`, `i`, `l`) keep
+# their full stem thickening while wide glyphs cap excessive master jumps (`B`, `L`, `π`, `Ф`)
+# without stripping the modest outward growth (`MAX_WIDTH_GROWTH_EM_RATIO`) of normal lowercase.
 WIDE_GLYPH_EM_RATIO = 0.2
+MAX_WIDTH_GROWTH_EM_RATIO = 0.015
 
 
-def _normalize_master_x(a1: np.ndarray, a2: np.ndarray, ref_t: float, min_width: float) -> None:
-    """Aligns the opposite master's x center (and wide-glyph span) to the reference master's."""
+def _normalize_master_x(
+    a1: np.ndarray, a2: np.ndarray, ref_t: float, min_width: float, max_growth: float
+) -> None:
+    """Aligns the opposite master's x center and caps excessive wide-glyph width growth."""
     opp, ref = (a1, a2) if ref_t == 1.0 else (a2, a1)
     c_opp = 0.5 * float(opp[:, 0].min() + opp[:, 0].max())
     c_ref = 0.5 * float(ref[:, 0].min() + ref[:, 0].max())
     w_opp = float(opp[:, 0].max() - opp[:, 0].min())
     w_ref = float(ref[:, 0].max() - ref[:, 0].min())
-    scale = (w_ref / w_opp) if w_opp >= min_width and w_ref > w_opp else 1.0
+    scale = (
+        ((w_ref - max_growth) / w_opp) if w_opp >= min_width and w_ref > w_opp + max_growth else 1.0
+    )
     opp[:, 0] = c_ref + (opp[:, 0] - c_opp) * scale
 
 
@@ -255,8 +294,8 @@ def _extrapolate_simple(
 ) -> tuple[Any, bool]:
     """Extrapolates one simple glyph with point-compatible masters.
 
-    Normalizes wide opposite-master outlines to the reference master's ink width before
-    extrapolating so per-glyph width jumps between masters are not multiplied by `tx`.
+    Caps excessive wide-glyph outer-width growth between masters before extrapolating so outlier
+    jumps are not multiplied by `tx` while modest outward thickening is preserved.
     """
     c1, e1, fl1 = glyf_start[name].getCoordinates(glyf_start)
     c2, e2, _fl2 = glyf_end[name].getCoordinates(glyf_end)
@@ -265,7 +304,7 @@ def _extrapolate_simple(
     a1 = np.array(list(c1), dtype=np.float64)
     a2 = np.array(list(c2), dtype=np.float64)
     ref_t = spec.reference_t
-    _normalize_master_x(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem)
+    _normalize_master_x(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem, MAX_WIDTH_GROWTH_EM_RATIO * upem)
     ref_path, ref_count = _extrapolated_path(a1, a2, list(e1), list(fl1), spec, ref_t, ref_t)
     path, guarded = _guard_topology(
         a1, a2, list(e1), list(fl1), spec, ref_count, abs(ref_path.area)
