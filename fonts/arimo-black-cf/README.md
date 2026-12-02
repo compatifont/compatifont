@@ -13,8 +13,10 @@ breaks its lines and pages in the same places with Arimo Black CF. Its checks in
 ## Credits
 
 Arimo Black CF is drawn from Arimo, designed by Steve Matteson and made by Monotype Imaging Inc.
-(googlefonts/arimo). Its license reserves no font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
-this repository changed in it.
+(googlefonts/arimo), with the arrows of Noto Sans Math, designed by the Monotype Design Team,
+Delve Withrington and Jeff Kellem and made by Monotype Imaging Inc. and Delve Fonts LLC
+(notofonts/math). Neither license reserves a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
+this repository changed in them.
 
 ## Use
 

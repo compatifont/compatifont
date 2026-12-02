@@ -223,8 +223,25 @@ def _scale_composite(glyph: Any, sx: float, sy: float) -> Any:  # noqa: ANN401 -
 
 
 def _scaled_advance(a_start: int, a_end: int, spec: Extrapolation) -> int:
-    """Computes the extrapolated horizontal advance width."""
-    return otRound((a_start + spec.tx * (a_end - a_start)) * spec.sx)
+    """Computes the extrapolated horizontal advance width from the reference master."""
+    ref_adv = a_end if spec.reference_t == 1.0 else a_start
+    return otRound(ref_adv * spec.sx)
+
+
+# Minimum opposite-master ink width (as a share of units per em) above which outer-width growth
+# between masters is normalized before extrapolating, so single-stem glyphs (`I`, `i`, `l`) keep
+# their full stem thickening while wider glyphs do not over-expand horizontally.
+WIDE_GLYPH_EM_RATIO = 0.2
+
+
+def _normalize_master_width(a1: np.ndarray, a2: np.ndarray, ref_t: float, min_width: float) -> None:
+    """Normalizes the opposite master's x span to the reference master's when it grew wider."""
+    opp, ref = (a1, a2) if ref_t == 1.0 else (a2, a1)
+    w_opp = float(opp[:, 0].max() - opp[:, 0].min())
+    w_ref = float(ref[:, 0].max() - ref[:, 0].min())
+    if w_opp >= min_width and w_ref > w_opp:
+        center = 0.5 * float(opp[:, 0].min() + opp[:, 0].max())
+        opp[:, 0] = center + (opp[:, 0] - center) * (w_ref / w_opp)
 
 
 def _extrapolate_simple(
@@ -233,8 +250,13 @@ def _extrapolate_simple(
     out_glyf: Any,  # noqa: ANN401 - fontTools glyf
     name: str,
     spec: Extrapolation,
+    upem: int = 2048,
 ) -> tuple[Any, bool]:
-    """Extrapolates one simple glyph with point-compatible masters."""
+    """Extrapolates one simple glyph with point-compatible masters.
+
+    Normalizes wide opposite-master outlines to the reference master's ink width before
+    extrapolating so per-glyph width jumps between masters are not multiplied by `tx`.
+    """
     c1, e1, fl1 = glyf_start[name].getCoordinates(glyf_start)
     c2, e2, _fl2 = glyf_end[name].getCoordinates(glyf_end)
     if len(c1) != len(c2) or list(e1) != list(e2):
@@ -242,6 +264,7 @@ def _extrapolate_simple(
     a1 = np.array(list(c1), dtype=np.float64)
     a2 = np.array(list(c2), dtype=np.float64)
     ref_t = spec.reference_t
+    _normalize_master_width(a1, a2, ref_t, WIDE_GLYPH_EM_RATIO * upem)
     ref_path, ref_count = _extrapolated_path(a1, a2, list(e1), list(fl1), spec, ref_t, ref_t)
     path, guarded = _guard_topology(
         a1, a2, list(e1), list(fl1), spec, ref_count, abs(ref_path.area)
@@ -282,12 +305,13 @@ def extrapolate_font(
     out_font: Any = copy.deepcopy(end_font if spec.reference_t == 1.0 else start_font)
     g1, g2, out_g = start_font["glyf"], end_font["glyf"], out_font["glyf"]
     h1, h2, out_h = start_font["hmtx"].metrics, end_font["hmtx"].metrics, out_font["hmtx"].metrics
+    upem = int(out_font["head"].unitsPerEm)
     guarded: list[str] = []
     for name in out_font.getGlyphOrder():
         adv = _scaled_advance(h1[name][0], h2[name][0], spec)
         gl1, gl2 = g1[name], g2[name]
         if gl1.numberOfContours > 0 and gl2.numberOfContours > 0:
-            glyph, was_guarded = _extrapolate_simple(g1, g2, out_g, name, spec)
+            glyph, was_guarded = _extrapolate_simple(g1, g2, out_g, name, spec, upem)
             out_g[name] = glyph
             if was_guarded:
                 guarded.append(name)
