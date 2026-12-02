@@ -47,12 +47,18 @@ from ink_centers import ARABIC_PART, shift_glyph
 from ink_overlap import Pair, cmap_of
 
 
-def left_edge(font: TTFont, name: str) -> int | None:
-    """The left edge of the ink of glyph `name`, its components decomposed; none without ink."""
+def x_bounds(font: TTFont, name: str) -> tuple[int, int] | None:
+    """The `(xMin, xMax)` of the ink of glyph `name`, components decomposed; none without ink."""
     glyph_set = font.getGlyphSet()
     pen = BoundsPen(glyph_set)
     glyph_set[name].draw(pen)
-    return None if pen.bounds is None else round(pen.bounds[0])
+    return None if pen.bounds is None else (round(pen.bounds[0]), round(pen.bounds[2]))
+
+
+def left_edge(font: TTFont, name: str) -> int | None:
+    """The left edge of the ink of glyph `name`, its components decomposed; none without ink."""
+    bounds = x_bounds(font, name)
+    return None if bounds is None else bounds[0]
 
 
 def base_path(folder: str, face: str) -> str:
@@ -115,12 +121,55 @@ def place(face: TTFont, base: TTFont, back: Callable[[str], bool] = lambda _name
     return moved
 
 
+def balanced_target(
+    face_bounds: tuple[int, int],
+    face_adv: int,
+    base_bounds: tuple[int, int],
+    base_adv: int,
+) -> int:
+    """Target left edge preserving the base glyph's sidebearing asymmetry inside `face_adv`."""
+    width = face_bounds[1] - face_bounds[0]
+    new_sb = face_adv - width
+    if new_sb < 0:
+        return round(new_sb * 0.5)
+    base_lsb = base_bounds[0]
+    base_rsb = base_adv - base_bounds[1]
+    target = round(0.5 * (new_sb + base_lsb - base_rsb))
+    return max(0, min(new_sb, target))
+
+
+def place_balanced(face: TTFont, base: TTFont) -> int:
+    """Moves each non-Arabic glyph with a base outline to preserve its base sidebearing balance
+    inside its new advance width (or centered if wider than its advance)."""
+    glyf: Any = face["glyf"]
+    hmtx: Any = face["hmtx"]
+    base_hmtx: Any = base["hmtx"]
+    targets: dict[str, int] = {}
+    for name in face.getGlyphOrder():
+        if name not in base_hmtx.metrics or ARABIC_PART.match(name) or hmtx[name][0] <= 0:
+            continue
+        ours, theirs = x_bounds(face, name), x_bounds(base, name)
+        if ours is not None and theirs is not None:
+            targets[name] = balanced_target(ours, hmtx[name][0], theirs, base_hmtx[name][0])
+    moved = 0
+    for composite in (False, True):
+        for name, target in targets.items():
+            ours = left_edge(face, name)
+            if glyf[name].isComposite() != composite or ours is None or ours == target:
+                continue
+            shift_glyph(face, name, target - ours)
+            moved += 1
+    return moved
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="base_places.py")
     parser.add_argument("out")
     parser.add_argument("base")
     parser.add_argument("faces", nargs="+")
-    parser.add_argument("--office", nargs="+")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--office", nargs="+")
+    mode.add_argument("--balanced", action="store_true")
     arguments = parser.parse_args(argv)
     if arguments.office is not None and len(arguments.office) != len(arguments.faces):
         raise SystemExit("give one Office face for each face")
@@ -128,7 +177,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     for index, path in enumerate(arguments.faces):
         base = base_path(arguments.base, path)
         face = TTFont(path)
-        if arguments.office is None:
+        if arguments.balanced:
+            moved = place_balanced(face, TTFont(base))
+        elif arguments.office is None:
             moved = place(face, TTFont(base))
         else:
             moved = place(face, TTFont(base), closer(arguments.office[index], path, base))

@@ -252,6 +252,31 @@ def test_strips_dust_contours_and_handles_all_offcurve_start() -> None:
     assert len(list(clean.contours)) == 1
 
 
+def test_wide_glyph_width_normalization_prevents_over_expansion(tmp_path: Path) -> None:
+    def box_glyph(x0: int, x1: int) -> Any:
+        pen = TTGlyphPen(None)
+        _box_contours(pen, x0, x1, 0, 1000)
+        return pen.glyph()
+
+    # Wide glyph grows +200u between masters; single stem grows +100u.
+    vf_path = _build_two_master_vf(
+        tmp_path,
+        m400={"wide": box_glyph(100, 1100), "stem": box_glyph(100, 290)},
+        m700={"wide": box_glyph(100, 1300), "stem": box_glyph(100, 390)},
+        adv400={"wide": 1200, "stem": 500},
+        adv700={"wide": 1400, "stem": 500},
+    )
+    out, _ = extrapolate.extrapolate_font(
+        TTFont(vf_path), extrapolate.Extrapolation("wght", 400, 700, 2.0, 2.0, 1.0, 1.0)
+    )
+    wide = out["glyf"]["wide"]
+    stem = out["glyf"]["stem"]
+    # Wide glyph stays capped near its bold outer width (1200) instead of blowing up to 1400.
+    assert wide.xMax - wide.xMin == 1200
+    # Single-stem glyph keeps full extrapolation (190 + 2.0 * 100 = 390).
+    assert stem.xMax - stem.xMin == 390
+
+
 def test_refuses_non_variable_font(tmp_path: Path) -> None:
     static = face(tmp_path / "static.ttf", 2048, {0x41: (0, 100, 0, 700)})
     spec = extrapolate.Extrapolation("wght", 400, 700, 2.0, 2.0, 1.1, 1.0)

@@ -16,13 +16,26 @@ SIL Open Font License 1.1 (OFL.txt).
 ChangeLog
 ---------
 
-2026-12-02 First draft, built from Arimo's variable weight face extrapolated beyond Bold at Arial
+2026-12-02 Draft 1: built from Arimo's variable weight face extrapolated beyond Bold at Arial
 Black's values, with Arial Black's GPOS kerning and measured device metrics.
+
+2026-12-02 Draft 2: normalized master outer-width expansion on wide glyphs before extrapolation,
+balanced sidebearing placement inside Arial Black's advances, and borrowed the arrows of Noto Sans
+Math.
 
 Acknowledgements
 ----------------
 
-Arimo Black CF is drawn from this font, under the SIL Open Font License 1.1:
+Arimo Black CF is drawn from these fonts, under the SIL Open Font License 1.1:
 
 N: Steve Matteson
 D: Arimo, the base of the outlines (googlefonts/arimo), made by Monotype Imaging Inc.
+
+N: Monotype Design Team
+D: Noto Sans Math (notofonts/math), the arrows, made by Monotype Imaging Inc. and Delve Fonts LLC
+
+N: Delve Withrington
+D: Noto Sans Math
+
+N: Jeff Kellem
+D: Noto Sans Math

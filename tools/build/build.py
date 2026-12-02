@@ -824,10 +824,14 @@ def finished(font: Font, last: str) -> str:
         )
         last = target
     places = font.recipe.get("places")
-    if places in ("base", "closer"):
+    if places in ("base", "closer", "balanced"):
         out = font.folder("12b-places")
         office = [font.office_of[style_of(face)] for face in faces(last)]
-        options = ("--office", *office) if places == "closer" else ()
+        options: tuple[str, ...] = (
+            ("--office", *office)
+            if places == "closer"
+            else (("--balanced",) if places == "balanced" else ())
+        )
         build.step("base_places.py", out, base_faces(font), *faces(last), *options, out=out)
         last = out
     for move, step, script in (
