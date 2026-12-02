@@ -278,22 +278,25 @@ def test_wide_glyph_width_normalization_prevents_over_expansion(tmp_path: Path) 
     assert stem.xMax - stem.xMin == 390
 
 
-def test_clamps_inverted_offcurve_handles() -> None:
-    # Off-curve point (pt 1) crosses past on-curve anchor (pt 2) vertically, like Arimo's `2`,
-    # and an off-curve pair (pt 3, pt 4) flips horizontally.
+def test_preserves_contour_edge_monotonicity() -> None:
+    # Models Arimo's `2` inner arch: x increases along pt 0..2 and stays vertically tangent across
+    # pt 2..4 in the reference master, while extrapolation overshoots pt 0..1 past pt 2..4 in x
+    # and flips pt 2 past pt 3 in y.
     ref = np.array(
-        [[0.0, 0.0], [100.0, 985.0], [100.0, 1022.0], [300.0, 1000.0], [400.0, 1000.0]],
+        [[690.0, 869.0], [720.0, 908.0], [750.0, 985.0], [750.0, 1022.0], [750.0, 1114.0]],
         dtype=np.float64,
     )
     ext = np.array(
-        [[0.0, 0.0], [100.0, 1020.0], [100.0, 1005.0], [420.0, 1000.0], [380.0, 1000.0]],
+        [[767.0, 1030.0], [758.0, 1045.0], [730.0, 1061.0], [730.0, 1046.0], [730.0, 1115.0]],
         dtype=np.float64,
     )
-    flags = [1, 0, 1, 0, 0]
-    extrapolate._clamp_inverted_handles(ext, ref, [4], flags)
-    assert np.allclose(ext[1], ext[2])
-    assert np.allclose(ext[3], [400.0, 1000.0])
-    assert np.allclose(ext[4], [400.0, 1000.0])
+    flags = [1, 0, 0, 1, 0]
+    extrapolate._preserve_monotonicity(ext, ref, [4], flags)
+    # Monotonic order along x and y is restored AND the vertical tangent pt 2..4 stays aligned.
+    assert ext[0, 0] <= ext[1, 0] + 1e-6 <= ext[2, 0] + 2e-6
+    assert abs(ext[2, 0] - ext[3, 0]) <= 1e-4
+    assert abs(ext[3, 0] - ext[4, 0]) <= 1e-4
+    assert ext[2, 1] <= ext[3, 1] + 1e-6
 
 
 def test_refuses_non_variable_font(tmp_path: Path) -> None:

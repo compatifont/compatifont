@@ -139,31 +139,64 @@ def _strip_dust(path: pathops.Path, min_area: float) -> tuple[pathops.Path, int]
     return clean, len(kept)
 
 
-def _clamp_inverted_handles(
+MONOTONE_PASSES = 64
+MONOTONE_EPS = 1e-6
+
+
+def _axis_monotonic_project(
+    ref_axis: np.ndarray, ext_axis: np.ndarray, on_curve: list[bool]
+) -> None:
+    """Projects curve edges of one closed contour onto the reference master's monotonicity."""
+    count = len(ref_axis)
+    curve_edge = [not (on_curve[i] and on_curve[(i + 1) % count]) for i in range(count)]
+    aligned = [
+        curve_edge[i]
+        and abs(float(ref_axis[(i + 1) % count] - ref_axis[i])) <= MONOTONE_EPS
+        and abs(float(ext_axis[(i + 1) % count] - ext_axis[i])) <= MONOTONE_EPS
+        for i in range(count)
+    ]
+    for _ in range(MONOTONE_PASSES):
+        changed = False
+        for i in range(count):
+            if not curve_edge[i]:
+                continue
+            j = (i + 1) % count
+            dr = float(ref_axis[j] - ref_axis[i])
+            de = float(ext_axis[j] - ext_axis[i])
+            violated = (
+                (dr > MONOTONE_EPS and de < 0.0)
+                or (dr < -MONOTONE_EPS and de > 0.0)
+                or (aligned[i] and abs(de) > MONOTONE_EPS)
+            )
+            if violated:
+                mid = 0.5 * (ext_axis[i] + ext_axis[j])
+                ext_axis[i] = mid
+                ext_axis[j] = mid
+                changed = True
+        if not changed:
+            break
+
+
+def _preserve_monotonicity(
     coords: np.ndarray,
     ref_coords: np.ndarray,
     ends: list[int],
     flags: list[int],
 ) -> None:
-    """Clamps off-curve handles that flipped past an adjacent point during extrapolation."""
+    """Projects curve edges of each contour onto the reference master's per-axis monotonicity.
+
+    When extrapolation pushes a curve control point or its adjacent anchor past a neighbor along
+    either axis (for example, the inner arch cusp on `2` or the kinks on `к`, `~`, `r`, `u`),
+    cyclic isotonic projection removes the reversal while preserving vertical/horizontal tangents
+    and leaves straight-line edges and non-reversing curves untouched.
+    """
     start = 0
     for end in ends:
-        count = end - start + 1
-        for offset in range(count):
-            i = start + offset
-            j = start + (offset + 1) % count
-            on_i, on_j = bool(flags[i] & 1), bool(flags[j] & 1)
-            if on_i and on_j:
-                continue
-            if float(np.dot(coords[j] - coords[i], ref_coords[j] - ref_coords[i])) >= 0.0:
-                continue
-            if on_i:
-                coords[j] = coords[i]
-            elif on_j:
-                coords[i] = coords[j]
-            else:
-                mid = 0.5 * (coords[i] + coords[j])
-                coords[i], coords[j] = mid, mid
+        on_curve = [bool(flag & 1) for flag in flags[start : end + 1]]
+        for axis in (0, 1):
+            _axis_monotonic_project(
+                ref_coords[start : end + 1, axis], coords[start : end + 1, axis], on_curve
+            )
         start = end + 1
 
 
@@ -176,7 +209,7 @@ def _extrapolated_path(
     tx: float,
     ty: float,
 ) -> tuple[pathops.Path, int]:
-    """Extrapolates contours, clamps flipped handles, simplifies overlaps, and strips dust."""
+    """Extrapolates contours, restores edge monotonicity, simplifies overlaps, and strips dust."""
     coords = start_pts.copy()
     coords[:, 0] = (start_pts[:, 0] + tx * (end_pts_coords[:, 0] - start_pts[:, 0])) * spec.sx
     coords[:, 1] = (start_pts[:, 1] + ty * (end_pts_coords[:, 1] - start_pts[:, 1])) * spec.sy
@@ -184,7 +217,7 @@ def _extrapolated_path(
     ref_coords = ref_src.copy()
     ref_coords[:, 0] *= spec.sx
     ref_coords[:, 1] *= spec.sy
-    _clamp_inverted_handles(coords, ref_coords, ends, flags)
+    _preserve_monotonicity(coords, ref_coords, ends, flags)
     simplified = pathops.simplify(
         coords_to_path(coords, ends, flags), fix_winding=True, clockwise=True
     )
