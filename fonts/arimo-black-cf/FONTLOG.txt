@@ -8,10 +8,12 @@ Basic font information
 
 Arimo Black CF is an open font that tracks the layout of Arial Black: each glyph's advance, the
 line values and the kerning that a layout reads are Arial Black's, and the outlines are Arimo's
-variable weight face extrapolated beyond Bold with one face-wide parameter set (with overlap
-removal and automatic contour and ink-area guards). After step 0, each glyph keeps its
-extrapolated outline and moves only sideways; nothing moves up or down. It is licensed under the
-SIL Open Font License 1.1 (OFL.txt).
+variable weight face extrapolated beyond Bold by Onur Solmaz with kerning and character
+improvements (using one face-wide parameter set, overlap removal, and automatic contour and
+ink-area guards). After step 0, each glyph keeps its extrapolated outline and moves only
+sideways; nothing moves up or down. Quirks present in Arial Black, such as with @ and math
+symbols, are carried over to Arimo Black CF on purpose so that documents match Arial Black's
+layout and appearance. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
@@ -41,7 +43,10 @@ at Arimo 700 (Bold), and let r keep its full horizontal growth.
 Acknowledgements
 ----------------
 
-Arimo Black CF is drawn from these fonts, under the SIL Open Font License 1.1:
+Arimo Black CF is created by Onur Solmaz and drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Onur Solmaz
+D: Arimo Black CF weight extrapolation, kerning, and character improvements
 
 N: Steve Matteson
 D: Arimo, the base of the outlines (googlefonts/arimo), made by Monotype Imaging Inc.

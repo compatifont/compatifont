@@ -12,11 +12,15 @@ breaks its lines and pages in the same places with Arimo Black CF. Its checks in
 
 ## Credits
 
-Arimo Black CF is drawn from Arimo, designed by Steve Matteson and made by Monotype Imaging Inc.
-(googlefonts/arimo), with the arrows of Noto Sans Math, designed by the Monotype Design Team,
-Delve Withrington and Jeff Kellem and made by Monotype Imaging Inc. and Delve Fonts LLC
-(notofonts/math). Neither license reserves a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what
-this repository changed in them.
+Arimo Black CF was created by Onur Solmaz, who extrapolated this Black weight from the original
+Arimo by Steve Matteson and made kerning and character improvements. It is drawn from Arimo,
+designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/arimo), with the
+arrows of Noto Sans Math, designed by the Monotype Design Team, Delve Withrington and Jeff
+Kellem and made by Monotype Imaging Inc. and Delve Fonts LLC (notofonts/math). Neither license
+reserves a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+
+Quirks present in Arial Black, such as with `@` and math symbols, have been carried over to
+Arimo Black CF on purpose so that documents match Arial Black's layout and appearance.
 
 ## Use
 
