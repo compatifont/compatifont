@@ -30,9 +30,10 @@ Plumeria CF is drawn from:
   by Monotype Imaging Inc. and Delve Fonts LLC (notofonts/math), for the mathematical signs.
 
 Each borrowed Noto font is drawn at one uniform size per style, so that its letters and signs stand
-as tall as Leelawadee UI's, with Thai and Lao fitted across their variable `wdth` and `wght` axes
-so each letter matches Leelawadee UI's width at a constant stroke weight. None of the licenses
-reserve a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.
+as tall as Leelawadee UI's, with Thai, Lao, and Khmer fitted across their variable `wdth` and
+`wght` axes so each letter matches Leelawadee UI's width at a constant stroke weight. None of the
+licenses reserve a font name. [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in
+them.
 
 ## Use
 
