@@ -226,6 +226,18 @@ crate names as well", "ok good, do it like that".
   (`tools/build/outline_check.py --bars`) checks every listed bar glyph against its recorded
   4-point contour in `.bars.tsv`.
 
+  One exception for barred capital-I letters when the matched font draws a barred I-beam while the
+  open base draws a barless vertical stick: step 2e of the build (`tools/build/barred_i.py`, listed
+  as `barred_i = [...]` in the recipe) replaces the 4-point vertical stem contour in each listed
+  capital-I glyph (Latin `I` and its accented forms, Greek `Ι`/`Ί`/`Ϊ`, Cyrillic `І`/`Ї`, and `Ĳ`)
+  with a 12-point barred I-beam constructed purely from the base's own stem width, cap height,
+  oblique slant, and optically balanced serif bar thickness (proportioned to the stem and capped at
+  capital `T`'s bar thickness), spanning the matched capital `I`'s horizontal crossbar width without
+  reading closed outline coordinates; side-adjacent contours such
+  as Greek tonos or `J` shift sideways just enough to clear the crossbars (approved by Onur on
+  2026-12-07 for Varda CF). The outline check (`tools/build/outline_check.py --barred-i`) replays
+  the exact 12-point construction on the base glyph's contours from `.barred-i.tsv`.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its

@@ -68,6 +68,7 @@ from fontTools.ttLib import TTFont
 
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from barred_i import barred_i_contour, stem_geometry
 from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
 from extrapolate import Extrapolation, extrapolate_font, read_advances
@@ -183,6 +184,7 @@ class Lists:
     copies: dict[str, str] = field(default_factory=dict)
     assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
     bars: dict[str, tuple[int, int, int, int, int]] = field(default_factory=dict)
+    barred_i: dict[str, tuple[int, int, int, dict[int, int]]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
 
 
@@ -193,6 +195,18 @@ def cells(row: Sequence[str]) -> list[tuple[str, int, int]]:
         glyph, _, offsets = cell.rpartition("@")
         x, _, y = offsets.partition(",")
         found.append((glyph, int(x), int(y)))
+    return found
+
+
+def _parse_barred_i(paths: Sequence[str]) -> dict[str, tuple[int, int, int, dict[int, int]]]:
+    found: dict[str, tuple[int, int, int, dict[int, int]]] = {}
+    for name, _, stem_idx, bar_w, bar_h, moves_str in (row for path in paths for row in rows(path)):
+        moves = (
+            {}
+            if moves_str == "-"
+            else {int(k): int(v) for item in moves_str.split(",") for k, v in [item.split(":")]}
+        )
+        found[name] = (int(stem_idx), int(bar_w), int(bar_h), moves)
     return found
 
 
@@ -219,6 +233,7 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
     found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
     for name, _, x0, y0, x1, y1, dx in (row for path in arguments.bars for row in rows(path)):
         found.bars[name] = (int(x0), int(y0), int(x1), int(y1), int(dx))
+    found.barred_i = _parse_barred_i(arguments.barred_i)
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
     return found
 
@@ -322,6 +337,8 @@ class Check:
         return self.derived(name, ours)
 
     def derived(self, name: str, ours: Contours) -> tuple[str, bool]:
+        if name in self.lists.barred_i:
+            return self.check_barred_i(name, ours)
         if name in self.lists.copies:
             source = self.lists.copies[name]
             return "a copy of a glyph", moved_only(ours, drawn(self.draft, source))
@@ -350,6 +367,30 @@ class Check:
             return stem
         return name
 
+    def check_barred_i(self, name: str, ours: Contours) -> tuple[str, bool]:
+        """Replays barred capital-I transformation on the base glyph's contours and verifies."""
+        base_glyph = self.base_name(name)
+        if base_glyph not in self.base_names:
+            return "barred capital I", False
+        stem_idx, bar_w, bar_h, moves = self.lists.barred_i[name]
+        base_contours = contours(self.base, base_glyph, self.slant)
+        if stem_idx >= len(base_contours):
+            return "barred capital I", False
+        stem_pts = [(round(x), round(y), flag) for x, y, flag in base_contours[stem_idx]]
+        geom = stem_geometry(stem_pts)
+        if geom is None:
+            return "barred capital I", False
+        x_bl, x_br, y0, y1, slant_run = geom
+        expected: Contours = []
+        for idx, contour in enumerate(base_contours):
+            if idx == stem_idx:
+                pts = barred_i_contour(x_bl, x_br, y0, y1, slant_run, bar_w, bar_h)
+                expected.append([(float(x), float(y), flag) for x, y, flag in pts])
+            else:
+                dx = moves.get(idx, 0)
+                expected.append([(x + dx, y, flag) for x, y, flag in contour])
+        return "barred capital I", moved_only(ours, expected)
+
     def other(self, name: str, ours: Contours) -> tuple[str, bool]:
         if not ours:
             return "empty", True
@@ -376,6 +417,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--copies", action="append", default=[])
     parser.add_argument("--assembled", action="append", default=[])
     parser.add_argument("--bars", action="append", default=[])
+    parser.add_argument("--barred-i", action="append", default=[])
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )
