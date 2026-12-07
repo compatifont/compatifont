@@ -232,6 +232,9 @@ OFFICE = {
         ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
     ),
     "Tahoma": Office("tahoma", ("Tahoma", "Tahoma-Bold")),
+    "Verdana": Office(
+        "verdana", ("Verdana", "Verdana-Bold", "Verdana-Italic", "Verdana-BoldItalic")
+    ),
     "Yu Gothic": Office("yugoth", ("YuGothic-Regular", "YuGothic-Bold")),
     "MS Gothic": Office("msgothic", ("MS-Gothic",)),
     "MS Mincho": Office("msmincho", ("MS-Mincho",)),
@@ -264,6 +267,7 @@ BASES = {
     "dejavu-condensed": Base(
         "DejaVuSansCondensed-{}.ttf", "Tulkas CF", "Tahoma", gpos_kerning=True
     ),
+    "dejavu-sans": Base("DejaVuSans-{}.ttf", "Varda CF", "Verdana", gpos_kerning=True),
     "noto-sans-jp": Base("NotoSansJP-{}.ttf", "Noto Sans JP CF", "Yu Gothic", gpos_kerning=True),
     "noto-gothic-jp": Base(
         "NotoGothicJP-{}.ttf", "Noto Gothic JP CF", "MS Gothic", gpos_kerning=True
