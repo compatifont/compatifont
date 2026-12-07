@@ -62,6 +62,7 @@ ORDER = (
     "arimo-black-cf",
     "tulkas-cf",
     "plumeria-cf",
+    "noto-indic-cf",
 )
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")

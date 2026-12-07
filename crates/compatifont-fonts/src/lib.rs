@@ -2,7 +2,7 @@
 //! symbols of symbol fonts, compiled into the program, each behind its own feature (`arimo-cf`,
 //! `arimo-black-cf`, `arimo-narrow-cf`, `tinos-cf`, `celeborn-cf`, `caladea-cf`,
 //! `caladea-math-cf`, `intos-cf`, `intos-display-cf`, `curunir-cf`, `gelasio-cf`, `sindar-cf`,
-//! `comic-relief-cf`, `tulkas-cf`, `plumeria-cf`, `noto-symbols-cf`), with their descriptions in the
+//! `comic-relief-cf`, `tulkas-cf`, `plumeria-cf`, `noto-indic-cf`, `noto-symbols-cf`), with their descriptions in the
 //! Compatifont format.
 
 /// An open font: a family compiled into the program that carries the layout of another family,
@@ -92,6 +92,8 @@ impl OpenFont {
             open_font!(compatifont_tulkas_cf),
             #[cfg(feature = "plumeria-cf")]
             open_font!(compatifont_plumeria_cf),
+            #[cfg(feature = "noto-indic-cf")]
+            open_font!(compatifont_noto_indic_cf),
             #[cfg(feature = "noto-symbols-cf")]
             open_font!(compatifont_noto_symbols_cf),
         ]
@@ -115,6 +117,7 @@ impl OpenFont {
     feature = "comic-relief-cf",
     feature = "tulkas-cf",
     feature = "plumeria-cf",
+    feature = "noto-indic-cf",
     feature = "noto-symbols-cf"
 ))]
 macro_rules! open_font {
@@ -144,6 +147,7 @@ macro_rules! open_font {
     feature = "comic-relief-cf",
     feature = "tulkas-cf",
     feature = "plumeria-cf",
+    feature = "noto-indic-cf",
     feature = "noto-symbols-cf"
 ))]
 use open_font;

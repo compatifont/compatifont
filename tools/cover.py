@@ -59,9 +59,6 @@ SCRIPTS = (
     ("Cyrillic", "АБВГДЕЖЗ абвгдежз"),
     ("Hebrew", "אבגד הוזח"),
     ("Arabic", "أبجد هوز حطي"),
-    ("Thai", "กขคงจฉชซ ภาษาไทย"),
-    ("Lao", "ກຂຄງຈສຊ ພາສາລາວ"),
-    ("Khmer", "កខគឃង ភាសាខ្មែរ"),
 )
 # Regional East Asian specimen lines shown prominently on each East Asian font's cover,
 # matched by regional slug suffix so each font displays its own writing system and glyph forms.

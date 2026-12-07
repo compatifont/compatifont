@@ -1,0 +1,83 @@
+format = 1
+family_name = "Noto Indic CF"
+version = "1.46.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "NotoIndicCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Noto Indic CF Regular"
+post_script_name = "NotoIndicCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "7078c8b0bc681cee9146a13359dd32b3f9fe6e0cb022e6adef3917c012fcb6e7"
+
+[[fonts]]
+filename = "NotoIndicCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Noto Indic CF Bold"
+post_script_name = "NotoIndicCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "d8fe97e5d3b52d67e062d71f2a594cf597729e244b8585c26d0031c6594411c7"
+
+[[compatible_with]]
+family_name = "Nirmala UI"
+version = "1.46"
+basis = "check"
+reference = "fonts/noto-indic-cf/checks/noto-indic-cf-1.46.1--nirmala-ui-1.46.toml"
+subfamilies = { "Bold" = "Bold", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "absent"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = { result = "subset", missing = 2 }
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+1CFA"
+reason = "no font that Noto Indic CF draws from maps this character (Vedic Extensions)"

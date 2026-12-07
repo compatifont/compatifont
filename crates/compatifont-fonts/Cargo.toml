@@ -28,6 +28,7 @@ sindar-cf = ["dep:compatifont-sindar-cf", "compatifont-sindar-cf/files"]
 comic-relief-cf = ["dep:compatifont-comic-relief-cf", "compatifont-comic-relief-cf/files"]
 tulkas-cf = ["dep:compatifont-tulkas-cf", "compatifont-tulkas-cf/files"]
 plumeria-cf = ["dep:compatifont-plumeria-cf", "compatifont-plumeria-cf/files"]
+noto-indic-cf = ["dep:compatifont-noto-indic-cf", "compatifont-noto-indic-cf/files"]
 noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-cf/files"]
 
 [dependencies]
@@ -46,6 +47,7 @@ compatifont-sindar-cf = { path = "../../fonts/sindar-cf", version = "0.1.0", opt
 compatifont-comic-relief-cf = { path = "../../fonts/comic-relief-cf", version = "0.1.0", optional = true }
 compatifont-tulkas-cf = { path = "../../fonts/tulkas-cf", version = "0.1.0", optional = true }
 compatifont-plumeria-cf = { path = "../../fonts/plumeria-cf", version = "0.1.0", optional = true }
+compatifont-noto-indic-cf = { path = "../../fonts/noto-indic-cf", version = "0.1.0", optional = true }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf", version = "0.1.0", optional = true }
 
 [dev-dependencies]
@@ -67,4 +69,5 @@ compatifont-sindar-cf = { path = "../../fonts/sindar-cf" }
 compatifont-comic-relief-cf = { path = "../../fonts/comic-relief-cf" }
 compatifont-tulkas-cf = { path = "../../fonts/tulkas-cf" }
 compatifont-plumeria-cf = { path = "../../fonts/plumeria-cf" }
+compatifont-noto-indic-cf = { path = "../../fonts/noto-indic-cf" }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf" }
