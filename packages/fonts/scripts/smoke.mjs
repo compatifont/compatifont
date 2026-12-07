@@ -16,7 +16,7 @@ import { syncFonts } from "../dist/cli.js";
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..", "..", "..");
 
-assert.equal(CATALOG.length, 26, "expected 26 Compatifont families");
+assert.equal(CATALOG.length, 27, "expected 27 Compatifont families");
 assert.equal(resolveFamily("Calibri")?.slug, "celeborn-cf");
 assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Arial Black")?.slug, "arimo-black-cf");

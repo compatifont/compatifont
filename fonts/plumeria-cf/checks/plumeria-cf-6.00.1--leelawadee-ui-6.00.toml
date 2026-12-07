@@ -9,12 +9,12 @@ version = "6.00.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "PlumeriaCF-Bold.ttf"
-sha256 = "af900446d5070660a689f7f3c15365234c4a85ca5ca8e6619b5ed6dc16ab634d"
+sha256 = "b8698e0ce3c0b7fbfc55861f7828c2f2f7d7da8dd041816393f0458aceaa2c63"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "PlumeriaCF-Regular.ttf"
-sha256 = "bb9a8b90d3d8a9d698a6ef47ed89fc36c8eda3d3511c4cdde2e824a01472805e"
+sha256 = "8b88471d7bac4baba5f3475cb187e3f0cbd35fb7cd7649adf6dd842f089591f2"
 
 [matched]
 family_name = "Leelawadee UI"
