@@ -850,6 +850,8 @@ def test_reads_an_office_face_of_a_collection_and_a_version_per_style(tmp_path: 
     single = build.office_file(str(office / "pair.ttc#1"), str(folder))
     assert single == str(folder / "pair.ttf")
     assert TTFont(single)["name"].getDebugName(5) == "Version 6.99"
+    second = build.office_file(str(office / "pair.ttc#0"), str(folder))
+    assert second == str(folder / "pair-0.ttf")
     link = build.office_file(str(office / "office.ttf"), str(folder))
     assert os.path.realpath(link) == str(office / "office.ttf")
     assert build.face_spec("office.ttf") == ("office.ttf", -1)

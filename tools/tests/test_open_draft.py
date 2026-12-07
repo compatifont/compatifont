@@ -557,3 +557,24 @@ def test_upgrades_os2_version_for_xheight_and_drops_stray_math(tmp_path: Path) -
     assert draft["OS/2"].version >= 2
     assert (draft["OS/2"].sxHeight, draft["OS/2"].sCapHeight) == (1000, 1400)
     assert "MATH" not in draft
+
+
+def test_prune_with_fill_keeps_non_bmp_office_characters(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in office.glob("*.ttf"):
+        o_font: Any = TTFont(path)
+        open_draft.add_wide_map(o_font, o_font)
+        sub = open_draft.CmapSubtable.newSubtable(12)
+        sub.platformID, sub.platEncID, sub.language = 3, 10, 0
+        sub.cmap = dict(o_font.getBestCmap())
+        o_font["cmap"].tables.append(sub)
+        open_draft.add_glyph(o_font, "u11100", 0x11100, 1000)
+        o_font["maxp"].numGlyphs = len(o_font.getGlyphOrder())
+        o_font["hhea"].numberOfHMetrics = len(o_font.getGlyphOrder())
+        o_font.save(path)
+    open_draft.main(
+        [str(tmp_path / "out"), str(base), str(office), "--fill", "--prune"],
+        write=lambda _: None,
+    )
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert 0x11100 in draft.getBestCmap()

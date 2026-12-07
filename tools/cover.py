@@ -59,6 +59,9 @@ SCRIPTS = (
     ("Cyrillic", "АБВГДЕЖЗ абвгдежз"),
     ("Hebrew", "אבגד הוזח"),
     ("Arabic", "أبجد هوز حطي"),
+    ("Thai", "กขคงจฉชซ ภาษาไทย"),
+    ("Lao", "ກຂຄງຈສຊ ພາສາລາວ"),
+    ("Khmer", "កខគឃង ភាសាខ្មែរ"),
 )
 # Regional East Asian specimen lines shown prominently on each East Asian font's cover,
 # matched by regional slug suffix so each font displays its own writing system and glyph forms.
@@ -89,6 +92,13 @@ EAST_ASIAN_LINES: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "가나다라마바사아자차카타파하 한글 漢字",
             "모든 인간은 태어날 때부터 자유로우며 동등하다.",
+        ),
+    ),
+    (
+        "-indic-cf",
+        (
+            "हिन्दी বাংলা ગુજરાતી ਪੰਜਾਬੀ ଓଡ଼ିଆ",
+            "தமிழ் తెలుగు ಕನ್ನಡ മലയാളം සිංහල",
         ),
     ),
 )

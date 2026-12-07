@@ -37,6 +37,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "microsoft yahei": "Noto Sans SC CF",
         "ms gothic": "Noto Gothic JP CF",
         "ms mincho": "Noto Serif JP CF",
+        "nirmala ui": "Noto Indic CF",
         "pmingliu": "Noto Serif TC CF",
         "segoe ui": "Sindar CF",
         "simhei": "Noto Hei SC CF",
