@@ -170,6 +170,8 @@ def office_file(spec: str, folder: str) -> str:
         os.symlink(os.path.realpath(path), link)
         return link
     single = os.path.join(folder, f"{stem}.ttf" if number >= 0 else os.path.basename(path))
+    if number >= 0 and os.path.exists(single):
+        single = os.path.join(folder, f"{stem}-{number}.ttf")
     face: Any = TTFont(path, fontNumber=max(number, 0), recalcBBoxes=False, recalcTimestamp=False)
     if normalize_office_upem(face):
         face.save(single)
@@ -919,9 +921,42 @@ def finished(font: Font, last: str) -> str:
         last = added(font, last)
     if font.recipe.get("math"):
         last = math(font, last)
+    last = layout_sync(font, last)
     names = font.folder("15-names")
     build.step("own_names.py", names, font.office, font.recipe["font"], *faces(last), out=names)
     return names
+
+
+def layout_sync(font: Font, last: str) -> str:
+    """Step 6d: restores base GPOS positioning for `keep_scripts`, syncs unmapped GSUB variant
+    advances, and merges OpenType shaping tables and unmapped glyphs for borrowed entries that
+    name a `script`."""
+    keep_scripts: list[str] = font.recipe.get("keep_scripts", [])
+    borrowed_scripts = [entry for entry in font.recipe.get("borrowed", []) if "script" in entry]
+    if not keep_scripts and not borrowed_scripts:
+        return last
+    base_by_style = {style_of(path): path for path in faces(base_faces(font))}
+
+    def arguments(face: str) -> list[str]:
+        style = style_of(face)
+        found = [out, face]
+        if borrowed_scripts and style in font.office_of:
+            found += ["--office", font.office_of[style]]
+        if keep_scripts:
+            found += ["--base", base_by_style[style]]
+            for tag in keep_scripts:
+                found += ["--keep-script", tag]
+        for entry in borrowed_scripts:
+            factor = entry["factors"].get(style, "-")
+            if factor in ("-", "none"):
+                continue
+            src_path = borrowed_pattern(font, entry).format(style)
+            found += ["--borrowed-script", entry["script"], entry["name"], src_path, str(factor)]
+        return found
+
+    out = font.folder("14d-layout")
+    font.build.each_step("layout_sync.py", arguments, faces(last), out=out)
+    return out
 
 
 def added(font: Font, last: str) -> str:
