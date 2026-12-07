@@ -69,6 +69,7 @@ files = { "NotoSansLaoLooped[wdth,wght].ttf" = "51a24008a16bd1eb46e45ac8554b31ad
 styles = { Regular = "NotoSansLaoLooped[wdth,wght].ttf", Bold = "NotoSansLaoLooped[wdth,wght].ttf" }
 axes = { Regular = { wdth = 100, wght = 432 }, Bold = { wdth = 100, wght = 727 } }
 wdth_fit = true
+wdth_max = { Regular = 160, Bold = 185 }
 factors = { Regular = 0.901, Bold = 0.891, Italic = "-", BoldItalic = "-" }
 script = "lao "
 
@@ -85,6 +86,8 @@ files = { "NotoSansKhmer[wdth,wght].ttf" = "a3bd51ea30792461164c2c6fc93c26e6f80f
 styles = { Regular = "NotoSansKhmer[wdth,wght].ttf", Bold = "NotoSansKhmer[wdth,wght].ttf" }
 axes = { Regular = { wdth = 100, wght = 376 }, Bold = { wdth = 100, wght = 652 } }
 wdth_fit = true
+wdth_max = 260
+wght_min = { Regular = 265, Bold = 490 }
 factors = { Regular = 0.938, Bold = 0.967, Italic = "-", BoldItalic = "-" }
 rise = 253
 script = "khmr"

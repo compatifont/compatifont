@@ -71,7 +71,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extrapolate import Extrapolation, extrapolate_font, read_advances
-from wdth_fit import fit_font
+from wdth_fit import FitBounds, fit_font
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -233,13 +233,13 @@ def _resolve_vf(
     axes: Mapping[str, float] | None,
     extrapolation: Extrapolation | None,
     advances: dict[int, int] | None,
-    wdth_fit: tuple[float, str] | None,
+    wdth_fit: tuple[float, str, FitBounds] | None,
 ) -> tuple[Any, list[str], list[str] | None]:
     """Resolves variable-font fitting, extrapolation, or static instantiation and drops `STAT`."""
     guarded: list[str] = []
     fit_lines: list[str] | None = None
     if wdth_fit is not None and axes:
-        font, fit_lines = fit_font(path, wdth_fit[1], wdth_fit[0], axes)
+        font, fit_lines = fit_font(path, wdth_fit[1], wdth_fit[0], axes, wdth_fit[2])
     elif extrapolation is not None:
         font, guarded = extrapolate_font(font, extrapolation, advances)
     elif axes:
@@ -259,7 +259,7 @@ def prepared(
     axes: Mapping[str, float] | None = None,
     extrapolation: Extrapolation | None = None,
     advances: dict[int, int] | None = None,
-    wdth_fit: tuple[float, str] | None = None,
+    wdth_fit: tuple[float, str, FitBounds] | None = None,
 ) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines, optionally
     instantiated at variable-font `axes` (with optional 2-axis constant-stroke `wdth_fit`) or
@@ -339,16 +339,31 @@ def parse_unsqueezed(spec: str) -> tuple[str, list[int]]:
     return style, [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
 
 
-def parse_wdth_fit(spec: str) -> tuple[str, tuple[float, str]]:
-    """Parses `STYLE,FACTOR,OFFICE_PATH` for `--wdth-fit`."""
+def _parse_fit_style(token: str, spec: str) -> tuple[str, FitBounds]:
+    """Parses `STYLE[:WDTH_MAX[:WGHT_MIN]]` into `(style, FitBounds)`."""
+    fields = token.split(":")
+    if len(fields) > 3 or fields[0] not in STYLES:
+        sys.exit(f"--wdth-fit {spec}: bad style/bounds {token!r}")
+    defaults = FitBounds()
+    try:
+        wdth_max = float(fields[1]) if len(fields) >= 2 and fields[1] else defaults.wdth_max
+        wght_min = float(fields[2]) if len(fields) == 3 and fields[2] else defaults.wght_min
+    except ValueError:
+        sys.exit(f"--wdth-fit {spec}: bad bounds in {token!r}")
+    return fields[0], FitBounds(wdth_max=wdth_max, wght_min=wght_min)
+
+
+def parse_wdth_fit(spec: str) -> tuple[str, tuple[float, str, FitBounds]]:
+    """Parses `STYLE[:WDTH_MAX[:WGHT_MIN]],FACTOR,OFFICE_PATH` for `--wdth-fit`."""
     parts = spec.split(",", 2)
-    if len(parts) != 3 or parts[0] not in STYLES or not parts[2]:
+    if len(parts) != 3 or not parts[2]:
         sys.exit(f"--wdth-fit {spec}: not STYLE,FACTOR,OFFICE_PATH for one style once")
+    style, bounds = _parse_fit_style(parts[0], spec)
     try:
         factor = float(parts[1])
     except ValueError:
         sys.exit(f"--wdth-fit {spec}: bad factor {parts[1]!r}")
-    return parts[0], (factor, parts[2])
+    return style, (factor, parts[2], bounds)
 
 
 @dataclass
@@ -360,7 +375,7 @@ class BaseOptions:
     axes: dict[str, dict[str, float]] = dataclass_field(default_factory=dict)
     extrapolations: dict[str, Extrapolation] = dataclass_field(default_factory=dict)
     advances: dict[str, str] = dataclass_field(default_factory=dict)
-    wdth_fits: dict[str, tuple[float, str]] = dataclass_field(default_factory=dict)
+    wdth_fits: dict[str, tuple[float, str, FitBounds]] = dataclass_field(default_factory=dict)
 
 
 def _record_unique(table: dict[str, Any], style: str, value: Any, flag: str, spec: str) -> None:  # noqa: ANN401

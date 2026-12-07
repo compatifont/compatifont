@@ -85,6 +85,16 @@ def stroke_thickness(
 
 
 @dataclass(frozen=True)
+class FitBounds:
+    """Axis clamp bounds for 2-axis `(wdth, wght)` fitting."""
+
+    wdth_min: float = WDTH_BOUNDS[0]
+    wdth_max: float = WDTH_BOUNDS[1]
+    wght_min: float = WGHT_BOUNDS[0]
+    wght_max: float = WGHT_BOUNDS[1]
+
+
+@dataclass(frozen=True)
 class FitBasis:
     """Axis coordinates of the three linear basis masters used for 2-axis fitting."""
 
@@ -317,6 +327,7 @@ def _solve_glyph_axes(
     target_w: float,
     factor: float,
     alpha: float,
+    bounds: FitBounds = FitBounds(),
 ) -> tuple[float, float] | None:
     """Solves clamped `(wdth, wght)` for `gname` if its scaled width differs from `target_w`."""
     m_base, m_narrow, m_weight = masters
@@ -329,8 +340,8 @@ def _solve_glyph_axes(
     eff = (nw - bw) / (basis.w_narrow - basis.w0) + alpha * (gw - bw) / (basis.g_step - basis.g0)
     if abs(eff) < 1e-6:
         return None
-    wdth = max(WDTH_BOUNDS[0], min(WDTH_BOUNDS[1], basis.w0 + (target_w - bw) / eff))
-    wght = max(WGHT_BOUNDS[0], min(WGHT_BOUNDS[1], basis.g0 + alpha * (wdth - basis.w0)))
+    wdth = max(bounds.wdth_min, min(bounds.wdth_max, basis.w0 + (target_w - bw) / eff))
+    wght = max(bounds.wght_min, min(bounds.wght_max, basis.g0 + alpha * (wdth - basis.w0)))
     return wdth, wght
 
 
@@ -384,6 +395,7 @@ def fit_font(
     office_path: str,
     factor: float,
     axes: Mapping[str, float],
+    bounds: FitBounds = FitBounds(),
 ) -> tuple[Any, list[str]]:
     """Fits `vf_path` at base `axes` to `office_path`'s ink widths (at `factor`) while preserving
     constant stroke thickness; returns `(fitted_font, tsv_lines)`."""
@@ -425,7 +437,7 @@ def fit_font(
         ):
             continue
         solved = _solve_glyph_axes(
-            basis, masters, gname, _ink_width(office, t_cmap[cp]) / t_upem, factor, alpha
+            basis, masters, gname, _ink_width(office, t_cmap[cp]) / t_upem, factor, alpha, bounds
         )
         if solved is None:
             continue
