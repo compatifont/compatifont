@@ -222,7 +222,33 @@ def instantiate(font: Any, coords: Mapping[str, float]) -> Any:  # noqa: ANN401 
     static = instantiateVariableFont(font, dict(coords))
     if "vmtx" in static:
         _ = static["vmtx"].metrics
+    if "STAT" in static:
+        del static["STAT"]
     return static
+
+
+def _resolve_vf(
+    path: str,
+    font: Any,  # noqa: ANN401
+    axes: Mapping[str, float] | None,
+    extrapolation: Extrapolation | None,
+    advances: dict[int, int] | None,
+    wdth_fit: tuple[float, str] | None,
+) -> tuple[Any, list[str], list[str] | None]:
+    """Resolves variable-font fitting, extrapolation, or static instantiation and drops `STAT`."""
+    guarded: list[str] = []
+    fit_lines: list[str] | None = None
+    if wdth_fit is not None and axes:
+        font, fit_lines = fit_font(path, wdth_fit[1], wdth_fit[0], axes)
+    elif extrapolation is not None:
+        font, guarded = extrapolate_font(font, extrapolation, advances)
+    elif axes:
+        font = instantiate(font, axes)
+    else:
+        return font, guarded, fit_lines
+    if "STAT" in font:
+        del font["STAT"]
+    return font, guarded, fit_lines
 
 
 def prepared(
@@ -239,17 +265,9 @@ def prepared(
     instantiated at variable-font `axes` (with optional 2-axis constant-stroke `wdth_fit`) or
     extrapolated by `extrapolation` and with `factor` squeezed across but for the glyphs of
     `characters`; returns its line of the output."""
-    font: Any = TTFont(path)
-    guarded: list[str] = []
-    fit_lines: list[str] | None = None
-    if wdth_fit is not None and axes:
-        font, fit_lines = fit_font(path, wdth_fit[1], wdth_fit[0], axes)
-    elif extrapolation is not None:
-        font, guarded = extrapolate_font(font, extrapolation, advances)
-    elif axes:
-        font = instantiate(font, axes)
-    if (wdth_fit is not None or extrapolation is not None or axes) and "STAT" in font:
-        del font["STAT"]
+    font, guarded, fit_lines = _resolve_vf(
+        path, TTFont(path), axes, extrapolation, advances, wdth_fit
+    )
     units = font["head"].unitsPerEm
     if units != UPEM:
         scale_upem(font, UPEM)
