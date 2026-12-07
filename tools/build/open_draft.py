@@ -242,6 +242,7 @@ OFFICE = {
     "Microsoft JhengHei": Office("msjh", ("MicrosoftJhengHeiRegular", "MicrosoftJhengHeiBold")),
     "DengXian": Office("deng", ("DengXian-Regular", "DengXian-Bold")),
     "Malgun Gothic": Office("malgun", ("MalgunGothic", "MalgunGothicBold")),
+    "Leelawadee UI": Office("leela", ("LeelawadeeUI", "LeelawadeeUI-Bold")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -282,6 +283,7 @@ BASES = {
     "noto-sans-kr": Base(
         "NotoSansKR-{}.ttf", "Noto Sans KR CF", "Malgun Gothic", gpos_kerning=True
     ),
+    "plumeria": Base("NotoSans-{}.ttf", "Plumeria CF", "Leelawadee UI", gpos_kerning=True),
 }
 
 
@@ -908,12 +910,12 @@ def build_face(draft: Draft, style: str, postscript: str, office: TTFont) -> str
     font = TTFont(os.path.join(draft.base_dir, draft.base.file.format(stem)))
     unhint(font)
     drop_vertical(font, office)
-    add_wide_map(font, office)
     if table(font, "head").unitsPerEm != UPEM:
         scale_upem(font, UPEM)
     missing = len(set(best_cmap(office)) - set(best_cmap(font)))
     if draft.prune or (draft.fill and len(font.getGlyphOrder()) + missing > MAX_GLYPHS):
         prune_to_office(font, office, keep_layout=draft.base.own_layout)
+    add_wide_map(font, office)
     extra = f"\t{share(font, office)} shared" if draft.share else ""
     advances = set_advances(font, office)
     if draft.fill:
