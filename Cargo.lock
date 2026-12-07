@@ -227,6 +227,7 @@ dependencies = [
  "compatifont-noto-symbols-cf",
  "compatifont-sindar-cf",
  "compatifont-tinos-cf",
+ "compatifont-tulkas-cf",
  "sha2",
 ]
 
@@ -252,6 +253,10 @@ version = "0.1.0"
 
 [[package]]
 name = "compatifont-tinos-cf"
+version = "0.1.0"
+
+[[package]]
+name = "compatifont-tulkas-cf"
 version = "0.1.0"
 
 [[package]]

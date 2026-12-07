@@ -1,0 +1,496 @@
+format = 1
+checker = "compatifont 0.2.2"
+tolerance = 0
+
+[described]
+family_name = "Tulkas CF"
+version = "7.05.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "TulkasCF-Bold.ttf"
+sha256 = "bc347c178ecdc6cdc069d7111c970da7fd3646ee866bd22ef9866fe4ab9892c1"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "TulkasCF-Regular.ttf"
+sha256 = "edd3a57d0369b3b8ec2e04a67cd6ddcee004783fd14094f641d8d235f8187e82"
+
+[matched]
+family_name = "Tahoma"
+version = "7.05"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-tahomabd.ttf"
+sha256 = "b16ed1a15e0cabea8d41d9f8899c253cd61ac466af5e3980d02bd0cf311c2267"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-tahoma.ttf"
+sha256 = "9af03d4ad44a3b413d92f7de48b94aa7cc8a1471a75d498406eae837f62ee1d1"
+
+[subfamilies]
+Bold = "Bold"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+061C"
+reason = "HarfBuzz hides this character, so the Arabic step leaves it out"
+
+[[not_covered]]
+characters = "U+0783"
+reason = "no font that Tulkas CF draws from maps this character (Thaana)"
+
+[[not_covered]]
+characters = "U+2028-U+2029"
+reason = "Tahoma draws these line and paragraph separators with ink; no font that Tulkas CF draws from draws outlines for them"
+
+[[not_covered]]
+characters = "U+2061-U+2064"
+reason = "Tahoma draws these invisible operators with ink; no font that Tulkas CF draws from draws outlines for them"
+
+[[not_covered]]
+characters = "U+2066-U+2069"
+reason = "Tahoma draws these bidirectional isolate controls with ink; no font that Tulkas CF draws from draws outlines for them"
+
+[[not_covered]]
+characters = "U+20C1"
+reason = "no font that Tulkas CF draws from maps this character (Currency Symbols)"
+
+[[not_covered]]
+characters = "U+FDFD"
+reason = "Noto Sans Arabic, the base of the Arabic, sets this character on one line, more than four times as wide as Tahoma's"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 7516
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Gujr = "equal"
+Hebr = "equal"
+Khmr = "equal"
+Latn = "equal"
+Taml = "equal"
+Thai = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 7516
+differing = 6821
+largest_difference = 648
+
+[items."glyf.xMin".scripts]
+Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Gujr = "differs"
+Hebr = "differs"
+Khmr = "differs"
+Latn = "differs"
+Taml = "differs"
+Thai = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 7516
+differing = 5739
+largest_difference = 2593
+
+[items."glyf.yMin".scripts]
+Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Gujr = "differs"
+Hebr = "differs"
+Khmr = "differs"
+Latn = "differs"
+Taml = "differs"
+Thai = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 7516
+differing = 7157
+largest_difference = 2021
+
+[items."glyf.xMax".scripts]
+Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Gujr = "differs"
+Hebr = "differs"
+Khmr = "differs"
+Latn = "differs"
+Taml = "differs"
+Thai = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 7516
+differing = 6996
+largest_difference = 2349
+
+[items."glyf.yMax".scripts]
+Arab = "differs"
+Armn = "differs"
+Beng = "differs"
+Bopo = "differs"
+Copt = "differs"
+Cyrl = "differs"
+Grek = "differs"
+Gujr = "differs"
+Hebr = "differs"
+Khmr = "differs"
+Latn = "differs"
+Taml = "differs"
+Thai = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "equal"
+compared = 232996
+differing = 0
+
+[items.hdmx.scripts]
+Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Gujr = "equal"
+Hebr = "equal"
+Khmr = "equal"
+Latn = "equal"
+Taml = "equal"
+Thai = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.LTSH]
+result = "equal"
+compared = 7516
+differing = 0
+
+[items.LTSH.scripts]
+Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Gujr = "equal"
+Hebr = "equal"
+Khmr = "equal"
+Latn = "equal"
+Taml = "equal"
+Thai = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.gasp]
+result = "equal"
+compared = 8
+differing = 0
+
+[items.kern]
+result = "equal"
+compared = 723
+differing = 0
+
+[items.kern.scripts]
+Latn = "equal"
+Zyyy = "equal"
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 0
+differing = 0
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 496
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 28
+compared = 7544
+differing = 28
+
+[items.cmap.scripts]
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Gujr = "equal"
+Hebr = "equal"
+Khmr = "equal"
+Latn = "equal"
+Taml = "equal"
+Thai = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 4
+
+[items.cmap.scripts.Thaa]
+result = "subset"
+missing = 2
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 22
+
+[items.GSUB]
+result = "differs"
+compared = 11864088
+differing = 2818864
+largest_difference = 1217
+
+[items.GSUB.scripts]
+Arab = "equal"
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "equal"
+Gujr = "equal"
+Hebr = "differs"
+Khmr = "equal"
+Latn = "differs"
+Taml = "equal"
+Thai = "equal"
+Zinh = "equal"
+Zyyy = "differs"
+
+[items.GPOS]
+result = "differs"
+compared = 11864088
+differing = 2916962
+largest_difference = 2632
+
+[items.GPOS.scripts]
+Arab = "differs"
+Armn = "equal"
+Beng = "equal"
+Bopo = "equal"
+Copt = "equal"
+Cyrl = "equal"
+Grek = "differs"
+Gujr = "equal"
+Hebr = "differs"
+Khmr = "equal"
+Latn = "differs"
+Taml = "equal"
+Thai = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

@@ -8,6 +8,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
+from fontTools.ttLib.tables.DefaultTable import DefaultTable
 
 import open_draft
 
@@ -540,3 +541,19 @@ def test_prunes_unmapped_base_glyphs_to_office_coverage(tmp_path: Path) -> None:
     draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
     assert "unusedCJK" not in draft.getGlyphOrder()
     assert 0x0041 in draft.getBestCmap()
+
+
+def test_upgrades_os2_version_for_xheight_and_drops_stray_math(tmp_path: Path) -> None:
+    base, office = faces(tmp_path, "Arimo", ARIAL)
+    for path in base.glob("*.ttf"):
+        font: Any = TTFont(path)
+        font["OS/2"].version = 1
+        math: Any = DefaultTable("MATH")
+        math.data = b"\0\x01\0\0"
+        font["MATH"] = math
+        font.save(path)
+    open_draft.main([str(tmp_path / "out"), str(base), str(office)], write=lambda _: None)
+    draft: Any = TTFont(tmp_path / "out" / "ArimoCFDraft1-Regular.ttf")
+    assert draft["OS/2"].version >= 2
+    assert (draft["OS/2"].sxHeight, draft["OS/2"].sCapHeight) == (1000, 1400)
+    assert "MATH" not in draft
