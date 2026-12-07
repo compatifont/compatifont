@@ -42,6 +42,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "simsun": "Noto Serif SC CF",
         "tahoma": "DejaVu Condensed CF",
         "times new roman": "Tinos CF",
+        "verdana": "DejaVu Sans CF",
         "yu gothic": "Noto Sans JP CF",
     }
 

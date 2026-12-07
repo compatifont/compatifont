@@ -61,6 +61,7 @@ ORDER = (
     "sindar-cf",
     "arimo-black-cf",
     "dejavu-condensed-cf",
+    "dejavu-sans-cf",
 )
 MARK = "<!-- readme_table.py: {} -->"
 END = MARK.format("end")

@@ -213,6 +213,10 @@ name = "compatifont-dejavu-condensed-cf"
 version = "0.1.0"
 
 [[package]]
+name = "compatifont-dejavu-sans-cf"
+version = "0.1.0"
+
+[[package]]
 name = "compatifont-fonts"
 version = "0.1.1"
 dependencies = [
@@ -226,6 +230,7 @@ dependencies = [
  "compatifont-comic-relief-cf",
  "compatifont-curunir-cf",
  "compatifont-dejavu-condensed-cf",
+ "compatifont-dejavu-sans-cf",
  "compatifont-gelasio-cf",
  "compatifont-intos-cf",
  "compatifont-intos-display-cf",

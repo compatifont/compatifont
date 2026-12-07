@@ -41,6 +41,7 @@ them through a character map.
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
 | [Arimo Black CF](fonts/arimo-black-cf/) | Arial Black | [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo) | OFL-1.1 |
 | [DejaVu Condensed CF](fonts/dejavu-condensed-cf/) | Tahoma | [DejaVu Sans Condensed](https://github.com/dejavu-fonts/dejavu-fonts) | OFL-1.1 |
+| [DejaVu Sans CF](fonts/dejavu-sans-cf/) | Verdana | [DejaVu Sans](https://github.com/dejavu-fonts/dejavu-fonts) | OFL-1.1 |
 | [Noto Clean SC CF](fonts/noto-clean-sc-cf/) | DengXian | [Noto Clean SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Gothic JP CF](fonts/noto-gothic-jp-cf/) | MS Gothic | [Noto Gothic JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Hei SC CF](fonts/noto-hei-sc-cf/) | SimHei | [Noto Hei SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
@@ -69,6 +70,7 @@ them through a character map.
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
 <p align="center"><a href="fonts/arimo-black-cf/"><img src="fonts/arimo-black-cf/cover.svg" alt="Arimo Black CF, with the layout of Arial Black" width="880"></a></p>
 <p align="center"><a href="fonts/dejavu-condensed-cf/"><img src="fonts/dejavu-condensed-cf/cover.svg" alt="DejaVu Condensed CF, with the layout of Tahoma" width="880"></a></p>
+<p align="center"><a href="fonts/dejavu-sans-cf/"><img src="fonts/dejavu-sans-cf/cover.svg" alt="DejaVu Sans CF, with the layout of Verdana" width="880"></a></p>
 <p align="center"><a href="fonts/noto-clean-sc-cf/"><img src="fonts/noto-clean-sc-cf/cover.svg" alt="Noto Clean SC CF, with the layout of DengXian" width="880"></a></p>
 <p align="center"><a href="fonts/noto-gothic-jp-cf/"><img src="fonts/noto-gothic-jp-cf/cover.svg" alt="Noto Gothic JP CF, with the layout of MS Gothic" width="880"></a></p>
 <p align="center"><a href="fonts/noto-hei-sc-cf/"><img src="fonts/noto-hei-sc-cf/cover.svg" alt="Noto Hei SC CF, with the layout of SimHei" width="880"></a></p>
@@ -192,6 +194,7 @@ Hebrew and parts of Cyrillic.
 | [Cousine 1.241](https://github.com/googlefonts/cousine) | Courier New 6.95 | no claim | differ in 808 of 9,024 places: Cyrillic, Greek, Hebrew, combining marks, common signs |
 | [Curunír CF 6.95.1](fonts/curunir-cf/) | Courier New 6.95 |  | equal in all 11,055 places |
 | [DejaVu Condensed CF 7.05.1](fonts/dejavu-condensed-cf/) | Tahoma 7.05 |  | equal in all 7,516 places |
+| [DejaVu Sans CF 5.33.1](fonts/dejavu-sans-cf/) | Verdana 5.33 |  | equal in all 3,600 places |
 | [Gelasio 1.008](https://github.com/SorkinType/Gelasio) | Georgia 5.59 | equal widths | differ in 103 of 1,796 places: Greek, Latin, combining marks, common signs |
 | [Gelasio CF 5.59.1](fonts/gelasio-cf/) | Georgia 5.59 |  | equal in all 2,478 places |
 | [Intos 1.000](https://github.com/muglug/intos) | Aptos 2.01 | equal widths, equal kerning | equal in all 3,948 places |

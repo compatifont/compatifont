@@ -1,0 +1,97 @@
+format = 1
+family_name = "DejaVu Sans CF"
+version = "5.33.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "DejaVuSansCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "DejaVu Sans CF Regular"
+post_script_name = "DejaVuSansCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "c4152295fbc5fc1cb69c971510f8110668a35c487503afb41d670c1149bbacd4"
+
+[[fonts]]
+filename = "DejaVuSansCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "DejaVu Sans CF Bold"
+post_script_name = "DejaVuSansCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "7eb458c35816df166e2cfa3d791d4676b3c63222e6472970838f18d510b7e5ff"
+
+[[fonts]]
+filename = "DejaVuSansCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "DejaVu Sans CF Italic"
+post_script_name = "DejaVuSansCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "9a42ac115ecb1a4bf7308e746875ff7b7b6f5795d5d3c41c62e3384b44b48bdb"
+
+[[fonts]]
+filename = "DejaVuSansCF-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "DejaVu Sans CF Bold Italic"
+post_script_name = "DejaVuSansCF-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "34d32d009596ef82b8f896e5b6b6ccfc3f5912fe00996d31e4ba22e261b941af"
+
+[[compatible_with]]
+family_name = "Verdana"
+version = "5.33"
+basis = "check"
+reference = "fonts/dejavu-sans-cf/checks/dejavu-sans-cf-5.33.1--verdana-5.33.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "equal"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = "equal"
+"GSUB" = "differs"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"

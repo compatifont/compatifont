@@ -55,6 +55,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Comic Relief CF",
         #[cfg(feature = "dejavu-condensed-cf")]
         "DejaVu Condensed CF",
+        #[cfg(feature = "dejavu-sans-cf")]
+        "DejaVu Sans CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];

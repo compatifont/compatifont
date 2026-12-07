@@ -27,6 +27,7 @@ gelasio-cf = ["dep:compatifont-gelasio-cf", "compatifont-gelasio-cf/files"]
 sindar-cf = ["dep:compatifont-sindar-cf", "compatifont-sindar-cf/files"]
 comic-relief-cf = ["dep:compatifont-comic-relief-cf", "compatifont-comic-relief-cf/files"]
 dejavu-condensed-cf = ["dep:compatifont-dejavu-condensed-cf", "compatifont-dejavu-condensed-cf/files"]
+dejavu-sans-cf = ["dep:compatifont-dejavu-sans-cf", "compatifont-dejavu-sans-cf/files"]
 noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-cf/files"]
 
 [dependencies]
@@ -44,6 +45,7 @@ compatifont-gelasio-cf = { path = "../../fonts/gelasio-cf", version = "0.1.0", o
 compatifont-sindar-cf = { path = "../../fonts/sindar-cf", version = "0.1.0", optional = true }
 compatifont-comic-relief-cf = { path = "../../fonts/comic-relief-cf", version = "0.1.0", optional = true }
 compatifont-dejavu-condensed-cf = { path = "../../fonts/dejavu-condensed-cf", version = "0.1.0", optional = true }
+compatifont-dejavu-sans-cf = { path = "../../fonts/dejavu-sans-cf", version = "0.1.0", optional = true }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf", version = "0.1.0", optional = true }
 
 [dev-dependencies]
@@ -64,4 +66,5 @@ compatifont-gelasio-cf = { path = "../../fonts/gelasio-cf" }
 compatifont-sindar-cf = { path = "../../fonts/sindar-cf" }
 compatifont-comic-relief-cf = { path = "../../fonts/comic-relief-cf" }
 compatifont-dejavu-condensed-cf = { path = "../../fonts/dejavu-condensed-cf" }
+compatifont-dejavu-sans-cf = { path = "../../fonts/dejavu-sans-cf" }
 compatifont-noto-symbols-cf = { path = "../../fonts/noto-symbols-cf" }
