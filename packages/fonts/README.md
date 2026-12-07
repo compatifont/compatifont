@@ -2,7 +2,7 @@
 
 Lightweight JavaScript/TypeScript catalog, SHA-256-verified fetcher, and zero-dependency self-host sync CLI for [Compatifont](https://compatifont.com) open fonts (`OFL-1.1`), metric-compatible with Microsoft Office fonts.
 
-The npm package ships only the typed catalog metadata, fetcher, and CLI (~20 KB) — no multi-megabyte `.ttf` files are bundled into your app. Fonts (Latin, symbol, and East Asian families) are fetched on demand from the immutable Compatifont CDN (`https://cdn.compatifont.com`) or your own self-hosted mirror and verified against their exact SHA-256 checksums before being returned.
+The npm package ships only the typed catalog metadata, fetcher, and CLI (~20 KB) — no multi-megabyte `.ttf` files are bundled into your app. Fonts (Latin, Arabic, Hebrew, symbol, Southeast Asian, and East Asian families) are fetched on demand from the immutable Compatifont CDN (`https://cdn.compatifont.com`) or your own self-hosted mirror and verified against their exact SHA-256 checksums before being returned.
 
 ## Install
 
