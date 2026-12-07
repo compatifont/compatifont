@@ -41,6 +41,7 @@ them through a character map.
 | [Sindar CF](fonts/sindar-cf/) | Segoe UI | [Selawik](https://github.com/microsoft/Selawik) | OFL-1.1 |
 | [Arimo Black CF](fonts/arimo-black-cf/) | Arial Black | [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo) | OFL-1.1 |
 | [Tulkas CF](fonts/tulkas-cf/) | Tahoma | [DejaVu Sans Condensed](https://github.com/dejavu-fonts/dejavu-fonts) | OFL-1.1 |
+| [Plumeria CF](fonts/plumeria-cf/) | Leelawadee UI | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Noto Clean SC CF](fonts/noto-clean-sc-cf/) | DengXian | [Noto Clean SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Gothic JP CF](fonts/noto-gothic-jp-cf/) | MS Gothic | [Noto Gothic JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Hei SC CF](fonts/noto-hei-sc-cf/) | SimHei | [Noto Hei SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
@@ -70,6 +71,7 @@ them through a character map.
 <p align="center"><a href="fonts/sindar-cf/"><img src="fonts/sindar-cf/cover.svg" alt="Sindar CF, with the layout of Segoe UI" width="880"></a></p>
 <p align="center"><a href="fonts/arimo-black-cf/"><img src="fonts/arimo-black-cf/cover.svg" alt="Arimo Black CF, with the layout of Arial Black" width="880"></a></p>
 <p align="center"><a href="fonts/tulkas-cf/"><img src="fonts/tulkas-cf/cover.svg" alt="Tulkas CF, with the layout of Tahoma" width="880"></a></p>
+<p align="center"><a href="fonts/plumeria-cf/"><img src="fonts/plumeria-cf/cover.svg" alt="Plumeria CF, with the layout of Leelawadee UI" width="880"></a></p>
 <p align="center"><a href="fonts/noto-clean-sc-cf/"><img src="fonts/noto-clean-sc-cf/cover.svg" alt="Noto Clean SC CF, with the layout of DengXian" width="880"></a></p>
 <p align="center"><a href="fonts/noto-gothic-jp-cf/"><img src="fonts/noto-gothic-jp-cf/cover.svg" alt="Noto Gothic JP CF, with the layout of MS Gothic" width="880"></a></p>
 <p align="center"><a href="fonts/noto-hei-sc-cf/"><img src="fonts/noto-hei-sc-cf/cover.svg" alt="Noto Hei SC CF, with the layout of SimHei" width="880"></a></p>
@@ -216,6 +218,7 @@ Hebrew and parts of Cyrillic.
 | [Noto Serif TC CF 7.10.1](fonts/noto-serif-tc-cf/) | PMingLiU 7.10 (Regular only) |  | equal in all 28,976 places |
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Book Antiqua 2.35 (Regular only) | no claim | differ in 306 of 651 places: Cyrillic, Greek, Latin, common signs |
 | [P052 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Palatino Linotype 5.03 | equal widths | differ in 1,222 of 2,556 places: Cyrillic, Greek, Latin, common signs |
+| [Plumeria CF 6.00.1](fonts/plumeria-cf/) | Leelawadee UI 6.00 |  | equal in all 1,366 places |
 | [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
 | [Sindar CF 5.71.1](fonts/sindar-cf/) | Segoe UI 5.71 |  | equal in all 13,811 places |
 | [Tinos 1.340](https://github.com/googlefonts/tinos) | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |

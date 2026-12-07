@@ -57,6 +57,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Tulkas CF",
         #[cfg(feature = "varda-cf")]
         "Varda CF",
+        #[cfg(feature = "plumeria-cf")]
+        "Plumeria CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];

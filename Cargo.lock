@@ -225,6 +225,7 @@ dependencies = [
  "compatifont-intos-cf",
  "compatifont-intos-display-cf",
  "compatifont-noto-symbols-cf",
+ "compatifont-plumeria-cf",
  "compatifont-sindar-cf",
  "compatifont-tinos-cf",
  "compatifont-tulkas-cf",
@@ -246,6 +247,10 @@ version = "0.1.0"
 
 [[package]]
 name = "compatifont-noto-symbols-cf"
+version = "0.1.0"
+
+[[package]]
+name = "compatifont-plumeria-cf"
 version = "0.1.0"
 
 [[package]]
