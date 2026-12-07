@@ -9,12 +9,12 @@ version = "6.00.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "PlumeriaCF-Bold.ttf"
-sha256 = "ec097c98b54cc88a39bde8a3d15b16c4cd93248e8a2efcaeb74326706dd3ebf3"
+sha256 = "af900446d5070660a689f7f3c15365234c4a85ca5ca8e6619b5ed6dc16ab634d"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "PlumeriaCF-Regular.ttf"
-sha256 = "c156f0b331a516de9f760267df56c6d942eb96a7c3d8aa00beeda0f6f83f81a6"
+sha256 = "bb9a8b90d3d8a9d698a6ef47ed89fc36c8eda3d3511c4cdde2e824a01472805e"
 
 [matched]
 family_name = "Leelawadee UI"
@@ -65,7 +65,7 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 1366
-differing = 1132
+differing = 1070
 largest_difference = 422
 
 [items."glyf.xMin".scripts]
@@ -95,7 +95,7 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 1366
-differing = 1224
+differing = 1157
 largest_difference = 394
 
 [items."glyf.xMax".scripts]

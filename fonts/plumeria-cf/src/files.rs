@@ -7,11 +7,11 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "PlumeriaCF-Regular.ttf",
         include_bytes!("../files/PlumeriaCF-Regular.ttf"),
-        "c156f0b331a516de9f760267df56c6d942eb96a7c3d8aa00beeda0f6f83f81a6",
+        "bb9a8b90d3d8a9d698a6ef47ed89fc36c8eda3d3511c4cdde2e824a01472805e",
     ),
     (
         "PlumeriaCF-Bold.ttf",
         include_bytes!("../files/PlumeriaCF-Bold.ttf"),
-        "ec097c98b54cc88a39bde8a3d15b16c4cd93248e8a2efcaeb74326706dd3ebf3",
+        "af900446d5070660a689f7f3c15365234c4a85ca5ca8e6619b5ed6dc16ab634d",
     ),
 ];
