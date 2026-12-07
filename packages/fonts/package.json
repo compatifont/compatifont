@@ -1,6 +1,6 @@
 {
   "name": "@compatifont/fonts",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Catalog and SHA-256-verified fetcher for Compatifont open fonts (OFL-1.1), metric-compatible with Microsoft Office fonts.",
   "license": "MIT",
   "type": "module",
