@@ -433,12 +433,11 @@ def test_merge_borrowed_script_and_outline_check(tmp_path: Path):
     # ka_aa synced to 1200 + 600 = 1800 (from scaled 750 * 0.9 * 2.048 = 1382).
     assert result["hmtx"].metrics["khmr_ka_aa"][0] == 1800
     assert result["hmtx"].metrics["khmr_coeng_ka"][0] == 0
-    # u1780 is balanced proportionally inside adv=1200 (preserving src's sidebearing share),
+    # u1780 is centered inside adv=1200 (preserving src's offset without amplifying skew),
     # and its GPOS base anchor shifts by the same net horizontal move from scaled src.
     scaled_xmin = round(50 * scale)
     scaled_width = round(450 * scale) - scaled_xmin
-    src_room = round(500 * scale) - scaled_width
-    balanced_xmin = round((1200 - scaled_width) * (scaled_xmin / src_room))
+    balanced_xmin = round((1200 - scaled_width) * 0.5)
     net_shift = balanced_xmin - scaled_xmin
     assert layout_sync.glyph_xmin(result, "u1780") == balanced_xmin
     gpos = result["GPOS"].table
@@ -611,3 +610,44 @@ def test_shaped_advance_sync_and_context_format3_sort(tmp_path: Path):
             write=lambda _msg: None,
         )
     assert exited.value.code == 0
+
+
+def test_balance_borrowed_glyphs_centers_on_office_ink_without_amplifying_skew(
+    tmp_path: Path,
+) -> None:
+    office_p = Path(
+        face(
+            tmp_path / "Office.ttf",
+            2048,
+            {0x1780: (208, 1603, 0, 1100), 0x0EB3: (9, 876, 0, 1100)},
+        )
+    )
+    src_p = Path(
+        face(
+            tmp_path / "Src.ttf",
+            1000,
+            {0x1780: (120, 610, 0, 550), 0x0EB3: (-200, 450, 0, 550)},
+        )
+    )
+    draft_p = Path(
+        face(
+            tmp_path / "Draft.ttf",
+            2048,
+            {0x1780: (627, 1568, 0, 1100), 0x0EB3: (-300, 600, 0, 1100)},
+        )
+    )
+    office_tt, src_tt, draft_tt = TTFont(office_p), TTFont(src_p), TTFont(draft_p)
+    office_tt["hmtx"].metrics["u1780"] = (1725, 208)
+    office_tt["hmtx"].metrics["u0EB3"] = (975, 9)
+    src_tt["hmtx"].metrics["u1780"] = (620, 120)
+    src_tt["hmtx"].metrics["u0EB3"] = (500, -200)
+    draft_tt["hmtx"].metrics["u1780"] = (1725, 627)
+    draft_tt["hmtx"].metrics["u0EB3"] = (975, -300)
+    layout_sync._balance_borrowed_glyphs(
+        draft_tt, src_tt, 1.92, {"u1780": "u1780", "u0EB3": "u0EB3"}, office_tt
+    )
+    g1780 = draft_tt["glyf"]["u1780"]
+    lsb, rsb = g1780.xMin, 1725 - g1780.xMax
+    assert (lsb, rsb) == (435, 349)
+    # Left-overhanging vowel (sb[0] < -0.15 * src_adv) stays at its original overhang.
+    assert draft_tt["glyf"]["u0EB3"].xMin == -300

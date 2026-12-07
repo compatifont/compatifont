@@ -76,27 +76,66 @@ def _glyph_xbounds(font: TTFont, name: str) -> tuple[int, int] | None:
     return int(glyph.xMin), int(glyph.xMax)
 
 
+def _office_target_xmin(
+    office: TTFont, code: int | None, upem_ratio: float, face_adv: int, cf_w: int
+) -> int | None:
+    """Target `xMin` aligning a glyph's ink center to `office`'s ink center for `code`."""
+    if code is None:
+        return None
+    off_g = (office.getBestCmap() or {}).get(code)
+    if off_g is None:
+        return None
+    ob = _glyph_xbounds(office, off_g)
+    off_adv = office["hmtx"].metrics[off_g][0]
+    if ob is None or off_adv <= 0:
+        return None
+    target = round((ob[0] + ob[1]) * 0.5 * upem_ratio - cf_w * 0.5)
+    if cf_w <= face_adv and ob[0] >= 0 and ob[1] <= off_adv:
+        return max(0, min(face_adv - cf_w, target))
+    return target
+
+
+def _fallback_target_xmin(
+    sb: tuple[int, int], src_adv: int, scale: float, face_adv: int, cf_w: int
+) -> int:
+    """Centers `cf_w` inside `face_adv`, preserving `src`'s offset without amplifying skew."""
+    room = face_adv - cf_w
+    src_lsb = round(sb[0] * scale)
+    src_rsb = round((src_adv - sb[1]) * scale)
+    offset = round((src_lsb - src_rsb) * 0.5) if src_lsb >= 0 and src_rsb >= 0 else 0
+    target = round(room * 0.5) + offset
+    return max(0, min(room, target)) if room >= 0 else target
+
+
 def _balance_borrowed_glyphs(
-    face: TTFont, src: TTFont, scale: float, host_to_src: Mapping[str, str]
+    face: TTFont,
+    src: TTFont,
+    scale: float,
+    host_to_src: Mapping[str, str],
+    office: TTFont | None = None,
 ) -> None:
-    """Centers non-overhanging spacing borrowed glyphs proportionally inside their advances."""
+    """Centers non-left-overhanging borrowed glyphs on the Office glyph's ink center (or
+    symmetrically inside their advance) so narrow or wdth-fitted glyphs never skew to one side."""
     face_hmtx: Any = face["hmtx"].metrics
     src_hmtx: Any = src["hmtx"].metrics
+    host_to_code = {g: cp for cp, g in (face.getBestCmap() or {}).items()}
+    upem_ratio = units_per_em(face) / units_per_em(office) if office is not None else 1.0
     for host_g, src_g in host_to_src.items():
         face_adv, src_adv = face_hmtx[host_g][0], src_hmtx[src_g][0]
         if face_adv <= 0 or src_adv <= 0:
             continue
         sb, fb = _glyph_xbounds(src, src_g), _glyph_xbounds(face, host_g)
-        if sb is None or fb is None or sb[0] < 0 or sb[1] > src_adv:
+        if sb is None or fb is None or sb[0] < -0.15 * src_adv:
             continue
-        room = face_adv - (fb[1] - fb[0])
-        src_room = round(src_adv * scale) - (round(sb[1] * scale) - round(sb[0] * scale))
-        frac = (
-            min(0.80, max(0.20, round(sb[0] * scale) / src_room))
-            if room >= 0 and src_room > 20
-            else 0.5
+        cf_w = fb[1] - fb[0]
+        target = (
+            _office_target_xmin(office, host_to_code.get(host_g), upem_ratio, face_adv, cf_w)
+            if office is not None
+            else None
         )
-        shift_outline(face, host_g, round(room * frac) - fb[0])
+        if target is None:
+            target = _fallback_target_xmin(sb, src_adv, scale, face_adv, cf_w)
+        shift_outline(face, host_g, target - fb[0])
 
 
 def shift_outline(font: TTFont, name: str, move: int) -> None:
@@ -966,7 +1005,12 @@ def sync_shaped_advances(
 
 
 def merge_borrowed_script(
-    face: TTFont, script_tag: str, name: str, src_path: str, factor: float
+    face: TTFont,
+    script_tag: str,
+    name: str,
+    src_path: str,
+    factor: float,
+    office: TTFont | None = None,
 ) -> tuple[list[tuple[str, str, str, float]], dict[str, int], set[int]]:
     """Merges `script_tag`'s unmapped glyphs, GSUB, scaled GPOS, and GDEF from `src_path` into
     `face`; returns `(records, extra_moves, mapped_codes)`."""
@@ -981,7 +1025,7 @@ def merge_borrowed_script(
             entry.table.ensureDecompiled(recurse=True)
     needed = _script_referenced(src_ot, script_tag, set(host_to_src_new))
     added = _add_borrowed_glyphs(face, src, scale, new_order, host_to_src_new, needed)
-    _balance_borrowed_glyphs(face, src, scale, host_to_src_mapped)
+    _balance_borrowed_glyphs(face, src, scale, host_to_src_mapped, office)
     src_gdef = src_ot["GDEF"].table if "GDEF" in src_ot else None
     mfs_map, mac_map = merge_gdef(face, src_gdef, set(added) | set(host_to_src_mapped))
     if "GSUB" in src_ot:
@@ -1028,11 +1072,14 @@ def main(argv: Sequence[str] | None = None) -> None:
         if not args.base:
             raise SystemExit("--keep-script requires --base")
         variants, restored = restore_base_scripts(face, TTFont(args.base), args.keep_script)
+    office_tt = TTFont(args.office) if args.office else None
     records: list[tuple[str, str, str, float]] = []
     extra_moves: dict[str, int] = {}
     code_groups: list[set[int]] = []
     for script, name, src_path, factor_text in args.borrowed_script:
-        recs, moves, codes = merge_borrowed_script(face, script, name, src_path, float(factor_text))
+        recs, moves, codes = merge_borrowed_script(
+            face, script, name, src_path, float(factor_text), office_tt
+        )
         records.extend(recs)
         extra_moves.update(moves)
         code_groups.append(codes)
