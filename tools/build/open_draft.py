@@ -154,8 +154,9 @@ OS2_FIELDS_COMPLETE = 2
 # The vertical metrics tables, which a face keeps only when its Office face has them.
 VERTICAL = ("vhea", "vmtx")
 # The layout tables, which a face keeps only when its Office face has them: a face without them
-# lays out by its `kern` table alone, as Arial Narrow does.
-LAYOUT = ("GSUB", "GPOS", "GDEF")
+# lays out by its `kern` table alone, as Arial Narrow does; a base with a `MATH` table (such as
+# DejaVu Sans Condensed) drops it when its Office face has none.
+LAYOUT = ("GSUB", "GPOS", "GDEF", "MATH")
 # The lookup types of pair positioning in `GPOS`, alone and inside an extension.
 PAIR, EXTENSION = 2, 9
 NAME_PLATFORMS = ((3, 1, 0x409), (1, 0, 0))
@@ -230,6 +231,7 @@ OFFICE = {
         "comic",
         ("ComicSansMS", "ComicSansMS-Bold", "ComicSansMS-Italic", "ComicSansMS-BoldItalic"),
     ),
+    "Tahoma": Office("tahoma", ("Tahoma", "Tahoma-Bold")),
     "Yu Gothic": Office("yugoth", ("YuGothic-Regular", "YuGothic-Bold")),
     "MS Gothic": Office("msgothic", ("MS-Gothic",)),
     "MS Mincho": Office("msmincho", ("MS-Mincho",)),
@@ -258,6 +260,9 @@ BASES = {
     "selawik": Base("Selawik-{}.ttf", "Sindar CF", "Segoe UI", gpos_kerning=True),
     "comic-relief": Base(
         "ComicRelief-{}.ttf", "Comic Relief CF", "Comic Sans MS", gpos_kerning=True
+    ),
+    "dejavu-condensed": Base(
+        "DejaVuSansCondensed-{}.ttf", "Tulkas CF", "Tahoma", gpos_kerning=True
     ),
     "noto-sans-jp": Base("NotoSansJP-{}.ttf", "Noto Sans JP CF", "Yu Gothic", gpos_kerning=True),
     "noto-gothic-jp": Base(
@@ -488,12 +493,16 @@ def set_vertical(font: TTFont, office: TTFont) -> None:
 
 def set_face_values(font: TTFont, office: TTFont) -> None:
     """The Office font's values of every field of `hhea`, `OS/2`, `post` and `head` that a layout
-    engine reads, and its `OS/2` version when that version lacks fields of the face's (before
-    version 2), so that the face lacks them too: Arial Narrow's `OS/2` is of version 1, without
-    `sxHeight` and `sCapHeight`."""
+    engine reads, and its `OS/2` version when one face is below version 2 and the other is at or
+    above it: Arial Narrow's `OS/2` is version 1 without `sxHeight` and `sCapHeight`, whereas
+    DejaVu Sans Condensed's is version 1 while Tahoma's is version 4 with both fields."""
     ours, theirs = table(font, "OS/2"), table(office, "OS/2")
     if theirs.version < min(ours.version, OS2_FIELDS_COMPLETE):
         ours.version = theirs.version
+    elif ours.version < OS2_FIELDS_COMPLETE <= theirs.version:
+        ours.version = OS2_FIELDS_COMPLETE
+        for extra in ("usDefaultChar", "usBreakChar", "usMaxContext"):
+            setattr(ours, extra, getattr(theirs, extra, 0))
     for tag, fields in FACE_VALUES.items():
         for field in fields:
             if hasattr(table(office, tag), field):

@@ -71,6 +71,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 # `python3 -I` leaves the script's folder off the path that imports search.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extrapolate import Extrapolation, extrapolate_font, read_advances
+from wdth_fit import fit_font
 
 UPEM = 2048
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
@@ -232,13 +233,18 @@ def prepared(
     axes: Mapping[str, float] | None = None,
     extrapolation: Extrapolation | None = None,
     advances: dict[int, int] | None = None,
+    wdth_fit: tuple[float, str] | None = None,
 ) -> str:
     """The face at `path` written to `out` at 2048 units per em with TrueType outlines, optionally
-    instantiated at variable-font `axes` or extrapolated by `extrapolation` and with `factor`
-    squeezed across but for the glyphs of `characters`; returns its line of the output."""
+    instantiated at variable-font `axes` (with optional 2-axis constant-stroke `wdth_fit`) or
+    extrapolated by `extrapolation` and with `factor` squeezed across but for the glyphs of
+    `characters`; returns its line of the output."""
     font: Any = TTFont(path)
     guarded: list[str] = []
-    if extrapolation is not None:
+    fit_lines: list[str] | None = None
+    if wdth_fit is not None and axes:
+        font, fit_lines = fit_font(path, wdth_fit[1], wdth_fit[0], axes)
+    elif extrapolation is not None:
         font, guarded = extrapolate_font(font, extrapolation, advances)
     elif axes:
         font = instantiate(font, axes)
@@ -251,6 +257,9 @@ def prepared(
     if factor is not None:
         squeeze(font, factor, characters)
     font.save(out)
+    if fit_lines is not None:
+        with open(out + ".wdth-fit.tsv", "w") as handle:
+            handle.write("".join(line + "\n" for line in fit_lines))
     return _format_prepared(out, units, converted, axes, extrapolation, guarded, factor, characters)
 
 
@@ -310,6 +319,18 @@ def parse_unsqueezed(spec: str) -> tuple[str, list[int]]:
     return style, [int(code.removeprefix("U+"), 16) for code in codes.split(",")]
 
 
+def parse_wdth_fit(spec: str) -> tuple[str, tuple[float, str]]:
+    """Parses `STYLE,FACTOR,OFFICE_PATH` for `--wdth-fit`."""
+    parts = spec.split(",", 2)
+    if len(parts) != 3 or parts[0] not in STYLES or not parts[2]:
+        sys.exit(f"--wdth-fit {spec}: not STYLE,FACTOR,OFFICE_PATH for one style once")
+    try:
+        factor = float(parts[1])
+    except ValueError:
+        sys.exit(f"--wdth-fit {spec}: bad factor {parts[1]!r}")
+    return parts[0], (factor, parts[2])
+
+
 @dataclass
 class BaseOptions:
     """Parsed leading options of `base_faces.py` before `STYLE=FILE...`."""
@@ -319,6 +340,7 @@ class BaseOptions:
     axes: dict[str, dict[str, float]] = dataclass_field(default_factory=dict)
     extrapolations: dict[str, Extrapolation] = dataclass_field(default_factory=dict)
     advances: dict[str, str] = dataclass_field(default_factory=dict)
+    wdth_fits: dict[str, tuple[float, str]] = dataclass_field(default_factory=dict)
 
 
 def _record_unique(table: dict[str, Any], style: str, value: Any, flag: str, spec: str) -> None:  # noqa: ANN401
@@ -346,6 +368,9 @@ def _apply_option(parsed: BaseOptions, flag: str, value: str) -> None:
         if style not in STYLES or not adv_path:
             sys.exit(f"--advances {value}: not STYLE=PATH for one style once")
         _record_unique(parsed.advances, style, adv_path, flag, value)
+    elif flag == "--wdth-fit":
+        style, fit_spec = parse_wdth_fit(value)
+        _record_unique(parsed.wdth_fits, style, fit_spec, flag, value)
     else:
         sys.exit(__doc__)
 
@@ -427,6 +452,7 @@ def _check_written_styles(opts: BaseOptions, written: set[str]) -> None:
         ("--axes", opts.axes),
         ("--extrapolate", opts.extrapolations),
         ("--advances", opts.advances),
+        ("--wdth-fit", opts.wdth_fits),
     ):
         missing = set(mapping) - written
         if missing:
@@ -460,6 +486,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 opts.axes.get(style),
                 opts.extrapolations.get(style),
                 read_advances(adv_path) if adv_path else None,
+                opts.wdth_fits.get(style),
             )
         )
         written.add(style)

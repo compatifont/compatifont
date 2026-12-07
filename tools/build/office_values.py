@@ -362,14 +362,15 @@ def script_tags(font):
     return lambda code: next((tag for tag in ucd.ot_tags_from_script(ucd.script(chr(code))) if tag in have), fallback)
 
 
-def differing_stacks(texts, theirs, ours, mark_glyphs, script_tag):
+def differing_stacks(texts, theirs, ours, mark_glyphs, script_tag, nominal):
     """The texts that shape to a letter and two marks with the same clusters in both faces, where
     a mark lands elsewhere: ({script tag: {(first mark, second mark): the second mark's place
     from the first}} of the pairs that the Office face puts at one place from the first mark on
     every letter of the script,
     {(letter, mark): the mark's place from the letter} of the first marks and of the second marks
     of the other pairs, where the Office face puts the mark there when it stands alone on the
-    letter, the place of most texts), and how many texts differ."""
+    letter, or where GSUB substituted the base into an alternate glyph, the place of most texts),
+    and how many texts differ."""
 
     def alone(letter, mark, right_to_left):
         """The mark's place on the letter alone, None where the two become one glyph."""
@@ -400,9 +401,10 @@ def differing_stacks(texts, theirs, ours, mark_glyphs, script_tag):
             stacked[key[0]][key[1:]] = next(iter(from_first[key]))
         else:
             marks.append((second, text[2]))
+        alt_base = b[base][0] != nominal.get(text[0])
         for glyph, code in marks:
             at = place(a[glyph], a[base])
-            if alone(text[0], code, base == 2) in (None, at):
+            if alt_base or alone(text[0], code, base == 2) in (None, at):
                 by_letter[(b[base][0], b[glyph][0])][at] += 1
     return stacked, {key: places.most_common(1)[0][0] for key, places in by_letter.items()}, differing
 
@@ -595,6 +597,7 @@ def main():
         pair_texts, marks, stacks = kern_texts(path, office_path), mark_texts(font, theirs_face), stack_texts(font, office_path, path)
         cmap = font.getBestCmap()
         order = {name: index for index, name in enumerate(font.getGlyphOrder())}
+        nominal = {code: order[name] for code, name in cmap.items() if name in order}
         mark_glyphs = {index for name, index in order.items() if gdef_class(font, name) == 3}
         script_tag = script_tags(font)
         across = across_texts(pair_texts, theirs)
@@ -607,7 +610,7 @@ def main():
         added = Added(font)
         ours, _ = shaper(compiled(font))
         kerning, moved = differing_kerning(pair_texts, theirs, ours), differing_marks(marks, theirs, ours, mark_glyphs)
-        before = (len(kerning), len(moved), differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag)[2])
+        before = (len(kerning), len(moved), differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag, nominal)[2])
         added.kerning, added.anchors = dict(kerning), dict(moved)
         for _ in range(CORRECTIONS + 1):
             added.build()
@@ -627,7 +630,7 @@ def main():
         for _ in range(STACK_ROUNDS):
             added.build()
             ours, _ = shaper(compiled(font))
-            stacked, by_letter, _ = differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag)
+            stacked, by_letter, _ = differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag, nominal)
             for script, pairs in stacked.items():
                 added.stacked[script].update(pairs)
             added.anchors.update(by_letter)
@@ -638,7 +641,7 @@ def main():
         after = (
             len(differing_kerning(pair_texts, theirs, ours)),
             len(differing_marks(marks, theirs, ours, mark_glyphs)),
-            differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag)[2],
+            differing_stacks(stacks, theirs, ours, mark_glyphs, script_tag, nominal)[2],
         )
         font.save(os.path.join(out, os.path.basename(path)))
         print(

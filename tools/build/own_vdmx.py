@@ -94,13 +94,13 @@ def table_bytes(heights: Heights) -> bytes:
     return header + struct.pack(">H", offset) + group
 
 
-def ansi_group(table: bytes) -> Heights:
-    """{pixels per em: (yMax, yMin)} of the first group of a `VDMX` table for Windows ANSI
-    whose ratio record takes in square pixels, as a Windows-like layout engine reads it, or {}."""
+def ratio_group(table: bytes, wanted: int) -> Heights:
+    """{pixels per em: (yMax, yMin)} of the first group of a `VDMX` table with `bCharSet == wanted`
+    whose ratio record takes in square pixels, or {}."""
     ratios = struct.unpack_from(">H", table, 4)[0]
     for index in range(ratios):
         char_set, x, first, last = table[6 + 4 * index : 10 + 4 * index]
-        if char_set == 1 and ((x, first, last) == (0, 0, 0) or first <= x <= last):
+        if char_set == wanted and ((x, first, last) == (0, 0, 0) or first <= x <= last):
             group = struct.unpack_from(">H", table, 6 + 4 * ratios + 2 * index)[0]
             count = struct.unpack_from(">H", table, group)[0]
             records = (
@@ -108,6 +108,12 @@ def ansi_group(table: bytes) -> Heights:
             )
             return {size: (top, bottom) for size, top, bottom in records}
     return {}
+
+
+def ansi_group(table: bytes) -> Heights:
+    """{pixels per em: (yMax, yMin)} of the first group of a `VDMX` table for Windows ANSI
+    whose ratio record takes in square pixels, as a Windows-like layout engine reads it, or {}."""
+    return ratio_group(table, 1)
 
 
 def names(face: TTFont) -> tuple[str, str]:
@@ -180,7 +186,8 @@ def with_vdmx(
     if office_heights:
         if theirs is None or "VDMX" not in theirs:
             sys.exit(f"{os.path.basename(path)}: no Office face with VDMX of its family and style")
-        heights = ansi_group(theirs.getTableData("VDMX"))
+        data = theirs.getTableData("VDMX")
+        heights = ansi_group(data) or ratio_group(data, 0)
     else:
         heights = own_heights(path)
     table: Any = DefaultTable("VDMX")

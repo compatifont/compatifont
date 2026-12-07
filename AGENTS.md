@@ -202,6 +202,19 @@ crate names as well", "ok good, do it like that".
   Onur on 2026-12-02). The outline check (`tools/build/outline_check.py --extrapolate`) replays the
   same extrapolation from the variable base and checks every built glyph against it.
 
+  One exception for a borrowed 2-axis (`wdth`, `wght`) variable font whose script glyphs vary
+  individually in width from the closed font: step 2a of the build (`tools/build/base_faces.py
+  --wdth-fit`, implemented in `tools/build/wdth_fit.py`) instantiates three linear basis masters
+  `(wdth=w0, wght=g0)`, `(wdth=w_min, wght=g0)`, and `(wdth=w0, wght=g_step)`, measures the
+  unhinted stroke-thickness sensitivities `dS/dwdth` and `dS/dwght`, and fits each base
+  non-combining glyph whose width differs by more than 4% along the constant-stroke line
+  `wght = g0 + alpha * (wdth - w0)` within safe axis bounds (`wdth` in 70..136, `wght` in 250..850),
+  propagating the same `(wdth, wght)` to GSUB single-substitution alternates and easing back any
+  glyph whose contour topology changes (approved by Onur on 2026-12-07 for Noto Sans Thai Looped
+  and similar 2-axis variable fonts). The outline check (`tools/build/outline_check.py --wdth-fit`)
+  replays every fitted glyph from the variable font's exact 3-master linear basis and its recorded
+  `.wdth-fit.tsv` sidecar, checking that no arbitrary scaling occurred.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
