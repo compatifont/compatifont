@@ -158,6 +158,12 @@ def attach_thai_ccmp(table: Any, lookup_indices: Sequence[int]) -> None:  # noqa
         table.ScriptList.ScriptCount = len(table.ScriptList.ScriptRecord)
         return
     lang = thai_rec.Script.DefaultLangSys
+    if lang is None:
+        lang = OT_TABLES.LangSys()
+        lang.LookupOrder, lang.ReqFeatureIndex = None, 0xFFFF
+        lang.FeatureIndex, lang.FeatureCount = [feat_idx], 1
+        thai_rec.Script.DefaultLangSys = lang
+        return
     existing = next(
         (i for i in lang.FeatureIndex if table.FeatureList.FeatureRecord[i].FeatureTag == "ccmp"),
         None,

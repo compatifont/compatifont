@@ -72,6 +72,7 @@ from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
 from extrapolate import Extrapolation, extrapolate_font, read_advances
 from face_file import open_face
+from rule_bars import bar_contour
 from wdth_fit import replay_font
 
 # A contour as its points (x, y, on curve), and a glyph as its contours.
@@ -181,6 +182,7 @@ class Lists:
     nary: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
     copies: dict[str, str] = field(default_factory=dict)
     assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
+    bars: dict[str, tuple[int, int, int, int, int]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
 
 
@@ -215,6 +217,8 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         found.nary[name] = (font, glyph, factor, int(rise))
     found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
     found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
+    for name, _, x0, y0, x1, y1, dx in (row for path in arguments.bars for row in rows(path)):
+        found.bars[name] = (int(x0), int(y0), int(x1), int(y1), int(dx))
     found.new = {row[0].strip() for row in rows(arguments.drawn_new)}
     return found
 
@@ -305,10 +309,19 @@ class Check:
             return "moved outside OUTLINES, or both a hamza and a vowel mark", False
         if name in self.lists.nary:
             return self.nary(name, ours)
+        if name in self.lists.bars:
+            x0, y0, x1, y1, dx = self.lists.bars[name]
+            expected: Contours = [
+                [(float(x), float(y), flag) for x, y, flag in bar_contour(x0, y0, x1, y1, dx)]
+            ]
+            return "pure geometric bar", moved_only(ours, expected)
         if name in self.lists.borrowed:
             if not ours and name not in self.mapped:
                 return "borrowed, then emptied", True
             return self.borrowed(name, ours)
+        return self.derived(name, ours)
+
+    def derived(self, name: str, ours: Contours) -> tuple[str, bool]:
         if name in self.lists.copies:
             source = self.lists.copies[name]
             return "a copy of a glyph", moved_only(ours, drawn(self.draft, source))
@@ -362,6 +375,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--nary", action="append", default=[])
     parser.add_argument("--copies", action="append", default=[])
     parser.add_argument("--assembled", action="append", default=[])
+    parser.add_argument("--bars", action="append", default=[])
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )

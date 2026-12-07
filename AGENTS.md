@@ -215,6 +215,17 @@ crate names as well", "ok good, do it like that".
   replays every fitted glyph from the variable font's exact 3-master linear basis and its recorded
   `.wdth-fit.tsv` sidecar, checking that no arbitrary scaling occurred.
 
+  One exception for pure-rectangle horizontal rule and bar glyphs (`_` U+005F, `-` U+002D, `–`
+  U+2013, `—` U+2014, `―` U+2015, `−` U+2212): step 2d of the build (`tools/build/rule_bars.py`,
+  listed as `bars = [...]` in the recipe) replaces each listed character with a clean 4-point
+  geometric bar (upright rectangle on upright faces and math symbols `Sm`; parallelogram sheared by
+  the face's `post.italicAngle` on italic punctuation bars) spanning the matched glyph's bounding
+  box `(xMin, yMin, xMax, yMax)` without reading closed outline coordinates, so repeated
+  underscores (`______`) connect into a solid unbroken line at the matched underline height and
+  dashes match cleanly (approved by Onur on 2026-12-07). The outline check
+  (`tools/build/outline_check.py --bars`) checks every listed bar glyph against its recorded
+  4-point contour in `.bars.tsv`.
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
