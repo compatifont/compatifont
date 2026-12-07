@@ -273,7 +273,14 @@ def test_parse_wdth_fit_and_missing_fvar_errors(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         base_faces.parse_wdth_fit("BadStyle,1.0,/tmp/x")
     with pytest.raises(SystemExit):
+        base_faces.parse_wdth_fit("Regular:bad,1.0,/tmp/x")
+    with pytest.raises(SystemExit):
         base_faces.parse_wdth_fit("Regular,notanumber,/tmp/x")
+    style, (factor, path, bounds) = base_faces.parse_wdth_fit("Bold:260:490,0.967,/tmp/x")
+    assert style == "Bold"
+    assert factor == pytest.approx(0.967)
+    assert path == "/tmp/x"
+    assert bounds == wdth_fit.FitBounds(wdth_max=260.0, wght_min=490.0)
     office_path = _build_office(tmp_path)
     with pytest.raises(SystemExit, match="no fvar"):
         wdth_fit.fit_font(str(office_path), str(office_path), 1.0, {"wdth": 100, "wght": 400})
@@ -281,3 +288,29 @@ def test_parse_wdth_fit_and_missing_fvar_errors(tmp_path: Path) -> None:
     bad_tsv.write_text("")
     with pytest.raises(ValueError, match="missing"):
         wdth_fit.read_fit_record(str(bad_tsv))
+
+
+def test_fit_font_respects_custom_wdth_max_and_wght_min(tmp_path: Path) -> None:
+    vf_path = _build_two_axis_vf(tmp_path)
+    office_path = _build_office(tmp_path)
+    _, default_lines = wdth_fit.fit_font(
+        str(vf_path), str(office_path), 1.0, {"wdth": 100, "wght": 480}
+    )
+    _, tight_lines = wdth_fit.fit_font(
+        str(vf_path),
+        str(office_path),
+        1.0,
+        {"wdth": 100, "wght": 480},
+        bounds=wdth_fit.FitBounds(wdth_max=110.0, wght_min=475.0),
+    )
+    def_map = {
+        ln.split("\t")[0]: (float(ln.split("\t")[2]), float(ln.split("\t")[3]))
+        for ln in default_lines[1:]
+    }
+    tight_map = {
+        ln.split("\t")[0]: (float(ln.split("\t")[2]), float(ln.split("\t")[3]))
+        for ln in tight_lines[1:]
+    }
+    assert def_map["A"][0] > tight_map["A"][0]
+    assert tight_map["A"][0] <= 110.0
+    assert tight_map["A"][1] >= 475.0

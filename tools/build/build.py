@@ -693,8 +693,15 @@ def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
     return os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
 
 
+def _style_bound(entry: dict[str, Any], key: str, style: str) -> str:
+    """Optional scalar or per-style numeric bound for `wdth_fit`, formatted or empty."""
+    raw = entry.get(key)
+    value = raw.get(style) if isinstance(raw, dict) else raw
+    return "" if value is None else f"{float(value):g}"
+
+
 def wdth_fit_options(font: Font, entry: dict[str, Any]) -> list[str]:
-    """The `--wdth-fit STYLE,FACTOR,OFFICE_PATH` options for a borrowed entry with `wdth_fit`."""
+    """The `--wdth-fit STYLE[:WDTH_MAX[:WGHT_MIN]],FACTOR,OFFICE_PATH` options for `wdth_fit`."""
     if not entry.get("wdth_fit"):
         return []
     found: list[str] = []
@@ -702,7 +709,10 @@ def wdth_fit_options(font: Font, entry: dict[str, Any]) -> list[str]:
         factor = entry.get("factors", {}).get(style)
         if factor is None or factor == "none" or style not in font.office_of:
             continue
-        found += ["--wdth-fit", f"{style},{factor},{font.office_of[style]}"]
+        wmax = _style_bound(entry, "wdth_max", style)
+        gmin = _style_bound(entry, "wght_min", style)
+        tag = f"{style}:{wmax}:{gmin}" if gmin else (f"{style}:{wmax}" if wmax else style)
+        found += ["--wdth-fit", f"{tag},{factor},{font.office_of[style]}"]
     return found
 
 
