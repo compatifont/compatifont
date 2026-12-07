@@ -144,6 +144,7 @@ PY
 Script averages hide individual glyph mismatches — especially oversized or squashed geometric shapes, bullets, arrows, dashes, and math signs.
 
 - [ ] **Full-cmap ink-width & ink-height outlier scan**: Flag every mapped character whose ink width or ink height differs by more than **35%** from the matched face (ignoring tiny punctuation where absolute difference is negligible) and confirm every remaining outlier is intentional.
+- [ ] **Sidebearing skew check**: Verify no spacing glyph (`adv >= 200`) is shoved asymmetrically onto one side of its advance box (`|CF_lsb - CF_rsb| - |Ref_lsb - Ref_rsb| > 180` with `|CF_lsb - CF_rsb| > 250`), which creates false mid-word spaces on one side and collisions on the other; ensure `GPOS` mark/subscript anchors track any horizontal centering move.
 - [ ] **Geometric shapes, bullets, box drawing & arrows**: Explicitly compare `U+25A0-U+25FF` (squares, circles, diamonds), `U+2022` / `U+2219` (bullets), `U+2500-U+257F` (box drawing), and `U+2190-U+21FF` (arrows). Replace severely oversized or condensed shapes (such as DejaVu's 1.7–2.2× geometric shapes or Arimo's short arrows) from an approved base (`Arimo`, `Noto Sans Math`, `Noto Sans Mono`, etc.).
 - [ ] **Math / subscripts**: For math fonts, check large n-ary operators, radical variants, `MATH` assemblies, and vertical centering on the math axis; for borrowed subscripts, check vertical baseline alignment.
 
@@ -183,6 +184,24 @@ for cp in [0x2022, 0x2219] + [c for c in sorted(mc) if 0x25A0 <= c <= 0x25FF]:
         dm, db = dims(m, mc[cp], mu), dims(b, bc[cp], bu)
         if dm and db:
             print(f"  U+{cp:04X} {chr(cp)}  matched=({dm[0]:.3f}x{dm[1]:.3f}) built=({db[0]:.3f}x{db[1]:.3f})")
+
+scale = bu / mu
+skewed = []
+for cp in sorted(set(mc) & set(bc)):
+    rg, bg = m["glyf"][mc[cp]], b["glyf"][bc[cp]]
+    if rg.numberOfContours == 0 or bg.numberOfContours == 0:
+        continue
+    ca = b["hmtx"][bc[cp]][0]
+    if ca < 200:
+        continue
+    rl, rr = rg.xMin * scale, m["hmtx"][mc[cp]][0] * scale - rg.xMax * scale
+    cl, cr = bg.xMin, ca - bg.xMax
+    excess = abs(cl - cr) - abs(rl - rr)
+    if excess > 180 and abs(cl - cr) > 250:
+        skewed.append((excess, cp, rl, rr, cl, cr))
+print(f"\nSidebearing skew outliers (excess > 180u & skew > 250u): {len(skewed)}")
+for excess, cp, rl, rr, cl, cr in sorted(skewed, reverse=True)[:20]:
+    print(f"  U+{cp:04X} {chr(cp)}  matched L/R=({rl:.0f}/{rr:.0f}) built L/R=({cl:.0f}/{cr:.0f}) excess=+{excess:.0f}")
 PY
 ```
 
