@@ -1,0 +1,97 @@
+format = 1
+family_name = "Varda CF"
+version = "5.33.1"
+spdx_license = "OFL-1.1"
+
+[[fonts]]
+filename = "VardaCF-Regular.ttf"
+subfamily_name = "Regular"
+full_name = "Varda CF Regular"
+post_script_name = "VardaCF-Regular"
+weight = 400
+style = "normal"
+sha256 = "22923f284dd67842af71c2951f58f92f4454e550390fd450cb8fec8769fcab65"
+
+[[fonts]]
+filename = "VardaCF-Bold.ttf"
+subfamily_name = "Bold"
+full_name = "Varda CF Bold"
+post_script_name = "VardaCF-Bold"
+weight = 700
+style = "normal"
+sha256 = "82d84b06928f7f1065e72a3708c24bdb77fe86418ca5a26bb36a240315b5928c"
+
+[[fonts]]
+filename = "VardaCF-Italic.ttf"
+subfamily_name = "Italic"
+full_name = "Varda CF Italic"
+post_script_name = "VardaCF-Italic"
+weight = 400
+style = "italic"
+sha256 = "04bcd489dbf894a3ac34554bb74ca0686ff1582961bf43cfa9059b957f700947"
+
+[[fonts]]
+filename = "VardaCF-BoldItalic.ttf"
+subfamily_name = "Bold Italic"
+full_name = "Varda CF Bold Italic"
+post_script_name = "VardaCF-BoldItalic"
+weight = 700
+style = "italic"
+sha256 = "ec9deab86477c0fde40eeb87efce82f03b76a3aa66807f250751f114e604f359"
+
+[[compatible_with]]
+family_name = "Verdana"
+version = "5.33"
+basis = "check"
+reference = "fonts/varda-cf/checks/varda-cf-5.33.1--verdana-5.33.toml"
+subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
+
+[compatible_with.items]
+"hmtx.advanceWidth" = "equal"
+"glyf.xMin" = "differs"
+"glyf.yMin" = "differs"
+"glyf.xMax" = "differs"
+"glyf.yMax" = "differs"
+"hdmx" = "absent"
+"LTSH" = "absent"
+"gasp" = "equal"
+"kern" = "equal"
+"GPOS.kern" = "equal"
+"hhea.ascender" = "equal"
+"hhea.descender" = "equal"
+"hhea.lineGap" = "equal"
+"OS/2.sTypoAscender" = "equal"
+"OS/2.sTypoDescender" = "equal"
+"OS/2.sTypoLineGap" = "equal"
+"OS/2.usWinAscent" = "equal"
+"OS/2.usWinDescent" = "equal"
+"VDMX" = "equal"
+"OS/2.xAvgCharWidth" = "equal"
+"OS/2.sxHeight" = "equal"
+"OS/2.sCapHeight" = "equal"
+"post.underlinePosition" = "equal"
+"post.underlineThickness" = "equal"
+"OS/2.yStrikeoutPosition" = "equal"
+"OS/2.yStrikeoutSize" = "equal"
+"OS/2.ySubscriptXSize" = "equal"
+"OS/2.ySubscriptYSize" = "equal"
+"OS/2.ySubscriptXOffset" = "equal"
+"OS/2.ySubscriptYOffset" = "equal"
+"OS/2.ySuperscriptXSize" = "equal"
+"OS/2.ySuperscriptYSize" = "equal"
+"OS/2.ySuperscriptXOffset" = "equal"
+"OS/2.ySuperscriptYOffset" = "equal"
+"OS/2.usWeightClass" = "equal"
+"OS/2.usWidthClass" = "equal"
+"OS/2.fsSelection" = "equal"
+"OS/2.panose" = "equal"
+"OS/2.ulCodePageRange" = "equal"
+"post.italicAngle" = "equal"
+"post.isFixedPitch" = "equal"
+"cmap" = "equal"
+"GSUB" = "equal"
+"GPOS" = "differs"
+"MATH" = "absent"
+"vhea" = "absent"
+"vmtx" = "absent"
+"VORG" = "absent"

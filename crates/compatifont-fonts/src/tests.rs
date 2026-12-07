@@ -55,6 +55,8 @@ fn carries_the_open_fonts_whose_features_are_on() {
         "Comic Relief CF",
         #[cfg(feature = "tulkas-cf")]
         "Tulkas CF",
+        #[cfg(feature = "varda-cf")]
+        "Varda CF",
         #[cfg(feature = "noto-symbols-cf")]
         "Noto Symbols CF",
     ];

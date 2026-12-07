@@ -58,6 +58,8 @@ rust:
       allow: []
     - from: fonts/tulkas-cf
       allow: []
+    - from: fonts/varda-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -77,6 +79,7 @@ rust:
         - fonts/sindar-cf
         - fonts/comic-relief-cf
         - fonts/tulkas-cf
+        - fonts/varda-cf
         - fonts/noto-symbols-cf
 python:
   coverage:
