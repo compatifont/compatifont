@@ -9,12 +9,12 @@ version = "6.00.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "PlumeriaCF-Bold.ttf"
-sha256 = "494e9b94901facf2c09f9688534d0fde4ab315a01c752abae193f3d039ec67f6"
+sha256 = "ec097c98b54cc88a39bde8a3d15b16c4cd93248e8a2efcaeb74326706dd3ebf3"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "PlumeriaCF-Regular.ttf"
-sha256 = "7a7f6fcd25a6557e52da8037907d5be345df1ea088f87565f38fcda531cb1c84"
+sha256 = "c156f0b331a516de9f760267df56c6d942eb96a7c3d8aa00beeda0f6f83f81a6"
 
 [matched]
 family_name = "Leelawadee UI"
@@ -80,7 +80,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 1366
-differing = 1091
+differing = 986
 largest_difference = 498
 
 [items."glyf.yMin".scripts]
@@ -95,8 +95,8 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 1366
-differing = 1228
-largest_difference = 425
+differing = 1224
+largest_difference = 394
 
 [items."glyf.xMax".scripts]
 Grek = "differs"
@@ -110,8 +110,8 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 1366
-differing = 1342
-largest_difference = 613
+differing = 1330
+largest_difference = 694
 
 [items."glyf.yMax".scripts]
 Grek = "differs"
