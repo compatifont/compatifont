@@ -72,8 +72,10 @@ wdth_fit = true
 factors = { Regular = 0.901, Bold = 0.891, Italic = "-", BoldItalic = "-" }
 script = "lao "
 
-# Khmer instantiated on `wght` to match Leelawadee UI's Khmer stroke thickness, scaled uniformly
-# on Leelawadee UI's Khmer ink heights, with OpenType GSUB/GPOS/GDEF merged in `layout_sync.py`.
+# Khmer instantiated with 2-axis `(wdth, wght)` constant-stroke fitting (`tools/build/wdth_fit.py`)
+# so consonants widen toward Leelawadee UI's proportions without thickening strokes, scaled
+# uniformly on Leelawadee UI's Khmer ink heights, with OpenType GSUB/GPOS/GDEF merged in
+# `layout_sync.py`.
 [[borrowed]]
 name = "Noto Sans Khmer"
 release = "notofonts/khmer NotoSansKhmer-v2.004"
@@ -82,6 +84,7 @@ license = "bases/noto-sans-khmer-2.004/OFL.txt"
 files = { "NotoSansKhmer[wdth,wght].ttf" = "a3bd51ea30792461164c2c6fc93c26e6f80f90b58c9e54071efcccad65cb591d" }
 styles = { Regular = "NotoSansKhmer[wdth,wght].ttf", Bold = "NotoSansKhmer[wdth,wght].ttf" }
 axes = { Regular = { wdth = 100, wght = 376 }, Bold = { wdth = 100, wght = 652 } }
+wdth_fit = true
 factors = { Regular = 0.938, Bold = 0.967, Italic = "-", BoldItalic = "-" }
 script = "khmr"
 
