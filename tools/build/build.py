@@ -124,6 +124,7 @@ PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow", "skia-pa
 LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
+    ("thai", "2c-thai", ".ttf.thai.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
@@ -618,6 +619,8 @@ def outlines(font: Font) -> str:
     last = font.folder("2-outlines")
     if recipe.get("borrowed"):
         last = borrowed(font, last)
+    if "thai" in recipe.get("scripts", []):
+        last = thai(font, last)
     if "arabic" in recipe.get("scripts", []):
         bases = ",".join(
             os.path.join(font.inputs.folders["arabic"], recipe["arabic"][key])
@@ -706,6 +709,31 @@ def borrowed(font: Font, last: str) -> str:
     font.build.each_step(
         "borrowed_glyphs.py",
         lambda face: (out, font.office_of[style_of(face)], face, *options),
+        faces(last),
+        out=out,
+    )
+    return out
+
+
+def thai(font: Font, last: str) -> str:
+    """Step 2c: Thai contextual forms and alternate glyphs from the borrowed font that `[thai]`
+    names, at that font's factor for each style."""
+    name = font.recipe["thai"]["font"]
+    entry = next(e for e in font.recipe["borrowed"] if e["name"] == name)
+    factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
+    pattern = borrowed_pattern(font, entry)
+    out = font.folder("2c-thai")
+    font.build.each_step(
+        "thai_forms.py",
+        lambda face: (
+            out,
+            font.office_of[style_of(face)],
+            face,
+            "--font",
+            name,
+            pattern,
+            factors,
+        ),
         faces(last),
         out=out,
     )

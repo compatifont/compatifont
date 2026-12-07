@@ -79,6 +79,14 @@ def test_takes_the_office_heights(tmp_path: Path, capsys: Any) -> None:
     assert capsys.readouterr().out.startswith(
         "draft.ttf: 2 sizes; of the Office group's 2 sizes, both heights equal at 2"
     )
+    # Also falls back to bCharSet = 0 (all glyphs) when the Office face has no bCharSet = 1 group.
+    office_font: Any = TTFont(office / "office.ttf")
+    raw = bytearray(office_font.getTableData("VDMX"))
+    raw[6] = 0
+    office_font["VDMX"].data = bytes(raw)
+    office_font.save(office / "office.ttf")
+    own_vdmx.main([str(tmp_path / "out2"), "--office", str(office), "--office-heights", draft])
+    assert "draft.ttf: 2 sizes" in capsys.readouterr().out
 
 
 def test_writes_the_office_faces_without_their_tables(tmp_path: Path, capsys: Any) -> None:

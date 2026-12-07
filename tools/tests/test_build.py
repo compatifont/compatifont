@@ -68,7 +68,7 @@ class Steps:
             if argument.startswith(self.root) and not os.path.exists(argument):
                 os.makedirs(argument)
                 Path(argument, "Test-Regular.ttf").write_text("face")
-                ends = ("outlines", "borrowed", "hamza", "marks", "added", "math", "copies")
+                ends = ("outlines", "borrowed", "thai", "hamza", "marks", "added", "math", "copies")
                 for end in (*ends, "assembled", "math-gaps"):
                     Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
 
@@ -197,6 +197,29 @@ def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
         "hamza/Test-Regular.tsv",
         "marks/Test-Regular.tsv",
     ]
+
+
+def test_runs_thai_forms_when_thai_is_in_scripts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    borrowed = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 0.9, "Bold": 0.8},
+    }
+    scripts, written = run(
+        tmp_path,
+        monkeypatch,
+        (),
+        borrowed=[borrowed],
+        scripts=["thai"],
+        thai={"font": "Lato"},
+    )
+    assert scripts[:4] == ["open_draft", "own_outlines", "borrowed_glyphs", "thai_forms"]
+    assert "thai/Test-Regular.tsv" in written
 
 
 def test_puts_the_glyphs_back_at_the_base_places_after_the_moves(
