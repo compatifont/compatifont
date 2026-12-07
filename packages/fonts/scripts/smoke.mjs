@@ -80,11 +80,15 @@ await assert.rejects(() => badFetch("Symbol"), /SHA-256 mismatch/);
 
 const arimo = resolveFamily("Arial");
 assert.ok(arimo);
-assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.2.2");
+assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.3.0");
 assert.equal(
   fontUrl(arimo, arimo.files[0]),
-  "https://cdn.compatifont.com/v0.2.2/arimo-cf/files/ArimoCF-Regular.ttf",
+  "https://cdn.compatifont.com/v0.3.0/arimo-cf/files/ArimoCF-Regular.ttf",
 );
+
+assert.equal(resolveFamily("Tahoma")?.slug, "tulkas-cf");
+assert.equal(resolveFamily("Verdana")?.slug, "varda-cf");
+assert.equal(resolveFamily("Leelawadee UI")?.slug, "plumeria-cf");
 
 // Verify zero-dep syncFonts() + CLI `sync` against a local HTTP mirror (no external network).
 const server = http.createServer((req, res) => {
