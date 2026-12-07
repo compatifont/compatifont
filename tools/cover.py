@@ -91,6 +91,13 @@ EAST_ASIAN_LINES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "모든 인간은 태어날 때부터 자유로우며 동등하다.",
         ),
     ),
+    (
+        "-indic-cf",
+        (
+            "हिन्दी বাংলা ગુજરાતી ਪੰਜਾਬੀ ଓଡ଼ିଆ",
+            "தமிழ் తెలుగు ಕನ್ನಡ മലയാളം සිංහල",
+        ),
+    ),
 )
 LINES = (
     ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", LINE_SIZE),

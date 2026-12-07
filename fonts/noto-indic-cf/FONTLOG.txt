@@ -1,0 +1,62 @@
+FONTLOG for Noto Indic CF
+=========================
+
+This file tells the history of Noto Indic CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+Noto Indic CF is an open font that tracks the layout of Nirmala UI: each glyph's advance, the line
+values and the kerning that a layout reads are Nirmala UI's, and the outlines are drawn from Noto
+Sans (Latin and punctuation) and the Noto fonts for Devanagari, Bengali, Gujarati, Gurmukhi,
+Kannada, Malayalam, Oriya, Tamil, Telugu, Sinhala, Chakma, Meetei Mayek, Ol Chiki, Sora Sompeng,
+Svasti signs, and symbols. Each borrowed font is scaled by one uniform factor per style measured on
+Nirmala UI's ink heights, and each complex script carries its OpenType GSUB, scaled GPOS (with
+anchors shifted to track horizontal outline moves), and GDEF tables. It is licensed under the SIL
+Open Font License 1.1 (OFL.txt).
+
+ChangeLog
+---------
+
+2026-12-07: built Regular and Bold faces of Noto Indic CF from variable Noto Sans and South Asian
+Noto bases covering Nirmala UI's scripts (Devanagari, Bengali, Gujarati, Gurmukhi, Kannada,
+Malayalam, Oriya, Tamil, Telugu, Sinhala, Chakma, Meetei Mayek, Ol Chiki, Sora Sompeng) plus
+Svasti signs and symbols, instantiated on `(wdth, wght)` to match Nirmala UI's unhinted stroke
+thickness and proportions, with format 12 non-BMP cmap preservation, merged OpenType GSUB/GPOS/
+GDEF shaping tables, HarfBuzz shaped advance syncing, sorted Coverage tables, and Nirmala UI's
+advances, line metrics, kerning, VDMX, and measured device metrics.
+
+Acknowledgements
+----------------
+
+Noto Indic CF is drawn from these fonts, under the SIL Open Font License 1.1:
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic), Noto Serif Tibetan (notofonts/tibetan), Noto Sans Symbols 2 (notofonts/symbols), and Noto Sans Math (notofonts/math), made by Monotype Imaging Inc.
+
+N: Jelle Bosma - Monotype Design Team
+D: Noto Sans Devanagari, Noto Sans Gujarati, Noto Sans Gurmukhi, Noto Sans Kannada, Noto Sans Malayalam, Noto Sans Tamil, and Noto Sans Telugu, made by Monotype Imaging Inc.
+
+N: Joana Ranito - Universal Thirst; Jelle Bosma - Monotype Design Team
+D: Noto Sans Bengali (notofonts/bengali), made by Universal Thirst ehf.
+
+N: Amélie Bonet and Sol Matas
+D: Noto Sans Oriya (notofonts/oriya), made by Google LLC
+
+N: Pathum Egodawatta, Rajitha Manamperi and Kosala Senevirthane
+D: Noto Sans Sinhala (notofonts/sinhala), made by Mooniak
+
+N: Zachary Quinn Scheuren - Monotype Design Team
+D: Noto Sans Chakma (notofonts/chakma), made by Monotype Imaging Inc.
+
+N: Monotype Design Team and Neelakash Kshetrimayum
+D: Noto Sans Meetei Mayek (notofonts/meetei-mayek), made by Monotype Imaging Inc.
+
+N: Monotype Design Team and Lewis McGuffie
+D: Noto Sans Ol Chiki (notofonts/ol-chiki), made by Monotype Imaging Inc.
+
+N: Monotype Design Team and David Williams
+D: Noto Sans Sora Sompeng (notofonts/sora-sompeng), made by Monotype Imaging Inc.
+
+N: Delve Withrington and Jeff Kellem
+D: Noto Sans Math (notofonts/math), made with Delve Fonts LLC

@@ -1,0 +1,455 @@
+format = 1
+checker = "compatifont 0.2.2"
+tolerance = 0
+
+[described]
+family_name = "Noto Indic CF"
+version = "1.46.1"
+
+[[described.fonts]]
+subfamily_name = "Bold"
+filename = "NotoIndicCF-Bold.ttf"
+sha256 = "ed59c238eef5ef42758df8e8b35cf885f7804ee63563fc3def6fa24b7e3ab577"
+
+[[described.fonts]]
+subfamily_name = "Regular"
+filename = "NotoIndicCF-Regular.ttf"
+sha256 = "e3cda7ae75ee5b1a6fb068dde5c7b16d2930b83f5d3fa12cfddb4a6bb7f8d9fd"
+
+[matched]
+family_name = "Nirmala UI"
+version = "1.46"
+
+[[matched.fonts]]
+subfamily_name = "Bold"
+filename = "windows-Nirmala.ttc#1"
+sha256 = "ad02cdfc06e144ac45f318e8e5a64cbe04c7479d4beb91d25f5a319a466b1767"
+
+[[matched.fonts]]
+subfamily_name = "Regular"
+filename = "windows-Nirmala.ttc#0"
+sha256 = "ad02cdfc06e144ac45f318e8e5a64cbe04c7479d4beb91d25f5a319a466b1767"
+
+[subfamilies]
+Bold = "Bold"
+Regular = "Regular"
+
+[uncovered]
+
+[[not_covered]]
+characters = "U+1CFA"
+reason = "no font that Noto Indic CF draws from maps this character (Vedic Extensions)"
+
+[items."hmtx.advanceWidth"]
+result = "equal"
+compared = 3030
+differing = 0
+
+[items."hmtx.advanceWidth".scripts]
+Beng = "equal"
+Cakm = "equal"
+Deva = "equal"
+Grek = "equal"
+Gujr = "equal"
+Guru = "equal"
+Knda = "equal"
+Latn = "equal"
+Mlym = "equal"
+Mtei = "equal"
+Olck = "equal"
+Orya = "equal"
+Sinh = "equal"
+Sora = "equal"
+Taml = "equal"
+Telu = "equal"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items."glyf.xMin"]
+result = "differs"
+compared = 3030
+differing = 2928
+largest_difference = 560
+
+[items."glyf.xMin".scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "differs"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "differs"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "differs"
+Orya = "differs"
+Sinh = "differs"
+Sora = "differs"
+Taml = "differs"
+Telu = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMin"]
+result = "differs"
+compared = 3030
+differing = 2455
+largest_difference = 934
+
+[items."glyf.yMin".scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "differs"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "differs"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "differs"
+Orya = "differs"
+Sinh = "differs"
+Sora = "differs"
+Taml = "differs"
+Telu = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.xMax"]
+result = "differs"
+compared = 3030
+differing = 2994
+largest_difference = 1294
+
+[items."glyf.xMax".scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "differs"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "differs"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "differs"
+Orya = "differs"
+Sinh = "differs"
+Sora = "differs"
+Taml = "differs"
+Telu = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items."glyf.yMax"]
+result = "differs"
+compared = 3030
+differing = 2828
+largest_difference = 1150
+
+[items."glyf.yMax".scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "differs"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "differs"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "differs"
+Orya = "differs"
+Sinh = "differs"
+Sora = "differs"
+Taml = "differs"
+Telu = "differs"
+Zinh = "differs"
+Zyyy = "differs"
+
+[items.hdmx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.LTSH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.gasp]
+result = "equal"
+compared = 6
+differing = 0
+
+[items.kern]
+result = "absent"
+compared = 0
+differing = 0
+
+[items."GPOS.kern"]
+result = "equal"
+compared = 23040
+differing = 0
+
+[items."GPOS.kern".scripts]
+Latn = "equal"
+Zyyy = "equal"
+
+[items."hhea.ascender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.descender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."hhea.lineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoAscender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoDescender"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sTypoLineGap"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinAscent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWinDescent"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.VDMX]
+result = "equal"
+compared = 496
+differing = 0
+
+[items."OS/2.xAvgCharWidth"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sxHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.sCapHeight"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlinePosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.underlineThickness"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutPosition"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.yStrikeoutSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySubscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYSize"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptXOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ySuperscriptYOffset"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWeightClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.usWidthClass"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.fsSelection"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.panose"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."OS/2.ulCodePageRange"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.italicAngle"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items."post.isFixedPitch"]
+result = "equal"
+compared = 2
+differing = 0
+
+[items.cmap]
+result = "subset"
+missing = 2
+compared = 3032
+differing = 2
+
+[items.cmap.scripts]
+Beng = "equal"
+Cakm = "equal"
+Deva = "equal"
+Grek = "equal"
+Gujr = "equal"
+Guru = "equal"
+Knda = "equal"
+Latn = "equal"
+Mlym = "equal"
+Mtei = "equal"
+Olck = "equal"
+Orya = "equal"
+Sinh = "equal"
+Sora = "equal"
+Taml = "equal"
+Telu = "equal"
+Zinh = "equal"
+
+[items.cmap.scripts.Zyyy]
+result = "subset"
+missing = 2
+
+[items.GSUB]
+result = "differs"
+compared = 8772562
+differing = 2101981
+largest_difference = 2544
+
+[items.GSUB.scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "equal"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "equal"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "equal"
+Orya = "differs"
+Sinh = "differs"
+Sora = "equal"
+Taml = "differs"
+Telu = "differs"
+Zinh = "equal"
+Zyyy = "equal"
+
+[items.GPOS]
+result = "differs"
+compared = 8772562
+differing = 7860463
+largest_difference = 9770
+
+[items.GPOS.scripts]
+Beng = "differs"
+Cakm = "differs"
+Deva = "differs"
+Grek = "differs"
+Gujr = "differs"
+Guru = "differs"
+Knda = "differs"
+Latn = "differs"
+Mlym = "differs"
+Mtei = "differs"
+Olck = "differs"
+Orya = "differs"
+Sinh = "differs"
+Sora = "differs"
+Taml = "differs"
+Telu = "differs"
+Zinh = "differs"
+Zyyy = "equal"
+
+[items.MATH]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vhea]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.vmtx]
+result = "absent"
+compared = 0
+differing = 0
+
+[items.VORG]
+result = "absent"
+compared = 0
+differing = 0

@@ -42,6 +42,7 @@ them through a character map.
 | [Arimo Black CF](fonts/arimo-black-cf/) | Arial Black | [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo) | OFL-1.1 |
 | [Tulkas CF](fonts/tulkas-cf/) | Tahoma | [DejaVu Sans Condensed](https://github.com/dejavu-fonts/dejavu-fonts) | OFL-1.1 |
 | [Plumeria CF](fonts/plumeria-cf/) | Leelawadee UI | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
+| [Noto Indic CF](fonts/noto-indic-cf/) | Nirmala UI | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 | [Noto Clean SC CF](fonts/noto-clean-sc-cf/) | DengXian | [Noto Clean SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Gothic JP CF](fonts/noto-gothic-jp-cf/) | MS Gothic | [Noto Gothic JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Hei SC CF](fonts/noto-hei-sc-cf/) | SimHei | [Noto Hei SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
@@ -71,6 +72,7 @@ them through a character map.
 <p align="center"><a href="fonts/arimo-black-cf/"><img src="fonts/arimo-black-cf/cover.svg" alt="Arimo Black CF, with the layout of Arial Black" width="880"></a></p>
 <p align="center"><a href="fonts/tulkas-cf/"><img src="fonts/tulkas-cf/cover.svg" alt="Tulkas CF, with the layout of Tahoma" width="880"></a></p>
 <p align="center"><a href="fonts/plumeria-cf/"><img src="fonts/plumeria-cf/cover.svg" alt="Plumeria CF, with the layout of Leelawadee UI" width="880"></a></p>
+<p align="center"><a href="fonts/noto-indic-cf/"><img src="fonts/noto-indic-cf/cover.svg" alt="Noto Indic CF, with the layout of Nirmala UI" width="880"></a></p>
 <p align="center"><a href="fonts/noto-clean-sc-cf/"><img src="fonts/noto-clean-sc-cf/cover.svg" alt="Noto Clean SC CF, with the layout of DengXian" width="880"></a></p>
 <p align="center"><a href="fonts/noto-gothic-jp-cf/"><img src="fonts/noto-gothic-jp-cf/cover.svg" alt="Noto Gothic JP CF, with the layout of MS Gothic" width="880"></a></p>
 <p align="center"><a href="fonts/noto-hei-sc-cf/"><img src="fonts/noto-hei-sc-cf/cover.svg" alt="Noto Hei SC CF, with the layout of SimHei" width="880"></a></p>
@@ -206,6 +208,7 @@ Hebrew and parts of Cyrillic.
 | [Noto Clean SC CF 1.15.1](fonts/noto-clean-sc-cf/) | DengXian 1.15 |  | equal in all 57,572 places |
 | [Noto Gothic JP CF 5.32.1](fonts/noto-gothic-jp-cf/) | MS Gothic 5.32 (Regular only) |  | equal in all 15,954 places |
 | [Noto Hei SC CF 5.03.1](fonts/noto-hei-sc-cf/) | SimHei 5.03 (Regular only) |  | equal in all 28,496 places |
+| [Noto Indic CF 1.46.1](fonts/noto-indic-cf/) | Nirmala UI 1.46 |  | equal in all 3,030 places |
 | [Noto Sans JP CF 1.93.1](fonts/noto-sans-jp-cf/) | Yu Gothic 1.93 |  | equal in all 33,016 places |
 | [Noto Sans KR CF 6.68.1](fonts/noto-sans-kr-cf/) | Malgun Gothic 6.68 |  | equal in all 54,262 places |
 | [Noto Sans SC CF 6.30.1](fonts/noto-sans-sc-cf/) | Microsoft YaHei 6.30 |  | equal in all 59,697 places |

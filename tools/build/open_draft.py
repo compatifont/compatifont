@@ -243,6 +243,7 @@ OFFICE = {
     "DengXian": Office("deng", ("DengXian-Regular", "DengXian-Bold")),
     "Malgun Gothic": Office("malgun", ("MalgunGothic", "MalgunGothicBold")),
     "Leelawadee UI": Office("leela", ("LeelawadeeUI", "LeelawadeeUI-Bold")),
+    "Nirmala UI": Office("nirmala", ("NirmalaUI", "NirmalaUI-Bold")),
 }
 BASES = {
     "arimo": Base("Arimo-{}.ttf", "Arimo CF", "Arial"),
@@ -284,6 +285,7 @@ BASES = {
         "NotoSansKR-{}.ttf", "Noto Sans KR CF", "Malgun Gothic", gpos_kerning=True
     ),
     "plumeria": Base("NotoSans-{}.ttf", "Plumeria CF", "Leelawadee UI", gpos_kerning=True),
+    "noto-indic": Base("NotoSans-{}.ttf", "Noto Indic CF", "Nirmala UI", gpos_kerning=True),
 }
 
 

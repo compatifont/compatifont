@@ -84,7 +84,7 @@ jobs:
         run: |
           LAYERS=(
             "compatifont"
-            "compatifont-arimo-cf compatifont-arimo-black-cf compatifont-arimo-narrow-cf compatifont-caladea-cf compatifont-caladea-math-cf compatifont-celeborn-cf compatifont-comic-relief-cf compatifont-curunir-cf compatifont-tulkas-cf compatifont-gelasio-cf compatifont-intos-cf compatifont-intos-display-cf compatifont-noto-symbols-cf compatifont-plumeria-cf compatifont-sindar-cf compatifont-tinos-cf"
+            "compatifont-arimo-cf compatifont-arimo-black-cf compatifont-arimo-narrow-cf compatifont-caladea-cf compatifont-caladea-math-cf compatifont-celeborn-cf compatifont-comic-relief-cf compatifont-curunir-cf compatifont-tulkas-cf compatifont-gelasio-cf compatifont-intos-cf compatifont-intos-display-cf compatifont-noto-indic-cf compatifont-noto-symbols-cf compatifont-plumeria-cf compatifont-sindar-cf compatifont-tinos-cf"
             "compatifont-fonts compatifont-cli"
           )
           for layer in "${LAYERS[@]}"; do

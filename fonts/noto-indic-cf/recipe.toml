@@ -1,0 +1,227 @@
+# The recipe of Noto Indic CF, the open font in the place of Nirmala UI: what
+# `python3 tools/fonts.py build` makes it from. The build reads the Office faces from the Office
+# font folder and records them by version and SHA-256 in the draft's BUILD.toml; the folder
+# `device` beside it holds the device data that `python3 tools/fonts.py measure` takes from a
+# layout engine. It uses Noto Sans (instantiated on `wght` to match Nirmala UI's stroke weight and
+# pruned to Nirmala UI's Latin and punctuation) as its base and borrows all South Asian scripts
+# (Devanagari, Bengali, Gujarati, Gurmukhi, Kannada, Malayalam, Oriya, Tamil, Telugu, Sinhala,
+# Chakma, Meetei Mayek, Ol Chiki, Sora Sompeng) and signs from their Noto fonts, each instantiated
+# on `(wdth, wght)` (`tools/stroke_weight.py`) and scaled uniformly per style on Nirmala UI's ink
+# heights (`tools/borrowed_scale.py`), with each complex script's OpenType GSUB, scaled GPOS, GDEF,
+# and shaped unmapped glyph advances synced in `layout_sync.py`.
+
+font = "Noto Indic CF"
+office = "Nirmala UI"
+office_version = "1.46"
+target = "word-win"
+# Nirmala UI has Regular and Bold faces (Nirmala UI Semilight is a separate family).
+styles = ["Regular", "Bold"]
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# After the moves toward Nirmala UI's ink, each glyph of Noto Sans's advance whose ink covers
+# Nirmala UI's better at Noto Sans's own place goes back there.
+places = "closer"
+
+# Noto Sans is instantiated to match Nirmala UI's Latin stroke weight, scaled to 2048 units per em,
+# and pruned to Nirmala UI's coverage so the Indic font stays compact.
+[base]
+name = "Noto Sans"
+open_draft = "noto-indic"
+prune = true
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+files = { "NotoSans[wdth,wght].ttf" = "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5" }
+styles = { Regular = "NotoSans[wdth,wght].ttf", Bold = "NotoSans[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 379 }, Bold = { wdth = 100, wght = 712 } }
+
+# The Office face of each style, subfonts #0 (Regular) and #1 (Bold) of Nirmala.ttc.
+[office_faces]
+Regular = "windows-Nirmala.ttc#0"
+Bold = "windows-Nirmala.ttc#1"
+
+# The fonts that give each South Asian script and symbol block, in order: each variable font is
+# instantiated on `(wdth, wght)` to match Nirmala UI's stroke weight and proportions after uniform
+# height scaling (`tools/stroke_weight.py`, `tools/borrowed_scale.py`), and entries with `script`
+# also merge their OpenType shaping tables, unmapped shaping glyphs, and shaped advances in
+# `layout_sync.py`.
+[[borrowed]]
+name = "Noto Sans Devanagari"
+release = "notofonts/devanagari NotoSansDevanagari-v2.007"
+folder = "bases/noto-sans-devanagari-2.007"
+license = "bases/noto-sans-devanagari-2.007/OFL.txt"
+files = { "NotoSansDevanagari[wdth,wght].ttf" = "9f82923465ef82fb86c6b99cbdd4947ba832fe3335948de815b18adfd75947c7" }
+styles = { Regular = "NotoSansDevanagari[wdth,wght].ttf", Bold = "NotoSansDevanagari[wdth,wght].ttf" }
+axes = { Regular = { wdth = 94, wght = 363 }, Bold = { wdth = 94, wght = 590 } }
+factors = { Regular = 1.170, Bold = 1.170, Italic = "-", BoldItalic = "-" }
+script = "dev2"
+
+[[borrowed]]
+name = "Noto Sans Bengali"
+release = "notofonts/bengali NotoSansBengali-v3.011"
+folder = "bases/noto-sans-bengali-3.011"
+license = "bases/noto-sans-bengali-3.011/OFL.txt"
+files = { "NotoSansBengali[wdth,wght].ttf" = "f3d4a254574c1b93c2c98e2010818337e99c6a1351004e6da80a1e6cb841e8e2" }
+styles = { Regular = "NotoSansBengali[wdth,wght].ttf", Bold = "NotoSansBengali[wdth,wght].ttf" }
+axes = { Regular = { wdth = 96, wght = 377 }, Bold = { wdth = 100, wght = 616 } }
+factors = { Regular = 1.153, Bold = 1.142, Italic = "-", BoldItalic = "-" }
+script = "bng2"
+
+[[borrowed]]
+name = "Noto Sans Gujarati"
+release = "notofonts/gujarati NotoSansGujarati-v2.106"
+folder = "bases/noto-sans-gujarati-2.106"
+license = "bases/noto-sans-gujarati-2.106/OFL.txt"
+files = { "NotoSansGujarati[wdth,wght].ttf" = "6dc047f62d11a3593e52093ac4abe3be94bfe579fb10f343f37c4fffc3a576b9" }
+styles = { Regular = "NotoSansGujarati[wdth,wght].ttf", Bold = "NotoSansGujarati[wdth,wght].ttf" }
+axes = { Regular = { wdth = 96, wght = 359 }, Bold = { wdth = 97, wght = 580 } }
+factors = { Regular = 1.181, Bold = 1.181, Italic = "-", BoldItalic = "-" }
+script = "gjr2"
+
+[[borrowed]]
+name = "Noto Sans Gurmukhi"
+release = "notofonts/gurmukhi NotoSansGurmukhi-v2.004"
+folder = "bases/noto-sans-gurmukhi-2.004"
+license = "bases/noto-sans-gurmukhi-2.004/OFL.txt"
+files = { "NotoSansGurmukhi[wdth,wght].ttf" = "7ed72759b71a49ff0179576a11d05914a378ee069b5f136a9c1cc9316ed7f7b6" }
+styles = { Regular = "NotoSansGurmukhi[wdth,wght].ttf", Bold = "NotoSansGurmukhi[wdth,wght].ttf" }
+axes = { Regular = { wdth = 95, wght = 362 }, Bold = { wdth = 95, wght = 591 } }
+factors = { Regular = 1.170, Bold = 1.177, Italic = "-", BoldItalic = "-" }
+script = "gur2"
+
+[[borrowed]]
+name = "Noto Sans Kannada"
+release = "notofonts/kannada NotoSansKannada-v2.006"
+folder = "bases/noto-sans-kannada-2.006"
+license = "bases/noto-sans-kannada-2.006/OFL.txt"
+files = { "NotoSansKannada[wdth,wght].ttf" = "9addc0d54716112ac85e11bf4f3ce5b167cb91c1337c152d854e878393b5662c" }
+styles = { Regular = "NotoSansKannada[wdth,wght].ttf", Bold = "NotoSansKannada[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 349 }, Bold = { wdth = 100, wght = 615 } }
+factors = { Regular = 1.036, Bold = 1.076, Italic = "-", BoldItalic = "-" }
+script = "knd2"
+
+[[borrowed]]
+name = "Noto Sans Malayalam"
+release = "notofonts/malayalam NotoSansMalayalam-v2.104"
+folder = "bases/noto-sans-malayalam-2.104"
+license = "bases/noto-sans-malayalam-2.104/OFL.txt"
+files = { "NotoSansMalayalam[wdth,wght].ttf" = "021d71bd2437f79bdf7bcc8c6d4beec447387993fe0ae545360f79a8afe6fe4b" }
+styles = { Regular = "NotoSansMalayalam[wdth,wght].ttf", Bold = "NotoSansMalayalam[wdth,wght].ttf" }
+axes = { Regular = { wdth = 91, wght = 332 }, Bold = { wdth = 96, wght = 523 } }
+factors = { Regular = 1.261, Bold = 1.248, Italic = "-", BoldItalic = "-" }
+script = "mlm2"
+
+[[borrowed]]
+name = "Noto Sans Oriya"
+release = "notofonts/oriya NotoSansOriya-v2.007"
+folder = "bases/noto-sans-oriya-2.007"
+license = "bases/noto-sans-oriya-2.007/OFL.txt"
+files = { "NotoSansOriya[wdth,wght].ttf" = "f347ec8e38979b89718c0b673e7fc532b98bbac6e7d958fc18256022c2090956" }
+styles = { Regular = "NotoSansOriya[wdth,wght].ttf", Bold = "NotoSansOriya[wdth,wght].ttf" }
+axes = { Regular = { wdth = 78, wght = 387 }, Bold = { wdth = 82, wght = 550 } }
+factors = { Regular = 1.098, Bold = 1.098, Italic = "-", BoldItalic = "-" }
+script = "ory2"
+
+[[borrowed]]
+name = "Noto Sans Tamil"
+release = "notofonts/tamil NotoSansTamil-v2.004"
+folder = "bases/noto-sans-tamil-2.004"
+license = "bases/noto-sans-tamil-2.004/OFL.txt"
+files = { "NotoSansTamil[wdth,wght].ttf" = "1b29b0df004da1349788834621642324210cd7eec03ab060ce28babdc5f395e7" }
+styles = { Regular = "NotoSansTamil[wdth,wght].ttf", Bold = "NotoSansTamil[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 385 }, Bold = { wdth = 100, wght = 659 } }
+factors = { Regular = 1.029, Bold = 1.017, Italic = "-", BoldItalic = "-" }
+script = "tml2"
+
+[[borrowed]]
+name = "Noto Sans Telugu"
+release = "notofonts/telugu NotoSansTelugu-v2.005"
+folder = "bases/noto-sans-telugu-2.005"
+license = "bases/noto-sans-telugu-2.005/OFL.txt"
+files = { "NotoSansTelugu[wdth,wght].ttf" = "d34981c6c3bbef078cab333a1f9b6e984daa6ad2f2e4b068ebbfea1c31602b35" }
+styles = { Regular = "NotoSansTelugu[wdth,wght].ttf", Bold = "NotoSansTelugu[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 318 }, Bold = { wdth = 100, wght = 565 } }
+factors = { Regular = 1.168, Bold = 1.227, Italic = "-", BoldItalic = "-" }
+script = "tel2"
+
+[[borrowed]]
+name = "Noto Sans Sinhala"
+release = "notofonts/sinhala NotoSansSinhala-v3.000"
+folder = "bases/noto-sans-sinhala-3.000"
+license = "bases/noto-sans-sinhala-3.000/OFL.txt"
+files = { "NotoSansSinhala[wdth,wght].ttf" = "1fa6c155406689439bbe060b55ec085f25da7f0b0604e59681ae41b9bb9fedd4" }
+styles = { Regular = "NotoSansSinhala[wdth,wght].ttf", Bold = "NotoSansSinhala[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 387 }, Bold = { wdth = 100, wght = 688 } }
+factors = { Regular = 0.978, Bold = 1.053, Italic = "-", BoldItalic = "-" }
+script = "sinh"
+
+[[borrowed]]
+name = "Noto Sans Chakma"
+release = "notofonts/chakma NotoSansChakma-v2.003"
+folder = "bases/noto-sans-chakma-2.003"
+license = "bases/noto-sans-chakma-2.003/OFL.txt"
+pattern = "NotoSansChakma-Regular.ttf"
+files = { "NotoSansChakma-Regular.ttf" = "dc9af5661f93742f3c8ae5ae524268c77d915c8e1c70d02e37a5b57dca97d34e" }
+factors = { Regular = 1.293, Bold = 1.293, Italic = "-", BoldItalic = "-" }
+script = "cakm"
+
+[[borrowed]]
+name = "Noto Sans Meetei Mayek"
+release = "notofonts/meetei-mayek NotoSansMeeteiMayek-v2.002"
+folder = "bases/noto-sans-meetei-mayek-2.002"
+license = "bases/noto-sans-meetei-mayek-2.002/OFL.txt"
+files = { "NotoSansMeeteiMayek[wght].ttf" = "c171ddae7c97e23a0048b7e5898930c7de771a0f3e665968b35db9f41137b519" }
+styles = { Regular = "NotoSansMeeteiMayek[wght].ttf", Bold = "NotoSansMeeteiMayek[wght].ttf" }
+axes = { Regular = { wght = 354 }, Bold = { wght = 643 } }
+factors = { Regular = 1.110, Bold = 1.107, Italic = "-", BoldItalic = "-" }
+script = "mtei"
+
+[[borrowed]]
+name = "Noto Sans Ol Chiki"
+release = "notofonts/ol-chiki NotoSansOlChiki-v2.003"
+folder = "bases/noto-sans-ol-chiki-2.003"
+license = "bases/noto-sans-ol-chiki-2.003/OFL.txt"
+files = { "NotoSansOlChiki[wght].ttf" = "cfc9cde094b69ba06c0ea60cc28b837e73d6cb518d8c54cfa79ec3e705e0d10a" }
+styles = { Regular = "NotoSansOlChiki[wght].ttf", Bold = "NotoSansOlChiki[wght].ttf" }
+axes = { Regular = { wght = 400 }, Bold = { wght = 567 } }
+factors = { Regular = 1.014, Bold = 1.028, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Sora Sompeng"
+release = "notofonts/sora-sompeng NotoSansSoraSompeng-v2.101"
+folder = "bases/noto-sans-sora-sompeng-2.101"
+license = "bases/noto-sans-sora-sompeng-2.101/OFL.txt"
+files = { "NotoSansSoraSompeng[wght].ttf" = "dff8397e8b827e0166a54de49503eb5c38d363d775ef51413fd7698256966767" }
+styles = { Regular = "NotoSansSoraSompeng[wght].ttf", Bold = "NotoSansSoraSompeng[wght].ttf" }
+axes = { Regular = { wght = 444 }, Bold = { wght = 658 } }
+factors = { Regular = 0.896, Bold = 0.904, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Serif Tibetan"
+release = "notofonts/tibetan NotoSerifTibetan-v2.103"
+folder = "bases/noto-serif-tibetan-2.103"
+license = "bases/noto-serif-tibetan-2.103/OFL.txt"
+pattern = "NotoSerifTibetan-{}.ttf"
+files = { "NotoSerifTibetan-Regular.ttf" = "7292b2c76cf5c9b81e5362d88e0cb0a16b9d92827f86f945203014b049fd2fc5", "NotoSerifTibetan-Bold.ttf" = "afd580d654e316759a2366c5f19f14a34dfa0b46015a03fc1c42a7782b79d7f0" }
+factors = { Regular = 1.007, Bold = 1.007, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 0.599, Bold = 0.751, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-Regular.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+factors = { Regular = 0.963, Bold = 0.959, Italic = "-", BoldItalic = "-" }
