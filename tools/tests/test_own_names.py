@@ -31,6 +31,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "courier new": "Curunír CF",
         "dengxian": "Noto Clean SC CF",
         "georgia": "Gelasio CF",
+        "leelawadee ui": "Plumeria CF",
         "malgun gothic": "Noto Sans KR CF",
         "microsoft jhenghei": "Noto Sans TC CF",
         "microsoft yahei": "Noto Sans SC CF",
