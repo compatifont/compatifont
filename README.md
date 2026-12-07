@@ -51,6 +51,7 @@ them through a character map.
 | [Noto Serif JP CF](fonts/noto-serif-jp-cf/) | MS Mincho | [Noto Serif JP](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Serif SC CF](fonts/noto-serif-sc-cf/) | SimSun | [Noto Serif SC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
 | [Noto Serif TC CF](fonts/noto-serif-tc-cf/) | PMingLiU | [Noto Serif TC](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+| [Varda CF](fonts/varda-cf/) | Verdana | [DejaVu Sans](https://github.com/dejavu-fonts/dejavu-fonts) | OFL-1.1 |
 | [Noto Symbols CF](fonts/noto-symbols-cf/) | Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings, by a map of their characters | [Noto Sans Math](https://github.com/notofonts/math), [Noto Sans Symbols 2](https://github.com/notofonts/symbols), [Noto Sans Symbols](https://github.com/notofonts/symbols), [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 |
 <!-- readme_table.py: end -->
 
@@ -79,6 +80,7 @@ them through a character map.
 <p align="center"><a href="fonts/noto-serif-jp-cf/"><img src="fonts/noto-serif-jp-cf/cover.svg" alt="Noto Serif JP CF, with the layout of MS Mincho" width="880"></a></p>
 <p align="center"><a href="fonts/noto-serif-sc-cf/"><img src="fonts/noto-serif-sc-cf/cover.svg" alt="Noto Serif SC CF, with the layout of SimSun" width="880"></a></p>
 <p align="center"><a href="fonts/noto-serif-tc-cf/"><img src="fonts/noto-serif-tc-cf/cover.svg" alt="Noto Serif TC CF, with the layout of PMingLiU" width="880"></a></p>
+<p align="center"><a href="fonts/varda-cf/"><img src="fonts/varda-cf/cover.svg" alt="Varda CF, with the layout of Verdana" width="880"></a></p>
 <p align="center"><a href="fonts/noto-symbols-cf/"><img src="fonts/noto-symbols-cf/cover.svg" alt="Noto Symbols CF, for the symbols of Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings" width="880"></a></p>
 <!-- readme_table.py: end -->
 
@@ -221,6 +223,7 @@ Hebrew and parts of Cyrillic.
 | [Tulkas CF 7.05.1](fonts/tulkas-cf/) | Tahoma 7.05 |  | equal in all 7,516 places |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |
+| [Varda CF 5.33.1](fonts/varda-cf/) | Verdana 5.33 |  | equal in all 3,600 places |
 <!-- readme_table.py: end -->
 
 Arimo and Tinos are the bases of Arimo CF and Tinos CF, so their rows show what the build changed.

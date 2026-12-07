@@ -228,6 +228,7 @@ dependencies = [
  "compatifont-sindar-cf",
  "compatifont-tinos-cf",
  "compatifont-tulkas-cf",
+ "compatifont-varda-cf",
  "sha2",
 ]
 
@@ -257,6 +258,10 @@ version = "0.1.0"
 
 [[package]]
 name = "compatifont-tulkas-cf"
+version = "0.1.0"
+
+[[package]]
+name = "compatifont-varda-cf"
 version = "0.1.0"
 
 [[package]]
