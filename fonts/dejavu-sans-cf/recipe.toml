@@ -1,0 +1,59 @@
+# The recipe of DejaVu Sans CF, the open font in the place of Verdana: what
+# `python3 tools/fonts.py build` makes it from. The build reads the Office faces from the Office
+# font folder and records them by version and SHA-256 in the draft's BUILD.toml; the folder
+# `device` beside it holds the device data that `python3 tools/fonts.py measure` takes from a
+# layout engine. It draws the Latin, Greek, Cyrillic and signs from DejaVu Sans, and the remaining
+# currency signs and marks that DejaVu Sans lacks from Noto Sans and Noto Sans Armenian
+# (README.md).
+
+font = "DejaVu Sans CF"
+office = "Verdana"
+office_version = "5.33"
+target = "word-win"
+
+# The slant of DejaVu Sans Oblique (`tools/slant_angle.py`), used for slanted borrowed glyphs.
+slant = 11
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# After the moves toward Verdana's ink, each glyph of DejaVu Sans's advance whose ink covers
+# Verdana's better at DejaVu Sans's own place goes back there (`tools/build/base_places.py`).
+places = "closer"
+
+[base]
+name = "DejaVu Sans"
+release = "dejavu-fonts/dejavu-fonts version_2_37"
+folder = "bases/dejavu-2.37"
+license = "bases/dejavu-2.37/LICENSE"
+open_draft = "dejavu-sans"
+files = { "DejaVuSans.ttf" = "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954", "DejaVuSans-Bold.ttf" = "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724", "DejaVuSans-Oblique.ttf" = "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4", "DejaVuSans-BoldOblique.ttf" = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f" }
+styles = { Regular = "DejaVuSans.ttf", Bold = "DejaVuSans-Bold.ttf", Italic = "DejaVuSans-Oblique.ttf", BoldItalic = "DejaVuSans-BoldOblique.ttf" }
+
+# Currency signs and modifier/combining marks that DejaVu Sans lacks.
+[[borrowed]]
+name = "Noto Sans"
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+pattern = "NotoSans-{}.ttf"
+files = { "NotoSans-Regular.ttf" = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", "NotoSans-Bold.ttf" = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", "NotoSans-Italic.ttf" = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", "NotoSans-BoldItalic.ttf" = "3d367743f371f28671d2764e911a53d7c20ec9b6aa8791d059e7090389fc52a5" }
+factors = { Regular = 1.018, Bold = 1.033, Italic = 0.993, BoldItalic = 1.018 }
+
+# Armenian dram sign (U+058F), slanted in Italic and Bold Italic to match DejaVu Sans Oblique.
+[[borrowed]]
+name = "Noto Sans Armenian"
+release = "notofonts/armenian NotoSansArmenian-v2.008"
+folder = "bases/noto-sans-armenian-2.008"
+license = "bases/noto-sans-armenian-2.008/OFL.txt"
+files = { "NotoSansArmenian-Regular.ttf" = "73bde9f3c63aa5ed39236e8a2837224605210a98b54d65724676c0119fcaa24c", "NotoSansArmenian-Bold.ttf" = "1dd206046cd3f41efddec93359a8d6590e5e2d5fcb036b9025725b560cefe6c6" }
+styles = { Regular = "NotoSansArmenian-Regular.ttf", Bold = "NotoSansArmenian-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 1.025, Bold = 1.025, Italic = 1.025, BoldItalic = 1.025 }
+
+[office_faces]
+Regular = "windows-verdana.ttf"
+Bold = "windows-verdanab.ttf"
+Italic = "windows-verdanai.ttf"
+BoldItalic = "windows-verdanaz.ttf"

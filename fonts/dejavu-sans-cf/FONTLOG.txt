@@ -1,0 +1,39 @@
+FONTLOG for DejaVu Sans CF
+==========================
+
+This file tells the history of DejaVu Sans CF and the credits of the fonts that it is drawn from.
+
+Basic font information
+----------------------
+
+DejaVu Sans CF is an open font that tracks the layout of Verdana: each glyph's advance, the kerning
+and the line values that a layout reads are Verdana's, and the outlines are its own. Its Latin,
+Greek, Cyrillic and signs come from DejaVu Sans, and the remaining currency signs and marks that
+DejaVu Sans lacks from Noto Sans and Noto Sans Armenian, each borrowed font scaled by one factor
+per style. Each base glyph keeps its outline and moves only sideways. It ships in Regular, Bold,
+Italic and Bold Italic, matching Verdana. Notice and license terms are in OFL.txt.
+
+ChangeLog
+---------
+
+2026-12-07 The first build: Regular, Bold, Italic and Bold Italic faces from DejaVu Sans, with
+           missing currency signs and marks from Noto Sans and Noto Sans Armenian at Verdana's
+           places and advances.
+
+Acknowledgements
+----------------
+
+DejaVu Sans CF is drawn from these fonts:
+
+N: Jim Lyles
+D: Bitstream Vera Sans, the base of DejaVu Sans, made by Bitstream, Inc.
+
+N: DejaVu Fonts Team
+D: DejaVu Sans (dejavu-fonts/dejavu-fonts), the base of the Latin, Greek, Cyrillic and signs
+
+N: Tavmjong Bah
+D: Arev Sans glyphs included in DejaVu Sans
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic) and Noto Sans Armenian (notofonts/armenian),
+D: additional currency signs and marks, made by Monotype Imaging Inc.
