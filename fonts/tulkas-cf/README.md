@@ -7,8 +7,8 @@ Condensed's, with looped Thai from Noto Sans Thai Looped, Hebrew from Noto Sans 
 from Noto Sans Arabic, and the remaining letters and signs that DejaVu Sans Condensed lacks from
 Noto Sans and the Noto fonts of symbols and scripts. Every value of Tahoma that a layout reads,
 such as each glyph's advance, the line values, the kerning and mark positioning, is Tahoma's, so
-that a document set in Tahoma breaks its lines and pages in the same places with DejaVu Condensed
-CF. Its checks in [`checks/`](checks) name the version of Tahoma that it matches.
+that a document set in Tahoma breaks its lines and pages in the same places with Tulkas CF. Its
+checks in [`checks/`](checks) name the version of Tahoma that it matches.
 
 ## Credits
 
