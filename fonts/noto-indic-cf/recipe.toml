@@ -121,7 +121,7 @@ folder = "bases/noto-sans-oriya-2.007"
 license = "bases/noto-sans-oriya-2.007/OFL.txt"
 files = { "NotoSansOriya[wdth,wght].ttf" = "f347ec8e38979b89718c0b673e7fc532b98bbac6e7d958fc18256022c2090956" }
 styles = { Regular = "NotoSansOriya[wdth,wght].ttf", Bold = "NotoSansOriya[wdth,wght].ttf" }
-axes = { Regular = { wdth = 88, wght = 379 }, Bold = { wdth = 91, wght = 540 } }
+axes = { Regular = { wdth = 78, wght = 387 }, Bold = { wdth = 82, wght = 550 } }
 factors = { Regular = 1.098, Bold = 1.098, Italic = "-", BoldItalic = "-" }
 script = "ory2"
 
