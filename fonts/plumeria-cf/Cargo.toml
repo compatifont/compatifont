@@ -1,0 +1,20 @@
+[package]
+name = "compatifont-plumeria-cf"
+description = "Plumeria CF, the open font that tracks the layout of Leelawadee UI, compiled into the program."
+license = "OFL-1.1"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+# The font's own files; its recipe and device data stay in the repository.
+include = ["/Cargo.toml", "/README.md", "/OFL.txt", "/FONTLOG.txt", "/compatifont.toml", "/cover.svg", "/files", "/src"]
+publish = true
+
+[lints]
+workspace = true
+
+[features]
+# The font files beside this manifest, the files of one build of the family, with its version
+# and their SHA-256 values. Without it the crate holds only the family's description.
+files = []

@@ -60,6 +60,8 @@ rust:
       allow: []
     - from: fonts/varda-cf
       allow: []
+    - from: fonts/plumeria-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -80,6 +82,7 @@ rust:
         - fonts/comic-relief-cf
         - fonts/tulkas-cf
         - fonts/varda-cf
+        - fonts/plumeria-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

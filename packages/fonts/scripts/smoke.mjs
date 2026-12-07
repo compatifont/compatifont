@@ -22,6 +22,7 @@ assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Arial Black")?.slug, "arimo-black-cf");
 assert.equal(resolveFamily("Tahoma")?.slug, "tulkas-cf");
 assert.equal(resolveFamily("Verdana")?.slug, "varda-cf");
+assert.equal(resolveFamily("Leelawadee UI")?.slug, "plumeria-cf");
 assert.equal(resolveFamily("Times New Roman")?.slug, "tinos-cf");
 assert.equal(resolveFamily("Curunir CF")?.slug, "curunir-cf");
 assert.equal(resolveFamily("Symbol")?.slug, "noto-symbols-cf");
