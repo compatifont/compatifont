@@ -5801,7 +5801,7 @@
         "post_script_name": "PlumeriaCF-Regular",
         "weight": 400,
         "style": "normal",
-        "sha256": "9cf9ca874b87c329a4655ef630b7ab13fdfd1af974e949d1c2a524b4ceb5d4dd"
+        "sha256": "c501b0b3a9d1ec0ae5313887f20cc97bf9cf2678273fdc1ba155403c537dbca8"
       },
       {
         "filename": "PlumeriaCF-Bold.ttf",
@@ -5810,7 +5810,7 @@
         "post_script_name": "PlumeriaCF-Bold",
         "weight": 700,
         "style": "normal",
-        "sha256": "bb27fb8d55e2ac165a57a229a814036fd67960f31ed7ad6845b618f90345e3a9"
+        "sha256": "05f00450ae9c72afcd14d955e05389108c51547680f350e2f047d6729751f125"
       }
     ],
     "compatible_with": [
