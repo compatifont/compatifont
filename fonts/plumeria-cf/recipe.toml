@@ -86,6 +86,7 @@ styles = { Regular = "NotoSansKhmer[wdth,wght].ttf", Bold = "NotoSansKhmer[wdth,
 axes = { Regular = { wdth = 100, wght = 376 }, Bold = { wdth = 100, wght = 652 } }
 wdth_fit = true
 factors = { Regular = 0.938, Bold = 0.967, Italic = "-", BoldItalic = "-" }
+rise = 253
 script = "khmr"
 
 [[borrowed]]
