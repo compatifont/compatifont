@@ -292,6 +292,7 @@ source = "the release NotoSans-v2.015 of notofonts/latin-greek-cyrillic on GitHu
 license = "SIL Open Font License 1.1"
 archive = { url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip", sha256 = "0c34df072a3fa7efbb7cbf34950e1f971a4447cffe365d3a359e2d4089b958f5" }
 files = [
+  { file = "NotoSans[wdth,wght].ttf", member = "NotoSans/unhinted/variable-ttf/NotoSans[wdth,wght].ttf", sha256 = "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5" },
   { file = "NotoSans-Regular.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Regular.ttf", sha256 = "f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8", office = "windows-calibri.ttf" },
   { file = "NotoSans-Bold.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Bold.ttf", sha256 = "87cb2d84472a7d66da659ee47b6cdb9552326e8c128245231f191b6ac72529d9", office = "windows-calibrib.ttf" },
   { file = "NotoSans-Italic.ttf", member = "NotoSans/unhinted/ttf/NotoSans-Italic.ttf", sha256 = "678288f868807d4d64a6f3b51466871d117d915780381ce9d0ed4b3bcbd06d37", office = "windows-calibrii.ttf" },
@@ -418,6 +419,7 @@ source = "the release NotoSansKhmer-v2.004 of notofonts/khmer on GitHub, the unh
 license = "SIL Open Font License 1.1"
 archive = { url = "https://github.com/notofonts/khmer/releases/download/NotoSansKhmer-v2.004/NotoSansKhmer-v2.004.zip", sha256 = "19382ca97d62febea1c735ebee35a5aa4f03beca9b6ea6f6d86b7a7a0025a688" }
 files = [
+  { file = "NotoSansKhmer[wdth,wght].ttf", member = "NotoSansKhmer/unhinted/variable/NotoSansKhmer[wdth,wght].ttf", sha256 = "a3bd51ea30792461164c2c6fc93c26e6f80f90b58c9e54071efcccad65cb591d" },
   { file = "NotoSansKhmer-Regular.ttf", member = "NotoSansKhmer/unhinted/ttf/NotoSansKhmer-Regular.ttf", sha256 = "60c10dbfae33a44f1897cd939789bd173aedb7c7dc0a9af389a737e33cb7e548", office = "cloud-Aptos-30153066857.ttf" },
   { file = "NotoSansKhmer-Bold.ttf", member = "NotoSansKhmer/unhinted/ttf/NotoSansKhmer-Bold.ttf", sha256 = "817382a538f299eb809ee9313ef5c52e0049e3487eb4d02678349755ed607ddf", office = "cloud-Aptos-32483553004.ttf" },
   { file = "OFL.txt", member = "OFL.txt", sha256 = "be0407f060aea48787ff9e75d8d3aedef70aef113b3ce9aca26fdaacd10b1870" },
@@ -669,4 +671,30 @@ archive = { url = "https://github.com/notofonts/nko/releases/download/NotoSansNK
 files = [
   { file = "NotoSansNKo-Regular.ttf", member = "NotoSansNKo/unhinted/ttf/NotoSansNKo-Regular.ttf", sha256 = "72107ca6885331147fb0ca4d7a71f96e6b3e989a75d66ef979a96966b28f8526", office = "windows-segoeui.ttf" },
   { file = "OFL.txt", member = "OFL.txt", sha256 = "ddddb5913f75b8f4af1e50386b5ecdfa909b58685994f120b116a3ae5a1c8c48" },
+]
+
+[[release]]
+id = "noto-sans-thai-looped-2.000"
+family = "Noto Sans Thai Looped"
+version = "2.000"
+folder = "noto-sans-thai-looped/2.000"
+source = "the release NotoSansThaiLooped-v2.000 of notofonts/thai on GitHub, the unhinted variable face; the source of Tulkas CF's and Plumeria CF's looped Thai"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/thai/releases/download/NotoSansThaiLooped-v2.000/NotoSansThaiLooped-v2.000.zip", sha256 = "d82d9a0d4f7b453d6eda8b3e10be680b0265138f610e91e4f5e887222f8bdb79" }
+files = [
+  { file = "NotoSansThaiLooped[wdth,wght].ttf", member = "NotoSansThaiLooped/unhinted/variable-ttf/NotoSansThaiLooped[wdth,wght].ttf", sha256 = "028f3a865e0dff251b1b9794537279869c252fdd18b05b11ca9747db4b29b5c8" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "dad6e6abc2bf3fc37cc698af7607c3f4d4235039695713b222e5a034fb5b9b1c" },
+]
+
+[[release]]
+id = "noto-sans-lao-looped-1.002"
+family = "Noto Sans Lao Looped"
+version = "1.002"
+folder = "noto-sans-lao-looped/1.002"
+source = "the release NotoSansLaoLooped-v1.002 of notofonts/lao on GitHub, the unhinted variable face; the source of Plumeria CF's looped Lao"
+license = "SIL Open Font License 1.1"
+archive = { url = "https://github.com/notofonts/lao/releases/download/NotoSansLaoLooped-v1.002/NotoSansLaoLooped-v1.002.zip", sha256 = "8006a78e1a208838d605bcc3264f5e7e54eb9d5ccf330cfed42d17b257391a50" }
+files = [
+  { file = "NotoSansLaoLooped[wdth,wght].ttf", member = "NotoSansLaoLooped/unhinted/variable-ttf/NotoSansLaoLooped[wdth,wght].ttf", sha256 = "51a24008a16bd1eb46e45ac8554b31adc35d87dccad9cc0daace8cf9ef3185d9" },
+  { file = "OFL.txt", member = "OFL.txt", sha256 = "a42993999944845fb5af693ea678a372a053db1f0981d55e911dcfa9d330f279" },
 ]
