@@ -88,6 +88,7 @@ axes = { Regular = { wdth = 100, wght = 376 }, Bold = { wdth = 100, wght = 652 }
 wdth_fit = true
 wdth_max = 260
 wght_min = { Regular = 265, Bold = 490 }
+wdth_fit_ligatures = true
 factors = { Regular = 0.938, Bold = 0.967, Italic = "-", BoldItalic = "-" }
 rise = 253
 script = "khmr"

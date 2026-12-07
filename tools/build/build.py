@@ -701,17 +701,25 @@ def _style_bound(entry: dict[str, Any], key: str, style: str) -> str:
 
 
 def wdth_fit_options(font: Font, entry: dict[str, Any]) -> list[str]:
-    """The `--wdth-fit STYLE[:WDTH_MAX[:WGHT_MIN]],FACTOR,OFFICE_PATH` options for `wdth_fit`."""
+    """The `--wdth-fit STYLE[:WDTH_MAX[:WGHT_MIN[:lig]]],FACTOR,OFFICE_PATH` options."""
     if not entry.get("wdth_fit"):
         return []
     found: list[str] = []
+    fit_ligs = bool(entry.get("wdth_fit_ligatures"))
     for style in entry["styles"]:
         factor = entry.get("factors", {}).get(style)
         if factor is None or factor == "none" or style not in font.office_of:
             continue
         wmax = _style_bound(entry, "wdth_max", style)
         gmin = _style_bound(entry, "wght_min", style)
-        tag = f"{style}:{wmax}:{gmin}" if gmin else (f"{style}:{wmax}" if wmax else style)
+        if fit_ligs:
+            tag = f"{style}:{wmax}:{gmin}:lig"
+        elif gmin:
+            tag = f"{style}:{wmax}:{gmin}"
+        elif wmax:
+            tag = f"{style}:{wmax}"
+        else:
+            tag = style
         found += ["--wdth-fit", f"{tag},{factor},{font.office_of[style]}"]
     return found
 

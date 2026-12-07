@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import uharfbuzz as hb
 from fontTools.misc.roundTools import otRound
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
@@ -92,6 +93,7 @@ class FitBounds:
     wdth_max: float = WDTH_BOUNDS[1]
     wght_min: float = WGHT_BOUNDS[0]
     wght_max: float = WGHT_BOUNDS[1]
+    fit_ligatures: bool = False
 
 
 @dataclass(frozen=True)
@@ -354,6 +356,122 @@ def _store_glyph(fitted: Any, gname: str, glyph: Any) -> None:  # noqa: ANN401
     f_hmtx[gname] = (f_hmtx[gname][0], glyph.xMin if glyph.numberOfContours else 0)
 
 
+def _gsub_subtables(font: Any, lookup_type: int) -> list[Any]:  # noqa: ANN401
+    """All GSUB subtables of `lookup_type` in `font`."""
+    if "GSUB" not in font or font["GSUB"].table.LookupList is None:
+        return []
+    return [
+        st
+        for lookup in font["GSUB"].table.LookupList.Lookup
+        if lookup.LookupType == lookup_type
+        for st in lookup.SubTable
+    ]
+
+
+def _glyph_to_cp(font: Any) -> dict[str, int]:  # noqa: ANN401
+    """Maps base glyphs and SingleSubst/MultipleSubst right-part alternates to code points."""
+    g2cp: dict[str, int] = {}
+    for cp, gname in sorted((font.getBestCmap() or {}).items()):
+        g2cp.setdefault(gname, cp)
+    for st in _gsub_subtables(font, 1):
+        for src, dst in st.mapping.items():
+            if src in g2cp:
+                g2cp.setdefault(dst, g2cp[src])
+    for st in _gsub_subtables(font, 2):
+        for src, dsts in st.mapping.items():
+            if src in g2cp and dsts:
+                g2cp.setdefault(dsts[-1], g2cp[src])
+    return g2cp
+
+
+def _shaped_ligature_target(
+    office: Any,  # noqa: ANN401
+    off_hb: Any,  # noqa: ANN401
+    v_hb: Any,  # noqa: ANN401
+    v_font: Any,  # noqa: ANN401
+    seq: str,
+    lig_gname: str,
+) -> float:
+    """Target ink width (in ems) of `office`'s shaped glyph matching `lig_gname` for `seq`."""
+    v_buf = hb.Buffer()
+    v_buf.add_str(seq)
+    v_buf.guess_segment_properties()
+    hb.shape(v_hb, v_buf)
+    v_names = [v_font.getGlyphName(info.codepoint) for info in v_buf.glyph_infos]
+    if lig_gname not in v_names:
+        return 0.0
+    o_buf = hb.Buffer()
+    o_buf.add_str(seq)
+    o_buf.guess_segment_properties()
+    hb.shape(off_hb, o_buf)
+    o_names = [office.getGlyphName(info.codepoint) for info in o_buf.glyph_infos]
+    idx = v_names.index(lig_gname)
+    if len(o_names) != len(v_names):
+        return 0.0
+    return _ink_width(office, o_names[idx]) / office["head"].unitsPerEm
+
+
+def _iter_ligature_seqs(font: Any, marks: set[str]) -> list[tuple[str, int, str]]:  # noqa: ANN401
+    """Collects `(lig_glyph, first_cp, unicode_seq)` for non-mark GSUB LookupType 4 ligatures."""
+    g2cp = _glyph_to_cp(font)
+    seen: set[str] = set()
+    found: list[tuple[str, int, str]] = []
+    for st in _gsub_subtables(font, 4):
+        for first, lig_list in st.ligatures.items():
+            if first not in g2cp or first in marks:
+                continue
+            for lig in lig_list:
+                gname = lig.LigGlyph
+                if gname in seen or gname in marks or not all(c in g2cp for c in lig.Component):
+                    continue
+                seen.add(gname)
+                seq = chr(g2cp[first]) + "".join(chr(g2cp[c]) for c in lig.Component)
+                found.append((gname, g2cp[first], seq))
+    return found
+
+
+def _fit_ligatures(
+    fitted: Any,  # noqa: ANN401
+    office: Any,  # noqa: ANN401
+    office_path: str,
+    basis: FitBasis,
+    masters: tuple[Any, Any, Any],
+    factor: float,
+    alpha: float,
+    bounds: FitBounds,
+    marks: set[str],
+    fitted_params: dict[str, tuple[int, float, float]],
+    width_ratios: dict[str, float],
+) -> None:
+    """Fits non-mark GSUB LookupType 4 ligatures (such as Khmer `C+ា`/`C+ៅ`) against Office's
+    shaped ligature ink width."""
+    m_base = masters[0]
+    candidates = _iter_ligature_seqs(m_base, marks) if bounds.fit_ligatures else []
+    if not candidates:
+        return
+    v_buf = io.BytesIO()
+    m_base.save(v_buf)
+    v_hb = hb.Font(hb.Face(hb.Blob(v_buf.getvalue())))
+    off_hb = hb.Font(hb.Face(hb.Blob.from_file_path(office_path)))
+    for gname, first_cp, seq in candidates:
+        if gname in fitted_params:
+            continue
+        target_w = _shaped_ligature_target(office, off_hb, v_hb, m_base, seq, gname)
+        solved = _solve_glyph_axes(basis, masters, gname, target_w, factor, alpha, bounds)
+        if solved is None:
+            continue
+        applied = _apply_guarded(basis, masters, gname, solved[0], solved[1])
+        if applied is None:
+            continue
+        cand, final_w, final_g = applied
+        bw = _ink_width(m_base, gname)
+        _store_glyph(fitted, gname, cand)
+        fitted_params[gname] = (first_cp, final_w, final_g)
+        nw = _ink_width(fitted, gname)
+        if bw > 0 and nw > 0:
+            width_ratios[gname] = nw / bw
+
+
 def _propagate_alternates(
     fitted: Any,  # noqa: ANN401
     basis: FitBasis,
@@ -461,6 +579,20 @@ def fit_font(
             (final_w, final_g),
             fitted_params,
         )
+
+    _fit_ligatures(
+        fitted,
+        office,
+        office_path,
+        basis,
+        masters,
+        factor,
+        alpha,
+        bounds,
+        marks,
+        fitted_params,
+        width_ratios,
+    )
 
     _update_composites(fitted, m_base, width_ratios)
     lines = [basis.header()]
