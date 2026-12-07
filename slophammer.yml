@@ -56,6 +56,8 @@ rust:
       allow: []
     - from: fonts/comic-relief-cf
       allow: []
+    - from: fonts/dejavu-condensed-cf
+      allow: []
     - from: fonts/noto-symbols-cf
       allow: []
     - from: crates/compatifont-fonts
@@ -74,6 +76,7 @@ rust:
         - fonts/gelasio-cf
         - fonts/sindar-cf
         - fonts/comic-relief-cf
+        - fonts/dejavu-condensed-cf
         - fonts/noto-symbols-cf
 python:
   coverage:

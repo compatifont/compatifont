@@ -40,6 +40,7 @@ def test_reads_the_recipes_of_the_repository() -> None:
         "segoe ui": "Sindar CF",
         "simhei": "Noto Hei SC CF",
         "simsun": "Noto Serif SC CF",
+        "tahoma": "DejaVu Condensed CF",
         "times new roman": "Tinos CF",
         "yu gothic": "Noto Sans JP CF",
     }
