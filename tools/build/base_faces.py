@@ -248,6 +248,8 @@ def prepared(
         font, guarded = extrapolate_font(font, extrapolation, advances)
     elif axes:
         font = instantiate(font, axes)
+    if (wdth_fit is not None or extrapolation is not None or axes) and "STAT" in font:
+        del font["STAT"]
     units = font["head"].unitsPerEm
     if units != UPEM:
         scale_upem(font, UPEM)
