@@ -1,0 +1,104 @@
+# The recipe of Plumeria CF, the open font in the place of Leelawadee UI: what
+# `python3 tools/fonts.py build` makes it from. The build reads the Office faces from the Office
+# font folder and records them by version and SHA-256 in the draft's BUILD.toml; the folder
+# `device` beside it holds the device data that `python3 tools/fonts.py measure` takes from a
+# layout engine. It uses pruned Noto Sans (instantiated to match Leelawadee UI's Latin stroke
+# weight) as its base and borrows looped Thai, looped Lao, Khmer, and symbols from Noto Sans Thai
+# Looped, Noto Sans Lao Looped, Noto Sans Khmer, Noto Sans Symbols 2, and Noto Sans Math. Thai and
+# Lao use 2-axis `(wdth, wght)` constant-stroke per-glyph width fitting (`tools/build/wdth_fit.py`)
+# so each base letter matches Leelawadee UI's width without distorting stroke thickness, and Thai,
+# Lao, and Khmer merge their OpenType GSUB, scaled GPOS, GDEF, and shaped unmapped glyph advances
+# in `layout_sync.py` (README.md).
+
+font = "Plumeria CF"
+office = "Leelawadee UI"
+office_version = "6.00"
+target = "word-win"
+# Leelawadee UI has Regular and Bold faces (Leelawadee UI Semilight is a separate family).
+styles = ["Regular", "Bold"]
+
+# A character that no base draws stays unmapped, so that a program falls back to another font,
+# rather than taking an empty glyph.
+missing = "unmapped"
+
+# After the moves toward Leelawadee UI's ink, each glyph of Noto Sans's advance whose ink covers
+# Leelawadee UI's better at Noto Sans's own place goes back there.
+places = "closer"
+
+# Noto Sans is instantiated to match Leelawadee UI's Latin stroke weight, scaled to 2048 units per
+# em, and pruned to Leelawadee UI's Latin/Vietnamese/punctuation coverage so Thai, Lao, and Khmer
+# can each be fitted and scaled uniformly to match Leelawadee UI's proportions.
+[base]
+name = "Noto Sans"
+open_draft = "plumeria"
+prune = true
+release = "notofonts/latin-greek-cyrillic NotoSans-v2.015"
+folder = "bases/noto-sans-2.015"
+license = "bases/noto-sans-2.015/OFL.txt"
+files = { "NotoSans[wdth,wght].ttf" = "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5" }
+styles = { Regular = "NotoSans[wdth,wght].ttf", Bold = "NotoSans[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 379 }, Bold = { wdth = 100, wght = 712 } }
+
+# The Office face of each style, a file of the target's font folder.
+[office_faces]
+Regular = "windows-LeelawUI.ttf"
+Bold = "windows-LeelaUIb.ttf"
+
+# Looped Thai matching Leelawadee UI's looped design, height, stroke thickness, and per-glyph
+# width via 2-axis `(wdth, wght)` constant-stroke fitting (`tools/build/wdth_fit.py`).
+[[borrowed]]
+name = "Noto Sans Thai Looped"
+release = "notofonts/thai NotoSansThaiLooped-v2.000"
+folder = "bases/noto-sans-thai-looped-2.000"
+license = "bases/noto-sans-thai-looped-2.000/OFL.txt"
+files = { "NotoSansThaiLooped[wdth,wght].ttf" = "028f3a865e0dff251b1b9794537279869c252fdd18b05b11ca9747db4b29b5c8" }
+styles = { Regular = "NotoSansThaiLooped[wdth,wght].ttf", Bold = "NotoSansThaiLooped[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 395 }, Bold = { wdth = 100, wght = 666 } }
+wdth_fit = true
+factors = { Regular = 0.899, Bold = 0.901, Italic = "-", BoldItalic = "-" }
+script = "thai"
+
+# Looped Lao matching Leelawadee UI's wide rounded looped Lao via 2-axis `(wdth, wght)`
+# constant-stroke fitting (`tools/build/wdth_fit.py`).
+[[borrowed]]
+name = "Noto Sans Lao Looped"
+release = "notofonts/lao NotoSansLaoLooped-v1.002"
+folder = "bases/noto-sans-lao-looped-1.002"
+license = "bases/noto-sans-lao-looped-1.002/OFL.txt"
+files = { "NotoSansLaoLooped[wdth,wght].ttf" = "51a24008a16bd1eb46e45ac8554b31adc35d87dccad9cc0daace8cf9ef3185d9" }
+styles = { Regular = "NotoSansLaoLooped[wdth,wght].ttf", Bold = "NotoSansLaoLooped[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 432 }, Bold = { wdth = 100, wght = 727 } }
+wdth_fit = true
+factors = { Regular = 0.901, Bold = 0.891, Italic = "-", BoldItalic = "-" }
+script = "lao "
+
+# Khmer instantiated on `wght` to match Leelawadee UI's Khmer stroke thickness, scaled uniformly
+# on Leelawadee UI's Khmer ink heights, with OpenType GSUB/GPOS/GDEF merged in `layout_sync.py`.
+[[borrowed]]
+name = "Noto Sans Khmer"
+release = "notofonts/khmer NotoSansKhmer-v2.004"
+folder = "bases/noto-sans-khmer-2.004"
+license = "bases/noto-sans-khmer-2.004/OFL.txt"
+files = { "NotoSansKhmer[wdth,wght].ttf" = "a3bd51ea30792461164c2c6fc93c26e6f80f90b58c9e54071efcccad65cb591d" }
+styles = { Regular = "NotoSansKhmer[wdth,wght].ttf", Bold = "NotoSansKhmer[wdth,wght].ttf" }
+axes = { Regular = { wdth = 100, wght = 376 }, Bold = { wdth = 100, wght = 652 } }
+factors = { Regular = 0.938, Bold = 0.967, Italic = "-", BoldItalic = "-" }
+script = "khmr"
+
+[[borrowed]]
+name = "Noto Sans Symbols 2"
+release = "notofonts/symbols NotoSansSymbols2-v2.008"
+folder = "bases/noto-sans-symbols2-2.008"
+license = "bases/noto-sans-symbols2-2.008/OFL.txt"
+pattern = "NotoSansSymbols2-Regular.ttf"
+files = { "NotoSansSymbols2-Regular.ttf" = "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d" }
+factors = { Regular = 0.766, Bold = 0.863, Italic = "-", BoldItalic = "-" }
+
+[[borrowed]]
+name = "Noto Sans Math"
+release = "notofonts/math NotoSansMath-v3.000"
+folder = "bases/noto-sans-math-3.000"
+license = "bases/noto-sans-math-3.000/OFL.txt"
+pattern = "NotoSansMath-Regular.ttf"
+files = { "NotoSansMath-Regular.ttf" = "b127e84699212b6b2ef50aff58e0ebebeec04ffe6db1b9eb9e209c8c3d97b4aa" }
+factors = { Regular = 0.979, Bold = 0.981, Italic = "-", BoldItalic = "-" }
