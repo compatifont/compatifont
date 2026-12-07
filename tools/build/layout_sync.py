@@ -156,79 +156,84 @@ def shift_outline(font: TTFont, name: str, move: int) -> None:
     hmtx.metrics[name] = (adv, lsb + move)
 
 
-def _shifted_anchor(anchor: Any, move: int) -> Any:  # noqa: ANN401
+def _shifted_anchor(anchor: Any, move: int, axis: str = "XCoordinate") -> Any:  # noqa: ANN401
     if anchor is None or move == 0:
         return anchor
     copied = copy.copy(anchor)
-    copied.XCoordinate += move
+    setattr(copied, axis, getattr(copied, axis) + move)
     return copied
 
 
 def _shift_mark_records(
-    glyphs: Sequence[str], records: Sequence[Any], shifts: Mapping[str, int]
+    glyphs: Sequence[str], records: Sequence[Any], shifts: Mapping[str, int], axis: str
 ) -> None:
     for glyph, record in zip(glyphs, records, strict=True):
         move = shifts.get(glyph, 0)
         if move:
-            record.MarkAnchor = _shifted_anchor(record.MarkAnchor, move)
+            record.MarkAnchor = _shifted_anchor(record.MarkAnchor, move, axis)
 
 
 def _shift_anchor_lists(
-    glyphs: Sequence[str], records: Sequence[Any], attr: str, shifts: Mapping[str, int]
+    glyphs: Sequence[str], records: Sequence[Any], attr: str, shifts: Mapping[str, int], axis: str
 ) -> None:
     for glyph, record in zip(glyphs, records, strict=True):
         move = shifts.get(glyph, 0)
         if move:
             anchors = getattr(record, attr)
-            setattr(record, attr, [_shifted_anchor(a, move) for a in anchors])
+            setattr(record, attr, [_shifted_anchor(a, move, axis) for a in anchors])
 
 
-def _shift_ligature_subtable(subtable: Any, shifts: Mapping[str, int]) -> None:  # noqa: ANN401
-    _shift_mark_records(subtable.MarkCoverage.glyphs, subtable.MarkArray.MarkRecord, shifts)
+def _shift_ligature_subtable(subtable: Any, shifts: Mapping[str, int], axis: str) -> None:  # noqa: ANN401
+    _shift_mark_records(subtable.MarkCoverage.glyphs, subtable.MarkArray.MarkRecord, shifts, axis)
     attaches = subtable.LigatureArray.LigatureAttach
     for glyph, attach in zip(subtable.LigatureCoverage.glyphs, attaches, strict=True):
         move = shifts.get(glyph, 0)
         if move:
             for comp in attach.ComponentRecord:
-                comp.LigatureAnchor = [_shifted_anchor(a, move) for a in comp.LigatureAnchor]
+                comp.LigatureAnchor = [_shifted_anchor(a, move, axis) for a in comp.LigatureAnchor]
 
 
-def _shift_cursive_subtable(subtable: Any, shifts: Mapping[str, int]) -> None:  # noqa: ANN401
+def _shift_cursive_subtable(subtable: Any, shifts: Mapping[str, int], axis: str) -> None:  # noqa: ANN401
     for glyph, rec in zip(subtable.Coverage.glyphs, subtable.EntryExitRecord, strict=True):
         move = shifts.get(glyph, 0)
         if move:
-            rec.EntryAnchor = _shifted_anchor(rec.EntryAnchor, move)
-            rec.ExitAnchor = _shifted_anchor(rec.ExitAnchor, move)
+            rec.EntryAnchor = _shifted_anchor(rec.EntryAnchor, move, axis)
+            rec.ExitAnchor = _shifted_anchor(rec.ExitAnchor, move, axis)
 
 
 def _shift_subtable_anchors(
     ltype: int,
     sub: Any,  # noqa: ANN401
     shifts: Mapping[str, int],
+    axis: str,
 ) -> None:
     if ltype == GPOS_MARK_BASE:
-        _shift_mark_records(sub.MarkCoverage.glyphs, sub.MarkArray.MarkRecord, shifts)
-        _shift_anchor_lists(sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord, "BaseAnchor", shifts)
-    elif ltype == GPOS_MARK_MARK:
-        _shift_mark_records(sub.Mark1Coverage.glyphs, sub.Mark1Array.MarkRecord, shifts)
+        _shift_mark_records(sub.MarkCoverage.glyphs, sub.MarkArray.MarkRecord, shifts, axis)
         _shift_anchor_lists(
-            sub.Mark2Coverage.glyphs, sub.Mark2Array.Mark2Record, "Mark2Anchor", shifts
+            sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord, "BaseAnchor", shifts, axis
+        )
+    elif ltype == GPOS_MARK_MARK:
+        _shift_mark_records(sub.Mark1Coverage.glyphs, sub.Mark1Array.MarkRecord, shifts, axis)
+        _shift_anchor_lists(
+            sub.Mark2Coverage.glyphs, sub.Mark2Array.Mark2Record, "Mark2Anchor", shifts, axis
         )
     elif ltype == GPOS_MARK_LIG:
-        _shift_ligature_subtable(sub, shifts)
+        _shift_ligature_subtable(sub, shifts, axis)
     elif ltype == GPOS_CURSIVE:
-        _shift_cursive_subtable(sub, shifts)
+        _shift_cursive_subtable(sub, shifts, axis)
 
 
-def shift_anchors(lookups: Sequence[Any], shifts: Mapping[str, int]) -> None:
-    """Shifts every GPOS anchor in `lookups` horizontally by each glyph's entry in `shifts`."""
+def shift_anchors(
+    lookups: Sequence[Any], shifts: Mapping[str, int], axis: str = "XCoordinate"
+) -> None:
+    """Shifts every GPOS anchor in `lookups` along `axis` by each glyph's entry in `shifts`."""
     for lookup in lookups:
         subs = subtables(lookup, GPOS_EXTENSION)
         if not subs:
             continue
         ltype = subs[0].LookupType if lookup.LookupType == GPOS_EXTENSION else lookup.LookupType
         for sub in subs:
-            _shift_subtable_anchors(ltype, sub, shifts)
+            _shift_subtable_anchors(ltype, sub, shifts, axis)
 
 
 def _close(value: int, expected: int) -> bool:
@@ -715,6 +720,7 @@ def _add_borrowed_glyphs(
     new_order: Sequence[str],
     host_to_src_new: Mapping[str, str],
     needed: set[str],
+    rise: int = 0,
 ) -> list[str]:
     glyf: Any = face["glyf"]
     hmtx: Any = face["hmtx"]
@@ -726,6 +732,8 @@ def _add_borrowed_glyphs(
             continue
         src_g = host_to_src_new[host_g]
         glyph = scaled(src, src_g, scale)
+        if rise and glyph.numberOfContours > 0:
+            glyph.coordinates.translate((0, rise))
         glyph.recalcBounds(glyf)
         adv = round(src_hmtx.metrics[src_g][0] * scale)
         lsb = int(glyph.xMin) if glyph.numberOfContours else 0
@@ -1011,7 +1019,8 @@ def merge_borrowed_script(
     src_path: str,
     factor: float,
     office: TTFont | None = None,
-) -> tuple[list[tuple[str, str, str, float]], dict[str, int], set[int]]:
+    rise: int = 0,
+) -> tuple[list[tuple[str, str, str, float, int]], dict[str, int], set[int]]:
     """Merges `script_tag`'s unmapped glyphs, GSUB, scaled GPOS, and GDEF from `src_path` into
     `face`; returns `(records, extra_moves, mapped_codes)`."""
     src = TTFont(src_path)
@@ -1024,7 +1033,7 @@ def merge_borrowed_script(
             entry: Any = src_ot[tag]
             entry.table.ensureDecompiled(recurse=True)
     needed = _script_referenced(src_ot, script_tag, set(host_to_src_new))
-    added = _add_borrowed_glyphs(face, src, scale, new_order, host_to_src_new, needed)
+    added = _add_borrowed_glyphs(face, src, scale, new_order, host_to_src_new, needed, rise)
     _balance_borrowed_glyphs(face, src, scale, host_to_src_mapped, office)
     src_gdef = src_ot["GDEF"].table if "GDEF" in src_ot else None
     mfs_map, mac_map = merge_gdef(face, src_gdef, set(added) | set(host_to_src_mapped))
@@ -1044,10 +1053,14 @@ def merge_borrowed_script(
         )
         shifts = _borrowed_shifts(face, src, scale, host_to_src_mapped, extra_moves)
         shift_anchors(gpos_lookups, shifts)
+        if rise:
+            shift_anchors(
+                gpos_lookups, dict.fromkeys((*added, *host_to_src_mapped), rise), "YCoordinate"
+            )
     mapped_codes = {
         code for code, glyph in (face.getBestCmap() or {}).items() if glyph in host_to_src_mapped
     }
-    records = [(host_g, name, host_to_src_new[host_g], factor) for host_g in added]
+    records = [(host_g, name, host_to_src_new[host_g], factor, rise) for host_g in added]
     return records, extra_moves, mapped_codes
 
 
@@ -1065,6 +1078,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         default=[],
         metavar=("SCRIPT", "NAME", "FONT", "FACTOR"),
     )
+    parser.add_argument(
+        "--script-rise",
+        nargs=2,
+        action="append",
+        default=[],
+        metavar=("SCRIPT", "UNITS"),
+    )
     args = parser.parse_args(argv)
     face = TTFont(args.face)
     variants, restored = (0, 0)
@@ -1073,12 +1093,13 @@ def main(argv: Sequence[str] | None = None) -> None:
             raise SystemExit("--keep-script requires --base")
         variants, restored = restore_base_scripts(face, TTFont(args.base), args.keep_script)
     office_tt = TTFont(args.office) if args.office else None
-    records: list[tuple[str, str, str, float]] = []
+    rises = {script: int(units) for script, units in args.script_rise}
+    records: list[tuple[str, str, str, float, int]] = []
     extra_moves: dict[str, int] = {}
     code_groups: list[set[int]] = []
     for script, name, src_path, factor_text in args.borrowed_script:
         recs, moves, codes = merge_borrowed_script(
-            face, script, name, src_path, float(factor_text), office_tt
+            face, script, name, src_path, float(factor_text), office_tt, rises.get(script, 0)
         )
         records.extend(recs)
         extra_moves.update(moves)
@@ -1090,8 +1111,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         else 0
     )
     lines = [
-        f"{host_g}\t0000\t{name}\t{src_g}\t{factor}\t{extra_moves.get(host_g, 0)}"
-        for host_g, name, src_g, factor in records
+        (
+            f"{host_g}\t0000\t{name}\t{src_g}\t{factor}\t{extra_moves.get(host_g, 0)}\t{rise}"
+            if rise
+            else f"{host_g}\t0000\t{name}\t{src_g}\t{factor}\t{extra_moves.get(host_g, 0)}"
+        )
+        for host_g, name, src_g, factor, rise in records
     ]
     os.makedirs(args.out, exist_ok=True)
     target = os.path.join(args.out, os.path.basename(args.face))

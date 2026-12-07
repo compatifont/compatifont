@@ -74,6 +74,7 @@ class Borrowed:
     replaces: frozenset[int] = frozenset()
     only: frozenset[int] | None = None
     centered: frozenset[int] = frozenset()
+    rise: int = 0
 
     def draws(self, code: int) -> bool:
         """Whether the font draws `code`: it has ink, and the font's `only` lists it."""
@@ -194,13 +195,13 @@ def borrow(face: TTFont, office: TTFont, fonts: Sequence[Borrowed]) -> list[str]
         glyph.recalcBounds(glyf)
         centered = code in source.centered
         move, side = placed(glyph, office, code, centered or code in source.replaces)
-        rise = risen(glyph, office, code) if centered else 0
+        rise = risen(glyph, office, code) if centered else source.rise
         glyph.coordinates.translate((move, rise))
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         hmtx.metrics[name] = (hmtx.metrics[name][0], side)
         line = f"{name}\t{code:04X}\t{source.name}\t{their}\t{source.factor}\t{move}"
-        lines.append(f"{line}\t{rise}" if centered else line)
+        lines.append(f"{line}\t{rise}" if centered or rise else line)
     return lines
 
 
@@ -236,6 +237,7 @@ def fonts_of(
     replaces: Mapping[str, frozenset[int]] = {},
     only: Mapping[str, frozenset[int]] = {},
     centered: Mapping[str, frozenset[int]] = {},
+    rises: Mapping[str, int] = {},
 ) -> list[Borrowed]:
     """The borrowed fonts of the `--font` options for `style`, each with the characters that
     `replaces` and `centered` give it and the only characters that `only` lets it draw."""
@@ -251,7 +253,15 @@ def fonts_of(
             font = TTFont(pattern.format(style))
             drawn, empty = replaces.get(name, frozenset()), frozenset()
             found.append(
-                Borrowed(name, font, float(value), drawn, only.get(name), centered.get(name, empty))
+                Borrowed(
+                    name,
+                    font,
+                    float(value),
+                    drawn,
+                    only.get(name),
+                    centered.get(name, empty),
+                    rises.get(name, 0),
+                )
             )
     return found
 
@@ -266,15 +276,17 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     for flag in ("--replace", "--only", "--center"):
         parser.add_argument(flag, nargs=2, action="append", default=[], metavar=("NAME", "CODES"))
+    parser.add_argument("--rise", nargs=2, action="append", default=[], metavar=("NAME", "UNITS"))
     arguments = parser.parse_args(argv)
     face, office = TTFont(arguments.face), TTFont(arguments.office)
     replaces, only, centered = (
         listed(pairs) for pairs in (arguments.replace, arguments.only, arguments.center)
     )
+    rises = {name: int(units) for name, units in arguments.rise}
     named = {name for name, _, _ in arguments.font}
     if set(only) - named:
         raise SystemExit(f"--only {', '.join(sorted(set(only) - named))}: no such --font")
-    fonts = fonts_of(arguments.font, style_of(arguments.face), replaces, only, centered)
+    fonts = fonts_of(arguments.font, style_of(arguments.face), replaces, only, centered, rises)
     lines = borrow(face, office, fonts)
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
