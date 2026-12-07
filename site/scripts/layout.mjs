@@ -72,16 +72,28 @@ const NAVIGATION = [
  * @typedef {object} Page
  * @property {string} title
  * @property {string} description
- * @property {string} path the page's path on the site, such as "/fonts/arimo-cf/"
- * @property {string} script the page's module, such as "/src/home.ts"
+ * @property {string} [path] the page's canonical path on the site, such as "/fonts/arimo-cf/"; omitted on error pages
+ * @property {string} [script] the page's module, such as "/src/home.ts"
  * @property {Html} body
  * @property {Html} wordmark
  * @property {readonly import("./catalog.mjs").Font[]} fonts
  * @property {string} [bodyAttributes]
+ * @property {string} [robots] optional robots directive such as "noindex"
+ * @property {object} [jsonLd] optional Schema.org JSON-LD payload
  */
+
+/** Safely serialize JSON-LD for embedding inside a `<script>` tag. */
+function jsonLdTag(/** @type {object | undefined} */ data) {
+  if (!data) {
+    return "";
+  }
+  const safe = JSON.stringify(data).replace(/</g, "\\u003c");
+  return html`    <script type="application/ld+json">${new Html(safe)}</script>\n`;
+}
 
 /** @param {Page} page */
 export function document(page) {
+  const canonicalUrl = page.path ? SITE + page.path : null;
   return html`<!doctype html>
 <html lang="en">
   <head>
@@ -89,14 +101,19 @@ export function document(page) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${page.title}</title>
     <meta name="description" content="${page.description}" />
-    <link rel="canonical" href="${SITE + page.path}" />
+${page.robots ? html`    <meta name="robots" content="${page.robots}" />\n` : ""}${canonicalUrl ? html`    <link rel="canonical" href="${canonicalUrl}" />\n` : ""}    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content="Compatifont" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="${page.title}" />
     <meta property="og:description" content="${page.description}" />
-    <meta property="og:url" content="${SITE + page.path}" />
-    <meta property="og:image" content="${`${SITE}/og.png`}" />
-    <link rel="preconnect" href="https://cdn.compatifont.com" crossorigin />
+${canonicalUrl ? html`    <meta property="og:url" content="${canonicalUrl}" />\n` : ""}    <meta property="og:image" content="${`${SITE}/og.png`}" />
+    <meta property="og:image:alt" content="Compatifont specimen showing metric-compatible open replacements for Windows and Office fonts" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${page.title}" />
+    <meta name="twitter:description" content="${page.description}" />
+    <meta name="twitter:image" content="${`${SITE}/og.png`}" />
+${jsonLdTag(page.jsonLd)}    <link rel="preconnect" href="https://cdn.compatifont.com" crossorigin />
     ${fontFaces(page.fonts)}
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -114,8 +131,7 @@ export function document(page) {
       ${page.body}
     </main>
     ${colophon()}
-    <script type="module" src="${page.script}"></script>
-  </body>
+${page.script ? html`    <script type="module" src="${page.script}"></script>\n` : ""}  </body>
 </html>
 `;
 }

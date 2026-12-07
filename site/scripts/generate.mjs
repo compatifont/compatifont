@@ -8,10 +8,11 @@
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mainEntry, readCatalog } from "./catalog.mjs";
+import { CDN, REPOSITORY, mainEntry, readCatalog } from "./catalog.mjs";
 import { fontPage } from "./font-page.mjs";
 import { homePage } from "./home-page.mjs";
-import { readWordmark } from "./layout.mjs";
+import { html, list } from "./html.mjs";
+import { SITE, document, readWordmark } from "./layout.mjs";
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = path.resolve(siteDir, "..");
@@ -37,10 +38,72 @@ function clientCatalog(/** @type {readonly import("./catalog.mjs").Font[]} */ fo
   });
 }
 
+/** Standalone 404 page so Cloudflare Pages returns HTTP 404 instead of SPA-fallback 200. */
+function notFoundPage(
+  /** @type {readonly import("./catalog.mjs").Font[]} */ fonts,
+  /** @type {import("./html.mjs").Html} */ wordmark,
+) {
+  const body = html`<section class="opening" aria-labelledby="page-title">
+    <h1 id="page-title">Page not found</h1>
+    <p class="lead">
+      No Compatifont page exists at this address. Browse all ${fonts.length} open font replacements
+      on the home page.
+    </p>
+    <p class="actions">
+      <a href="/">Go to Compatifont home</a>
+      <a href="/#fonts">Browse all ${fonts.length} fonts</a>
+    </p>
+  </section>`;
+  return document({
+    title: "Page not found — Compatifont",
+    description:
+      "The requested Compatifont page could not be found. Browse all open metric-compatible replacements for Windows and Office fonts.",
+    robots: "noindex",
+    body,
+    wordmark,
+    fonts,
+  });
+}
+
+/** Generate sitemap.xml covering the home page and every canonical font page. */
+function buildSitemap(/** @type {readonly import("./catalog.mjs").Font[]} */ fonts) {
+  const urls = [`${SITE}/`, ...fonts.map((font) => `${SITE}/fonts/${font.slug}/`)];
+  const entries = urls.map((loc) => `  <url>\n    <loc>${loc}</loc>\n  </url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
+/** Generate llms.txt summarizing Compatifont and every published font family for AI tools. */
+function buildLlmsTxt(/** @type {readonly import("./catalog.mjs").Font[]} */ fonts) {
+  const lines = [
+    "# Compatifont",
+    "",
+    "> Metric-compatible open fonts (SIL Open Font License 1.1) replacing Windows and Microsoft Office fonts with matching advance widths and line heights, plus a compatibility specification and checker.",
+    "",
+    `- Site: ${SITE}/`,
+    `- Source: ${REPOSITORY}`,
+    `- Static CDN (CORS-enabled, SHA-256 verified): ${CDN}/catalog.json`,
+    "- npm package: https://www.npmjs.com/package/@compatifont/fonts (`@compatifont/fonts`)",
+    "- Rust crates: https://crates.io/crates/compatifont-fonts (`compatifont`, `compatifont-fonts`, `compatifont-cli`)",
+    `- Specification: ${REPOSITORY}/blob/main/docs/SPEC.md`,
+    "",
+    `## Published Font Families (${fonts.length})`,
+    "",
+  ];
+  for (const font of fonts) {
+    const target = font.replaces ?? list(font.standsInFor);
+    lines.push(
+      `- [${font.familyName}](${SITE}/fonts/${font.slug}/): replaces ${target} (${font.faces.length} styles, v${font.version})`,
+    );
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
 const catalog = readCatalog(repoDir);
 const wordmark = readWordmark(siteDir);
 
 writeFileSync(path.join(siteDir, "index.html"), homePage(catalog, wordmark).text);
+writeFileSync(path.join(siteDir, "404.html"), notFoundPage(catalog.fonts, wordmark).text);
 
 const pagesDir = path.join(siteDir, "fonts");
 rmSync(pagesDir, { recursive: true, force: true });
@@ -49,6 +112,9 @@ for (const font of catalog.fonts) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, "index.html"), fontPage(font, catalog.fonts, wordmark).text);
 }
+
+writeFileSync(path.join(siteDir, "public", "sitemap.xml"), buildSitemap(catalog.fonts));
+writeFileSync(path.join(siteDir, "public", "llms.txt"), buildLlmsTxt(catalog.fonts));
 
 const client = `// Written by site/scripts/generate.mjs from fonts/*/compatifont.toml and the checks.
 export interface CatalogFace {
