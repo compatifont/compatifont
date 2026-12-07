@@ -834,11 +834,13 @@ def _script_probes(codes: Iterable[int]) -> list[str]:
     letters = [chr(cp) for cp in ordered if unicodedata.category(chr(cp)) == "Lo"]
     viramas = [chr(cp) for cp in ordered if unicodedata.combining(chr(cp)) == 9]
     marks = [chr(cp) for cp in ordered if unicodedata.category(chr(cp)) in ("Mc", "Mn")]
+    mc_marks = [chr(cp) for cp in ordered if unicodedata.category(chr(cp)) == "Mc"]
     probes = [c + m for c in letters for m in marks]
     for v in viramas:
         probes.extend(c + v for c in letters)
         probes.extend(c1 + v + c2 for c1 in letters for c2 in letters)
         probes.extend(c1 + v + "\u200d" + c2 for c1 in letters[:12] for c2 in letters[:12])
+        probes.extend(c + v + c + m for c in letters for m in mc_marks)
     return probes
 
 
@@ -870,6 +872,10 @@ def _collect_shaped_obs(
         _, cf_pairs = _hb_shape(cf_hb, text)
         gnames = [gorder[gid] for gid, _ in cf_pairs]
         unknowns = [(i, g) for i, g in enumerate(gnames) if g in candidates and g not in solved]
+        if len(unknowns) > 1:
+            pos_unknowns = [(i, g) for i, g in unknowns if hmtx[g][0] > 0]
+            if len(pos_unknowns) == 1:
+                unknowns = pos_unknowns
         if len(unknowns) != 1:
             continue
         idx, target_g = unknowns[0]
@@ -884,14 +890,14 @@ def _collect_shaped_obs(
     return obs
 
 
-def _clamp_shaped_advance(old_adv: int, median_adv: int) -> int | None:
+def _clamp_shaped_advance(old_adv: int, median_adv: int) -> int:
     if old_adv > 0:
         lo = max(1, round(old_adv * 0.45))
         hi = max(round(old_adv * 2.5), old_adv + 700)
         return max(lo, min(hi, median_adv))
     if median_adv > 80:
         return min(median_adv, 1400)
-    return None
+    return 0
 
 
 def _apply_shaped_advances(
@@ -952,10 +958,8 @@ def sync_shaped_advances(
         )
         added_any = False
         for glyph, vals in sorted(obs.items()):
-            clamped = _clamp_shaped_advance(hmtx[glyph][0], round(statistics.median(vals)))
-            if clamped is not None:
-                solved[glyph] = clamped
-                added_any = True
+            solved[glyph] = _clamp_shaped_advance(hmtx[glyph][0], round(statistics.median(vals)))
+            added_any = True
         if not added_any:
             break
     return _apply_shaped_advances(face, solved, extra_moves)
