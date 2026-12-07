@@ -145,6 +145,7 @@ Script averages hide individual glyph mismatches — especially oversized or squ
 
 - [ ] **Full-cmap ink-width & ink-height outlier scan**: Flag every mapped character whose ink width or ink height differs by more than **35%** from the matched face (ignoring tiny punctuation where absolute difference is negligible) and confirm every remaining outlier is intentional.
 - [ ] **Geometric shapes, bullets, box drawing & arrows**: Explicitly compare `U+25A0-U+25FF` (squares, circles, diamonds), `U+2022` / `U+2219` (bullets), `U+2500-U+257F` (box drawing), and `U+2190-U+21FF` (arrows). Replace severely oversized or condensed shapes (such as DejaVu's 1.7–2.2× geometric shapes or Arimo's short arrows) from an approved base (`Arimo`, `Noto Sans Math`, `Noto Sans Mono`, etc.).
+- [ ] **Pure-rectangle horizontal rules & bars (`_`, `-`, `–`, `—`, `―`, `−`)**: Check whether repeated underscores (`______`) connect seamlessly into a solid unbroken line at the matched underline height (no dashed gaps from a shorter base glyph or too-low `yMin`/`yMax`) and whether hyphens/en-dashes/em-dashes/minus match vertical placement and length across all styles (including italic slant). Use `bars = [...]` (`tools/build/rule_bars.py`, verified by `outline_check.py --bars`) when the base's horizontal bars diverge.
 - [ ] **Math / subscripts**: For math fonts, check large n-ary operators, radical variants, `MATH` assemblies, and vertical centering on the math axis; for borrowed subscripts, check vertical baseline alignment.
 
 ```sh

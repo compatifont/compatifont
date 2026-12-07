@@ -125,6 +125,7 @@ LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
     ("thai", "2c-thai", ".ttf.thai.tsv"),
+    ("bars", "2d-bars", ".ttf.bars.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
@@ -619,6 +620,16 @@ def outlines(font: Font) -> str:
     last = font.folder("2-outlines")
     if recipe.get("borrowed"):
         last = borrowed(font, last)
+    if recipe.get("bars"):
+        out = font.folder("2d-bars")
+        codes = ",".join(recipe["bars"])
+        build.each_step(
+            "rule_bars.py",
+            lambda face: (out, font.office_of[style_of(face)], face, "--characters", codes),
+            faces(last),
+            out=out,
+        )
+        last = out
     if "thai" in recipe.get("scripts", []):
         last = thai(font, last)
     if "arabic" in recipe.get("scripts", []):
