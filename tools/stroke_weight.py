@@ -20,16 +20,15 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-import numpy as np
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from PIL import Image, ImageDraw, ImageFont
 
 # `python3 -I` leaves `tools/build` off the path that imports search.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build"))
 from face_file import face_spec
 from open_draft import unhint
+from wdth_fit import DEFAULT_SIZE, DROPPED_TABLES, stroke_thickness
 
 SAMPLES: dict[str, str] = {
     "sc": (
@@ -50,22 +49,7 @@ SAMPLES: dict[str, str] = {
     ),
     "latin": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
 }
-DROPPED_TABLES = (
-    "GPOS",
-    "GSUB",
-    "GDEF",
-    "kern",
-    "vhea",
-    "vmtx",
-    "hdmx",
-    "LTSH",
-    "VDMX",
-    "fpgm",
-    "prep",
-    "cvt ",
-)
 BITMAP_TABLES = ("EBDT", "EBLC", "EBSC", "CBDT", "CBLC")
-DEFAULT_SIZE = 220
 SEARCH_STEPS = 9
 
 
@@ -87,31 +71,6 @@ def unhinted_subset(spec: str, text: str) -> bytes:
     buffer = io.BytesIO()
     font.save(buffer)
     return buffer.getvalue()
-
-
-def stroke_thickness(
-    font_bytes: bytes, text: str, size: int = DEFAULT_SIZE, scale: float = 1.0
-) -> float:
-    """Mean geometric stroke thickness (`2 * area / perimeter`) across the unique glyphs of `text`
-    rendered isolated on an unhinted raster at `size * scale` pixels per em."""
-    render_size = max(16, round(size * scale))
-    face = ImageFont.truetype(io.BytesIO(font_bytes), render_size)
-    cell = int(size * 1.4)
-    origin = (int(size * 0.2), int(size * 0.15))
-    area = 0.0
-    perimeter = 0.0
-    for char in dict.fromkeys(text):
-        image = Image.new("L", (cell, cell), 255)
-        ImageDraw.Draw(image).text(origin, char, font=face, fill=0)
-        ink = (255 - np.array(image, dtype=np.uint8)) > 127
-        pixels = int(ink.sum())
-        if pixels == 0:
-            continue
-        inner = ink[1:-1, 1:-1]
-        eroded = inner & ink[:-2, 1:-1] & ink[2:, 1:-1] & ink[1:-1, :-2] & ink[1:-1, 2:]
-        area += pixels
-        perimeter += int(inner.sum() - eroded.sum())
-    return 2.0 * area / max(perimeter, 1.0)
 
 
 def wght_bounds(font_bytes: bytes) -> tuple[float, float]:

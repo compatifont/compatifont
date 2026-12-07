@@ -124,6 +124,7 @@ PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow", "skia-pa
 LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
+    ("thai", "2c-thai", ".ttf.thai.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
@@ -618,6 +619,8 @@ def outlines(font: Font) -> str:
     last = font.folder("2-outlines")
     if recipe.get("borrowed"):
         last = borrowed(font, last)
+    if "thai" in recipe.get("scripts", []):
+        last = thai(font, last)
     if "arabic" in recipe.get("scripts", []):
         bases = ",".join(
             os.path.join(font.inputs.folders["arabic"], recipe["arabic"][key])
@@ -649,7 +652,12 @@ def font_slant(recipe: Recipe) -> float:
 
 def needs_borrowed_step(entry: dict[str, Any]) -> bool:
     """Whether a borrowed font entry runs `base_faces.py` in step 2a."""
-    return "slanted" in entry or "axes" in entry or ("styles" in entry and "pattern" not in entry)
+    return (
+        "slanted" in entry
+        or "axes" in entry
+        or bool(entry.get("wdth_fit"))
+        or ("styles" in entry and "pattern" not in entry)
+    )
 
 
 def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
@@ -661,9 +669,23 @@ def borrowed_pattern(font: Font, entry: dict[str, Any]) -> str:
     return os.path.join(font.inputs.folders[entry["name"]], entry["pattern"])
 
 
+def wdth_fit_options(font: Font, entry: dict[str, Any]) -> list[str]:
+    """The `--wdth-fit STYLE,FACTOR,OFFICE_PATH` options for a borrowed entry with `wdth_fit`."""
+    if not entry.get("wdth_fit"):
+        return []
+    found: list[str] = []
+    for style in entry["styles"]:
+        factor = entry.get("factors", {}).get(style)
+        if factor is None or factor == "none" or style not in font.office_of:
+            continue
+        found += ["--wdth-fit", f"{style},{factor},{font.office_of[style]}"]
+    return found
+
+
 def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
     """Step 2a for a borrowed font that needs `base_faces.py`: instantiating variable axes,
-    converting/scaling styles, and optionally slanting italic styles."""
+    2-axis constant-stroke width fitting, converting/scaling styles, and optionally slanting italic
+    styles."""
     family = entry["name"].replace(" ", "")
     out = font.folder(f"2a-{family}")
     slant_args: list[str] = []
@@ -677,6 +699,7 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
         font.inputs.folders[entry["name"]],
         family,
         *axis_options(entry),
+        *wdth_fit_options(font, entry),
         *(f"{style}={name}" for style, name in entry["styles"].items()),
         *slant_args,
         out=out,
@@ -706,6 +729,31 @@ def borrowed(font: Font, last: str) -> str:
     font.build.each_step(
         "borrowed_glyphs.py",
         lambda face: (out, font.office_of[style_of(face)], face, *options),
+        faces(last),
+        out=out,
+    )
+    return out
+
+
+def thai(font: Font, last: str) -> str:
+    """Step 2c: Thai contextual forms and alternate glyphs from the borrowed font that `[thai]`
+    names, at that font's factor for each style."""
+    name = font.recipe["thai"]["font"]
+    entry = next(e for e in font.recipe["borrowed"] if e["name"] == name)
+    factors = ",".join(str(entry["factors"].get(style, "-")) for style in STYLES)
+    pattern = borrowed_pattern(font, entry)
+    out = font.folder("2c-thai")
+    font.build.each_step(
+        "thai_forms.py",
+        lambda face: (
+            out,
+            font.office_of[style_of(face)],
+            face,
+            "--font",
+            name,
+            pattern,
+            factors,
+        ),
         faces(last),
         out=out,
     )

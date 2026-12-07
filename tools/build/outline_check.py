@@ -72,6 +72,7 @@ from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
 from extrapolate import Extrapolation, extrapolate_font, read_advances
 from face_file import open_face
+from wdth_fit import replay_font
 
 # A contour as its points (x, y, on curve), and a glyph as its contours.
 Point = tuple[float, float, int]
@@ -364,6 +365,7 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--font", nargs=3, action="append", default=[], metavar=("NAME", "FILE", "FACTOR")
     )
+    parser.add_argument("--wdth-fit", nargs=2, action="append", default=[], metavar=("NAME", "TSV"))
     return parser.parse_args(argv)
 
 
@@ -376,7 +378,14 @@ def main(argv: Sequence[str] | None = None, write: Callable[[str], None] = print
     if units_per_em(draft) != units_per_em(base):
         raise SystemExit("the draft and its base have other units per em")
     noto = TTFont(arguments.noto) if arguments.noto else None
-    fonts = {name: (open_face(path), factor) for name, path, factor in arguments.font}
+    wdth_fits = dict(arguments.wdth_fit)
+    fonts = {
+        name: (
+            replay_font(path, wdth_fits[name]) if name in wdth_fits else open_face(path),
+            factor,
+        )
+        for name, path, factor in arguments.font
+    }
     lists = lists_of(arguments)
     check = Check(draft, base, noto, lists, fonts, arguments.slant)
     counts: collections.Counter[tuple[str, bool]] = collections.Counter()
