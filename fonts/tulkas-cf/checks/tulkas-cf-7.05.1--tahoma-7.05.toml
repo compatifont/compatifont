@@ -9,12 +9,12 @@ version = "7.05.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "TulkasCF-Bold.ttf"
-sha256 = "bc347c178ecdc6cdc069d7111c970da7fd3646ee866bd22ef9866fe4ab9892c1"
+sha256 = "605c552d5723c21f1078c373ee647da029ac61cab93110bfc9184630c07519e8"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "TulkasCF-Regular.ttf"
-sha256 = "edd3a57d0369b3b8ec2e04a67cd6ddcee004783fd14094f641d8d235f8187e82"
+sha256 = "c00c0a9e3fc55c650bfed0c79b69c6ff96b0fe69b533a937c80876bdc523f2a3"
 
 [matched]
 family_name = "Tahoma"
@@ -89,7 +89,7 @@ Zyyy = "equal"
 [items."glyf.xMin"]
 result = "differs"
 compared = 7516
-differing = 6821
+differing = 6807
 largest_difference = 648
 
 [items."glyf.xMin".scripts]
@@ -112,7 +112,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 7516
-differing = 5739
+differing = 5725
 largest_difference = 2593
 
 [items."glyf.yMin".scripts]
@@ -135,7 +135,7 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 7516
-differing = 7157
+differing = 7143
 largest_difference = 2021
 
 [items."glyf.xMax".scripts]
@@ -158,7 +158,7 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 7516
-differing = 6996
+differing = 6982
 largest_difference = 2349
 
 [items."glyf.yMax".scripts]
@@ -431,8 +431,8 @@ missing = 22
 
 [items.GSUB]
 result = "differs"
-compared = 11864088
-differing = 2818864
+compared = 11783994
+differing = 2797848
 largest_difference = 1217
 
 [items.GSUB.scripts]
@@ -446,7 +446,7 @@ Grek = "equal"
 Gujr = "equal"
 Hebr = "differs"
 Khmr = "equal"
-Latn = "differs"
+Latn = "equal"
 Taml = "equal"
 Thai = "equal"
 Zinh = "equal"
@@ -454,8 +454,8 @@ Zyyy = "differs"
 
 [items.GPOS]
 result = "differs"
-compared = 11864088
-differing = 2916962
+compared = 11783994
+differing = 2888668
 largest_difference = 2632
 
 [items.GPOS.scripts]
@@ -465,14 +465,14 @@ Beng = "equal"
 Bopo = "equal"
 Copt = "equal"
 Cyrl = "equal"
-Grek = "differs"
+Grek = "equal"
 Gujr = "equal"
 Hebr = "differs"
 Khmr = "equal"
-Latn = "differs"
+Latn = "equal"
 Taml = "equal"
 Thai = "differs"
-Zinh = "differs"
+Zinh = "equal"
 Zyyy = "differs"
 
 [items.MATH]
