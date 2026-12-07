@@ -16,10 +16,11 @@ import { syncFonts } from "../dist/cli.js";
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(scriptsDir, "..", "..", "..");
 
-assert.equal(CATALOG.length, 24, "expected 24 Compatifont families");
+assert.equal(CATALOG.length, 25, "expected 25 Compatifont families");
 assert.equal(resolveFamily("Calibri")?.slug, "celeborn-cf");
 assert.equal(resolveFamily("Arial")?.slug, "arimo-cf");
 assert.equal(resolveFamily("Arial Black")?.slug, "arimo-black-cf");
+assert.equal(resolveFamily("Tahoma")?.slug, "tulkas-cf");
 assert.equal(resolveFamily("Times New Roman")?.slug, "tinos-cf");
 assert.equal(resolveFamily("Curunir CF")?.slug, "curunir-cf");
 assert.equal(resolveFamily("Symbol")?.slug, "noto-symbols-cf");
