@@ -225,7 +225,7 @@ crate names as well", "ok good, do it like that".
   (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
   the author and the reviewer look at it before a test or a viewer uses the draft.
 - Run the mandatory pre-finalization checklist in
-  [`.claude/skills/font-audit/SKILL.md`](.claude/skills/font-audit/SKILL.md) before opening a pull
+  [`.agents/skills/font-audit/SKILL.md`](.agents/skills/font-audit/SKILL.md) before opening a pull
   request for review or merging any new or updated font.
 - Record every change to an open font, and make it reproducible (Onur, 2026-11-26: "any changes
   we do should also be recorded and reproducible btw. to fonts. in the private repo, the
