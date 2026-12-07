@@ -1,0 +1,86 @@
+FONTLOG for Tulkas CF
+===============================
+
+This file tells the history of Tulkas CF and the credits of the fonts that it is drawn
+from.
+
+Basic font information
+----------------------
+
+Tulkas CF is an open font that tracks the layout of Tahoma: each glyph's advance, the
+kerning and the line values that a layout reads are Tahoma's, and the outlines are its own. Its
+Latin, Greek, Cyrillic and signs come from DejaVu Sans Condensed, its looped Thai from Noto Sans
+Thai Looped, its Hebrew from Noto Sans Hebrew, its Arabic from Noto Sans Arabic, and the remaining
+letters and signs that DejaVu Sans Condensed lacks from Noto Sans, Noto Sans Symbols and the Noto
+fonts made for Armenian, Bengali, Gujarati, Tamil and Khmer, each borrowed font scaled by one
+factor per style. Each base glyph keeps its outline and moves only sideways; the Arabic glyphs also
+move up or down by measured amounts. The characters of Tahoma that no base draws stay unmapped, so
+that a program draws them with another font. It ships in Regular and Bold, matching Tahoma. Notice
+and license terms are in OFL.txt.
+
+ChangeLog
+---------
+
+2026-12-07 The first build: Regular and Bold faces from DejaVu Sans Condensed, looped Thai with
+           contextual forms and mark positioning from Noto Sans Thai Looped, Hebrew from Noto Sans
+           Hebrew, Arabic from Noto Sans Arabic at Tahoma's places and advances, and remaining
+           Latin, Greek, Cyrillic, Armenian, currency signs and symbols from Noto Sans and the
+           Noto script and symbol fonts.
+
+Acknowledgements
+----------------
+
+Tulkas CF is drawn from these fonts:
+
+N: Jim Lyles
+D: Bitstream Vera Sans, the base of DejaVu Sans Condensed, made by Bitstream, Inc.
+
+N: DejaVu Fonts Team
+D: DejaVu Sans Condensed (dejavu-fonts/dejavu-fonts), the base of the Latin, Greek, Cyrillic and
+D: signs
+
+N: Tavmjong Bah
+D: Arev Sans glyphs included in DejaVu Sans Condensed
+
+N: Steve Matteson
+D: Arimo (googlefonts/arimo), geometric shapes and bullets, made by Monotype Imaging Inc.
+
+N: Monotype Design Team
+D: Noto Sans Thai Looped (notofonts/thai), the looped Thai and its contextual forms, made by
+D: Monotype Imaging Inc.
+
+N: Ben Nathan
+D: Noto Sans Hebrew (notofonts/hebrew), the Hebrew letters, vowel points and cantillation marks,
+D: made by Google LLC
+
+N: Monotype Design Team
+D: Noto Sans Arabic (notofonts/arabic), the Arabic of the Regular and Bold faces, made by
+D: Monotype Imaging Inc.
+
+N: Nadine Chahine
+D: Noto Sans Arabic
+
+N: Nizar Qandah
+D: Noto Sans Arabic
+
+N: Khaled Hosny
+D: Noto Sans Arabic
+
+N: Monotype Design Team
+D: Noto Sans (notofonts/latin-greek-cyrillic), Noto Sans Symbols (notofonts/symbols), Noto Sans
+D: Armenian (notofonts/armenian) and Noto Sans Khmer (notofonts/khmer), made by Monotype Imaging
+D: Inc.
+
+N: Danh Hong
+D: Noto Sans Khmer
+
+N: Jelle Bosma
+D: Noto Sans Bengali, Gujarati and Tamil (notofonts/bengali, notofonts/gujarati, notofonts/tamil),
+D: with the Monotype Design Team, made by Monotype Imaging Inc. (Noto Sans Bengali by Universal
+D: Thirst ehf.)
+
+N: Joana Ranito
+D: Noto Sans Bengali, with Universal Thirst, made by Universal Thirst ehf.
+
+N: Universal Thirst
+D: Noto Sans Gujarati
