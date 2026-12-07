@@ -33,12 +33,17 @@ missing = "unmapped"
 # (`tools/build/base_places.py`).
 places = "closer"
 
+# Pure-rectangle horizontal bars (`tools/build/rule_bars.py`): ensures repeated underscores and
+# dashes connect seamlessly at Tahoma's heights and match Tahoma's bar geometry.
+bars = ["U+005F", "U+002D", "U+2013", "U+2014", "U+2015", "U+2212"]
+
 [base]
 name = "DejaVu Sans Condensed"
 release = "dejavu-fonts/dejavu-fonts version_2_37"
 folder = "bases/dejavu-2.37"
 license = "bases/dejavu-2.37/LICENSE"
 open_draft = "dejavu-condensed"
+prune = true
 files = { "DejaVuSansCondensed.ttf" = "8550cd5ca1acb65a8fc7877c46939cd0b4d909f8e7bc1e24716873d918c5e549", "DejaVuSansCondensed-Bold.ttf" = "38098d0b8edd8430a0f53fb2831b5d36037563a998a620d3c87a4d7591766d20" }
 styles = { Regular = "DejaVuSansCondensed.ttf", Bold = "DejaVuSansCondensed-Bold.ttf" }
 
