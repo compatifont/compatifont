@@ -7,11 +7,11 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "TulkasCF-Regular.ttf",
         include_bytes!("../files/TulkasCF-Regular.ttf"),
-        "edd3a57d0369b3b8ec2e04a67cd6ddcee004783fd14094f641d8d235f8187e82",
+        "c00c0a9e3fc55c650bfed0c79b69c6ff96b0fe69b533a937c80876bdc523f2a3",
     ),
     (
         "TulkasCF-Bold.ttf",
         include_bytes!("../files/TulkasCF-Bold.ttf"),
-        "bc347c178ecdc6cdc069d7111c970da7fd3646ee866bd22ef9866fe4ab9892c1",
+        "605c552d5723c21f1078c373ee647da029ac61cab93110bfc9184630c07519e8",
     ),
 ];
