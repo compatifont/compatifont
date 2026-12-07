@@ -651,3 +651,87 @@ def test_balance_borrowed_glyphs_centers_on_office_ink_without_amplifying_skew(
     assert (lsb, rsb) == (435, 349)
     # Left-overhanging vowel (sb[0] < -0.15 * src_adv) stays at its original overhang.
     assert draft_tt["glyf"]["u0EB3"].xMin == -300
+
+
+def test_script_rise_shifts_unmapped_outlines_gpos_y_and_records_column_7(tmp_path: Path) -> None:
+    src_path = Path(face(tmp_path / "Khmer-Regular.ttf", 1000, {0x1780: (50, 450, 0, 550)}))
+    src = TTFont(src_path)
+    src["hmtx"].metrics["u1780"] = (500, 50)
+    _add_glyph(src, "coeng_ka", (40, 340, -250, -50), 0)
+    lig_lk = otl.buildLookup([otl.buildLigatureSubstSubtable({("u1780", "u1780"): "coeng_ka"})])
+    src["GSUB"] = _make_ot_table("GSUB", "khmr", [("blwf", [0])], [lig_lk])
+    gmap = src.getReverseGlyphMap()
+    mb_lk = otl.buildLookup(
+        [
+            otl.buildMarkBasePosSubtable(
+                {"coeng_ka": (0, otl.buildAnchor(150, -50))},
+                {"u1780": {0: otl.buildAnchor(250, 10)}},
+                gmap,
+            )
+        ]
+    )
+    src["GPOS"] = _make_ot_table("GPOS", "khmr", [("blwm", [0])], [mb_lk])
+    _add_gdef(src, {"u1780": 1, "coeng_ka": 3}, [])
+    src.save(src_path)
+
+    factor = 1.0
+    scale = 2048 / 1000
+    rise = 253
+    base_path = Path(face(tmp_path / "Base-Regular.ttf", 2048, {0x41: (100, 400, 0, 700)}))
+    draft_path = tmp_path / "Draft-Regular.ttf"
+    draft = TTFont(base_path)
+    g = layout_sync.scaled(src, "u1780", scale)
+    g.coordinates.translate((0, rise))
+    g.recalcBounds(draft["glyf"])
+    order = [*draft.getGlyphOrder(), "u1780"]
+    draft.setGlyphOrder(order)
+    draft["glyf"].setGlyphOrder(order)
+    draft["glyf"].glyphs["u1780"] = g
+    draft["hmtx"].metrics["u1780"] = (1200, int(g.xMin))
+    for tbl in draft["cmap"].tables:
+        if tbl.isUnicode():
+            tbl.cmap[0x1780] = "u1780"
+    draft.save(draft_path)
+
+    out_dir = tmp_path / "out"
+    layout_sync.main(
+        [
+            str(out_dir),
+            str(draft_path),
+            "--borrowed-script",
+            "khmr",
+            "Noto Sans Khmer",
+            str(src_path),
+            str(factor),
+            "--script-rise",
+            "khmr",
+            str(rise),
+        ]
+    )
+    result = TTFont(out_dir / "Draft-Regular.ttf")
+    coeng = result["glyf"]["khmr_coeng_ka"]
+    assert coeng.yMin == round(-250 * scale) + rise
+    mb_sub = result["GPOS"].table.LookupList.Lookup[0].SubTable[0]
+    assert mb_sub.BaseArray.BaseRecord[0].BaseAnchor[0].YCoordinate == round(10 * scale) + rise
+    assert mb_sub.MarkArray.MarkRecord[0].MarkAnchor.YCoordinate == round(-50 * scale) + rise
+    tsv_line = (out_dir / "Draft-Regular.ttf.layout-borrowed.tsv").read_text().strip()
+    assert tsv_line.endswith(f"\t{rise}")
+    mapped_tsv = tmp_path / "mapped.tsv"
+    mapped_tsv.write_text(f"u1780\t1780\tNoto Sans Khmer\tu1780\t1.0\t0\t{rise}\n")
+    with pytest.raises(SystemExit) as exited:
+        outline_check.main(
+            [
+                str(out_dir / "Draft-Regular.ttf"),
+                str(base_path),
+                "--borrowed",
+                str(mapped_tsv),
+                "--borrowed",
+                str(out_dir / "Draft-Regular.ttf.layout-borrowed.tsv"),
+                "--font",
+                "Noto Sans Khmer",
+                str(src_path),
+                "1.0",
+            ],
+            write=lambda _msg: None,
+        )
+    assert exited.value.code == 0

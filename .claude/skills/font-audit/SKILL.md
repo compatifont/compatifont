@@ -145,6 +145,7 @@ Script averages hide individual glyph mismatches — especially oversized or squ
 
 - [ ] **Full-cmap ink-width & ink-height outlier scan**: Flag every mapped character whose ink width or ink height differs by more than **35%** from the matched face (ignoring tiny punctuation where absolute difference is negligible) and confirm every remaining outlier is intentional.
 - [ ] **Sidebearing skew check**: Verify no spacing glyph (`adv >= 200`) is shoved asymmetrically onto one side of its advance box (`|CF_lsb - CF_rsb| - |Ref_lsb - Ref_rsb| > 180` with `|CF_lsb - CF_rsb| > 250`), which creates false mid-word spaces on one side and collisions on the other; ensure `GPOS` mark/subscript anchors track any horizontal centering move.
+- [ ] **Per-script vertical baseline offset check**: Measure median `dyMin` and median `dyMax` (`built - matched`, scaled to the built font's units per em) separately for every covered script and style. Flag any script with `|median dyMin| > 40` or `|median dyMax| > 40` units (for example, when the matched font elevates an entire script above `y = 0` to leave room for subscripts) and apply a uniform recorded vertical rise (`rise` in `recipe.toml`, shifting both outlines and `GPOS` anchor `YCoordinate`s together).
 - [ ] **Geometric shapes, bullets, box drawing & arrows**: Explicitly compare `U+25A0-U+25FF` (squares, circles, diamonds), `U+2022` / `U+2219` (bullets), `U+2500-U+257F` (box drawing), and `U+2190-U+21FF` (arrows). Replace severely oversized or condensed shapes (such as DejaVu's 1.7–2.2× geometric shapes or Arimo's short arrows) from an approved base (`Arimo`, `Noto Sans Math`, `Noto Sans Mono`, etc.).
 - [ ] **Math / subscripts**: For math fonts, check large n-ary operators, radical variants, `MATH` assemblies, and vertical centering on the math axis; for borrowed subscripts, check vertical baseline alignment.
 
@@ -202,6 +203,25 @@ for cp in sorted(set(mc) & set(bc)):
 print(f"\nSidebearing skew outliers (excess > 180u & skew > 250u): {len(skewed)}")
 for excess, cp, rl, rr, cl, cr in sorted(skewed, reverse=True)[:20]:
     print(f"  U+{cp:04X} {chr(cp)}  matched L/R=({rl:.0f}/{rr:.0f}) built L/R=({cl:.0f}/{cr:.0f}) excess=+{excess:.0f}")
+
+import collections, statistics, unicodedata
+by_script_dy = collections.defaultdict(list)
+for cp in sorted(set(mc) & set(bc)):
+    if not unicodedata.category(chr(cp)).startswith(("L", "N")):
+        continue
+    rg, bg = m["glyf"][mc[cp]], b["glyf"][bc[cp]]
+    if rg.numberOfContours == 0 or bg.numberOfContours == 0:
+        continue
+    script = unicodedata.name(chr(cp), "UNKNOWN").split()[0]
+    by_script_dy[script].append((bg.yMin - rg.yMin * scale, bg.yMax - rg.yMax * scale))
+print("\nPer-script vertical baseline offset (flag |med dyMin| or |med dyMax| > 40u):")
+for script, vals in sorted(by_script_dy.items()):
+    if len(vals) < 5:
+        continue
+    dmin = statistics.median(v[0] for v in vals)
+    dmax = statistics.median(v[1] for v in vals)
+    flag = "  <-- FLAG (>40u)" if abs(dmin) > 40 or abs(dmax) > 40 else ""
+    print(f"  {script:14s} (n={len(vals):3d}): med dyMin={dmin:+6.1f}  med dyMax={dmax:+6.1f}{flag}")
 PY
 ```
 
@@ -318,9 +338,13 @@ git checkout -- site/package-lock.json
 
 ---
 
-## 8. Visual Sign-Off
+## 8. Multi-Document Glyph Placement & Visual Sign-Off
 
-Numbers alone never clear a font.
+Numbers on isolated characters never clear a font — layout engines interact with kerning, shaping, device metrics, line breaking, and page breaking across full documents.
 
+- [ ] **Multi-document glyph-placement comparison**: Render a varied set of multi-page, multi-script DOCX documents with the matched font vs the open font and compare **every** rendered glyph's `(x, y)` origin, line breaks, and page counts across all documents:
+  - Flag any moved glyph origin `> 0.005 pt`, any changed line wrap, or any changed page count, and investigate the root cause before shipping.
+  - Test across **real corpus/dataset documents** and **font-swapped document variants** for every covered script.
+  - Whenever real dataset documents are missing or sparse for a covered script (for example Thai, Lao, Khmer, or regional South Asian scripts), generate **rich multi-paragraph, multi-style synthetic DOCX test documents** for that script — covering real multi-word prose, conjuncts and stacked marks, punctuation, underscores, bullets, digits, tables, and wrapping lines across every shipped style (Regular, Bold, Italic, Bold Italic) — and verify glyph `(x, y)` origins, line wraps, and page counts across all of them.
 - [ ] **Glyph sheets**: Inspect `tools/build/glyph_sheet.py` (and `borrowed_sheet.py` / `mark_sheet.py` where used) for changed, borrowed, and mark-positioned glyphs beside the matched face.
-- [ ] **Rendered document comparison**: Inspect rendered matched-vs-open comparisons across **every** covered script and **every** shipped style (Regular, Bold, Italic, Bold Italic) — checking line breaks, vertical rhythm, stroke balance, punctuation/bullets/geometric shapes, diacritics, and complex-script shaping before marking the PR ready for review.
+- [ ] **Rendered document comparison**: Inspect rendered matched-vs-open comparisons across **every** covered script and **every** shipped style (Regular, Bold, Italic, Bold Italic) — checking vertical baseline alignment (zero vertical jump when blinking matched vs open), even inter-letter rhythm (zero fake mid-word spaces), line breaks, vertical rhythm, stroke balance, punctuation/bullets/geometric shapes, diacritics, and complex-script shaping before marking the PR ready for review.

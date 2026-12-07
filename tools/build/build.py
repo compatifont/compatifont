@@ -727,6 +727,8 @@ def borrowed(font: Font, last: str) -> str:
             options += ["--only", entry["name"], ",".join(entry["characters"])]
         if entry.get("centered"):
             options += ["--center", entry["name"], ",".join(entry["centered"])]
+        if entry.get("rise"):
+            options += ["--rise", entry["name"], str(entry["rise"])]
     out = font.folder("2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",
@@ -905,6 +907,22 @@ def finished(font: Font, last: str) -> str:
     return names
 
 
+def _borrowed_script_args(
+    font: Font, borrowed_scripts: Sequence[dict[str, Any]], style: str
+) -> list[str]:
+    """Arguments to `layout_sync.py` for every borrowed script entry active in `style`."""
+    found: list[str] = []
+    for entry in borrowed_scripts:
+        factor = entry["factors"].get(style, "-")
+        if factor in ("-", "none"):
+            continue
+        src_path = borrowed_pattern(font, entry).format(style)
+        found += ["--borrowed-script", entry["script"], entry["name"], src_path, str(factor)]
+        if entry.get("rise"):
+            found += ["--script-rise", entry["script"], str(entry["rise"])]
+    return found
+
+
 def layout_sync(font: Font, last: str) -> str:
     """Step 6d: restores base GPOS positioning for `keep_scripts`, syncs unmapped GSUB variant
     advances, and merges OpenType shaping tables and unmapped glyphs for borrowed entries that
@@ -924,13 +942,7 @@ def layout_sync(font: Font, last: str) -> str:
             found += ["--base", base_by_style[style]]
             for tag in keep_scripts:
                 found += ["--keep-script", tag]
-        for entry in borrowed_scripts:
-            factor = entry["factors"].get(style, "-")
-            if factor in ("-", "none"):
-                continue
-            src_path = borrowed_pattern(font, entry).format(style)
-            found += ["--borrowed-script", entry["script"], entry["name"], src_path, str(factor)]
-        return found
+        return found + _borrowed_script_args(font, borrowed_scripts, style)
 
     out = font.folder("14d-layout")
     font.build.each_step("layout_sync.py", arguments, faces(last), out=out)
