@@ -2,7 +2,7 @@
 /** The home page: what Compatifont is, the fonts, the comparison, installation and the format. */
 import { CDN, REPOSITORY, RELEASES_LATEST, mainEntry, measuredWidths } from "./catalog.mjs";
 import { familyLabel, html, list } from "./html.mjs";
-import { code, document, part } from "./layout.mjs";
+import { SITE, code, document, part } from "./layout.mjs";
 
 /**
  * @typedef {import("./catalog.mjs").Font} Font
@@ -253,14 +253,38 @@ export function homePage({ fonts, claims: claimRows }, wordmark) {
     ${part({ id: "installation", title: "Installation", body: installation() })}
     ${part({ id: "format", title: "Description format", body: format() })}
     ${part({ id: "other-fonts", title: "Other makers’ fonts", body: claims(claimRows) })}`;
+  const description =
+    "Open fonts matching the advance widths and line heights of Arial, Calibri, Times New Roman, Tahoma, SimSun, Yu Gothic, and other Windows and Office fonts.";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Compatifont",
+        url: `${SITE}/`,
+        description,
+      },
+      {
+        "@type": "ItemList",
+        name: "Compatifont open font collection",
+        numberOfItems: fonts.length,
+        itemListElement: fonts.map((font, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: font.replaces ? `${font.familyName} (replaces ${font.replaces})` : font.familyName,
+          url: `${SITE}/fonts/${font.slug}/`,
+        })),
+      },
+    ],
+  };
   return document({
     title: "Compatifont: open fonts with the widths of Windows and Office fonts",
-    description:
-      "Open fonts that replace Arial, Calibri, Times New Roman, SimSun, Microsoft YaHei, Yu Gothic, Malgun Gothic and other Windows and Office fonts with the same advance widths, plus a format and checker for font compatibility.",
+    description,
     path: "/",
     script: "/src/home.ts",
     body,
     wordmark,
     fonts,
+    jsonLd,
   });
 }

@@ -2,7 +2,7 @@
 /** The page of one font: its specimen, its characters, what its checks measured, its files. */
 import { CDN, REPOSITORY, mainEntry, measuredWidths, scriptName } from "./catalog.mjs";
 import { familyLabel, html, list, size } from "./html.mjs";
-import { code, document, part } from "./layout.mjs";
+import { SITE, code, document, part } from "./layout.mjs";
 import { GROUPS, groupSummary } from "./levels.mjs";
 
 /**
@@ -27,6 +27,9 @@ function defaultSpecimenText(/** @type {Font} */ font) {
   }
   if (font.slug.endsWith("-tc-cf")) {
     return "人人生而自由，在尊嚴和權利上一律平等。";
+  }
+  if (font.slug === "plumeria-cf") {
+    return "มนุษย์ทั้งปวงเกิดมามีอิสระและเสมอภาคกันในศักดิ์ศรีและสิทธิ";
   }
   if (font.slug.endsWith("-kr-cf")) {
     return "모든 인간은 태어날 때부터 자유로우며 동등하다.";
@@ -338,16 +341,49 @@ export function fontPage(font, fonts, wordmark) {
   const title = font.replaces
     ? `${font.familyName}: an open font with the layout of ${font.replaces}`
     : `${font.familyName}: an open font for the symbols of ${list(font.standsInFor)}`;
+  const description = font.replaces
+    ? `${font.familyName} is a metric-compatible open replacement for ${font.replaces} with matching advance widths and line heights, free under OFL 1.1.`
+    : `${font.familyName} is an open font providing Unicode symbols for ${list(font.standsInFor)}, free under OFL 1.1.`;
+  const pageUrl = `${SITE}/fonts/${font.slug}/`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Compatifont", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Fonts", item: `${SITE}/#fonts` },
+          { "@type": "ListItem", position: 3, name: font.familyName, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "CreativeWork",
+        name: font.familyName,
+        ...(font.replaces ? { alternateName: font.replaces } : {}),
+        description,
+        version: font.version,
+        url: pageUrl,
+        license: "https://openfontlicense.org/",
+        isAccessibleForFree: true,
+        encodingFormat: "font/ttf",
+        distribution: font.faces.map((face) => ({
+          "@type": "DataDownload",
+          name: `${font.familyName} ${face.subfamilyName}`,
+          encodingFormat: "font/ttf",
+          contentUrl: face.url,
+        })),
+      },
+    ],
+  };
   return document({
     title,
-    description: font.replaces
-      ? `${font.familyName} is an open font that tracks the layout of ${font.replaces}: its advance widths and line heights are ${font.replaces}’s, so documents keep their line and page breaks.`
-      : `${font.familyName} is an open font for the symbols of ${list(font.standsInFor)}.`,
+    description,
     path: `/fonts/${font.slug}/`,
     script: "/src/font.ts",
     body,
     wordmark,
     fonts,
     bodyAttributes: ` data-slug="${font.slug}"`,
+    jsonLd,
   });
 }

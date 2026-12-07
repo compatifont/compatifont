@@ -5,9 +5,12 @@ import { defineConfig } from "vite";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 
-/** The home page and each font's page that scripts/generate.mjs wrote. */
+/** The home page, 404 page, and each font's page that scripts/generate.mjs wrote. */
 function pages(): Record<string, string> {
-  const inputs: Record<string, string> = { home: path.join(siteDir, "index.html") };
+  const inputs: Record<string, string> = {
+    home: path.join(siteDir, "index.html"),
+    notFound: path.join(siteDir, "404.html"),
+  };
   const fontsDir = path.join(siteDir, "fonts");
   if (existsSync(fontsDir)) {
     for (const entry of readdirSync(fontsDir, { withFileTypes: true })) {

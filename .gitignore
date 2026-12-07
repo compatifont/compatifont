@@ -9,6 +9,9 @@ __pycache__/
 /site/node_modules/
 /site/dist/
 /site/index.html
+/site/404.html
 /site/fonts/
 /site/public/og.png
+/site/public/sitemap.xml
+/site/public/llms.txt
 /site/src/catalog.generated.ts
