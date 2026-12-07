@@ -340,17 +340,22 @@ def parse_unsqueezed(spec: str) -> tuple[str, list[int]]:
 
 
 def _parse_fit_style(token: str, spec: str) -> tuple[str, FitBounds]:
-    """Parses `STYLE[:WDTH_MAX[:WGHT_MIN]]` into `(style, FitBounds)`."""
+    """Parses `STYLE[:WDTH_MAX[:WGHT_MIN[:lig]]]` into `(style, FitBounds)`."""
     fields = token.split(":")
-    if len(fields) > 3 or fields[0] not in STYLES:
+    if len(fields) > 4 or fields[0] not in STYLES:
         sys.exit(f"--wdth-fit {spec}: bad style/bounds {token!r}")
     defaults = FitBounds()
+    fit_ligatures = False
+    if len(fields) == 4:
+        if fields[3] != "lig":
+            sys.exit(f"--wdth-fit {spec}: bad flag {fields[3]!r}")
+        fit_ligatures = True
     try:
         wdth_max = float(fields[1]) if len(fields) >= 2 and fields[1] else defaults.wdth_max
-        wght_min = float(fields[2]) if len(fields) == 3 and fields[2] else defaults.wght_min
+        wght_min = float(fields[2]) if len(fields) >= 3 and fields[2] else defaults.wght_min
     except ValueError:
         sys.exit(f"--wdth-fit {spec}: bad bounds in {token!r}")
-    return fields[0], FitBounds(wdth_max=wdth_max, wght_min=wght_min)
+    return fields[0], FitBounds(wdth_max=wdth_max, wght_min=wght_min, fit_ligatures=fit_ligatures)
 
 
 def parse_wdth_fit(spec: str) -> tuple[str, tuple[float, str, FitBounds]]:

@@ -276,11 +276,13 @@ def test_parse_wdth_fit_and_missing_fvar_errors(tmp_path: Path) -> None:
         base_faces.parse_wdth_fit("Regular:bad,1.0,/tmp/x")
     with pytest.raises(SystemExit):
         base_faces.parse_wdth_fit("Regular,notanumber,/tmp/x")
-    style, (factor, path, bounds) = base_faces.parse_wdth_fit("Bold:260:490,0.967,/tmp/x")
+    style, (factor, path, bounds) = base_faces.parse_wdth_fit("Bold:260:490:lig,0.967,/tmp/x")
     assert style == "Bold"
     assert factor == pytest.approx(0.967)
     assert path == "/tmp/x"
-    assert bounds == wdth_fit.FitBounds(wdth_max=260.0, wght_min=490.0)
+    assert bounds == wdth_fit.FitBounds(wdth_max=260.0, wght_min=490.0, fit_ligatures=True)
+    with pytest.raises(SystemExit):
+        base_faces.parse_wdth_fit("Bold:260:490:bogus,0.967,/tmp/x")
     office_path = _build_office(tmp_path)
     with pytest.raises(SystemExit, match="no fvar"):
         wdth_fit.fit_font(str(office_path), str(office_path), 1.0, {"wdth": 100, "wght": 400})
@@ -314,3 +316,83 @@ def test_fit_font_respects_custom_wdth_max_and_wght_min(tmp_path: Path) -> None:
     assert def_map["A"][0] > tight_map["A"][0]
     assert tight_map["A"][0] <= 110.0
     assert tight_map["A"][1] >= 475.0
+
+
+def test_fit_font_fits_gsub_ligatures(tmp_path: Path) -> None:
+    def make_master(path: Path, wdth: float, wght: float) -> Path:
+        w_scale = wdth / 100.0
+        stroke = round((45 + (wght - 400.0) * 0.12) * (0.7 + 0.3 * w_scale))
+        glyphs = {
+            ".notdef": TTGlyphPen(None).glyph(),
+            "A": _hollow_bar(40, round(40 + 480 * w_scale), 0, 700, stroke),
+            "B": _hollow_bar(40, round(40 + 480 * w_scale), 0, 700, stroke),
+            "AB": _hollow_bar(40, round(40 + 600 * w_scale), 0, 700, stroke),
+        }
+        order = [".notdef", "A", "B", "AB"]
+        fb = FontBuilder(1000, isTTF=True)
+        fb.setupGlyphOrder(order)
+        fb.setupCharacterMap({0x0041: "A", 0x0042: "B"})
+        fb.setupGlyf(glyphs)
+        fb.setupHorizontalMetrics({n: (700, 0) for n in order})
+        fb.setupHorizontalHeader(ascent=900, descent=-200)
+        fb.setupNameTable({"familyName": "LigVar", "styleName": "Regular"})
+        fb.setupOS2(
+            sTypoAscender=800,
+            sTypoDescender=-200,
+            sTypoLineGap=0,
+            usWinAscent=900,
+            usWinDescent=200,
+        )
+        fb.setupPost()
+        addOpenTypeFeaturesFromString(fb.font, "feature liga { sub A B by AB; } liga;")
+        fb.font.save(path)
+        return path
+
+    ds = DesignSpaceDocument()
+    for tag, name, lo, default, hi in (
+        ("wdth", "Width", 62.5, 100.0, 100.0),
+        ("wght", "Weight", 400.0, 400.0, 700.0),
+    ):
+        axis = AxisDescriptor()
+        axis.tag, axis.name, axis.minimum, axis.default, axis.maximum = tag, name, lo, default, hi
+        ds.addAxis(axis)
+    for w, g, nm in ((100, 400, "r"), (62.5, 400, "n"), (100, 700, "b"), (62.5, 700, "nb")):
+        src = SourceDescriptor()
+        src.path = str(make_master(tmp_path / f"lm_{nm}.ttf", w, g))
+        src.location = {"Width": w, "Weight": g}
+        ds.addSource(src)
+    vf_path = tmp_path / "lig_vf.ttf"
+    vf, _, _ = build_var(ds)
+    vf.save(vf_path)
+
+    off_path = tmp_path / "lig_office.ttf"
+    off_fb = FontBuilder(1000, isTTF=True)
+    off_fb.setupGlyphOrder([".notdef", "A", "B", "AB"])
+    off_fb.setupCharacterMap({0x0041: "A", 0x0042: "B"})
+    off_fb.setupGlyf(
+        {
+            ".notdef": TTGlyphPen(None).glyph(),
+            "A": _hollow_bar(40, 520, 0, 700, 45),
+            "B": _hollow_bar(40, 520, 0, 700, 45),
+            "AB": _hollow_bar(40, 940, 0, 700, 45),
+        }
+    )
+    off_fb.setupHorizontalMetrics({n: (980, 0) for n in (".notdef", "A", "B", "AB")})
+    off_fb.setupHorizontalHeader(ascent=900, descent=-200)
+    off_fb.setupNameTable({"familyName": "LigOff", "styleName": "Regular"})
+    off_fb.setupOS2(
+        sTypoAscender=800, sTypoDescender=-200, sTypoLineGap=0, usWinAscent=900, usWinDescent=200
+    )
+    off_fb.setupPost()
+    addOpenTypeFeaturesFromString(off_fb.font, "feature liga { sub A B by AB; } liga;")
+    off_fb.font.save(off_path)
+
+    _, lines = wdth_fit.fit_font(
+        str(vf_path),
+        str(off_path),
+        1.0,
+        {"wdth": 100, "wght": 480},
+        bounds=wdth_fit.FitBounds(wdth_max=200.0, fit_ligatures=True),
+    )
+    rec = {ln.split("\t")[0]: float(ln.split("\t")[2]) for ln in lines[1:]}
+    assert "AB" in rec and rec["AB"] > 130.0
