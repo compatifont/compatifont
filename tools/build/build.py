@@ -126,6 +126,7 @@ LISTS = (
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
     ("thai", "2c-thai", ".ttf.thai.tsv"),
     ("bars", "2d-bars", ".ttf.bars.tsv"),
+    ("barred-i", "2e-barred-i", ".ttf.barred-i.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
@@ -625,6 +626,16 @@ def outlines(font: Font) -> str:
         codes = ",".join(recipe["bars"])
         build.each_step(
             "rule_bars.py",
+            lambda face: (out, font.office_of[style_of(face)], face, "--characters", codes),
+            faces(last),
+            out=out,
+        )
+        last = out
+    if recipe.get("barred_i"):
+        out = font.folder("2e-barred-i")
+        codes = ",".join(recipe["barred_i"])
+        build.each_step(
+            "barred_i.py",
             lambda face: (out, font.office_of[style_of(face)], face, "--characters", codes),
             faces(last),
             out=out,
