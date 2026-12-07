@@ -9,12 +9,12 @@ version = "1.46.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "NotoIndicCF-Bold.ttf"
-sha256 = "d8fe97e5d3b52d67e062d71f2a594cf597729e244b8585c26d0031c6594411c7"
+sha256 = "b11ec57a3318f0d2ec71ce1b4b6d3d02eaa8a5ed1cdcee1b89a68e6e3f610283"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "NotoIndicCF-Regular.ttf"
-sha256 = "7078c8b0bc681cee9146a13359dd32b3f9fe6e0cb022e6adef3917c012fcb6e7"
+sha256 = "b9857d8fff061a98bd87a031bebf0e186cd0f1da755583b17e16d8d258d36e28"
 
 [matched]
 family_name = "Nirmala UI"
@@ -22,13 +22,13 @@ version = "1.46"
 
 [[matched.fonts]]
 subfamily_name = "Bold"
-filename = "Nirmala-Bold.ttf"
-sha256 = "afafdfd1ef3714a950f0ad499a72e72ca82066450c876a28a5d13539e662ea63"
+filename = "windows-Nirmala.ttc#1"
+sha256 = "ad02cdfc06e144ac45f318e8e5a64cbe04c7479d4beb91d25f5a319a466b1767"
 
 [[matched.fonts]]
 subfamily_name = "Regular"
-filename = "Nirmala-Regular.ttf"
-sha256 = "385d12f2b05b923b0f8fec9438c7dde6f6ccb2a0422a3a78230b92c8acedfd38"
+filename = "windows-Nirmala.ttc#0"
+sha256 = "ad02cdfc06e144ac45f318e8e5a64cbe04c7479d4beb91d25f5a319a466b1767"
 
 [subfamilies]
 Bold = "Bold"
@@ -94,7 +94,7 @@ Zyyy = "differs"
 [items."glyf.yMin"]
 result = "differs"
 compared = 3030
-differing = 2453
+differing = 2455
 largest_difference = 934
 
 [items."glyf.yMin".scripts]
@@ -120,7 +120,7 @@ Zyyy = "differs"
 [items."glyf.xMax"]
 result = "differs"
 compared = 3030
-differing = 2990
+differing = 2991
 largest_difference = 1294
 
 [items."glyf.xMax".scripts]
@@ -146,7 +146,7 @@ Zyyy = "differs"
 [items."glyf.yMax"]
 result = "differs"
 compared = 3030
-differing = 2829
+differing = 2828
 largest_difference = 1150
 
 [items."glyf.yMax".scripts]
@@ -385,7 +385,7 @@ missing = 2
 [items.GSUB]
 result = "differs"
 compared = 8772562
-differing = 2104753
+differing = 2101981
 largest_difference = 2544
 
 [items.GSUB.scripts]
@@ -411,7 +411,7 @@ Zyyy = "equal"
 [items.GPOS]
 result = "differs"
 compared = 8772562
-differing = 7859975
+differing = 7859942
 largest_difference = 9770
 
 [items.GPOS.scripts]

@@ -7,11 +7,11 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "NotoIndicCF-Regular.ttf",
         include_bytes!("../files/NotoIndicCF-Regular.ttf"),
-        "7078c8b0bc681cee9146a13359dd32b3f9fe6e0cb022e6adef3917c012fcb6e7",
+        "b9857d8fff061a98bd87a031bebf0e186cd0f1da755583b17e16d8d258d36e28",
     ),
     (
         "NotoIndicCF-Bold.ttf",
         include_bytes!("../files/NotoIndicCF-Bold.ttf"),
-        "d8fe97e5d3b52d67e062d71f2a594cf597729e244b8585c26d0031c6594411c7",
+        "b11ec57a3318f0d2ec71ce1b4b6d3d02eaa8a5ed1cdcee1b89a68e6e3f610283",
     ),
 ];

@@ -10,7 +10,7 @@ full_name = "Noto Indic CF Regular"
 post_script_name = "NotoIndicCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "7078c8b0bc681cee9146a13359dd32b3f9fe6e0cb022e6adef3917c012fcb6e7"
+sha256 = "b9857d8fff061a98bd87a031bebf0e186cd0f1da755583b17e16d8d258d36e28"
 
 [[fonts]]
 filename = "NotoIndicCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Noto Indic CF Bold"
 post_script_name = "NotoIndicCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "d8fe97e5d3b52d67e062d71f2a594cf597729e244b8585c26d0031c6594411c7"
+sha256 = "b11ec57a3318f0d2ec71ce1b4b6d3d02eaa8a5ed1cdcee1b89a68e6e3f610283"
 
 [[compatible_with]]
 family_name = "Nirmala UI"

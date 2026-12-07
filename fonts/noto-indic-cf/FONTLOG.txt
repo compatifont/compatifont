@@ -18,19 +18,13 @@ Open Font License 1.1 (OFL.txt).
 ChangeLog
 ---------
 
-2026-12-07 Draft 1: built Regular and Bold faces from Noto Sans and 17 borrowed Noto fonts covering
-all South Asian scripts of Nirmala UI (Devanagari, Bengali, Gujarati, Gurmukhi, Kannada, Malayalam,
-Oriya, Tamil, Telugu, Sinhala, Chakma, Meetei Mayek, Ol Chiki, Sora Sompeng) at Nirmala UI's
-advances, line metrics, kerning, VDMX, and measured device metrics, with OpenType shaping tables
-merged for all complex scripts.
-
-2026-12-07 Draft 2: kept format 12 cmap subtables after base pruning so non-BMP Chakma and Sora
-Sompeng code points and their shaping tables are mapped and shaped cleanly.
-
-2026-12-07 Draft 3: instantiated variable Noto fonts on `(wdth, wght)` to match Nirmala UI's
-geometric stroke thickness and natural proportions after uniform height scaling, added HarfBuzz
-shaped advance syncing for unmapped Indic GSUB glyphs (half-forms, conjunct ligatures, matra and
-subscript variants) in `layout_sync.py`, and sorted ContextSubst/ContextPos format 3 Coverage lists.
+2026-12-07: built Regular and Bold faces of Noto Indic CF from variable Noto Sans and South Asian
+Noto bases covering Nirmala UI's scripts (Devanagari, Bengali, Gujarati, Gurmukhi, Kannada,
+Malayalam, Oriya, Tamil, Telugu, Sinhala, Chakma, Meetei Mayek, Ol Chiki, Sora Sompeng) plus
+Svasti signs and symbols, instantiated on `(wdth, wght)` to match Nirmala UI's unhinted stroke
+thickness and proportions, with format 12 non-BMP cmap preservation, merged OpenType GSUB/GPOS/
+GDEF shaping tables, HarfBuzz shaped advance syncing, sorted Coverage tables, and Nirmala UI's
+advances, line metrics, kerning, VDMX, and measured device metrics.
 
 Acknowledgements
 ----------------
