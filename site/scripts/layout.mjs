@@ -12,10 +12,32 @@ export const SITE = "https://compatifont.com";
 /**
  * The faces that set the page itself, by the slug of their font: Arimo CF for the text and
  * Curunír CF for the code. Their fallbacks in styles.css have the same widths.
+ *
+ * Each page preloads only Arimo CF Regular as a compact Latin-subset WOFF2 (~59 KB instead of
+ * two full 1.6 MB TTFs). The full CDN TTF stays declared as a fallback for glyphs outside the
+ * subset.
  */
+const UI_SUBSET_RANGE =
+  "U+0020-007E, U+00A0-017F, U+2000-206F, U+2190-21FF, U+2212, U+2264-2265, U+25CB, U+25CF, U+2713, U+2717";
+
 const PAGE_FONTS = [
-  { family: "Arimo CF", slug: "arimo-cf", preload: ["ArimoCF-Regular.ttf", "ArimoCF-Bold.ttf"] },
-  { family: "Curunír CF", slug: "curunir-cf", preload: [] },
+  {
+    family: "Arimo CF",
+    slug: "arimo-cf",
+    preload: ["ArimoCF-Regular.woff2"],
+    woff2: new Set([
+      "ArimoCF-Regular.ttf",
+      "ArimoCF-Bold.ttf",
+      "ArimoCF-Italic.ttf",
+      "ArimoCF-BoldItalic.ttf",
+    ]),
+  },
+  {
+    family: "Curunír CF",
+    slug: "curunir-cf",
+    preload: [],
+    woff2: new Set(["CurunirCF-Regular.ttf", "CurunirCF-Bold.ttf"]),
+  },
 ];
 
 /**
@@ -38,20 +60,29 @@ export function readWordmark(siteDir) {
  * @param {readonly import("./catalog.mjs").Font[]} fonts
  */
 function fontFaces(fonts) {
-  const rules = PAGE_FONTS.flatMap(({ family, slug }) => {
+  const rules = PAGE_FONTS.flatMap(({ family, slug, woff2 }) => {
     const font = fonts.find((candidate) => candidate.slug === slug);
     if (!font) {
       throw new Error(`the page font ${slug} is not in the catalog`);
     }
-    return font.faces.map(
-      (face) =>
+    return font.faces.flatMap((face) => {
+      const cdnRule =
         `@font-face{font-family:"${family}";src:url("${face.url}") format("truetype");` +
-        `font-weight:${face.weight};font-style:${face.style};font-display:swap}`,
-    );
+        `font-weight:${face.weight};font-style:${face.style};font-display:swap}`;
+      if (!woff2.has(face.filename)) {
+        return [cdnRule];
+      }
+      const woff2File = face.filename.replace(/\.ttf$/i, ".woff2");
+      const subsetRule =
+        `@font-face{font-family:"${family}";src:url("/fonts/ui/${woff2File}") format("woff2");` +
+        `font-weight:${face.weight};font-style:${face.style};font-display:swap;unicode-range:${UI_SUBSET_RANGE}}`;
+      return [cdnRule, subsetRule];
+    });
   });
-  const preloads = PAGE_FONTS.flatMap(({ slug, preload }) =>
+  const preloads = PAGE_FONTS.flatMap(({ preload }) =>
     preload.map(
-      (file) => html`<link rel="preload" href="${`${CDN}/${slug}/files/${file}`}" as="font" type="font/ttf" crossorigin />`,
+      (file) =>
+        html`<link rel="preload" href="${`/fonts/ui/${file}`}" as="font" type="font/woff2" crossorigin />`,
     ),
   );
   return html`${preloads}
@@ -179,6 +210,7 @@ function colophon() {
         <a href="${`${REPOSITORY}/tree/main/bases`}"><code>bases/</code></a>.
       </p>
       <ul class="colophon-links">
+        <li><a href="https://f-office.org">F-Office</a></li>
         <li><a href="${REPOSITORY}">Source code</a></li>
         <li><a href="${`${REPOSITORY}/releases`}">Releases</a></li>
         <li><a href="https://www.npmjs.com/package/@compatifont/fonts">npm package</a></li>

@@ -30,15 +30,43 @@ function wireSpecimen(slug: string): void {
       // The CDN cannot be reached; the specimen keeps the fallback font.
     }
   };
+  let loaded = false;
+  const loadInitial = (): void => {
+    if (loaded) {
+      return;
+    }
+    loaded = true;
+    const checked = document.querySelector<HTMLInputElement>('input[name="style"]:checked');
+    void show(checked ? Number(checked.value) : 0);
+  };
   for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="style"]')) {
-    radio.addEventListener("change", () => void show(Number(radio.value)));
+    radio.addEventListener("change", () => {
+      loaded = true;
+      void show(Number(radio.value));
+    });
   }
+  input.addEventListener("focus", loadInitial, { once: true });
   input.addEventListener("input", () => {
+    loadInitial();
     for (const line of specimen.querySelectorAll("p")) {
       line.textContent = input.value;
     }
   });
-  void show(0);
+  const section = specimen.closest("section") ?? specimen;
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadInitial();
+        }
+      },
+      { rootMargin: "150px 0px" },
+    );
+    observer.observe(section);
+  } else {
+    loadInitial();
+  }
 }
 
 wireCopyButtons();

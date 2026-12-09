@@ -810,13 +810,33 @@ input[type="radio"] {
 /* The specimen of a font --------------------------------------------------------------------- */
 
 .font-place {
-  grid-column: label;
+  grid-column: label / end;
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
   font-size: 0.9375rem;
 }
 
-.font-place span {
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li + li::before {
+  content: "/";
+  margin-right: 0.35rem;
+  color: var(--ink-2);
+}
+
+.breadcrumb [aria-current="page"],
+.font-place .font-count {
   color: var(--ink-2);
 }
 

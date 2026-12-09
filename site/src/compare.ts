@@ -325,8 +325,18 @@ export function mountComparison(host: HTMLElement): void {
     });
   };
 
+  let activated = false;
+  const activate = (): void => {
+    if (activated) {
+      return;
+    }
+    activated = true;
+    void render();
+  };
+
   let pending = 0;
   const rerender = (): void => {
+    activated = true;
     cancelAnimationFrame(pending);
     pending = requestAnimationFrame(() => void render());
   };
@@ -348,14 +358,31 @@ export function mountComparison(host: HTMLElement): void {
     control.addEventListener("change", rerender);
   }
   textArea.addEventListener("input", rerender);
+  host.addEventListener("focusin", activate, { once: true });
+  host.addEventListener("pointerdown", activate, { once: true });
   let width = proofHost.clientWidth;
   new ResizeObserver(() => {
     if (proofHost.clientWidth !== width) {
       width = proofHost.clientWidth;
-      rerender();
+      if (activated) {
+        rerender();
+      }
     }
   }).observe(proofHost);
 
   fillChoices();
-  void render();
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          activate();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(host);
+  } else {
+    activate();
+  }
 }

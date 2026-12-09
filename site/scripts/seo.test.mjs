@@ -86,6 +86,28 @@ describe("compatifont.com technical SEO", () => {
         `${rel}: font links must not carry a trailing slash`,
       );
 
+      const titleMatch = /<title>([^<]*)<\/title>/.exec(html);
+      assert.ok(titleMatch && titleMatch[1], `${rel}: missing <title>`);
+      const maxTitleLen = rel.startsWith("fonts/") ? 60 : 70;
+      assert.ok(
+        titleMatch[1].length <= maxTitleLen,
+        `${rel}: title too long (${titleMatch[1].length} > ${maxTitleLen}): ${titleMatch[1]}`,
+      );
+
+      const fontPreloads = [...html.matchAll(/<link\s+rel="preload"[^>]*as="font"[^>]*>/g)];
+      assert.equal(fontPreloads.length, 1, `${rel}: expected 1 font preload, got ${fontPreloads.length}`);
+      assert.match(fontPreloads[0]?.[0] ?? "", /ArimoCF-Regular\.woff2/, `${rel}: preload must target ArimoCF-Regular.woff2`);
+      assert.match(html, /href="https:\/\/f-office\.org"/, `${rel}: missing footer link to f-office.org`);
+
+      if (rel.startsWith("fonts/")) {
+        assert.match(html, /<nav[^>]*aria-label="Breadcrumb"/, `${rel}: missing visible breadcrumb nav`);
+        assert.match(
+          html,
+          /<h1[^>]*>[\s\S]*open replacement for[\s\S]*<\/h1>/,
+          `${rel}: H1 must name the replaced font`,
+        );
+      }
+
       const desc = extractMetaDescription(html);
       assert.ok(
         desc.length >= 50 && desc.length <= 160,

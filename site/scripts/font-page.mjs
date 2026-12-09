@@ -83,10 +83,20 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
         Unicode character can draw the symbol with ${font.familyName}. It shares no widths with
         the symbol fonts, so such a program lays out each symbol with the symbol font’s own width.
       </p>`;
+  const headingText = font.replaces
+    ? `${font.familyName}: open replacement for ${font.replaces}`
+    : `${font.familyName}: open replacement for ${list(font.standsInFor)}`;
   return html`<section class="font-head" aria-labelledby="page-title">
-    <p class="font-place"><a href="/#fonts">Fonts</a> <span>${font.number} of ${total}</span></p>
+    <nav class="font-place breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Compatifont</a></li>
+        <li><a href="/#fonts">Fonts</a></li>
+        <li aria-current="page">${font.familyName}</li>
+      </ol>
+      <span class="font-count">${font.number} of ${total}</span>
+    </nav>
     <h1 class="font-name" id="page-title">
-      ${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${font.familyName}</span>
+      ${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${headingText}</span>
     </h1>
     <p class="lead">${lead}</p>
     <div class="opening-body">
@@ -338,9 +348,13 @@ export function fontPage(font, fonts, wordmark) {
     ${part({ id: "credits", title: "Credits", body: credits(font) })}
     ${part({ id: "license", title: "License", body: license(font) })}
     ${pager(fonts, font)}`;
+  const standsInShort =
+    font.standsInFor.length > 2
+      ? `${font.standsInFor[0]} and ${font.standsInFor[1]}`
+      : list(font.standsInFor);
   const title = font.replaces
-    ? `${font.familyName}: an open font with the layout of ${font.replaces}`
-    : `${font.familyName}: an open font for the symbols of ${list(font.standsInFor)}`;
+    ? `${font.familyName}: open replacement for ${font.replaces}`
+    : `${font.familyName}: open ${standsInShort} replacement`;
   const description = font.replaces
     ? `${font.familyName} is a metric-compatible open replacement for ${font.replaces} with matching advance widths and line heights, free under OFL 1.1.`
     : `${font.familyName} is an open font providing Unicode symbols for ${list(font.standsInFor)}, free under OFL 1.1.`;
