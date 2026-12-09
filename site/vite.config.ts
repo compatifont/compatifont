@@ -14,9 +14,9 @@ function pages(): Record<string, string> {
   const fontsDir = path.join(siteDir, "fonts");
   if (existsSync(fontsDir)) {
     for (const entry of readdirSync(fontsDir, { withFileTypes: true })) {
-      const page = path.join(fontsDir, entry.name, "index.html");
-      if (entry.isDirectory() && existsSync(page)) {
-        inputs[`font-${entry.name}`] = page;
+      if (entry.isFile() && entry.name.endsWith(".html")) {
+        const slug = entry.name.slice(0, -".html".length);
+        inputs[`font-${slug}`] = path.join(fontsDir, entry.name);
       }
     }
   }

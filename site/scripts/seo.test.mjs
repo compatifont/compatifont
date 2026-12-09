@@ -48,14 +48,14 @@ describe("compatifont.com technical SEO", () => {
 
     const sitemap = readDist("sitemap.xml");
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const expectedLocs = [`${SITE}/`, ...fonts.map((f) => `${SITE}/fonts/${f.slug}/`)];
+    const expectedLocs = [`${SITE}/`, ...fonts.map((f) => `${SITE}/fonts/${f.slug}`)];
     assert.deepEqual(locs, expectedLocs);
 
     const llms = readDist("llms.txt");
     assert.match(llms, /^# Compatifont/m);
     assert.match(llms, /cdn\.compatifont\.com/);
     for (const font of fonts) {
-      assert.ok(llms.includes(`${SITE}/fonts/${font.slug}/`), `llms.txt missing ${font.slug}`);
+      assert.ok(llms.includes(`${SITE}/fonts/${font.slug})`), `llms.txt missing ${font.slug}`);
     }
 
     for (const asset of ["favicon.ico", "favicon.svg", "og.png"]) {
@@ -72,13 +72,19 @@ describe("compatifont.com technical SEO", () => {
     const pages = [
       { rel: "index.html", expectedCanonical: `${SITE}/` },
       ...fonts.map((f) => ({
-        rel: `fonts/${f.slug}/index.html`,
-        expectedCanonical: `${SITE}/fonts/${f.slug}/`,
+        rel: `fonts/${f.slug}.html`,
+        expectedCanonical: `${SITE}/fonts/${f.slug}`,
       })),
     ];
 
     for (const { rel, expectedCanonical } of pages) {
       const html = readDist(rel);
+
+      assert.doesNotMatch(
+        html,
+        /href="\/fonts\/[^"]+\/"/,
+        `${rel}: font links must not carry a trailing slash`,
+      );
 
       const desc = extractMetaDescription(html);
       assert.ok(

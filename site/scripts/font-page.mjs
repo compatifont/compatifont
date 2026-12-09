@@ -303,8 +303,8 @@ function pager(/** @type {readonly Font[]} */ fonts, /** @type {Font} */ font) {
   const previous = fonts[index - 1];
   const next = fonts[index + 1];
   return html`<nav class="pager" aria-label="Fonts">
-    ${previous ? html`<a rel="prev" href="${`/fonts/${previous.slug}/`}"><span>Previous</span> ${previous.familyName}</a>` : html`<span></span>`}
-    ${next ? html`<a rel="next" href="${`/fonts/${next.slug}/`}"><span>Next</span> ${next.familyName}</a>` : ""}
+    ${previous ? html`<a rel="prev" href="${`/fonts/${previous.slug}`}"><span>Previous</span> ${previous.familyName}</a>` : html`<span></span>`}
+    ${next ? html`<a rel="next" href="${`/fonts/${next.slug}`}"><span>Next</span> ${next.familyName}</a>` : ""}
   </nav>`;
 }
 
@@ -344,7 +344,7 @@ export function fontPage(font, fonts, wordmark) {
   const description = font.replaces
     ? `${font.familyName} is a metric-compatible open replacement for ${font.replaces} with matching advance widths and line heights, free under OFL 1.1.`
     : `${font.familyName} is an open font providing Unicode symbols for ${list(font.standsInFor)}, free under OFL 1.1.`;
-  const pageUrl = `${SITE}/fonts/${font.slug}/`;
+  const pageUrl = `${SITE}/fonts/${font.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -378,7 +378,7 @@ export function fontPage(font, fonts, wordmark) {
   return document({
     title,
     description,
-    path: `/fonts/${font.slug}/`,
+    path: `/fonts/${font.slug}`,
     script: "/src/font.ts",
     body,
     wordmark,

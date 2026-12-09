@@ -72,7 +72,7 @@ const NAVIGATION = [
  * @typedef {object} Page
  * @property {string} title
  * @property {string} description
- * @property {string} [path] the page's canonical path on the site, such as "/fonts/arimo-cf/"; omitted on error pages
+ * @property {string} [path] the page's canonical path on the site, such as "/fonts/arimo-cf"; omitted on error pages
  * @property {string} [script] the page's module, such as "/src/home.ts"
  * @property {Html} body
  * @property {Html} wordmark

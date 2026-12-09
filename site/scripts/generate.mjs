@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * Writes the site's pages from the repository: `index.html`, `fonts/<font>/index.html` for each
+ * Writes the site's pages from the repository: `index.html`, `fonts/<font>.html` for each
  * published font, `src/catalog.generated.ts` for the page scripts, and `public/og.png` from the
  * README cover. Vite builds `dist/` from them.
  */
@@ -67,7 +67,7 @@ function notFoundPage(
 
 /** Generate sitemap.xml covering the home page and every canonical font page. */
 function buildSitemap(/** @type {readonly import("./catalog.mjs").Font[]} */ fonts) {
-  const urls = [`${SITE}/`, ...fonts.map((font) => `${SITE}/fonts/${font.slug}/`)];
+  const urls = [`${SITE}/`, ...fonts.map((font) => `${SITE}/fonts/${font.slug}`)];
   const entries = urls.map((loc) => `  <url>\n    <loc>${loc}</loc>\n  </url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
@@ -92,7 +92,7 @@ function buildLlmsTxt(/** @type {readonly import("./catalog.mjs").Font[]} */ fon
   for (const font of fonts) {
     const target = font.replaces ?? list(font.standsInFor);
     lines.push(
-      `- [${font.familyName}](${SITE}/fonts/${font.slug}/): replaces ${target} (${font.faces.length} styles, v${font.version})`,
+      `- [${font.familyName}](${SITE}/fonts/${font.slug}): replaces ${target} (${font.faces.length} styles, v${font.version})`,
     );
   }
   lines.push("");
@@ -107,10 +107,9 @@ writeFileSync(path.join(siteDir, "404.html"), notFoundPage(catalog.fonts, wordma
 
 const pagesDir = path.join(siteDir, "fonts");
 rmSync(pagesDir, { recursive: true, force: true });
+mkdirSync(pagesDir, { recursive: true });
 for (const font of catalog.fonts) {
-  const dir = path.join(pagesDir, font.slug);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, "index.html"), fontPage(font, catalog.fonts, wordmark).text);
+  writeFileSync(path.join(pagesDir, `${font.slug}.html`), fontPage(font, catalog.fonts, wordmark).text);
 }
 
 writeFileSync(path.join(siteDir, "public", "sitemap.xml"), buildSitemap(catalog.fonts));

@@ -71,7 +71,7 @@ function catalogue(/** @type {readonly Font[]} */ fonts) {
     return html`<li class="entry">
       <span class="entry-number">${font.number}</span>
       <span class="entry-replaces"><span class="visually-hidden">Replaces </span>${replaces}</span>
-      <a class="entry-name" href="${`/fonts/${font.slug}/`}">${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${font.familyName}</span></a>
+      <a class="entry-name" href="${`/fonts/${font.slug}`}">${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${font.familyName}</span></a>
       <dl class="entry-facts">
         <div><dt>Advance widths</dt><dd>${main?.check ? measuredWidths(main.check) : "none shared, by a map of characters"}</dd></div>
         <div><dt>Level</dt><dd>${levelCell(font)}</dd></div>
@@ -272,7 +272,7 @@ export function homePage({ fonts, claims: claimRows }, wordmark) {
           "@type": "ListItem",
           position: index + 1,
           name: font.replaces ? `${font.familyName} (replaces ${font.replaces})` : font.familyName,
-          url: `${SITE}/fonts/${font.slug}/`,
+          url: `${SITE}/fonts/${font.slug}`,
         })),
       },
     ],
