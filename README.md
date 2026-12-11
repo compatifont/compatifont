@@ -90,7 +90,7 @@ them through a character map.
 
 You can browse every family and download `.ttf` faces directly from
 [compatifont.com](https://compatifont.com), `https://cdn.compatifont.com/latest/`, or the
-[GitHub Releases](https://github.com/osolmaz/compatifont/releases/latest) page to install them on a
+[GitHub Releases](https://github.com/compatifont/compatifont/releases/latest) page to install them on a
 desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
 applications pick up the substitutes automatically:
 

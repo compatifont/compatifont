@@ -14,7 +14,7 @@ import { markdownToHtml, section } from "./markdown.mjs";
 import { OutlineFont } from "./outline.mjs";
 import { resolveFontFile } from "../../scripts/bucket-fetch.mjs";
 
-export const REPOSITORY = "https://github.com/osolmaz/compatifont";
+export const REPOSITORY = "https://github.com/compatifont/compatifont";
 
 /**
  * Versionless CDN base URL so the landing page never drifts out of sync with release tags.

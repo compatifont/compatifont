@@ -7,11 +7,11 @@
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/osolmaz/compatifont.git",
+    "url": "git+https://github.com/compatifont/compatifont.git",
     "directory": "packages/fonts"
   },
   "homepage": "https://compatifont.com",
-  "bugs": "https://github.com/osolmaz/compatifont/issues",
+  "bugs": "https://github.com/compatifont/compatifont/issues",
   "bin": {
     "compatifont-fonts": "./dist/cli.js"
   },
