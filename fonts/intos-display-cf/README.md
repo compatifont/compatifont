@@ -51,7 +51,7 @@ and `IntosDisplayCF-Italic.ttf`. A Rust program compiles them in with the crate
 `compatifont-fonts` and its feature `intos-display-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["intos-display-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["intos-display-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).

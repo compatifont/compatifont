@@ -26,7 +26,7 @@ The four faces are in [`files/`](files): `ArimoNarrowCF-Regular.ttf`, `ArimoNarr
 with the crate `compatifont-fonts` and its feature `arimo-narrow-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-narrow-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["arimo-narrow-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).

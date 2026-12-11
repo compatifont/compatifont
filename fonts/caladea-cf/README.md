@@ -49,7 +49,7 @@ The four faces are in [`files/`](files): `CaladeaCF-Regular.ttf`, `CaladeaCF-Bol
 crate `compatifont-fonts` and its feature `caladea-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["caladea-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["caladea-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).

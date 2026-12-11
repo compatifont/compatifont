@@ -42,7 +42,7 @@ A Rust program compiles them in with the crate `compatifont-fonts` and its featu
 `plumeria-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["plumeria-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["plumeria-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).

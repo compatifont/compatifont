@@ -24,7 +24,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
-repository = "https://github.com/osolmaz/compatifont"
+repository = "https://github.com/compatifont/compatifont"
 
 [workspace.dependencies]
 compatifont = { path = "crates/compatifont", version = "0.3.0" }

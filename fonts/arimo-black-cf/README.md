@@ -28,7 +28,7 @@ The face is in [`files/`](files): `ArimoBlackCF-Regular.ttf`. A Rust program com
 the crate `compatifont-fonts` and its feature `arimo-black-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["arimo-black-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["arimo-black-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).

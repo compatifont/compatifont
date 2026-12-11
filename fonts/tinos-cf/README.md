@@ -24,7 +24,7 @@ The four faces are in [`files/`](files): `TinosCF-Regular.ttf`, `TinosCF-Bold.tt
 `compatifont-fonts` and its feature `tinos-cf`:
 
 ```toml
-compatifont-fonts = { git = "https://github.com/osolmaz/compatifont", rev = "<commit>", features = ["tinos-cf"] }
+compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["tinos-cf"] }
 ```
 
 The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
