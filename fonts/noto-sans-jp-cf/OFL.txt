@@ -1,4 +1,4 @@
-Copyright 2026 The Noto Sans JP CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Noto Sans JP CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2014-2021 Adobe (http://www.adobe.com/), Google LLC (https://github.com/notofonts/noto-cjk)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)

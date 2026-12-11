@@ -1,4 +1,4 @@
-"""The repository keeps the layout of AGENTS.md: six folders at the top, every font that this
+"""The repository keeps the layout of AGENTS.md: nine folders at the top, every font that this
 repository builds in its folder of fonts/ with all of its files, and every font of another maker in
 its folder of examples/ with its description and no recipe."""
 

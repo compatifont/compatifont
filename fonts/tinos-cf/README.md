@@ -23,11 +23,13 @@ The four faces are in [`files/`](files): `TinosCF-Regular.ttf`, `TinosCF-Bold.tt
 `TinosCF-Italic.ttf` and `TinosCF-BoldItalic.ttf`. A Rust program compiles them in with the crate
 `compatifont-fonts` and its feature `tinos-cf`:
 
-```toml
-compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["tinos-cf"] }
+```sh
+cargo add compatifont-fonts --features tinos-cf
 ```
 
-The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+A JavaScript program fetches the released faces from `https://cdn.compatifont.com` with the npm
+package [`@compatifont/fonts`](https://www.npmjs.com/package/@compatifont/fonts).
+[`BUILD.toml`](BUILD.toml) records the build of the faces in [`files/`](files).
 
 ## Build
 

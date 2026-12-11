@@ -1,4 +1,4 @@
-Copyright 2026 The Curunír CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Curunír CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)

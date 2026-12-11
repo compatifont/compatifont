@@ -1,4 +1,4 @@
-Copyright 2026 The Varda CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Varda CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.
 Copyright (c) 2006 by Tavmjong Bah. All Rights Reserved.
 DejaVu changes are in public domain.

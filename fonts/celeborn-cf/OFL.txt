@@ -1,4 +1,4 @@
-Copyright 2026 The Celeborn CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Celeborn CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)
 Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato"
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)

@@ -2,7 +2,7 @@ format = 1
 family_name = "Noto Sans SC CF"
 version = "6.30.1"
 spdx_license = "OFL-1.1"
-homepage = "https://github.com/osolmaz/compatifont"
+homepage = "https://github.com/compatifont/compatifont"
 
 [[fonts]]
 filename = "NotoSansSCCF-Regular.ttf"

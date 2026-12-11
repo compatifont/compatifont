@@ -27,11 +27,13 @@ Arimo Black CF on purpose so that documents match Arial Black's layout and appea
 The face is in [`files/`](files): `ArimoBlackCF-Regular.ttf`. A Rust program compiles it in with
 the crate `compatifont-fonts` and its feature `arimo-black-cf`:
 
-```toml
-compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["arimo-black-cf"] }
+```sh
+cargo add compatifont-fonts --features arimo-black-cf
 ```
 
-The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+A JavaScript program fetches the released face from `https://cdn.compatifont.com` with the npm
+package [`@compatifont/fonts`](https://www.npmjs.com/package/@compatifont/fonts).
+[`BUILD.toml`](BUILD.toml) records the build of the face in [`files/`](files).
 
 ## Build
 

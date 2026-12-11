@@ -38,7 +38,7 @@ Everything of one font lives in `fonts/<font>/`; a new font starts by copying an
 `fonts/` holds only the fonts that this repository publishes, and the descriptions of other
 makers' fonts live in `examples/` (Onur, 2026-11-28: "why does this dir contain fonts that we
 havent designed???? migrate that info out of this. they could be just examples", "like make it
-contain only the fonts we are publishing"). The top level holds six folders and no others:
+contain only the fonts we are publishing"). The top level holds nine folders and no others:
 
 ```text
 crates/              the format's crates: compatifont, compatifont-cli, compatifont-fonts
@@ -56,20 +56,25 @@ fonts/<font>-cf/     a font that this repository publishes, which is also its ow
   README.md          the cover, what the font replaces, the credits and how to use it
   cover.svg          the cover, drawn by tools/cover.py
   Cargo.toml, src/   the crate compatifont-<font>, a member of the workspace
+                     (a font whose recipe names a Hugging Face Bucket keeps its faces there and
+                     has no files/, Cargo.toml or src/)
 examples/<font>/     another maker's font, such as Carlito: compatifont.toml and checks/ only
 bases/<base>/        each base release that a build reads, with its OFL.txt
+packages/fonts/      the npm package @compatifont/fonts: the catalog, the fetcher and its sync command
+scripts/             the builder of the static CDN and the fetcher of the Bucket's faces
+site/                the site compatifont.com
 tools/               the build, the checks of the README and the other scripts, with their tests
 docs/                the format's specification and the notes
 ```
 
-`tools/tests/test_layout.py` fails when a top-level folder other than these six appears, when a
+`tools/tests/test_layout.py` fails when a top-level folder other than these nine appears, when a
 folder of `fonts/` lacks one of its files, or when a folder of `examples/` lacks
 `compatifont.toml` or holds a recipe.
 
 ## Open fonts
 
-The open fonts (Arimo CF, Tinos CF) carry the layout of a closed font with outlines of their own.
-Each lives in its folder `fonts/<font>/`, which is its crate `compatifont-<font>`; the crate
+The open fonts, such as Arimo CF and Tinos CF, carry the layout of a closed font with outlines of
+their own. Each lives in its folder `fonts/<font>/`, which is its crate `compatifont-<font>`; the crate
 `compatifont-fonts` bundles them, one feature per font. Onur moved them here on 2026-11-27: "we
 need to remove our branding of the fonts", "we could name it
 like Arimo CF for Compatifont", "collect all the fonts in one repo, and their provenance scripts
