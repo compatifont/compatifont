@@ -48,11 +48,13 @@ Math CF uses none of its bases' reserved font names.
 The face is in [`files/`](files): `CaladeaMathCF-Regular.ttf`. A Rust program compiles it in with
 the crate `compatifont-fonts` and its feature `caladea-math-cf`:
 
-```toml
-compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["caladea-math-cf"] }
+```sh
+cargo add compatifont-fonts --features caladea-math-cf
 ```
 
-The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+A JavaScript program fetches the released face from `https://cdn.compatifont.com` with the npm
+package [`@compatifont/fonts`](https://www.npmjs.com/package/@compatifont/fonts).
+[`BUILD.toml`](BUILD.toml) records the build of the face in [`files/`](files).
 
 ## Build
 

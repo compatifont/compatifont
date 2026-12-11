@@ -36,11 +36,13 @@ The four faces are in [`files/`](files): `CurunirCF-Regular.ttf`, `CurunirCF-Bol
 family without its accent. A Rust program compiles them in with the crate `compatifont-fonts` and
 its feature `curunir-cf`:
 
-```toml
-compatifont-fonts = { git = "https://github.com/compatifont/compatifont", rev = "<commit>", features = ["curunir-cf"] }
+```sh
+cargo add compatifont-fonts --features curunir-cf
 ```
 
-The font is not released yet; each build is a draft, named in [`BUILD.toml`](BUILD.toml).
+A JavaScript program fetches the released faces from `https://cdn.compatifont.com` with the npm
+package [`@compatifont/fonts`](https://www.npmjs.com/package/@compatifont/fonts).
+[`BUILD.toml`](BUILD.toml) records the build of the faces in [`files/`](files).
 
 ## Build
 

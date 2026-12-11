@@ -1,4 +1,4 @@
-Copyright 2026 The Noto Symbols CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Noto Symbols CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
 Copyright 2022 Google LLC. All Rights Reserved.
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)

@@ -1,4 +1,4 @@
-Copyright 2026 The Tinos CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Tinos CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
 Copyright 2015 The Mirza Project Authors (https://github.com/Tarobish/Mirza)
 

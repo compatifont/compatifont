@@ -2,7 +2,7 @@ format = 1
 family_name = "Noto Hei SC CF"
 version = "5.03.1"
 spdx_license = "OFL-1.1"
-homepage = "https://github.com/osolmaz/compatifont"
+homepage = "https://github.com/compatifont/compatifont"
 
 [[fonts]]
 filename = "NotoHeiSCCF-Regular.ttf"

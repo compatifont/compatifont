@@ -1,4 +1,4 @@
-Copyright 2026 The Intos CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Intos CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2013 The Intos Project Authors (https://github.com/muglug/intos)
 Copyright 2016-2024 The Inter Project Authors (https://github.com/rsms/inter). Intos modifications Copyright 2026 The Intos Project Authors (https://github.com/muglug/intos).
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)

@@ -1,4 +1,4 @@
-Copyright 2026 The Sindar CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Sindar CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik.  All Rights Reserved.  Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)

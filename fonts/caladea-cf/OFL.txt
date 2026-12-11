@@ -1,4 +1,4 @@
-Copyright 2026 The Caladea CF Project Authors (https://github.com/osolmaz/compatifont)
+Copyright 2026 The Caladea CF Project Authors (https://github.com/compatifont/compatifont)
 Copyright 2012 Caladea font family Authors (https://github.com/huertatipografica/Caladea)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)

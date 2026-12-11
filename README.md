@@ -89,9 +89,8 @@ them through a character map.
 ### Using the fonts
 
 You can browse every family and download `.ttf` faces directly from
-[compatifont.com](https://compatifont.com), `https://cdn.compatifont.com/latest/`, or the
-[GitHub Releases](https://github.com/compatifont/compatifont/releases/latest) page to install them on a
-desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
+[compatifont.com](https://compatifont.com) or `https://cdn.compatifont.com/latest/` to install them
+on a desktop or server. On Linux, the `compatifont` command can also write fontconfig alias rules so
 applications pick up the substitutes automatically:
 
 ```sh
@@ -139,12 +138,10 @@ and pass `baseUrl: "/fonts"` to `fontFetcher({ baseUrl })`.
 
 ### Fonts to be done
 
-No open base with matching widths has been found yet for these families, so they remain open until
-a suitable base turns up.
+Each family below waits for an open base with matching widths.
 
 | Closed font | State |
 |---|---|
-| Verdana | TBD. DejaVu Sans looks closest, but most of its Latin widths differ from Verdana's. |
 | Calibri Light | TBD. Carlito, the base of Celeborn CF, has no light face. |
 
 ## Compatibility descriptions

@@ -3330,7 +3330,7 @@
     "family_name": "Noto Clean SC CF",
     "version": "1.15.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoCleanSCCF-Regular.ttf",
@@ -3616,7 +3616,7 @@
     "family_name": "Noto Gothic JP CF",
     "version": "5.32.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoGothicJPCF-Regular.ttf",
@@ -3904,7 +3904,7 @@
     "family_name": "Noto Hei SC CF",
     "version": "5.03.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoHeiSCCF-Regular.ttf",
@@ -4154,7 +4154,7 @@
     "family_name": "Noto Sans JP CF",
     "version": "1.93.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSansJPCF-Regular.ttf",
@@ -4280,7 +4280,7 @@
     "family_name": "Noto Sans KR CF",
     "version": "6.68.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSansKRCF-Regular.ttf",
@@ -4462,7 +4462,7 @@
     "family_name": "Noto Sans SC CF",
     "version": "6.30.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSansSCCF-Regular.ttf",
@@ -4572,7 +4572,7 @@
     "family_name": "Noto Sans TC CF",
     "version": "6.15.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSansTCCF-Regular.ttf",
@@ -4761,7 +4761,7 @@
     "family_name": "Noto Serif JP CF",
     "version": "5.32.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSerifJPCF-Regular.ttf",
@@ -5277,7 +5277,7 @@
     "family_name": "Noto Serif SC CF",
     "version": "5.21.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSerifSCCF-Regular.ttf",
@@ -5464,7 +5464,7 @@
     "family_name": "Noto Serif TC CF",
     "version": "7.10.1",
     "spdx_license": "OFL-1.1",
-    "homepage": "https://github.com/osolmaz/compatifont",
+    "homepage": "https://github.com/compatifont/compatifont",
     "fonts": [
       {
         "filename": "NotoSerifTCCF-Regular.ttf",
