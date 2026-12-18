@@ -65,7 +65,7 @@ function fallbackStack(/** @type {Font} */ font) {
   return `"${family}", sans-serif`;
 }
 
-function header(/** @type {Font} */ font, /** @type {number} */ total) {
+function header(/** @type {Font} */ font) {
   const main = mainEntry(font);
   const styles = list(font.faces.map((face) => face.subfamilyName));
   const lead = font.replaces
@@ -93,7 +93,6 @@ function header(/** @type {Font} */ font, /** @type {number} */ total) {
         <li><a href="/#fonts">Fonts</a></li>
         <li aria-current="page">${font.familyName}</li>
       </ol>
-      <span class="font-count">${font.number} of ${total}</span>
     </nav>
     <h1 class="font-name" id="page-title">
       ${font.nameOutline.svg(font.familyName)}<span class="visually-hidden">${headingText}</span>
@@ -337,7 +336,7 @@ export function fontPage(font, fonts, wordmark) {
           <div class="compare" data-compare data-slug="${font.slug}"></div>`,
       })
     : "";
-  const body = html`${header(font, fonts.length)}
+  const body = html`${header(font)}
     ${part({ id: "specimen", title: "Specimen", body: specimen(font) })}
     ${part({ id: "characters", title: "Characters", body: characters(font) })}
     ${comparison}

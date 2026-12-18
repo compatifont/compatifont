@@ -811,11 +811,7 @@ input[type="radio"] {
 
 .font-place {
   grid-column: label / end;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
+  padding-right: var(--edge);
   font-size: 0.9375rem;
 }
 
@@ -835,8 +831,7 @@ input[type="radio"] {
   color: var(--ink-2);
 }
 
-.breadcrumb [aria-current="page"],
-.font-place .font-count {
+.breadcrumb [aria-current="page"] {
   color: var(--ink-2);
 }
 
