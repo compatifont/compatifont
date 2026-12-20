@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "ArimoCF-Regular.ttf",
         include_bytes!("../files/ArimoCF-Regular.ttf"),
-        "e6c429641da6fc4fa3041ea51aa5d98e45bec2107ccd0f93d1cce8d253a4dbc2",
+        "54addb14807c8fdc0fa9d8cdcf3a66fec89f326621cefa96d03913ffcf93f032",
     ),
     (
         "ArimoCF-Bold.ttf",
         include_bytes!("../files/ArimoCF-Bold.ttf"),
-        "14118d3f79413e312659c326b80b6be2ec4e92245060ef84e180a12c35097c9e",
+        "1caf4913445bc8c3af37c83c749a788eb3fe8be6dd1382ee93e402d710c6f8d1",
     ),
     (
         "ArimoCF-Italic.ttf",
         include_bytes!("../files/ArimoCF-Italic.ttf"),
-        "12632bf35f9a14e68d302e6ec2fd44eb3dd13978bcd54a7caaba97cb16d0b58f",
+        "ed7c4d0feb25dbb374ddc9887ec8f2e28d0b04816b5ef585c38c7a17c98af20f",
     ),
     (
         "ArimoCF-BoldItalic.ttf",
         include_bytes!("../files/ArimoCF-BoldItalic.ttf"),
-        "f2887398f217f06c60ae39f0256d71b87d86df096122beb85a8a9aba4f9d4c1b",
+        "e46837dfddbe4a099fdd96ecfb4d94c8e18052eb7eba4de4266df658f81d1f02",
     ),
 ];

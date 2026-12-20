@@ -10,7 +10,7 @@ full_name = "Tinos CF Regular"
 post_script_name = "TinosCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "c924ccae8f86c75ca3737065f31672aca106394aa521a2f55d668125ac676e53"
+sha256 = "675e7c0d817a649cb422ed07de489f302a494167d5f77b22a9f578e4456a3e76"
 
 [[fonts]]
 filename = "TinosCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Tinos CF Bold"
 post_script_name = "TinosCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "461c5157c05936d67ae4f6d99b559828cca6f0230bbaa2d951467a892a4b104a"
+sha256 = "de816bda6dafa4d99f4ffbe5092c5297947d16c4bc95fc5aa96691d23bdecbc6"
 
 [[fonts]]
 filename = "TinosCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Tinos CF Italic"
 post_script_name = "TinosCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "dede88a9a0b0d91571d706a6368d788ddc299e7a836ab04c04170ea0e4692693"
+sha256 = "9b2ce5ffb12c19b3dceafe5b3c75d0b533426045d5472c85b9ca7675408864dd"
 
 [[fonts]]
 filename = "TinosCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Tinos CF Bold Italic"
 post_script_name = "TinosCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "35d46efece8f1a2ea29ea19c6e29cd8061c30f736226fce7f96d3820c50ad426"
+sha256 = "3c3dfa7d9708cf7b75588d230a4713c773450ecab3d774fc991347cef972abea"
 
 
 [[compatible_with]]

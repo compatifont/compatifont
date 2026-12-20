@@ -14,8 +14,8 @@ Tinos CF is drawn from:
 
 - Tinos, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/tinos);
 - Mirza, for Arabic: Arabic design by Kourosh Beigpour, Latin design by Eduardo Tunni, engineering by Lasse Fister (google/fonts, ofl/mirza);
-- Noto Serif and Noto Serif Armenian, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/armenian), for the Armenian, the Latin Extended letters, the currency signs, the ligatures and the fractions that Tinos lacks;
-- DejaVu Sans (dejavu-fonts/dejavu-fonts), based on Bitstream Vera Sans by Bitstream, Inc. with glyphs from Arev by Tavmjong Bah and extensions by the DejaVu Fonts Team, and Noto Sans Symbols, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/symbols), for the Roman numerals;
+- Noto Serif and Noto Serif Armenian, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/armenian), for the Armenian, the Latin Extended letters, the currency signs and the fractions that Tinos lacks;
+- DejaVu Sans (dejavu-fonts/dejavu-fonts), based on Bitstream Vera Sans by Bitstream, Inc. with glyphs from Arev by Tavmjong Bah and extensions by the DejaVu Fonts Team, and Noto Sans Symbols, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/symbols), for the old Roman numerals and the other number forms that Tinos lacks;
 - Noto Sans Arabic, designed by the Monotype Design Team, Nadine Chahine, Nizar Qandah and Khaled Hosny and made by Monotype Imaging Inc. (notofonts/arabic), for the Arabic signs that Mirza lacks or leaves empty.
 
 [`FONTLOG.txt`](FONTLOG.txt) tells what this repository changed in them.

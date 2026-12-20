@@ -15,7 +15,7 @@ Arimo CF is drawn from:
 - Arimo, designed by Steve Matteson and made by Monotype Imaging Inc. (googlefonts/arimo);
 - Mirza, for Arabic: Arabic design by Kourosh Beigpour, Latin design by Eduardo Tunni, engineering by Lasse Fister (google/fonts, ofl/mirza);
 - Inter, for characters that Arial lacks: designed by Rasmus Andersson, copyright The Inter Project Authors (rsms/inter);
-- Noto Sans and Noto Sans Armenian, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/armenian), for the Armenian, the Latin Extended letters, the currency signs and the ligatures that Arimo lacks;
+- Noto Sans and Noto Sans Armenian, designed by the Monotype Design Team and made by Monotype Imaging Inc. (notofonts/latin-greek-cyrillic, notofonts/armenian), for the Armenian, the Latin Extended letters and the currency signs that Arimo lacks;
 - Noto Sans Hebrew, designed by Ben Nathan and made by Google LLC (notofonts/hebrew), for a Hebrew letter that Arimo lacks;
 - Noto Sans Arabic, designed by the Monotype Design Team, Nadine Chahine, Nizar Qandah and Khaled Hosny and made by Monotype Imaging Inc. (notofonts/arabic), for the Arabic signs that Mirza lacks or leaves empty.
 

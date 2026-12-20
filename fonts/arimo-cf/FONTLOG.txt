@@ -9,14 +9,16 @@ Basic font information
 Arimo CF is an open font that tracks the layout of Arial: each glyph's advance, the line
 values and the kerning that a layout reads are Arial's, and the outlines are its own. It
 covers the scripts of its bases, and its Arabic follows Arial's places with Mirza's outlines.
-The Armenian, the Latin Extended letters, currency signs and ligatures that Arimo lacks come from
-Noto Sans Armenian and Noto Sans, a Hebrew letter from Noto Sans Hebrew and the Arabic signs that
-Mirza lacks or leaves empty from Noto Sans Arabic, each borrowed font scaled by one factor per
-style; the italic faces take the glyphs of the fonts without italic faces slanted by the angle of
-Arial's italics. Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs
-also move up or down by measured amounts. The characters of Arial that no base draws stay
-unmapped, so that a program draws them with another font. It is licensed under the SIL Open Font
-License 1.1 (OFL.txt).
+The Armenian, the Latin Extended letters and currency signs that Arimo lacks come from Noto Sans
+Armenian and Noto Sans, a Hebrew letter from Noto Sans Hebrew and the Arabic signs that Mirza
+lacks or leaves empty from Noto Sans Arabic, each borrowed font scaled by one factor per style;
+the italic faces take the glyphs of the fonts without italic faces, and the glottal letters of
+upright Noto Sans, slanted by the angle of Arial's italics. The ligatures ff, long s t and st are
+drawn from Arimo's own letters. Each glyph keeps its base's outline and moves only sideways, but
+a borrowed or drawn glyph whose ink is wider than its room is squeezed across to fit it; the
+Arabic glyphs also move up or down by measured amounts. The characters of Arial that no base
+draws stay unmapped, so that a program draws them with another font. It is licensed under the SIL
+Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
@@ -25,7 +27,9 @@ ChangeLog
            outline from Noto Sans, Noto Sans Armenian, Noto Sans Hebrew or Noto Sans Arabic, at
            Arial's advance, or stays unmapped when no base draws it, so that a program draws it
            with another font in place of drawing nothing. The Arabic signs come in after the
-           Arabic step, which no longer empties them.
+           Arabic step, which no longer empties them. The ligatures ff, long s t and st are
+           drawn from Arimo's own letters, and each borrowed or drawn glyph keeps its ink inside
+           its advance box.
 
 2026-11-29 Arabic marks stacked on a pair of marks that Arial draws as one glyph, at Arial's
            places. Against Arial, 776 Arabic shaping samples differ, from 2,088.
@@ -70,8 +74,8 @@ D: Inter, the outlines of the characters that Arial lacks and the recipe adds (r
 
 N: Monotype Design Team
 D: Noto Sans (notofonts/latin-greek-cyrillic) and Noto Sans Armenian (notofonts/armenian), the
-D: Armenian, the Latin Extended letters, currency signs and ligatures that Arimo lacks, made by
-D: Monotype Imaging Inc.
+D: Armenian, the Latin Extended letters and currency signs that Arimo lacks, made by Monotype
+D: Imaging Inc.
 D: Noto Sans Arabic (notofonts/arabic), the Arabic signs that Mirza lacks or leaves empty, made
 D: by Monotype Imaging Inc.
 
