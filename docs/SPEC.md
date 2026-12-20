@@ -256,6 +256,13 @@ versions takes two checks.
   matched font of its checks, or lists it under `not_covered` with a reason: a character that a
   font lacks is drawn with another font and moves the line. `compatifont validate` fails when such
   a check counts an `uncovered` character, or has no `uncovered` count.
+- A font file that a repository publishes (in the folder `files` of its font's folder) maps no
+  visible character to a glyph without ink, unless a glyph substitution of its `GSUB` leads from
+  that glyph alone to a glyph with ink: a program draws such a character as nothing, where it would
+  draw an unmapped character with another font. A visible character is one outside the general
+  categories `Cc`, `Cf`, `Cs`, `Co`, `Cn`, `Zs`, `Zl` and `Zp` that is not a default ignorable code
+  point; a glyph has ink when its outline has a contour of more than one point.
+  `compatifont validate` fails on such a character.
 - A check stores results and counts, with the version and SHA-256 of both fonts. It never stores a
   copy of either font's values, tables or outlines.
 
@@ -276,7 +283,7 @@ The `compatifont` command, in `crates/compatifont-cli`:
 
 | Command | What it does |
 |---|---|
-| `compatifont validate [ROOT]` | reads every description and check, and checks each entry with basis `check` against its check |
+| `compatifont validate [ROOT]` | reads every description and check, checks each entry with basis `check` against its check, and checks that each published font file draws every visible character that it maps |
 | `compatifont verify DESCRIPTION FOLDER` | checks the names, version, weight, style and SHA-256 of the description's files in FOLDER |
 | `compatifont check DESCRIPTION --family F --described FOLDER --matched FILE… [--tolerance 0] [--out PATH] [--list SCRIPT]` | measures every item, writes the check, and prints the entry to paste into the description; with `--list`, it also lists on the standard error each shaping sample of that script whose `GSUB` or `GPOS` differs |
 | `compatifont entry CHECK [--scripts CODE,…]` | prints the level and the entry of a check, for the characters of the scripts of `--scripts` when given, as an entry with `scripts` |

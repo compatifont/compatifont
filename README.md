@@ -255,7 +255,9 @@ compatifont check examples/carlito/compatifont.toml --family Calibri \
 Two companion subcommands check the descriptions themselves. `compatifont verify` checks that the
 files in a folder match the names, version, weight, style, and SHA-256 digests listed in a
 `compatifont.toml`, while `compatifont validate` scans every description and check in a repository
-and fails if any `check` entry disagrees with its check file.
+and fails if any `check` entry disagrees with its check file, or if a published font file maps a
+visible character to a glyph without ink, which a program would draw as nothing rather than with
+another font.
 
 ## Rust crate
 

@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use compatifont::{Basis, Check, Description};
 
 use crate::Failure;
+use crate::face::Face;
 
 /// The paths of `folder` that `keep` keeps, sorted; none when the folder does not exist.
 fn entries(folder: &Path, keep: impl Fn(&Path) -> bool) -> Result<Vec<PathBuf>, Failure> {
@@ -36,6 +37,39 @@ fn font_folders(root: &Path) -> Result<Vec<PathBuf>, Failure> {
         folders.extend(entries(&root.join(place), Path::is_dir)?);
     }
     Ok(folders)
+}
+
+/// The font files of each font that `root` publishes, in the folder `files` of its folder in
+/// `root`/fonts.
+fn published_files(root: &Path) -> Result<Vec<PathBuf>, Failure> {
+    let mut files = Vec::new();
+    for folder in entries(&root.join(FONT_PLACES[0]), Path::is_dir)? {
+        files.extend(entries(&folder.join("files"), |path| {
+            path.extension()
+                .is_some_and(|extension| extension == "ttf" || extension == "otf")
+        })?);
+    }
+    Ok(files)
+}
+
+/// The problem of a published font file: a visible character that it maps to a glyph without
+/// ink, which a program draws as nothing rather than with another font.
+fn inkless_problem(path: &Path) -> Option<String> {
+    match Face::read(&path.to_string_lossy()) {
+        Err(failure) => Some(failure.message),
+        Ok(face) => {
+            let found = crate::ink::inkless(&face);
+            (!found.is_empty()).then(|| {
+                format!(
+                    "{}: maps {} visible characters to glyphs without ink, which a program \
+                     draws as nothing rather than with another font: {}",
+                    path.display(),
+                    found.len(),
+                    crate::check::ranges(&found)
+                )
+            })
+        }
+    }
 }
 
 /// The description of each font of `root` that has one.
@@ -81,8 +115,9 @@ pub fn descriptions(root: &Path) -> Result<Vec<(PathBuf, Description)>, Failure>
 /// Reads every description and check of `root`, and checks each entry whose basis is a check
 /// against that check, and that each font's folder has a description. For a font that the
 /// repository builds (its folder has a `recipe.toml`), each such check must also find every
-/// character of the matched font mapped, or listed in the entry as not covered. Gives a line that counts
-/// them.
+/// character of the matched font mapped, or listed in the entry as not covered. Every font file
+/// that the repository publishes must map no visible character to a glyph without ink, unless a
+/// glyph substitution leads from that glyph to one with ink. Gives a line that counts them.
 pub fn validate(root: &Path) -> Result<String, Failure> {
     let mut problems: Vec<String> = font_folders(root)?
         .into_iter()
@@ -129,12 +164,16 @@ pub fn validate(root: &Path) -> Result<String, Failure> {
             }
         }
     }
+    let files = published_files(root)?;
+    problems.extend(files.iter().filter_map(|path| inkless_problem(path)));
     problems.dedup();
     if problems.is_empty() {
         Ok(format!(
-            "{} descriptions and {} checks follow the format\n",
+            "{} descriptions and {} checks follow the format, and {} font files map no visible \
+             character to a glyph without ink\n",
             descriptions.len(),
-            checks.len()
+            checks.len(),
+            files.len()
         ))
     } else {
         Err(Failure::disagree(&problems))
@@ -190,7 +229,8 @@ mod tests {
         let root = repository("validate-equal", "\"cmap\" = \"equal\"\n");
         assert_eq!(
             validate(&root).unwrap(),
-            "1 descriptions and 1 checks follow the format\n"
+            "1 descriptions and 1 checks follow the format, and 0 font files map no visible \
+             character to a glyph without ink\n"
         );
         let found = descriptions(&root).unwrap();
         assert_eq!(found[0].0, root.join("fonts/test-sans/compatifont.toml"));
@@ -285,11 +325,36 @@ mod tests {
     }
 
     #[test]
+    fn a_published_file_must_draw_each_visible_character_that_it_maps() {
+        let root = repository("validate-inkless", "\"cmap\" = \"equal\"\n");
+        let files = root.join("fonts/test-sans/files");
+        std::fs::create_dir_all(&files).unwrap();
+        let mut font = TestFont::default();
+        font.write(&files);
+        assert!(validate(&root).unwrap().contains(", and 1 font files map"));
+        font.glyphs[4].bounds = [0; 4];
+        font.write(&files);
+        std::fs::write(files.join("Broken-Regular.ttf"), b"no font").unwrap();
+        std::fs::write(files.join("FONTLOG.txt"), b"text").unwrap();
+        let message = validate(&root).err().unwrap().message;
+        assert!(
+            message.contains(
+                "TestSans-Regular.ttf: maps 1 visible characters to glyphs without ink, which a \
+                 program draws as nothing rather than with another font: U+05D0"
+            ),
+            "{message}"
+        );
+        assert!(message.contains("Broken-Regular.ttf: no font"), "{message}");
+        assert!(!message.contains("FONTLOG"), "{message}");
+    }
+
+    #[test]
     fn a_folder_without_descriptions_is_empty() {
         let root = folder("validate-empty");
         assert_eq!(
             validate(&root).unwrap(),
-            "0 descriptions and 0 checks follow the format\n"
+            "0 descriptions and 0 checks follow the format, and 0 font files map no visible \
+             character to a glyph without ink\n"
         );
     }
 }
