@@ -1,14 +1,19 @@
-"""letter_parts.py OUT FACE --characters CODES: draws each listed character that FACE maps to a
-glyph without ink from the font's own letters that its compatibility decomposition names, such
-as U+FB00 from f and f, or the Roman numeral eight U+2167 from V, I, I and I.
+"""letter_parts.py OUT FACE (--characters CODES | --again LIST): draws each listed character that
+FACE maps to a glyph without ink from the font's own letters that its compatibility decomposition
+names, such as U+FB00 from f and f, or the Roman numeral eight U+2167 from V, I, I and I.
 
 FACE is a face of a draft whose glyphs have their base's outlines (`own_outlines.py`). The parts,
 the characters of the character's one-level compatibility decomposition (`<compat>` in the
 Unicode data), stand side by side, each at its own advance, with each joint closed or opened by
 one amount, so that the parts fill the advance that the glyph has, the Office face's. The first
-part keeps its place in its own advance, and each part keeps its outline, moved across only. A
-listed character without such a decomposition, or with a part that FACE does not draw, keeps its
-empty glyph. CODES is a comma-separated list of `U+XXXX` and inclusive `U+XXXX-U+YYYY` ranges.
+part keeps its place in its own advance, and each part keeps its outline, moved across only, so
+the glyph looks like its letters typed in a row. A listed character without such a
+decomposition, or with a part that FACE does not draw, keeps its empty glyph. CODES is a
+comma-separated list of `U+XXXX` and inclusive `U+XXXX-U+YYYY` ranges.
+
+With `--again LIST`, a list that an earlier run wrote, draws each glyph that it lists again in
+the same way, over the glyph that it has, from the letters at their places in FACE: the build
+moves each letter sideways after the first run (`ink_overlap.py`), and the glyph follows them.
 
 Writes the face to OUT under its file name and FACE.composed.tsv beside it, one line per glyph:
 the glyph's name, its character, then each part as GLYPH@X, the part's glyph and the left edge
@@ -63,12 +68,12 @@ def drawn(face: TTFont, name: str, move: int) -> Any:  # noqa: ANN401 - a fontTo
     return glyph
 
 
-def composed(face: TTFont, code: int) -> str | None:
+def composed(face: TTFont, code: int, again: bool = False) -> str | None:
     """Draws the glyph of `code` from its parts; returns its line of the list, or None when the
-    face does not map it, draws it already, or lacks a part."""
+    face does not map it, draws it already (unless `again`), or lacks a part."""
     cmap = face.getBestCmap() or {}
     name, codes = cmap.get(code), parts_of(code)
-    if name is None or has_outline(face, name) or not codes:
+    if name is None or (has_outline(face, name) and not again) or not codes:
         return None
     names = [cmap.get(part) for part in codes]
     if any(part is None or not has_outline(face, part) for part in names):
@@ -91,18 +96,24 @@ def composed(face: TTFont, code: int) -> str | None:
     return "\t".join([name, f"{code:04X}", *cells])
 
 
+def listed(path: str) -> set[int]:
+    """The characters of the glyphs that the list at `path` names."""
+    with open(path) as file:
+        return {int(line.split("\t")[1], 16) for line in file if line.strip()}
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="letter_parts.py")
     parser.add_argument("out")
     parser.add_argument("face")
-    parser.add_argument("--characters", required=True)
+    chosen = parser.add_mutually_exclusive_group(required=True)
+    chosen.add_argument("--characters")
+    chosen.add_argument("--again")
     arguments = parser.parse_args(argv)
     face = TTFont(arguments.face)
-    lines = [
-        line
-        for code in sorted(parse_codes(arguments.characters))
-        if (line := composed(face, code)) is not None
-    ]
+    again = arguments.again is not None
+    codes = listed(arguments.again) if again else parse_codes(arguments.characters)
+    lines = [line for code in sorted(codes) if (line := composed(face, code, again)) is not None]
     os.makedirs(arguments.out, exist_ok=True)
     target = os.path.join(arguments.out, os.path.basename(arguments.face))
     face.save(target)

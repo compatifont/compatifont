@@ -76,3 +76,26 @@ def test_keeps_a_glyph_that_the_face_draws_already(tmp_path: Path) -> None:
 def test_opens_the_joints_when_the_advance_is_wider_than_the_parts() -> None:
     assert letter_parts.places([500, 500, 500], 1600) == [0, 550, 1100]
     assert letter_parts.places([700], 900) == [0]
+
+
+def test_draws_a_listed_glyph_again_from_its_letters_at_their_places(tmp_path: Path) -> None:
+    path = draft(tmp_path, {"uFB00": 1900})
+    letter_parts.main([str(tmp_path / "first"), path, "--characters", "U+FB00"])
+    first = tmp_path / "first" / "Draft-Regular.ttf"
+    # After the first drawing, the build moves the f 80 units right and the drawn glyph elsewhere,
+    # each with its left side bearing.
+    font: Any = TTFont(first)
+    for name, move in (("u0066", 80), ("uFB00", -300)):
+        glyph = font["glyf"][name]
+        glyph.coordinates.translate((move, 0))
+        glyph.recalcBounds(font["glyf"])
+        font["hmtx"].metrics[name] = (font["hmtx"].metrics[name][0], glyph.xMin)
+    font.save(first)
+    letter_parts.main([str(tmp_path / "again"), str(first), "--again", f"{first}.composed.tsv"])
+    font = TTFont(tmp_path / "again" / "Draft-Regular.ttf")
+    assert outline(font, "uFB00") == [
+        (180, 0), (180, 1400), (480, 1400), (480, 0),
+        (1056, 0), (1056, 1400), (1356, 1400), (1356, 0),
+    ]  # fmt: skip
+    listed = (tmp_path / "again" / "Draft-Regular.ttf.composed.tsv").read_text()
+    assert listed == "uFB00\tFB00\tu0066@180\tu0066@1056\n"
