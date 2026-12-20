@@ -23,6 +23,16 @@ moves = ["arabic-rise", "hamza-up", "marks"]
 # (`tools/slant_angle.py`).
 slant = 12.5
 
+# The Roman numerals and the Latin ligatures that Tinos lacks, each drawn from Tinos's own letters
+# that its compatibility decomposition names (V, I, I and I for the numeral eight; f and f), side
+# by side with each joint closed to Times New Roman's advance (`letter_parts.py`).
+composed = ["U+2160-U+217F", "U+FB00", "U+FB05", "U+FB06"]
+
+# Each glyph that the borrowed fonts or Tinos's own letters give keeps its ink inside its room:
+# its advance, widened to Times New Roman's ink where that reaches further. A glyph moves sideways
+# into it, and a glyph whose ink is wider is first squeezed across to its width (`room_fit.py`).
+fit = true
+
 [base]
 name = "Tinos"
 release = "googlefonts/tinos 4106aab86d"
@@ -57,8 +67,8 @@ styles = { Regular = "NotoSerifArmenian-Regular.ttf", Bold = "NotoSerifArmenian-
 slanted = { Italic = "Regular", BoldItalic = "Bold" }
 factors = { Regular = 0.918, Bold = 0.928, Italic = 0.918, BoldItalic = 0.928 }
 
-# The letters of the Latin Extended blocks, the bitcoin and som signs, the Latin ligatures U+FB00,
-# U+FB05 and U+FB06, and the vulgar fractions of the Number Forms block.
+# The letters of the Latin Extended blocks, the bitcoin and som signs and the vulgar fractions of
+# the Number Forms block.
 [[borrowed]]
 name = "Noto Serif"
 release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015"
@@ -81,8 +91,9 @@ slanted = { Italic = "Regular", BoldItalic = "Bold" }
 characters = ["U+20C0"]
 factors = { Regular = 0.927, Bold = 0.928, Italic = 0.927, BoldItalic = 0.928 }
 
-# The Roman numerals, which Noto Serif lacks, from the one open font here with all four styles of
-# them; the factor is the median over the numerals alone (`--range 2160-2185`).
+# The old Roman numerals U+2180 to U+2185, which are no letters and which Noto Serif lacks, from
+# the one open font here with all four styles of them; the factor is the median over the Roman
+# numerals of the font (`--range 2160-2185`).
 [[borrowed]]
 name = "DejaVu Sans"
 release = "dejavu-fonts/dejavu-fonts version_2_37"
@@ -91,7 +102,7 @@ license = "bases/dejavu-2.37/LICENSE"
 files = { "DejaVuSans.ttf" = "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954", "DejaVuSans-Bold.ttf" = "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724", "DejaVuSans-Oblique.ttf" = "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4", "DejaVuSans-BoldOblique.ttf" = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f" }
 styles = { Regular = "DejaVuSans.ttf", Bold = "DejaVuSans-Bold.ttf", Italic = "DejaVuSans-Oblique.ttf", BoldItalic = "DejaVuSans-BoldOblique.ttf" }
 factors = { Regular = 0.914, Bold = 0.908, Italic = 0.908, BoldItalic = 0.909 }
-characters = ["U+2160-U+2185"]
+characters = ["U+2180-U+2185"]
 
 # The Roman numerals U+2186 to U+2188 and the turned digits U+218A and U+218B, which no font above
 # draws. Its Regular face gives both weights; five characters are too few for a median, so the
