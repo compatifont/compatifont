@@ -179,7 +179,7 @@ Hebrew and parts of Cyrillic.
 |---|---|---|---|
 | [Arimo 1.33](https://github.com/googlefonts/arimo) | Arial 7.06 | equal widths | differ in 1,089 of 10,272 places: Cyrillic, Greek, Hebrew, Latin, common signs |
 | [Arimo Black CF 5.23.1](fonts/arimo-black-cf/) | Arial Black 5.23 (Regular only) |  | equal in all 667 places |
-| [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 |  | equal in all 12,634 places |
+| [Arimo CF 7.06.1](fonts/arimo-cf/) | Arial 7.06 |  | equal in all 12,464 places |
 | [Arimo Narrow CF 2.40.1](fonts/arimo-narrow-cf/) | Arial Narrow 2.40 |  | equal in all 2,624 places |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.98 | equal widths | differ in 981 of 1,292 places: Greek, Latin, common signs |
 | [Caladea 1.001](https://github.com/huertatipografica/Caladea) | Cambria 6.99 (Regular only) | equal widths | differ in 296 of 434 places: Latin, common signs |
@@ -219,7 +219,7 @@ Hebrew and parts of Cyrillic.
 | [Selawik 1.01](https://github.com/microsoft/Selawik) | Segoe UI 5.71 | kerning differs | differ in 499 of 1,740 places: Latin, combining marks, common signs |
 | [Sindar CF 5.71.1](fonts/sindar-cf/) | Segoe UI 5.71 |  | equal in all 13,811 places |
 | [Tinos 1.340](https://github.com/googlefonts/tinos) | Times New Roman 7.12 | equal widths | differ in 1,699 of 11,152 places: Cyrillic, Greek, Hebrew, Latin, common signs |
-| [Tinos CF 7.12.1](fonts/tinos-cf/) | Times New Roman 7.12 |  | equal in all 13,322 places |
+| [Tinos CF 7.12.1](fonts/tinos-cf/) | Times New Roman 7.12 |  | equal in all 13,200 places |
 | [Tulkas CF 7.05.1](fonts/tulkas-cf/) | Tahoma 7.05 |  | equal in all 7,516 places |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.35 | equal widths | differ in 708 of 1,953 places: Cyrillic, Greek, Latin, common signs |
 | [URW Bookman 1.00](https://github.com/ArtifexSoftware/urw-base35-fonts) | Bookman Old Style 2.36 (Italic only) | equal widths | differ in 238 of 651 places: Cyrillic, Greek, Latin, common signs |

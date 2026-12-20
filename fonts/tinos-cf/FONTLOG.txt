@@ -9,11 +9,23 @@ Basic font information
 Tinos CF is an open font that tracks the layout of Times New Roman: each glyph's advance, the line
 values and the kerning that a layout reads are Times New Roman's, and the outlines are its own. It
 covers the scripts of its bases, and its Arabic follows Times New Roman's places with Mirza's outlines.
-Each glyph keeps its base's outline and moves only sideways; the Arabic glyphs also move up or
-down by measured amounts. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
+The Armenian, the Latin Extended letters, currency signs, ligatures and fractions that Tinos lacks
+come from Noto Serif Armenian and Noto Serif, the Roman numerals from DejaVu Sans and Noto Sans
+Symbols, and the Arabic signs that Mirza lacks or leaves empty from Noto Sans Arabic, each
+borrowed font scaled by one factor per style; the italic faces take the glyphs of the fonts
+without italic faces slanted by the angle of Times New Roman's italics. Each glyph keeps its
+base's outline and moves only sideways; the Arabic glyphs also move up or down by measured
+amounts. The characters of Times New Roman that no base draws stay unmapped, so that a program
+draws them with another font. It is licensed under the SIL Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
+
+2026-12-20 Every character of Times New Roman that a base maps to a glyph without an outline
+           takes an outline from Noto Serif, Noto Serif Armenian, DejaVu Sans, Noto Sans Symbols
+           or Noto Sans Arabic, at Times New Roman's advance, or stays unmapped when no base
+           draws it, so that a program draws it with another font in place of drawing nothing.
+           The Arabic signs come in after the Arabic step, which no longer empties them.
 
 2026-11-29 Arabic marks stacked on a pair of marks that Times New Roman draws as one glyph, at
            Times New Roman's places. Against Times New Roman, 776 Arabic shaping samples differ,
@@ -48,3 +60,33 @@ D: Mirza, Latin design
 
 N: Lasse Fister
 D: Mirza, engineering
+
+N: Monotype Design Team
+D: Noto Serif (notofonts/latin-greek-cyrillic) and Noto Serif Armenian (notofonts/armenian), the
+D: Armenian, the Latin Extended letters, currency signs, ligatures and fractions that Tinos lacks,
+D: made by Monotype Imaging Inc.
+D: Noto Sans Symbols (notofonts/symbols), Roman numerals that DejaVu Sans lacks, made by Monotype
+D: Imaging Inc.
+D: Noto Sans Arabic (notofonts/arabic), the Arabic signs that Mirza lacks or leaves empty, made
+D: by Monotype Imaging Inc.
+
+N: Nadine Chahine
+D: Noto Sans Arabic
+
+N: Nizar Qandah
+D: Noto Sans Arabic
+
+N: Khaled Hosny
+D: Noto Sans Arabic
+
+Tinos CF also takes the Roman numerals from DejaVu Sans, under the Bitstream Vera and Arev
+licenses that OFL.txt holds:
+
+N: Jim Lyles
+D: Bitstream Vera Sans, the base of DejaVu Sans, made by Bitstream, Inc.
+
+N: DejaVu Fonts Team
+D: DejaVu Sans (dejavu-fonts/dejavu-fonts), the Roman numerals
+
+N: Tavmjong Bah
+D: Arev Sans glyphs included in DejaVu Sans
