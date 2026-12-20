@@ -243,12 +243,31 @@ crate names as well", "ok good, do it like that".
   2026-12-07 for Varda CF). The outline check (`tools/build/outline_check.py --barred-i`) replays
   the exact 12-point construction on the base glyph's contours from `.barred-i.tsv`.
 
+  One rule and one exception for a character that the base lacks and the closed font draws
+  within a small advance. The base draws a character whose compatibility decomposition names its
+  own letters (a Latin ligature such as U+FB00 from f and f, a Roman numeral such as U+2167 from
+  V, I, I and I) from those letters, side by side at their advances with each joint closed by one
+  amount to the closed advance, each letter moved across only (step 2 of the build,
+  `tools/build/letter_parts.py`, listed as `composed = [...]` in the recipe). And each glyph that
+  a borrowed font or these letters give keeps its ink inside its room, the advance widened on each
+  side to the closed glyph's ink where that reaches further: it moves sideways into it, and when
+  its ink is wider than its room, it is first squeezed across to the room's width, each point's x
+  moved toward the glyph's leftmost point by one factor for that glyph, recorded in the build's
+  list (step 5, `tools/build/room_fit.py`, `fit = true` in the recipe). Both hold for Arimo CF and
+  Tinos CF (the watch asked on 2026-12-20 to "compose ff/ft/st ligatures (U+FB00, U+FB05,
+  U+FB06) from Arimo CF Italic own letters", to "compose Roman numerals ... from Tinos CF own serif
+  I/V/X/L/C/D/M (and lowercase) glyphs fitted to Times New Roman advance widths", to
+  "horizontally fit/shift the borrowed glottal hook letters (and any other overhanging Arimo CF
+  Italic borrows) so their ink stays cleanly inside Arial Italic advance boxes" and to fit the
+  Arabic honorifics "inside Arial/TNR advance boxes like Office does"; Onur: "yeah fix").
+
   An Arabic form reaches the closed advance by its joining stroke. The outline check
   (`tools/build/outline_check.py`) fails when a glyph's outline differs from its base's by more
   than a sideways move plus these vertical moves, or for a borrowed glyph by more than its
   borrowed font's recorded factor and a move (and for a math sign its listed move up or down), or
-  for an assembled variant by more than its listed parts at their offsets, outside a named list
-  of glyphs drawn new.
+  for an assembled variant by more than its listed parts at their offsets, or for a composed
+  glyph by more than its base letters at their listed places and a move, or for a fitted glyph by
+  more than its listed squeeze across, outside a named list of glyphs drawn new.
 - Look at the shapes, not only the numbers. Each draft comes with a sheet
   (`tools/build/glyph_sheet.py`) that renders every glyph it changed beside the base's glyph, and
   the author and the reviewer look at it before a test or a viewer uses the draft.

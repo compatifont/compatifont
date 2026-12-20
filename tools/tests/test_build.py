@@ -69,7 +69,7 @@ class Steps:
                 os.makedirs(argument)
                 Path(argument, "Test-Regular.ttf").write_text("face")
                 ends = ("outlines", "borrowed", "thai", "hamza", "marks", "added", "math", "copies")
-                for end in (*ends, "assembled", "math-gaps"):
+                for end in (*ends, "assembled", "math-gaps", "composed", "fitted"):
                     Path(argument, f"Test-Regular.ttf.{end}.tsv").write_text("# head\nrow\n")
 
     def scripts(self) -> list[str]:
@@ -267,6 +267,57 @@ def test_borrows_the_signs_that_the_arabic_base_lacks_after_the_arabic_step(
     assert written == ["Test-Regular.ttf", "outlines/Test-Regular.tsv", "borrowed/Test-Regular.tsv"]
     listed = (tmp_path / "out" / "borrowed" / "Test-Regular.tsv").read_text()
     assert listed == "# head\nrow\n# head\nrow\n"
+
+
+def test_draws_from_the_base_letters_and_fits_the_drawn_and_borrowed_glyphs_into_their_rooms(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scripts, written = run(
+        tmp_path,
+        monkeypatch,
+        (),
+        borrowed=[SIGNS],
+        scripts=["arabic"],
+        arabic={"regular": "A-Regular.ttf", "bold": "A-Bold.ttf"},
+        composed=["U+FB00", "U+2160-U+217F"],
+        fit=True,
+    )
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "letter_parts",
+        "borrowed_glyphs",
+        "arabic_observed",
+        "borrowed_glyphs",
+        "own_cmap",
+        "unmapped",
+        "advance_deltas apply",
+        *FINISH,
+        "room_fit",
+        "own_names",
+    ]
+    steps: Any = build.Build.run
+    composing = next(c for c in steps.commands if c[3].endswith("letter_parts.py"))
+    assert composing[4].endswith("2-composed")
+    assert composing[5].endswith(os.path.join("2-outlines", "Test-Regular.ttf"))
+    assert composing[6:] == ("--characters", "U+FB00,U+2160-U+217F")
+    fitting = next(c for c in steps.commands if c[3].endswith("room_fit.py"))
+    assert fitting[4].endswith("12c-fit")
+    assert fitting[5].endswith("office.ttf")
+    # The lists of the composed glyphs and of the borrowed glyphs of steps 2b and 3b.
+    lists = [fitting[n + 1] for n in range(len(fitting)) if fitting[n] == "--list"]
+    assert [os.path.relpath(path, tmp_path / "work" / "Test CF") for path in lists] == [
+        os.path.join("2-composed", "Test-Regular.ttf.composed.tsv"),
+        os.path.join("2b-borrowed", "Test-Regular.ttf.borrowed.tsv"),
+        os.path.join("3b-borrowed", "Test-Regular.ttf.borrowed.tsv"),
+    ]
+    assert written == [
+        "Test-Regular.ttf",
+        "outlines/Test-Regular.tsv",
+        "composed/Test-Regular.tsv",
+        "borrowed/Test-Regular.tsv",
+        "fitted/Test-Regular.tsv",
+    ]
 
 
 def test_needs_the_arabic_step_for_a_font_borrowed_after_it(

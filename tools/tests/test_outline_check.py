@@ -8,7 +8,9 @@ from fontTools.ttLib import TTFont
 
 import base_faces
 import borrowed_glyphs
+import letter_parts
 import outline_check
+import room_fit
 
 EM = 2048
 BASE: dict[int, Box | None] = {0x41: (100, 900, 0, 1400), 0x42: (100, 900, 0, 1400), 0x20: None}
@@ -281,3 +283,58 @@ def test_passes_a_base_glyph_cloned_for_a_distinct_office_advance(tmp_path: Path
     code, lines = checked([str(draft_path), base])
     assert code == 0
     assert "'from the base passes': 2" in lines[0]
+
+
+def composed_draft(tmp_path: Path) -> tuple[str, str, str]:
+    """A draft whose U+FB00 `letter_parts.py` drew from two of its f, the base's f moved 50 units
+    right, at an advance of 1900."""
+    base = face(tmp_path / "base.ttf", EM, {0x66: (100, 400, 0, 1400)})
+    path = face(tmp_path / "Draft-Regular.ttf", EM, {0x66: (150, 450, 0, 1400), 0xFB00: None})
+    font: Any = TTFont(path)
+    font["hmtx"].metrics["uFB00"] = (1900, 0)
+    font.save(path)
+    letter_parts.main([str(tmp_path / "out"), path, "--characters", "U+FB00"])
+    draft = str(tmp_path / "out" / "Draft-Regular.ttf")
+    return draft, base, draft + ".composed.tsv"
+
+
+def test_passes_a_glyph_composed_of_the_base_letters_at_their_places(tmp_path: Path) -> None:
+    draft, base, listed = composed_draft(tmp_path)
+    assert Path(listed).read_text() == "uFB00\tFB00\tu0066@150\tu0066@1026\n"
+    code, lines = checked([draft, base, "--composed", listed])
+    assert (code, lines) == (
+        0,
+        [
+            "{\"composed of the base's letters passes\": 1, 'empty passes': 1, "
+            "'from the base passes': 1} Arabic rise 0"
+        ],
+    )
+    # A part moved on its own fails, and so does a part that the base lacks.
+    drawn_as(Path(draft), "uFB00", [(150, 450, 0, 1400), (1030, 1330, 0, 1400)])
+    assert checked([draft, base, "--composed", listed])[1][1] == "fails: uFB00"
+    Path(listed).write_text("uFB00\tFB00\tu0067@150\n")
+    assert checked([draft, base, "--composed", listed])[1][1] == "fails: uFB00"
+
+
+def test_passes_a_squeezed_glyph_only_at_its_listed_factor(tmp_path: Path) -> None:
+    draft, base, listed = composed_draft(tmp_path)
+    font: Any = TTFont(draft)
+    assert room_fit.fit(font, "uFB00", (0, 588)) == (0.5, -150)
+    font.save(draft)
+    fitted = tmp_path / "fitted.tsv"
+    fitted.write_text("uFB00\tFB00\t0.5\t-150\n")
+    arguments = [draft, base, "--composed", listed, "--fitted", str(fitted)]
+    assert checked(arguments)[0] == 0
+    fitted.write_text("uFB00\tFB00\t0.6\t-150\n")
+    assert checked(arguments)[1][1] == "fails: uFB00"
+    (tmp_path / "borrowed").mkdir()
+    borrowed, base, marks = borrowed_draft(tmp_path / "borrowed")
+    font = TTFont(borrowed)
+    # The mark's ink, 205 units wide from 300, squeezes to 100 units and moves into 0 to 100.
+    assert room_fit.fit(font, "u0301", (0, 100)) == (0.4878, -300)
+    font.save(borrowed)
+    fitted.write_text("u0301\t0301\t0.4878\t-300\n")
+    listed = borrowed + ".borrowed.tsv"
+    arguments = [borrowed, base, "--borrowed", listed, "--font", "Marks", marks, "0.5"]
+    assert checked([*arguments, "--fitted", str(fitted)])[0] == 0
+    assert checked(arguments)[1][1] == "fails: u0301"
