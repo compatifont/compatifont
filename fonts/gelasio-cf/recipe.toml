@@ -10,10 +10,6 @@ office = "Georgia"
 office_version = "5.59"
 target = "word-win"
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
-
 # After the moves toward Georgia's ink, each glyph of Gelasio's advance whose ink covers Georgia's
 # better at Gelasio's own place goes back there (`tools/build/base_places.py`): Gelasio is drawn for
 # Georgia's advances, but a few of its glyphs are another design, such as the Bold Italic ß, whose

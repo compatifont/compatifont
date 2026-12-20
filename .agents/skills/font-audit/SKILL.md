@@ -27,7 +27,7 @@ Inspect the actual matched reference font files first — never assume style or 
   - Stroke style: sans (`Heiti`/`Gothic`/`Godik`) vs serif (`Songti`/`Mingti`/`Mincho`), and exact regional glyph forms (`SC`, `TC`, `JP`, `KR`).
   - Slant: native italics vs slanted upright base (recorded `slant` exception in `recipe.toml`); check whether specific borrowed scripts are slanted in upright faces too (for example, Nuskhuri) or kept upright in italic faces (box-drawing).
 - [ ] **Shared-glyph collisions on replacements**: Verify whether the matched font maps multiple code points to one shared glyph (such as `U+005C` backslash and `U+00A5` yen in Japanese faces). Ensure replacements clone shared glyphs cleanly so replacing one character never overwrites another.
-- [ ] **Unmapped fallback**: Use `missing = "unmapped"` so characters no base draws stay unmapped for clean font fallback rather than rendering empty boxes.
+- [ ] **Unmapped fallback**: Every build runs `tools/build/unmapped.py`, so characters that no base draws stay unmapped for clean font fallback rather than rendering empty glyphs; `compatifont validate` fails on a visible character that a face maps to a glyph without ink. List each one under `not_covered` with its reason.
 
 ```sh
 # Check cmap gaps between a candidate base and the matched face:

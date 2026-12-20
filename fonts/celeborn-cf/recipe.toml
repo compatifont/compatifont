@@ -14,10 +14,6 @@ target = "word-win"
 scripts = ["arabic"]
 moves = ["arabic-rise", "hamza-up", "marks"]
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
-
 [base]
 name = "Carlito"
 release = "google/fonts ofl/carlito 83c62e30d8"

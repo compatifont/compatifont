@@ -11,10 +11,6 @@ office = "Aptos"
 office_version = "2.01"
 target = "word-win"
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
-
 # The angle of Aptos's italics, by which the italic faces slant the borrowed fonts that have
 # upright faces only (`tools/slant_angle.py`).
 slant = 12.0

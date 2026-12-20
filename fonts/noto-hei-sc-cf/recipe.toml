@@ -11,9 +11,6 @@ target = "word-win"
 styles = ["Regular"]
 bucket = "osolmaz/compatifont"
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
 places = "base"
 
 [base]
