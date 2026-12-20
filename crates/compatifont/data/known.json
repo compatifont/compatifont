@@ -216,7 +216,7 @@
         "post_script_name": "ArimoCF-Regular",
         "weight": 400,
         "style": "normal",
-        "sha256": "e6c429641da6fc4fa3041ea51aa5d98e45bec2107ccd0f93d1cce8d253a4dbc2"
+        "sha256": "54addb14807c8fdc0fa9d8cdcf3a66fec89f326621cefa96d03913ffcf93f032"
       },
       {
         "filename": "ArimoCF-Bold.ttf",
@@ -225,7 +225,7 @@
         "post_script_name": "ArimoCF-Bold",
         "weight": 700,
         "style": "normal",
-        "sha256": "14118d3f79413e312659c326b80b6be2ec4e92245060ef84e180a12c35097c9e"
+        "sha256": "1caf4913445bc8c3af37c83c749a788eb3fe8be6dd1382ee93e402d710c6f8d1"
       },
       {
         "filename": "ArimoCF-Italic.ttf",
@@ -234,7 +234,7 @@
         "post_script_name": "ArimoCF-Italic",
         "weight": 400,
         "style": "italic",
-        "sha256": "12632bf35f9a14e68d302e6ec2fd44eb3dd13978bcd54a7caaba97cb16d0b58f"
+        "sha256": "ed7c4d0feb25dbb374ddc9887ec8f2e28d0b04816b5ef585c38c7a17c98af20f"
       },
       {
         "filename": "ArimoCF-BoldItalic.ttf",
@@ -243,7 +243,7 @@
         "post_script_name": "ArimoCF-BoldItalic",
         "weight": 700,
         "style": "italic",
-        "sha256": "f2887398f217f06c60ae39f0256d71b87d86df096122beb85a8a9aba4f9d4c1b"
+        "sha256": "e46837dfddbe4a099fdd96ecfb4d94c8e18052eb7eba4de4266df658f81d1f02"
       }
     ],
     "compatible_with": [
@@ -6437,7 +6437,7 @@
         "post_script_name": "TinosCF-Regular",
         "weight": 400,
         "style": "normal",
-        "sha256": "c924ccae8f86c75ca3737065f31672aca106394aa521a2f55d668125ac676e53"
+        "sha256": "675e7c0d817a649cb422ed07de489f302a494167d5f77b22a9f578e4456a3e76"
       },
       {
         "filename": "TinosCF-Bold.ttf",
@@ -6446,7 +6446,7 @@
         "post_script_name": "TinosCF-Bold",
         "weight": 700,
         "style": "normal",
-        "sha256": "461c5157c05936d67ae4f6d99b559828cca6f0230bbaa2d951467a892a4b104a"
+        "sha256": "de816bda6dafa4d99f4ffbe5092c5297947d16c4bc95fc5aa96691d23bdecbc6"
       },
       {
         "filename": "TinosCF-Italic.ttf",
@@ -6455,7 +6455,7 @@
         "post_script_name": "TinosCF-Italic",
         "weight": 400,
         "style": "italic",
-        "sha256": "dede88a9a0b0d91571d706a6368d788ddc299e7a836ab04c04170ea0e4692693"
+        "sha256": "9b2ce5ffb12c19b3dceafe5b3c75d0b533426045d5472c85b9ca7675408864dd"
       },
       {
         "filename": "TinosCF-BoldItalic.ttf",
@@ -6464,7 +6464,7 @@
         "post_script_name": "TinosCF-BoldItalic",
         "weight": 700,
         "style": "italic",
-        "sha256": "35d46efece8f1a2ea29ea19c6e29cd8061c30f736226fce7f96d3820c50ad426"
+        "sha256": "3c3dfa7d9708cf7b75588d230a4713c773450ecab3d774fc991347cef972abea"
       }
     ],
     "compatible_with": [
