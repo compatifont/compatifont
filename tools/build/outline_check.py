@@ -42,6 +42,14 @@ named list of glyphs drawn new.
 - Each glyph that an ASSEMBLED list (FACE.assembled.tsv of `math_table.py`: name, then each
   part's glyph and offsets as GLYPH@X,Y) names must be exactly those glyphs of the draft at those
   offsets, end to end along its axis; each part is a borrowed glyph that its own line judges.
+- Each glyph that a COMPOSED list (FACE.composed.tsv of `letter_parts.py`: name, character, then
+  each part's glyph and the left edge of its points as GLYPH@X) names must be the base's glyphs of
+  its parts, each moved across so that the left edge of its points is the listed X, all of them
+  moved by one more x: a character drawn from the font's own letters.
+- Each glyph that a FITTED list (FACE.fitted.tsv of `room_fit.py`: name, character, factor, move)
+  names with a factor below 1 must be what its own line or the line of its list above gives,
+  squeezed across first: each point's x moved toward the leftmost point's, to that factor of its
+  distance, rounded. A factor of 1 is a move across only, which every judgement allows.
 - Any other glyph with contours fails, unless DRAWN_NEW (a file of glyph names, one per line)
   names it.
 
@@ -49,8 +57,8 @@ Prints the counts and each failing glyph's name, and exits 1 when any glyph fail
 
 `uv run -q --with fonttools python3 -I -B outline_check.py DRAFT BASE [--slant DEGREES] [--noto
 NOTO --outlines OUTLINES [--hamza HAMZA] [--marks MARKS]] [--borrowed BORROWED --font NAME FILE
-FACTOR...] [--nary NARY...] [--copies COPIES...] [--assembled ASSEMBLED...] [--drawn-new
-DRAWN_NEW]`
+FACTOR...] [--nary NARY...] [--copies COPIES...] [--assembled ASSEMBLED...] [--composed
+COMPOSED...] [--fitted FITTED...] [--drawn-new DRAWN_NEW]`
 """
 
 import argparse
@@ -73,6 +81,7 @@ from base_faces import slant
 from borrowed_glyphs import scaled, units_per_em
 from extrapolate import Extrapolation, extrapolate_font, read_advances
 from face_file import open_face
+from room_fit import squeezed
 from rule_bars import bar_contour
 from wdth_fit import replay_font
 
@@ -183,6 +192,8 @@ class Lists:
     nary: dict[str, tuple[str, str, str, int]] = field(default_factory=dict)
     copies: dict[str, str] = field(default_factory=dict)
     assembled: dict[str, list[tuple[str, int, int]]] = field(default_factory=dict)
+    composed: dict[str, list[tuple[str, int]]] = field(default_factory=dict)
+    fitted: dict[str, float] = field(default_factory=dict)
     bars: dict[str, tuple[int, int, int, int, int]] = field(default_factory=dict)
     barred_i: dict[str, tuple[int, int, int, dict[int, int]]] = field(default_factory=dict)
     new: set[str] = field(default_factory=set)
@@ -196,6 +207,11 @@ def cells(row: Sequence[str]) -> list[tuple[str, int, int]]:
         x, _, y = offsets.partition(",")
         found.append((glyph, int(x), int(y)))
     return found
+
+
+def placed(row: Sequence[str]) -> list[tuple[str, int]]:
+    """The parts of a composed glyph's row: each GLYPH@X as (glyph, x)."""
+    return [(cell.rpartition("@")[0], int(cell.rpartition("@")[2])) for cell in row]
 
 
 def _parse_barred_i(paths: Sequence[str]) -> dict[str, tuple[int, int, int, dict[int, int]]]:
@@ -231,6 +247,8 @@ def lists_of(arguments: argparse.Namespace) -> Lists:
         found.nary[name] = (font, glyph, factor, int(rise))
     found.copies = {row[0]: row[1] for path in arguments.copies for row in rows(path)}
     found.assembled = {row[0]: cells(row[1:]) for path in arguments.assembled for row in rows(path)}
+    found.composed = {row[0]: placed(row[2:]) for path in arguments.composed for row in rows(path)}
+    found.fitted = {row[0]: float(row[2]) for path in arguments.fitted for row in rows(path)}
     for name, _, x0, y0, x1, y1, dx in (row for path in arguments.bars for row in rows(path)):
         found.bars[name] = (int(x0), int(y0), int(x1), int(y1), int(dx))
     found.barred_i = _parse_barred_i(arguments.barred_i)
@@ -301,7 +319,32 @@ class Check:
             for contour in of_glyph(scaled(font, glyph, scale))
         ]
         kind = f"borrowed from {font_name}{', moved up or down' if rise else ''}"
-        return kind, factor == recorded and moved_only(ours, expected)
+        return kind, factor == recorded and moved_only(ours, self.fitted(name, expected))
+
+    def fitted(self, name: str, expected: Contours) -> Contours:
+        """`expected` squeezed across by the factor that the fitted list gives `name`, if any."""
+        factor = self.lists.fitted.get(name, 1.0)
+        if factor == 1:
+            return expected
+        points = squeezed([(x, y) for contour in expected for x, y, _ in contour], factor)
+        found, start = [], 0
+        for contour in expected:
+            moved = points[start : start + len(contour)]
+            found.append([(x, y, p[2]) for (x, y), p in zip(moved, contour, strict=True)])
+            start += len(contour)
+        return found
+
+    def composed(self, name: str, ours: Contours) -> tuple[str, bool]:
+        """The judgement of a glyph that the list of composed glyphs names."""
+        expected: Contours = []
+        for glyph, x in self.lists.composed[name]:
+            base_glyph = self.base_name(glyph)
+            if base_glyph not in self.base_names:
+                return "composed of the base's letters", False
+            part = contours(self.base, base_glyph, self.slant)
+            left = min((point[0] for contour in part for point in contour), default=0)
+            expected += [[(px + x - left, py, flag) for px, py, flag in c] for c in part]
+        return "composed of the base's letters", moved_only(ours, self.fitted(name, expected))
 
     def nary(self, name: str, ours: Contours) -> tuple[str, bool]:
         """The judgement of a glyph that the list of n-ary glyphs names."""
@@ -339,6 +382,8 @@ class Check:
     def derived(self, name: str, ours: Contours) -> tuple[str, bool]:
         if name in self.lists.barred_i:
             return self.check_barred_i(name, ours)
+        if name in self.lists.composed:
+            return self.composed(name, ours)
         if name in self.lists.copies:
             source = self.lists.copies[name]
             return "a copy of a glyph", moved_only(ours, drawn(self.draft, source))
@@ -416,6 +461,8 @@ def parsed(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--nary", action="append", default=[])
     parser.add_argument("--copies", action="append", default=[])
     parser.add_argument("--assembled", action="append", default=[])
+    parser.add_argument("--composed", action="append", default=[])
+    parser.add_argument("--fitted", action="append", default=[])
     parser.add_argument("--bars", action="append", default=[])
     parser.add_argument("--barred-i", action="append", default=[])
     parser.add_argument(
