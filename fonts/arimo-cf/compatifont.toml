@@ -10,7 +10,7 @@ full_name = "Arimo CF Regular"
 post_script_name = "ArimoCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "09c491cd3ed9b637a4509045a899c4f39cf3c195e00c84a16016d27d1c89c4e6"
+sha256 = "e6c429641da6fc4fa3041ea51aa5d98e45bec2107ccd0f93d1cce8d253a4dbc2"
 
 [[fonts]]
 filename = "ArimoCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Arimo CF Bold"
 post_script_name = "ArimoCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "0b9e2cb9bb76b9552590426e333bedf0e5846ca3815ae9dbdaee41d7eb93629f"
+sha256 = "14118d3f79413e312659c326b80b6be2ec4e92245060ef84e180a12c35097c9e"
 
 [[fonts]]
 filename = "ArimoCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Arimo CF Italic"
 post_script_name = "ArimoCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "04c994f1a463f6e6a73b7cb94a4a10573ae27c04b1f545c05ef104514a09947c"
+sha256 = "12632bf35f9a14e68d302e6ec2fd44eb3dd13978bcd54a7caaba97cb16d0b58f"
 
 [[fonts]]
 filename = "ArimoCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Arimo CF Bold Italic"
 post_script_name = "ArimoCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "34dbab7af8cabe47494c290b85e69dea6b210658901486ca471b11295801af0b"
+sha256 = "f2887398f217f06c60ae39f0256d71b87d86df096122beb85a8a9aba4f9d4c1b"
 
 
 [[compatible_with]]
@@ -89,7 +89,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = { result = "superset", extra = 8 }
+"cmap" = { result = "subset", missing = 170 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
@@ -97,10 +97,78 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "vmtx" = "absent"
 "VORG" = "absent"
 
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C1"
+reason = "no font that Arimo CF draws from maps this character (Currency Symbols)"
+
+[[compatible_with.not_covered]]
+characters = "U+A7CB-U+A7CD"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[compatible_with.not_covered]]
+characters = "U+A7DA-U+A7DC"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[compatible_with.not_covered]]
+characters = "U+F301"
+reason = "no font that Arimo CF draws from maps this character (Private Use Area)"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Arial's advance"
+
+[[compatible_with.not_covered]]
+characters = "U+1DF25-U+1DF2A"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-G)"
+
 [[compatible_with]]
 family_name = "Arial"
 version = "7.06"
-scripts = ["Latn", "Cyrl", "Grek", "Armn", "Copt", "Bopo", "Zinh", "Zzzz"]
+scripts = ["Cyrl", "Grek", "Armn", "Copt", "Bopo", "Zinh"]
 basis = "check"
 reference = "fonts/arimo-cf/checks/arimo-cf-7.06.1--arial-7.06.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
@@ -154,3 +222,71 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C1"
+reason = "no font that Arimo CF draws from maps this character (Currency Symbols)"
+
+[[compatible_with.not_covered]]
+characters = "U+A7CB-U+A7CD"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[compatible_with.not_covered]]
+characters = "U+A7DA-U+A7DC"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[compatible_with.not_covered]]
+characters = "U+F301"
+reason = "no font that Arimo CF draws from maps this character (Private Use Area)"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Arial's advance"
+
+[[compatible_with.not_covered]]
+characters = "U+1DF25-U+1DF2A"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-G)"

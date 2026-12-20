@@ -1,5 +1,5 @@
 format = 1
-checker = "compatifont 0.1.0"
+checker = "compatifont 0.3.0"
 tolerance = 0
 
 [described]
@@ -9,22 +9,22 @@ version = "7.06.1"
 [[described.fonts]]
 subfamily_name = "Bold"
 filename = "ArimoCF-Bold.ttf"
-sha256 = "0b9e2cb9bb76b9552590426e333bedf0e5846ca3815ae9dbdaee41d7eb93629f"
+sha256 = "14118d3f79413e312659c326b80b6be2ec4e92245060ef84e180a12c35097c9e"
 
 [[described.fonts]]
 subfamily_name = "Bold Italic"
 filename = "ArimoCF-BoldItalic.ttf"
-sha256 = "34dbab7af8cabe47494c290b85e69dea6b210658901486ca471b11295801af0b"
+sha256 = "f2887398f217f06c60ae39f0256d71b87d86df096122beb85a8a9aba4f9d4c1b"
 
 [[described.fonts]]
 subfamily_name = "Italic"
 filename = "ArimoCF-Italic.ttf"
-sha256 = "04c994f1a463f6e6a73b7cb94a4a10573ae27c04b1f545c05ef104514a09947c"
+sha256 = "12632bf35f9a14e68d302e6ec2fd44eb3dd13978bcd54a7caaba97cb16d0b58f"
 
 [[described.fonts]]
 subfamily_name = "Regular"
 filename = "ArimoCF-Regular.ttf"
-sha256 = "09c491cd3ed9b637a4509045a899c4f39cf3c195e00c84a16016d27d1c89c4e6"
+sha256 = "e6c429641da6fc4fa3041ea51aa5d98e45bec2107ccd0f93d1cce8d253a4dbc2"
 
 [matched]
 family_name = "Arial"
@@ -58,9 +58,77 @@ Regular = "Regular"
 
 [uncovered]
 
+[[not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[not_covered]]
+characters = "U+20C1"
+reason = "no font that Arimo CF draws from maps this character (Currency Symbols)"
+
+[[not_covered]]
+characters = "U+A7CB-U+A7CD"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[not_covered]]
+characters = "U+A7DA-U+A7DC"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+
+[[not_covered]]
+characters = "U+F301"
+reason = "no font that Arimo CF draws from maps this character (Private Use Area)"
+
+[[not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Arial's advance"
+
+[[not_covered]]
+characters = "U+1DF25-U+1DF2A"
+reason = "no font that Arimo CF draws from maps these characters (Latin Extended-G)"
+
 [items."hmtx.advanceWidth"]
 result = "equal"
-compared = 12634
+compared = 12464
 differing = 0
 
 [items."hmtx.advanceWidth".scripts]
@@ -74,12 +142,11 @@ Hebr = "equal"
 Latn = "equal"
 Zinh = "equal"
 Zyyy = "equal"
-Zzzz = "equal"
 
 [items."glyf.xMin"]
 result = "differs"
-compared = 12634
-differing = 10969
+compared = 12464
+differing = 10691
 largest_difference = 590
 
 [items."glyf.xMin".scripts]
@@ -93,12 +160,11 @@ Hebr = "differs"
 Latn = "differs"
 Zinh = "differs"
 Zyyy = "differs"
-Zzzz = "differs"
 
 [items."glyf.yMin"]
 result = "differs"
-compared = 12634
-differing = 9458
+compared = 12464
+differing = 9137
 largest_difference = 1840
 
 [items."glyf.yMin".scripts]
@@ -112,13 +178,12 @@ Hebr = "differs"
 Latn = "differs"
 Zinh = "differs"
 Zyyy = "differs"
-Zzzz = "differs"
 
 [items."glyf.xMax"]
 result = "differs"
-compared = 12634
-differing = 11964
-largest_difference = 963
+compared = 12464
+differing = 11774
+largest_difference = 1470
 
 [items."glyf.xMax".scripts]
 Arab = "differs"
@@ -131,12 +196,11 @@ Hebr = "differs"
 Latn = "differs"
 Zinh = "differs"
 Zyyy = "differs"
-Zzzz = "differs"
 
 [items."glyf.yMax"]
 result = "differs"
-compared = 12634
-differing = 12216
+compared = 12464
+differing = 12046
 largest_difference = 1644
 
 [items."glyf.yMax".scripts]
@@ -150,11 +214,10 @@ Hebr = "differs"
 Latn = "differs"
 Zinh = "differs"
 Zyyy = "differs"
-Zzzz = "differs"
 
 [items.hdmx]
 result = "equal"
-compared = 303216
+compared = 299136
 differing = 0
 
 [items.hdmx.scripts]
@@ -168,11 +231,10 @@ Hebr = "equal"
 Latn = "equal"
 Zinh = "equal"
 Zyyy = "equal"
-Zzzz = "equal"
 
 [items.LTSH]
 result = "equal"
-compared = 12634
+compared = 12464
 differing = 0
 
 [items.LTSH.scripts]
@@ -186,7 +248,6 @@ Hebr = "equal"
 Latn = "equal"
 Zinh = "equal"
 Zyyy = "equal"
-Zzzz = "equal"
 
 [items.gasp]
 result = "equal"
@@ -371,30 +432,39 @@ compared = 4
 differing = 0
 
 [items.cmap]
-result = "superset"
-extra = 8
+result = "subset"
+missing = 170
 compared = 12642
-differing = 0
+differing = 170
 
 [items.cmap.scripts]
-Arab = "equal"
 Armn = "equal"
 Bopo = "equal"
 Copt = "equal"
 Cyrl = "equal"
 Grek = "equal"
 Hebr = "equal"
-Latn = "equal"
 Zinh = "equal"
-Zzzz = "equal"
+
+[items.cmap.scripts.Arab]
+result = "subset"
+missing = 110
+
+[items.cmap.scripts.Latn]
+result = "subset"
+missing = 48
 
 [items.cmap.scripts.Zyyy]
-result = "superset"
-extra = 8
+result = "subset"
+missing = 8
+
+[items.cmap.scripts.Zzzz]
+result = "subset"
+missing = 4
 
 [items.GSUB]
 result = "differs"
-compared = 16309854
+compared = 12338384
 differing = 5169848
 largest_difference = 1217
 
@@ -409,13 +479,12 @@ Hebr = "differs"
 Latn = "equal"
 Zinh = "equal"
 Zyyy = "differs"
-Zzzz = "equal"
 
 [items.GPOS]
 result = "differs"
-compared = 16309854
-differing = 5847300
-largest_difference = 1568
+compared = 12338384
+differing = 5848960
+largest_difference = 2440
 
 [items.GPOS.scripts]
 Arab = "differs"
@@ -428,7 +497,6 @@ Hebr = "differs"
 Latn = "equal"
 Zinh = "equal"
 Zyyy = "differs"
-Zzzz = "equal"
 
 [items.MATH]
 result = "absent"

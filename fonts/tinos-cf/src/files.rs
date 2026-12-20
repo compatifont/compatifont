@@ -7,21 +7,21 @@ pub const FILES: &[(&str, &[u8], &str)] = &[
     (
         "TinosCF-Regular.ttf",
         include_bytes!("../files/TinosCF-Regular.ttf"),
-        "414bf33f4d7ba97910b238640e6e1b9269f46a3041d2cb79b94d8489e6729fbf",
+        "c924ccae8f86c75ca3737065f31672aca106394aa521a2f55d668125ac676e53",
     ),
     (
         "TinosCF-Bold.ttf",
         include_bytes!("../files/TinosCF-Bold.ttf"),
-        "15e736b489c1c8beac1e4a8d15e6bb4a5f6aa174cd4ff9d1f3b4ae9c6b94f8ad",
+        "461c5157c05936d67ae4f6d99b559828cca6f0230bbaa2d951467a892a4b104a",
     ),
     (
         "TinosCF-Italic.ttf",
         include_bytes!("../files/TinosCF-Italic.ttf"),
-        "120e0a775a9289bd5a067d3d6c319c3bdac795547bbf5a7854a9e263f26b642f",
+        "dede88a9a0b0d91571d706a6368d788ddc299e7a836ab04c04170ea0e4692693",
     ),
     (
         "TinosCF-BoldItalic.ttf",
         include_bytes!("../files/TinosCF-BoldItalic.ttf"),
-        "2568fe07da021df527946b838811254db22fb5e393ceb7011e5c926dc395d702",
+        "35d46efece8f1a2ea29ea19c6e29cd8061c30f736226fce7f96d3820c50ad426",
     ),
 ];

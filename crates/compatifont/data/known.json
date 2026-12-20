@@ -216,7 +216,7 @@
         "post_script_name": "ArimoCF-Regular",
         "weight": 400,
         "style": "normal",
-        "sha256": "09c491cd3ed9b637a4509045a899c4f39cf3c195e00c84a16016d27d1c89c4e6"
+        "sha256": "e6c429641da6fc4fa3041ea51aa5d98e45bec2107ccd0f93d1cce8d253a4dbc2"
       },
       {
         "filename": "ArimoCF-Bold.ttf",
@@ -225,7 +225,7 @@
         "post_script_name": "ArimoCF-Bold",
         "weight": 700,
         "style": "normal",
-        "sha256": "0b9e2cb9bb76b9552590426e333bedf0e5846ca3815ae9dbdaee41d7eb93629f"
+        "sha256": "14118d3f79413e312659c326b80b6be2ec4e92245060ef84e180a12c35097c9e"
       },
       {
         "filename": "ArimoCF-Italic.ttf",
@@ -234,7 +234,7 @@
         "post_script_name": "ArimoCF-Italic",
         "weight": 400,
         "style": "italic",
-        "sha256": "04c994f1a463f6e6a73b7cb94a4a10573ae27c04b1f545c05ef104514a09947c"
+        "sha256": "12632bf35f9a14e68d302e6ec2fd44eb3dd13978bcd54a7caaba97cb16d0b58f"
       },
       {
         "filename": "ArimoCF-BoldItalic.ttf",
@@ -243,7 +243,7 @@
         "post_script_name": "ArimoCF-BoldItalic",
         "weight": 700,
         "style": "italic",
-        "sha256": "34dbab7af8cabe47494c290b85e69dea6b210658901486ca471b11295801af0b"
+        "sha256": "f2887398f217f06c60ae39f0256d71b87d86df096122beb85a8a9aba4f9d4c1b"
       }
     ],
     "compatible_with": [
@@ -301,8 +301,8 @@
           "post.italicAngle": "equal",
           "post.isFixedPitch": "equal",
           "cmap": {
-            "result": "superset",
-            "extra": 8
+            "result": "subset",
+            "missing": 170
           },
           "GSUB": "differs",
           "GPOS": "differs",
@@ -310,20 +310,88 @@
           "vhea": "absent",
           "vmtx": "absent",
           "VORG": "absent"
-        }
+        },
+        "not_covered": [
+          {
+            "characters": "U+0605",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0618-U+061A",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+061C",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0657",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+06BF",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08A1",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08AC-U+08B4",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08B6-U+08BD",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08D4-U+08E3",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08EA-U+08EF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08F7-U+08FF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+20C1",
+            "reason": "no font that Arimo CF draws from maps this character (Currency Symbols)"
+          },
+          {
+            "characters": "U+A7CB-U+A7CD",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+          },
+          {
+            "characters": "U+A7DA-U+A7DC",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+          },
+          {
+            "characters": "U+F301",
+            "reason": "no font that Arimo CF draws from maps this character (Private Use Area)"
+          },
+          {
+            "characters": "U+FDFD",
+            "reason": "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Arial's advance"
+          },
+          {
+            "characters": "U+1DF25-U+1DF2A",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-G)"
+          }
+        ]
       },
       {
         "family_name": "Arial",
         "version": "7.06",
         "scripts": [
-          "Latn",
           "Cyrl",
           "Grek",
           "Armn",
           "Copt",
           "Bopo",
-          "Zinh",
-          "Zzzz"
+          "Zinh"
         ],
         "basis": "check",
         "reference": "fonts/arimo-cf/checks/arimo-cf-7.06.1--arial-7.06.toml",
@@ -382,7 +450,77 @@
           "vhea": "absent",
           "vmtx": "absent",
           "VORG": "absent"
-        }
+        },
+        "not_covered": [
+          {
+            "characters": "U+0605",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0618-U+061A",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+061C",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0657",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+06BF",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08A1",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08AC-U+08B4",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08B6-U+08BD",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08D4-U+08E3",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08EA-U+08EF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08F7-U+08FF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+20C1",
+            "reason": "no font that Arimo CF draws from maps this character (Currency Symbols)"
+          },
+          {
+            "characters": "U+A7CB-U+A7CD",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+          },
+          {
+            "characters": "U+A7DA-U+A7DC",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-D)"
+          },
+          {
+            "characters": "U+F301",
+            "reason": "no font that Arimo CF draws from maps this character (Private Use Area)"
+          },
+          {
+            "characters": "U+FDFD",
+            "reason": "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Arial's advance"
+          },
+          {
+            "characters": "U+1DF25-U+1DF2A",
+            "reason": "no font that Arimo CF draws from maps these characters (Latin Extended-G)"
+          }
+        ]
       }
     ]
   },
@@ -6299,7 +6437,7 @@
         "post_script_name": "TinosCF-Regular",
         "weight": 400,
         "style": "normal",
-        "sha256": "414bf33f4d7ba97910b238640e6e1b9269f46a3041d2cb79b94d8489e6729fbf"
+        "sha256": "c924ccae8f86c75ca3737065f31672aca106394aa521a2f55d668125ac676e53"
       },
       {
         "filename": "TinosCF-Bold.ttf",
@@ -6308,7 +6446,7 @@
         "post_script_name": "TinosCF-Bold",
         "weight": 700,
         "style": "normal",
-        "sha256": "15e736b489c1c8beac1e4a8d15e6bb4a5f6aa174cd4ff9d1f3b4ae9c6b94f8ad"
+        "sha256": "461c5157c05936d67ae4f6d99b559828cca6f0230bbaa2d951467a892a4b104a"
       },
       {
         "filename": "TinosCF-Italic.ttf",
@@ -6317,7 +6455,7 @@
         "post_script_name": "TinosCF-Italic",
         "weight": 400,
         "style": "italic",
-        "sha256": "120e0a775a9289bd5a067d3d6c319c3bdac795547bbf5a7854a9e263f26b642f"
+        "sha256": "dede88a9a0b0d91571d706a6368d788ddc299e7a836ab04c04170ea0e4692693"
       },
       {
         "filename": "TinosCF-BoldItalic.ttf",
@@ -6326,7 +6464,7 @@
         "post_script_name": "TinosCF-BoldItalic",
         "weight": 700,
         "style": "italic",
-        "sha256": "2568fe07da021df527946b838811254db22fb5e393ceb7011e5c926dc395d702"
+        "sha256": "35d46efece8f1a2ea29ea19c6e29cd8061c30f736226fce7f96d3820c50ad426"
       }
     ],
     "compatible_with": [
@@ -6383,14 +6521,75 @@
           "OS/2.ulCodePageRange": "equal",
           "post.italicAngle": "equal",
           "post.isFixedPitch": "equal",
-          "cmap": "equal",
+          "cmap": {
+            "result": "subset",
+            "missing": 122
+          },
           "GSUB": "differs",
           "GPOS": "differs",
           "MATH": "absent",
           "vhea": "absent",
           "vmtx": "absent",
           "VORG": "absent"
-        }
+        },
+        "not_covered": [
+          {
+            "characters": "U+0605",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0618-U+061A",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+061C",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0657",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+06BF",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08A1",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08AC-U+08B4",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08B6-U+08BD",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08D4-U+08E3",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08EA-U+08EF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08F7-U+08FF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+20C1",
+            "reason": "no font that Tinos CF draws from maps this character (Currency Symbols)"
+          },
+          {
+            "characters": "U+F301",
+            "reason": "no font that Tinos CF draws from maps this character (Private Use Area)"
+          },
+          {
+            "characters": "U+FDFD",
+            "reason": "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Times New Roman's advance"
+          }
+        ]
       },
       {
         "family_name": "Times New Roman",
@@ -6401,8 +6600,7 @@
           "Grek",
           "Armn",
           "Copt",
-          "Bopo",
-          "Zzzz"
+          "Bopo"
         ],
         "basis": "check",
         "reference": "fonts/tinos-cf/checks/tinos-cf-7.12.1--times-new-roman-7.12.toml",
@@ -6461,7 +6659,65 @@
           "vhea": "absent",
           "vmtx": "absent",
           "VORG": "absent"
-        }
+        },
+        "not_covered": [
+          {
+            "characters": "U+0605",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0618-U+061A",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+061C",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+0657",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+06BF",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08A1",
+            "reason": "Mirza, the base of the Arabic, lacks this character"
+          },
+          {
+            "characters": "U+08AC-U+08B4",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08B6-U+08BD",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08D4-U+08E3",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08EA-U+08EF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+08F7-U+08FF",
+            "reason": "Mirza, the base of the Arabic, lacks these characters"
+          },
+          {
+            "characters": "U+20C1",
+            "reason": "no font that Tinos CF draws from maps this character (Currency Symbols)"
+          },
+          {
+            "characters": "U+F301",
+            "reason": "no font that Tinos CF draws from maps this character (Private Use Area)"
+          },
+          {
+            "characters": "U+FDFD",
+            "reason": "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Times New Roman's advance"
+          }
+        ]
       }
     ]
   },

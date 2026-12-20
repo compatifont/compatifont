@@ -10,7 +10,7 @@ full_name = "Tinos CF Regular"
 post_script_name = "TinosCF-Regular"
 weight = 400
 style = "normal"
-sha256 = "414bf33f4d7ba97910b238640e6e1b9269f46a3041d2cb79b94d8489e6729fbf"
+sha256 = "c924ccae8f86c75ca3737065f31672aca106394aa521a2f55d668125ac676e53"
 
 [[fonts]]
 filename = "TinosCF-Bold.ttf"
@@ -19,7 +19,7 @@ full_name = "Tinos CF Bold"
 post_script_name = "TinosCF-Bold"
 weight = 700
 style = "normal"
-sha256 = "15e736b489c1c8beac1e4a8d15e6bb4a5f6aa174cd4ff9d1f3b4ae9c6b94f8ad"
+sha256 = "461c5157c05936d67ae4f6d99b559828cca6f0230bbaa2d951467a892a4b104a"
 
 [[fonts]]
 filename = "TinosCF-Italic.ttf"
@@ -28,7 +28,7 @@ full_name = "Tinos CF Italic"
 post_script_name = "TinosCF-Italic"
 weight = 400
 style = "italic"
-sha256 = "120e0a775a9289bd5a067d3d6c319c3bdac795547bbf5a7854a9e263f26b642f"
+sha256 = "dede88a9a0b0d91571d706a6368d788ddc299e7a836ab04c04170ea0e4692693"
 
 [[fonts]]
 filename = "TinosCF-BoldItalic.ttf"
@@ -37,7 +37,7 @@ full_name = "Tinos CF Bold Italic"
 post_script_name = "TinosCF-BoldItalic"
 weight = 700
 style = "italic"
-sha256 = "2568fe07da021df527946b838811254db22fb5e393ceb7011e5c926dc395d702"
+sha256 = "35d46efece8f1a2ea29ea19c6e29cd8061c30f736226fce7f96d3820c50ad426"
 
 
 [[compatible_with]]
@@ -89,7 +89,7 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "OS/2.ulCodePageRange" = "equal"
 "post.italicAngle" = "equal"
 "post.isFixedPitch" = "equal"
-"cmap" = "equal"
+"cmap" = { result = "subset", missing = 122 }
 "GSUB" = "differs"
 "GPOS" = "differs"
 "MATH" = "absent"
@@ -97,10 +97,66 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "vmtx" = "absent"
 "VORG" = "absent"
 
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C1"
+reason = "no font that Tinos CF draws from maps this character (Currency Symbols)"
+
+[[compatible_with.not_covered]]
+characters = "U+F301"
+reason = "no font that Tinos CF draws from maps this character (Private Use Area)"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Times New Roman's advance"
+
 [[compatible_with]]
 family_name = "Times New Roman"
 version = "7.12"
-scripts = ["Latn", "Cyrl", "Grek", "Armn", "Copt", "Bopo", "Zzzz"]
+scripts = ["Latn", "Cyrl", "Grek", "Armn", "Copt", "Bopo"]
 basis = "check"
 reference = "fonts/tinos-cf/checks/tinos-cf-7.12.1--times-new-roman-7.12.toml"
 subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Italic", "Regular" = "Regular" }
@@ -154,3 +210,59 @@ subfamilies = { "Bold" = "Bold", "Bold Italic" = "Bold Italic", "Italic" = "Ital
 "vhea" = "absent"
 "vmtx" = "absent"
 "VORG" = "absent"
+
+[[compatible_with.not_covered]]
+characters = "U+0605"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0618-U+061A"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+061C"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+0657"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+06BF"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08A1"
+reason = "Mirza, the base of the Arabic, lacks this character"
+
+[[compatible_with.not_covered]]
+characters = "U+08AC-U+08B4"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08B6-U+08BD"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08D4-U+08E3"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08EA-U+08EF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+08F7-U+08FF"
+reason = "Mirza, the base of the Arabic, lacks these characters"
+
+[[compatible_with.not_covered]]
+characters = "U+20C1"
+reason = "no font that Tinos CF draws from maps this character (Currency Symbols)"
+
+[[compatible_with.not_covered]]
+characters = "U+F301"
+reason = "no font that Tinos CF draws from maps this character (Private Use Area)"
+
+[[compatible_with.not_covered]]
+characters = "U+FDFD"
+reason = "Mirza, the base of the Arabic, lacks this character, and Noto Sans Arabic draws it as a line many times wider than Times New Roman's advance"
