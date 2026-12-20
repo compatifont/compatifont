@@ -60,10 +60,12 @@ the recipes build at the same time:
    advance is its base glyph's back at the base glyph's place, for a base of another design than
    the Office font's, whose ink the moves toward the Office ink would take out of its advance; with
    `places = "closer"`, only each such glyph whose ink covers the Office glyph's better there;
-   with `fit = true` in the recipe, then `room_fit.py`: each glyph of steps 2 and 3 that a borrowed
-   font or the base's own letters drew, moved sideways into its room, its advance widened to the
-   Office glyph's ink, and when its ink is wider than its room, squeezed across to its width
-   first;
+   with `composed` in the recipe, then `letter_parts.py --again`: each glyph that step 2 composed
+   drawn again in the same way from its letters at their places after these moves, so that it
+   looks like its letters typed in a row; with `fit = true` in the recipe, then `room_fit.py`:
+   each glyph that a borrowed font or the base's own letters drew, moved sideways into its room,
+   its advance widened to the Office glyph's ink, and when its ink is wider than its room,
+   squeezed across to its width first;
 6. with "hamza-up" in the recipe's moves, `hamza_move.py`; with "marks", `vowel_marks.py`;
    with `[[added]]` fonts in the recipe, `added_glyphs.py`: the characters of each that the
    Office face lacks, each a new glyph with the font's outline and advance, not scaled (the font
@@ -136,14 +138,14 @@ STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow", "skia-pathops")
 LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
-    ("composed", "2-composed", ".ttf.composed.tsv"),
+    ("composed", "12c-composed", ".ttf.composed.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
     ("borrowed", "3b-borrowed", ".ttf.borrowed.tsv"),
     ("thai", "2c-thai", ".ttf.thai.tsv"),
     ("bars", "2d-bars", ".ttf.bars.tsv"),
     ("barred-i", "2e-barred-i", ".ttf.barred-i.tsv"),
     ("hamza", "13-hamza", ".ttf.hamza.tsv"),
-    ("fitted", "12c-fit", ".ttf.fitted.tsv"),
+    ("fitted", "12d-fit", ".ttf.fitted.tsv"),
     ("marks", "14-marks", ".ttf.marks.tsv"),
     ("added", "14b-added", ".ttf.added.tsv"),
     ("added", "1-merged", ".ttf.added.tsv"),
@@ -972,7 +974,7 @@ def finished(font: Font, last: str) -> str:
         )
         build.step("base_places.py", out, base_faces(font), *faces(last), *options, out=out)
         last = out
-    last = fitted(font, last)
+    last = fitted(font, composed_again(font, last))
     for move, step, script in (
         ("hamza-up", "13-hamza", "hamza_move.py"),
         ("marks", "14-marks", "vowel_marks.py"),
@@ -990,13 +992,34 @@ def finished(font: Font, last: str) -> str:
     return names
 
 
+def composed_again(font: Font, last: str) -> str:
+    """Step 5's second drawing of the glyphs that step 2 composed, from their letters at their
+    places after the moves; returns the folder, `last` without `composed` in the recipe."""
+    if not font.recipe.get("composed"):
+        return last
+    out = font.folder("12c-composed")
+    first = font.folder("2-composed")
+    font.build.each_step(
+        "letter_parts.py",
+        lambda face: (
+            out,
+            face,
+            "--again",
+            os.path.join(first, os.path.basename(face) + ".composed.tsv"),
+        ),
+        faces(last),
+        out=out,
+    )
+    return out
+
+
 def fitted(font: Font, last: str) -> str:
     """Step 5's fit, with `fit` in the recipe: each glyph that the lists of the composed and
     borrowed glyphs name, moved into its room and squeezed across when its ink is wider; returns
     the folder, `last` without `fit`."""
     if not font.recipe.get("fit"):
         return last
-    out = font.folder("12c-fit")
+    out = font.folder("12d-fit")
 
     def arguments(face: str) -> list[str]:
         found = [out, font.office_of[style_of(face)], face]

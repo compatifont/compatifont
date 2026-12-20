@@ -269,7 +269,7 @@ def test_borrows_the_signs_that_the_arabic_base_lacks_after_the_arabic_step(
     assert listed == "# head\nrow\n# head\nrow\n"
 
 
-def test_draws_from_the_base_letters_and_fits_the_drawn_and_borrowed_glyphs_into_their_rooms(
+def test_draws_from_the_base_letters_again_after_the_moves_and_fits_glyphs_into_their_rooms(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     scripts, written = run(
@@ -293,21 +293,27 @@ def test_draws_from_the_base_letters_and_fits_the_drawn_and_borrowed_glyphs_into
         "unmapped",
         "advance_deltas apply",
         *FINISH,
+        "letter_parts",
         "room_fit",
         "own_names",
     ]
     steps: Any = build.Build.run
-    composing = next(c for c in steps.commands if c[3].endswith("letter_parts.py"))
+    composing, again = [c for c in steps.commands if c[3].endswith("letter_parts.py")]
     assert composing[4].endswith("2-composed")
     assert composing[5].endswith(os.path.join("2-outlines", "Test-Regular.ttf"))
     assert composing[6:] == ("--characters", "U+FB00,U+2160-U+217F")
+    # After the moves of the overlap steps, the glyphs that step 2 listed, drawn again.
+    assert again[4].endswith("12c-composed")
+    assert again[5].endswith(os.path.join("12-overlap", "Test-Regular.ttf"))
+    assert again[6] == "--again"
+    assert again[7].endswith(os.path.join("2-composed", "Test-Regular.ttf.composed.tsv"))
     fitting = next(c for c in steps.commands if c[3].endswith("room_fit.py"))
-    assert fitting[4].endswith("12c-fit")
+    assert fitting[4].endswith("12d-fit")
     assert fitting[5].endswith("office.ttf")
     # The lists of the composed glyphs and of the borrowed glyphs of steps 2b and 3b.
     lists = [fitting[n + 1] for n in range(len(fitting)) if fitting[n] == "--list"]
     assert [os.path.relpath(path, tmp_path / "work" / "Test CF") for path in lists] == [
-        os.path.join("2-composed", "Test-Regular.ttf.composed.tsv"),
+        os.path.join("12c-composed", "Test-Regular.ttf.composed.tsv"),
         os.path.join("2b-borrowed", "Test-Regular.ttf.borrowed.tsv"),
         os.path.join("3b-borrowed", "Test-Regular.ttf.borrowed.tsv"),
     ]
