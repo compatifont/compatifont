@@ -148,8 +148,8 @@ writeFileSync(
   JSON.stringify(
     {
       format: 1,
-      release: "v0.3.0",
-      baseUrl: "https://cdn.compatifont.com/v0.3.0",
+      release: "v0.3.1",
+      baseUrl: "https://cdn.compatifont.com/v0.3.1",
       families: catalog,
     },
     null,

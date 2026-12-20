@@ -1,7 +1,7 @@
 [package]
 name = "compatifont-fonts"
 description = "The open fonts of Compatifont, each behind its own feature, with their descriptions."
-version = "0.2.0"
+version = "0.2.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -32,10 +32,10 @@ plumeria-cf = ["dep:compatifont-plumeria-cf", "compatifont-plumeria-cf/files"]
 noto-symbols-cf = ["dep:compatifont-noto-symbols-cf", "compatifont-noto-symbols-cf/files"]
 
 [dependencies]
-compatifont-arimo-cf = { path = "../../fonts/arimo-cf", version = "0.1.0", optional = true }
+compatifont-arimo-cf = { path = "../../fonts/arimo-cf", version = "0.1.1", optional = true }
 compatifont-arimo-black-cf = { path = "../../fonts/arimo-black-cf", version = "0.1.0", optional = true }
 compatifont-arimo-narrow-cf = { path = "../../fonts/arimo-narrow-cf", version = "0.1.0", optional = true }
-compatifont-tinos-cf = { path = "../../fonts/tinos-cf", version = "0.1.0", optional = true }
+compatifont-tinos-cf = { path = "../../fonts/tinos-cf", version = "0.1.1", optional = true }
 compatifont-celeborn-cf = { path = "../../fonts/celeborn-cf", version = "0.1.0", optional = true }
 compatifont-caladea-cf = { path = "../../fonts/caladea-cf", version = "0.1.0", optional = true }
 compatifont-caladea-math-cf = { path = "../../fonts/caladea-math-cf", version = "0.1.0", optional = true }

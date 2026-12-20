@@ -80,10 +80,10 @@ await assert.rejects(() => badFetch("Symbol"), /SHA-256 mismatch/);
 
 const arimo = resolveFamily("Arial");
 assert.ok(arimo);
-assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.3.0");
+assert.equal(DEFAULT_BASE_URL, "https://cdn.compatifont.com/v0.3.1");
 assert.equal(
   fontUrl(arimo, arimo.files[0]),
-  "https://cdn.compatifont.com/v0.3.0/arimo-cf/files/ArimoCF-Regular.ttf",
+  "https://cdn.compatifont.com/v0.3.1/arimo-cf/files/ArimoCF-Regular.ttf",
 );
 
 assert.equal(resolveFamily("Tahoma")?.slug, "tulkas-cf");

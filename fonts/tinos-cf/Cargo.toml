@@ -2,7 +2,7 @@
 name = "compatifont-tinos-cf"
 description = "Tinos CF, the open font with the layout of Times New Roman, compiled into the program."
 license = "OFL-1.1"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
