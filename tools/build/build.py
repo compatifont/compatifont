@@ -36,9 +36,14 @@ the recipes build at the same time:
    `centered` characters are centered on the Office glyph's ink, across and up or down; an entry
    without `factors` (a font that only `[math]` names in `nary`) gives none here;
 3. with "arabic" in the recipe's scripts, `arabic_observed.py`: the Arabic of the recipe's Arabic
-   base at the Office face's places, raised by one amount per face, one face at a time;
-4. `own_cmap.py` (and with `missing = "unmapped"` in the recipe `unmapped.py`, which leaves
-   unmapped the characters whose glyph stays empty where the Office glyph has an outline),
+   base at the Office face's places, raised by one amount per face, one face at a time; then, with
+   `[[borrowed]]` fonts that have `after_arabic = true`, `borrowed_glyphs.py` again with only
+   those fonts: the Arabic characters that the Arabic base draws without ink, such as signs that
+   it maps to empty glyphs, which the Arabic step gives empty glyphs of its own with the Office
+   face's shaping, take the borrowed outline there (such fonts give nothing in step 2);
+4. `own_cmap.py` and `unmapped.py`, which leaves unmapped every character whose glyph stays empty
+   where the Office glyph has an outline, so that a program draws it with another font rather
+   than with an empty glyph; then
    `advance_deltas.py apply`, `own_ltsh.py`, `own_hdmx.py`, `own_vdmx.py` and `office_values.py`:
    the Office face's character coverage, device widths and heights and values; the `LTSH`, `hdmx`
    and `VDMX` steps run only when every Office face of the recipe has that table, so that a draft
@@ -124,6 +129,7 @@ PACKAGES = ("fonttools", "uharfbuzz", "freetype-py", "numpy", "pillow", "skia-pa
 LISTS = (
     ("outlines", "3-arabic", ".ttf.outlines.tsv"),
     ("borrowed", "2b-borrowed", ".ttf.borrowed.tsv"),
+    ("borrowed", "3b-borrowed", ".ttf.borrowed.tsv"),
     ("thai", "2c-thai", ".ttf.thai.tsv"),
     ("bars", "2d-bars", ".ttf.bars.tsv"),
     ("barred-i", "2e-barred-i", ".ttf.barred-i.tsv"),
@@ -646,23 +652,39 @@ def outlines(font: Font) -> str:
     if "thai" in recipe.get("scripts", []):
         last = thai(font, last)
     if "arabic" in recipe.get("scripts", []):
-        bases = ",".join(
-            os.path.join(font.inputs.folders["arabic"], recipe["arabic"][key])
-            for key in ("regular", "bold")
-        )
-        out = font.folder("3-arabic")
-        # One face at a time: observing the Office face's Arabic takes more than 11 GB for one
-        # face of Calibri, so two at once outgrow a job's memory on a shared machine.
-        marks = ("--marks", recipe["arabic"].get("marks", "measured"))
-        build.each_step(
-            "arabic_observed.py",
-            lambda face: (out, bases, font.office, "--why", *marks, face),
-            faces(last),
-            at_once=1,
-            out=out,
-        )
-        last = out
+        last = arabic(font, last)
+    elif after_arabic(recipe):
+        raise SystemExit(f'{recipe["font"]}: `after_arabic` needs "arabic" in the scripts')
     return last
+
+
+def after_arabic(recipe: Recipe) -> list[dict[str, Any]]:
+    """The recipe's borrowed fonts that give their glyphs after the Arabic step."""
+    return [entry for entry in recipe.get("borrowed", []) if entry.get("after_arabic")]
+
+
+def arabic(font: Font, last: str) -> str:
+    """Step 3: the Arabic of the recipe's Arabic base at the Office face's places, then the
+    glyphs of the borrowed fonts with `after_arabic`; returns the folder of the last."""
+    recipe = font.recipe
+    bases = ",".join(
+        os.path.join(font.inputs.folders["arabic"], recipe["arabic"][key])
+        for key in ("regular", "bold")
+    )
+    out = font.folder("3-arabic")
+    # One face at a time: observing the Office face's Arabic takes more than 11 GB for one
+    # face of Calibri, so two at once outgrow a job's memory on a shared machine.
+    marks = ("--marks", recipe["arabic"].get("marks", "measured"))
+    font.build.each_step(
+        "arabic_observed.py",
+        lambda face: (out, bases, font.office, "--why", *marks, face),
+        faces(last),
+        at_once=1,
+        out=out,
+    )
+    if after_arabic(recipe):
+        return borrowed(font, out, later=True)
+    return out
 
 
 def font_slant(recipe: Recipe) -> float:
@@ -748,14 +770,15 @@ def slanted_borrowed(font: Font, entry: dict[str, Any]) -> None:
     )
 
 
-def borrowed(font: Font, last: str) -> str:
+def borrowed(font: Font, last: str, later: bool = False) -> str:
     """Step 2b: the glyphs that the recipe's borrowed fonts give, each of an entry with
     `characters` only those, those of the characters that an entry `replaces`, and its
     `centered` characters centered on the Office glyph's ink, across and up or down. An entry
-    without `factors`, a font that only gives n-ary glyphs, gives no glyph here."""
+    without `factors`, a font that only gives n-ary glyphs, gives no glyph here. With `later`,
+    step 3b: the same for the entries with `after_arabic` only, which step 2b leaves out."""
     options: list[str] = []
     for entry in font.recipe["borrowed"]:
-        if "factors" not in entry:
+        if "factors" not in entry or bool(entry.get("after_arabic")) != later:
             continue
         if needs_borrowed_step(entry):
             slanted_borrowed(font, entry)
@@ -769,7 +792,7 @@ def borrowed(font: Font, last: str) -> str:
             options += ["--center", entry["name"], ",".join(entry["centered"])]
         if entry.get("rise"):
             options += ["--rise", entry["name"], str(entry["rise"])]
-    out = font.folder("2b-borrowed")
+    out = font.folder("3b-borrowed" if later else "2b-borrowed")
     font.build.each_step(
         "borrowed_glyphs.py",
         lambda face: (out, font.office_of[style_of(face)], face, *options),
@@ -805,16 +828,12 @@ def thai(font: Font, last: str) -> str:
 
 
 def coverage(font: Font, last: str) -> str:
-    """Step 4's character coverage: the Office face's, less with `missing = "unmapped"` the
-    characters that no base draws."""
+    """Step 4's character coverage: the Office face's, less the characters that no base draws."""
     cmap = font.folder("4-cmap")
     font.build.step("own_cmap.py", cmap, font.office, *faces(last), out=cmap)
-    last = cmap
-    if font.recipe.get("missing") == "unmapped":
-        unmapped = font.folder("4b-unmapped")
-        font.build.step("unmapped.py", unmapped, font.office, *faces(last), out=unmapped)
-        last = font.folder("4b-unmapped")
-    return last
+    unmapped = font.folder("4b-unmapped")
+    font.build.step("unmapped.py", unmapped, font.office, *faces(cmap), out=unmapped)
+    return unmapped
 
 
 def device_tables(font: Font, last: str) -> str | None:
@@ -1083,19 +1102,31 @@ def merged(font: Font, path: str) -> str:
 
 
 def written(font: Font, last: str, out: str) -> list[str]:
-    """Copies the faces of `last` and their lists into `out`; returns the files written."""
+    """Copies the faces of `last` and their lists into `out`, the lists of one kind from two steps
+    one after the other in one file; returns the files written."""
     found = []
     for face in faces(last):
         name = os.path.basename(face)
         shutil.copyfile(face, os.path.join(out, name))
         found.append(name)
         stem = name.removesuffix(".ttf")
-        for kind, step, end in LISTS:
-            for path in glob.glob(os.path.join(font.root, step, f"*-{style_of(face)}{end}")):
-                if rows(path):
-                    os.makedirs(os.path.join(out, kind), exist_ok=True)
-                    shutil.copyfile(path, os.path.join(out, kind, stem + ".tsv"))
-                    found.append(f"{kind}/{stem}.tsv")
+        for kind, paths in face_lists(font, face).items():
+            os.makedirs(os.path.join(out, kind), exist_ok=True)
+            with open(os.path.join(out, kind, stem + ".tsv"), "wb") as file:
+                for path in paths:
+                    with open(path, "rb") as part:
+                        file.write(part.read())
+            found.append(f"{kind}/{stem}.tsv")
+    return found
+
+
+def face_lists(font: Font, face: str) -> dict[str, list[str]]:
+    """The lists of the steps of `LISTS` for the style of `face` that hold rows, by kind."""
+    found: dict[str, list[str]] = {}
+    for kind, step, end in LISTS:
+        for path in glob.glob(os.path.join(font.root, step, f"*-{style_of(face)}{end}")):
+            if rows(path):
+                found.setdefault(kind, []).append(path)
     return found
 
 

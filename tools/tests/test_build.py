@@ -97,8 +97,9 @@ def run(
     out.mkdir()
     steps = Steps(work)
     monkeypatch.setattr(build.Build, "run", steps)
+    folders = {"base": "bases/base", "arabic": "bases/arabic", "Lato": "bases/lato"}
     inputs = build.Inputs(
-        {"base": "bases/base", "arabic": "bases/arabic", "Lato": "bases/lato", "Inter": "bases/i"},
+        {**folders, "Inter": "bases/i", "Signs": "bases/signs"},
         {style: (str(office / name), "Version 6.27", "") for style, name in FILES.items()},
     )
     written = build.build_font(
@@ -121,7 +122,15 @@ def test_builds_a_font_whose_office_faces_have_device_tables(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     scripts, written = run(tmp_path, monkeypatch, ("LTSH", "hdmx", "VDMX"))
-    assert scripts == ["open_draft", "own_outlines", "own_cmap", *DEVICE, *FINISH, "own_names"]
+    assert scripts == [
+        "open_draft",
+        "own_outlines",
+        "own_cmap",
+        "unmapped",
+        *DEVICE,
+        *FINISH,
+        "own_names",
+    ]
     assert written == ["Test-Regular.ttf"]
 
 
@@ -133,6 +142,7 @@ def test_takes_the_office_joins_of_letters_and_marks_before_the_values(
         "open_draft",
         "own_outlines",
         "own_cmap",
+        "unmapped",
         *DEVICE,
         "mark_joins",
         *FINISH,
@@ -148,6 +158,7 @@ def test_takes_the_plain_values_for_an_office_font_without_gpos(
         "open_draft",
         "own_outlines",
         "own_cmap",
+        "unmapped",
         "advance_deltas apply",
         "own_ltsh",
         "plain_values",
@@ -174,7 +185,6 @@ def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
         borrowed=[borrowed],
         scripts=["arabic"],
         arabic={"regular": "A-Regular.ttf", "bold": "A-Bold.ttf"},
-        missing="unmapped",
         moves=["hamza-up", "marks"],
     )
     assert scripts == [
@@ -197,6 +207,73 @@ def test_builds_a_font_with_borrowed_glyphs_moves_and_no_device_tables(
         "hamza/Test-Regular.tsv",
         "marks/Test-Regular.tsv",
     ]
+
+
+SIGNS = {
+    "name": "Signs",
+    "release": "signs 1",
+    "folder": "bases/signs",
+    "pattern": "Signs-{}.ttf",
+    "files": {},
+    "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": "none", "BoldItalic": "none"},
+    "characters": ["U+066A", "U+06D4"],
+    "after_arabic": True,
+}
+
+
+def test_borrows_the_signs_that_the_arabic_base_lacks_after_the_arabic_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lato = {
+        "name": "Lato",
+        "release": "lato 1",
+        "folder": "bases/lato",
+        "pattern": "Lato-{}.ttf",
+        "files": {},
+        "factors": {"Regular": 0.9, "Bold": 0.8, "Italic": 0.7, "BoldItalic": 0.6},
+    }
+    scripts, written = run(
+        tmp_path,
+        monkeypatch,
+        (),
+        borrowed=[lato, SIGNS],
+        scripts=["arabic"],
+        arabic={"regular": "A-Regular.ttf", "bold": "A-Bold.ttf"},
+    )
+    assert scripts[:6] == [
+        "open_draft",
+        "own_outlines",
+        "borrowed_glyphs",
+        "arabic_observed",
+        "borrowed_glyphs",
+        "own_cmap",
+    ]
+    steps: Any = build.Build.run
+    first, later = (c for c in steps.commands if c[3].endswith("borrowed_glyphs.py"))
+    # Step 2b takes the fonts without `after_arabic`, step 3b only those, on the Arabic's faces.
+    assert "Lato" in first and "Signs" not in first
+    assert later[4].endswith("3b-borrowed")
+    assert later[6].endswith(os.path.join("3-arabic", "Test-Regular.ttf"))
+    assert later[7:] == (
+        "--font",
+        "Signs",
+        "bases/signs/Signs-{}.ttf",
+        "0.9,0.8,none,none",
+        "--only",
+        "Signs",
+        "U+066A,U+06D4",
+    )
+    # The two lists of borrowed glyphs of a face are one list, the earlier step's first.
+    assert written == ["Test-Regular.ttf", "outlines/Test-Regular.tsv", "borrowed/Test-Regular.tsv"]
+    listed = (tmp_path / "out" / "borrowed" / "Test-Regular.tsv").read_text()
+    assert listed == "# head\nrow\n# head\nrow\n"
+
+
+def test_needs_the_arabic_step_for_a_font_borrowed_after_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with pytest.raises(SystemExit, match='needs "arabic" in the scripts'):
+        run(tmp_path, monkeypatch, (), borrowed=[SIGNS])
 
 
 def test_runs_thai_forms_when_thai_is_in_scripts(
@@ -230,6 +307,7 @@ def test_puts_the_glyphs_back_at_the_base_places_after_the_moves(
         "open_draft",
         "own_outlines",
         "own_cmap",
+        "unmapped",
         "advance_deltas apply",
         "own_ltsh",
         *FINISH,
@@ -300,6 +378,7 @@ def test_adds_the_characters_after_the_device_tables_and_the_moves(
         "open_draft",
         "own_outlines",
         "own_cmap",
+        "unmapped",
         "advance_deltas apply",
         "own_ltsh",
         *FINISH,
@@ -330,6 +409,7 @@ def test_makes_the_math_table_last_from_the_borrowed_font_that_it_names(
         "own_outlines",
         "borrowed_glyphs",
         "own_cmap",
+        "unmapped",
         "advance_deltas apply",
         *FINISH,
         "math_table",
@@ -583,7 +663,7 @@ def test_measures_the_device_data_of_the_tables_that_the_office_faces_have(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tables: tuple[str, ...], measured: list[str]
 ) -> None:
     scripts, written = run(tmp_path, monkeypatch, tables, ("xtask", "abc"))
-    assert scripts == ["open_draft", "own_outlines", "own_cmap", *measured]
+    assert scripts == ["open_draft", "own_outlines", "own_cmap", "unmapped", *measured]
     assert written == []
 
 

@@ -12,10 +12,6 @@ office = "Cambria"
 office_version = { Regular = "6.99", Bold = "6.98", Italic = "6.98", BoldItalic = "6.98" }
 target = "word-win"
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
-
 # The font's one slant in degrees, by which the italic faces take the upright glyphs of the
 # borrowed fonts that have no italic faces (`slanted` below): Cambria's own slant, the angle at
 # which its Regular slanted fits its Italic best, over all their characters and over the Armenian

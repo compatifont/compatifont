@@ -17,10 +17,6 @@ target = "word-win"
 # Leelawadee UI has Regular and Bold faces (Leelawadee UI Semilight is a separate family).
 styles = ["Regular", "Bold"]
 
-# A character that no base draws stays unmapped, so that a program falls back to another font,
-# rather than taking an empty glyph.
-missing = "unmapped"
-
 # After the moves toward Leelawadee UI's ink, each glyph of Noto Sans's advance whose ink covers
 # Leelawadee UI's better at Noto Sans's own place goes back there.
 places = "closer"
