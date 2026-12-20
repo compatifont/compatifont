@@ -4,6 +4,7 @@
 
 mod check;
 mod face;
+mod ink;
 mod measure;
 mod raw;
 mod repository;

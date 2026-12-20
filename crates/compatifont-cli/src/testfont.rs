@@ -39,7 +39,8 @@ use write_fonts::types::{FWord, GlyphId, GlyphId16, NameId, Tag, UfWord};
 pub struct TestGlyph {
     pub character: Option<char>,
     pub advance: u16,
-    /// `xMin`, `yMin`, `xMax`, `yMax` of the glyph's one rectangle.
+    /// `xMin`, `yMin`, `xMax`, `yMax` of the glyph's one rectangle; all zero for a glyph
+    /// without an outline.
     pub bounds: [i16; 4],
 }
 
@@ -368,11 +369,16 @@ impl TestFont {
             .expect("character tables build");
     }
 
-    /// `glyf` with one rectangle for each glyph after an empty `.notdef`, and its long `loca`.
+    /// `glyf` with one rectangle for each glyph after an empty `.notdef`, and none for a glyph
+    /// whose bounds are all zero, and its long `loca`.
     fn glyf_and_loca(&self) -> (Vec<u8>, Vec<u8>) {
         let mut glyf = Vec::new();
         let mut loca = vec![0u32, 0];
         for glyph in &self.glyphs {
+            if glyph.bounds == [0; 4] {
+                loca.push(u32::try_from(glyf.len()).unwrap_or(0));
+                continue;
+            }
             let [x0, y0, x1, y1] = glyph.bounds;
             let mut data = words(&[1]);
             data.extend(signed(&[x0, y0, x1, y1]));

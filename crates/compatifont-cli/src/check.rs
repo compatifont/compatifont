@@ -168,7 +168,7 @@ fn uncovered(faces: &[(Face, &Face)], listed: &[NotCovered]) -> BTreeMap<Script,
 }
 
 /// `characters` as code points and ranges of consecutive ones, such as `U+05D0-U+05EA, U+05EF`.
-fn ranges(characters: &BTreeSet<char>) -> String {
+pub fn ranges(characters: &BTreeSet<char>) -> String {
     let mut runs: Vec<(u32, u32)> = Vec::new();
     for value in characters.iter().map(|&c| u32::from(c)) {
         match runs.last_mut() {
