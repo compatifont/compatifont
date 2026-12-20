@@ -32,11 +32,19 @@ def test_clamps_to_axis_bounds_and_handles_cli(tmp_path: Path) -> None:
     assert lines[0].startswith("wght=100\t")
 
 
-def test_rejects_bad_axis_arguments_and_non_variable_fonts(tmp_path: Path) -> None:
-    static = face(tmp_path / "static.ttf", 1000, {0x41: (100, 200, 0, 700)})
+def test_rejects_bad_axis_arguments_and_variable_fonts_without_wght(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="expected TAG=VAL"):
         stroke_weight.parse_fixed_axes(["bad"])
     with pytest.raises(SystemExit, match="invalid number"):
         stroke_weight.parse_fixed_axes(["wdth=abc"])
     with pytest.raises(SystemExit, match="no `fvar` table"):
-        stroke_weight.solve_weight(static, static, "A", size=100)
+        stroke_weight.wght_bounds(Path(face(tmp_path / "static.ttf", 1000, {})).read_bytes())
+
+
+def test_gives_the_stroke_of_a_static_face(tmp_path: Path) -> None:
+    # A static bar as wide as the target's gives the target's stroke, with its weight class.
+    target = face(tmp_path / "target.ttf", 1000, {0x41: (100, 240, 0, 700)})
+    static = face(tmp_path / "static.ttf", 1000, {0x41: (100, 240, 0, 700)})
+    weight, target_sw, matched_sw = stroke_weight.solve_weight(target, static, "A", size=100)
+    assert weight == 400
+    assert abs(matched_sw - target_sw) / target_sw < 0.01

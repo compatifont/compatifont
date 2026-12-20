@@ -3,6 +3,9 @@
 VARIABLE whose unhinted geometric stroke thickness (`2 * ink_area / ink_perimeter`) matches
 TARGET (which may name a face of a collection as `FILE#N`).
 
+For a static face VARIABLE, without a `wght` axis, it gives that face's own weight class and
+stroke instead, to choose among the static weights of a borrowed font the one nearest TARGET.
+
 Matching stroke thickness rather than total black pixel count avoids shrinking strokes when the
 open base draws slightly larger ideograph boxes (longer strokes) than the target face. Both faces
 have hinting and embedded bitmaps stripped before rendering isolated characters at high resolution
@@ -110,10 +113,15 @@ def solve_weight(
     scale: float = 1.0,
 ) -> tuple[int, float, float]:
     """Binary-searches `wght` on `variable_path` to match `target_spec`'s stroke thickness;
-    returns `(best_wght, target_thickness, matched_thickness)`."""
+    returns `(best_wght, target_thickness, matched_thickness)`. A static face, without `fvar`,
+    gives its own weight class and thickness."""
     target_bytes = unhinted_subset(target_spec, text)
     vf_bytes = unhinted_subset(variable_path, text)
     target_sw = stroke_thickness(target_bytes, text, size=size, scale=1.0)
+    static: Any = TTFont(io.BytesIO(vf_bytes))
+    if "fvar" not in static:
+        matched = stroke_thickness(vf_bytes, text, size=size, scale=scale)
+        return static["OS/2"].usWeightClass, target_sw, matched
     lo, hi = wght_bounds(vf_bytes)
     sw_lo = instantiated_thickness(vf_bytes, lo, text, fixed_axes, size, scale)
     if target_sw <= sw_lo:

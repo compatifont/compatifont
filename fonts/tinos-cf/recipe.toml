@@ -18,6 +18,11 @@ scripts = ["arabic"]
 # maddah and the hamza marks, up or down onto the Office marks' ink).
 moves = ["arabic-rise", "hamza-up", "marks"]
 
+# The angle of Times New Roman's italics, by which the italic faces slant the borrowed fonts that
+# have upright faces only: the angle at which its Regular slanted fits its Italic best
+# (`tools/slant_angle.py`).
+slant = 12.5
+
 [base]
 name = "Tinos"
 release = "googlefonts/tinos 4106aab86d"
@@ -33,6 +38,94 @@ license = "bases/mirza-1.0010g/OFL.txt"
 files = { "Mirza-Regular.ttf" = "5b1ac6cb285ca3492e313a53d5252b9784bf7607f2835a2d44cb3cbad0168539", "Mirza-Bold.ttf" = "306b412a39d9f93ca840c13ca62300eb5c7712e2afa94bd7ef2272b51131be6d" }
 regular = "Mirza-Regular.ttf"
 bold = "Mirza-Bold.ttf"
+
+# The fonts that give the glyphs that the bases lack, in order: each glyph comes from the first
+# that draws its character, scaled on both axes by the font's one factor for the style, the median
+# of Times New Roman's ink height over the font's over the characters that it gives
+# (`tools/borrowed_scale.py`), and takes Times New Roman's advance. Noto Serif Armenian and Noto
+# Sans Symbols have upright faces only: the italics take their glyphs slanted by the recipe's
+# `slant`.
+
+# The Armenian letters, punctuation, ligatures and the dram sign.
+[[borrowed]]
+name = "Noto Serif Armenian"
+release = "notofonts/armenian NotoSerifArmenian-v2.008"
+folder = "bases/noto-serif-armenian-2.008"
+license = "bases/noto-serif-armenian-2.008/OFL.txt"
+files = { "NotoSerifArmenian-Regular.ttf" = "0389b99b254cbf69b983d8a275a2f3097bc4625a795af45dd6a22a2789e1037c", "NotoSerifArmenian-Bold.ttf" = "77bdd84e02f617a0bd22aaae88458d5afd536bc3f8ab4bbe05b89fe6c86cb160" }
+styles = { Regular = "NotoSerifArmenian-Regular.ttf", Bold = "NotoSerifArmenian-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.918, Bold = 0.928, Italic = 0.918, BoldItalic = 0.928 }
+
+# The letters of the Latin Extended blocks, the bitcoin and som signs, the Latin ligatures U+FB00,
+# U+FB05 and U+FB06, and the vulgar fractions of the Number Forms block.
+[[borrowed]]
+name = "Noto Serif"
+release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015"
+folder = "bases/noto-serif-2.015"
+license = "bases/noto-serif-2.015/OFL.txt"
+pattern = "NotoSerif-{}.ttf"
+files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3", "NotoSerif-Italic.ttf" = "c4b3c971741ecdb40f5a443bce754e8fe91efe761b6ea10c92be7c3597cdadc4", "NotoSerif-BoldItalic.ttf" = "1bc4f86502eaa368718f6192bee022ea9a703d5af1c18b7d291212657b63074a" }
+factors = { Regular = 0.927, Bold = 0.928, Italic = 0.933, BoldItalic = 0.936 }
+
+# The som sign U+20C0 in the italic styles, which Noto Serif's italic faces lack: its upright faces
+# slanted, at their factors; the upright styles take it from Noto Serif above.
+[[borrowed]]
+name = "Noto Serif Upright"
+release = "notofonts/latin-greek-cyrillic NotoSerif-v2.015"
+folder = "bases/noto-serif-2.015"
+license = "bases/noto-serif-2.015/OFL.txt"
+files = { "NotoSerif-Regular.ttf" = "a15cfbbc1539d707115111d672d590a3d70d4f74b4c0a315956da20ae19a14e1", "NotoSerif-Bold.ttf" = "24ad531e6b05ddad8c3d89572d2c93eb86a6b74e652ce7ee3c3e171de68e84c3" }
+styles = { Regular = "NotoSerif-Regular.ttf", Bold = "NotoSerif-Bold.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+characters = ["U+20C0"]
+factors = { Regular = 0.927, Bold = 0.928, Italic = 0.927, BoldItalic = 0.928 }
+
+# The Roman numerals, which Noto Serif lacks, from the one open font here with all four styles of
+# them; the factor is the median over the numerals alone (`--range 2160-2185`).
+[[borrowed]]
+name = "DejaVu Sans"
+release = "dejavu-fonts/dejavu-fonts version_2_37"
+folder = "bases/dejavu-2.37"
+license = "bases/dejavu-2.37/LICENSE"
+files = { "DejaVuSans.ttf" = "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954", "DejaVuSans-Bold.ttf" = "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724", "DejaVuSans-Oblique.ttf" = "4af75fa16ee6d3ad43e1ecec41862c24954af26a55c6bb1ebb27bd486a50f5f4", "DejaVuSans-BoldOblique.ttf" = "eb436dca0c2594b73d8b603b892e374fdfd8d885d25ffb4f18df4c4c0b49e50f" }
+styles = { Regular = "DejaVuSans.ttf", Bold = "DejaVuSans-Bold.ttf", Italic = "DejaVuSans-Oblique.ttf", BoldItalic = "DejaVuSans-BoldOblique.ttf" }
+factors = { Regular = 0.914, Bold = 0.908, Italic = 0.908, BoldItalic = 0.909 }
+characters = ["U+2160-U+2185"]
+
+# The Roman numerals U+2186 to U+2188 and the turned digits U+218A and U+218B, which no font above
+# draws. Its Regular face gives both weights; five characters are too few for a median, so the
+# factor is the median over every character that Times New Roman and the font both map
+# (`--shared`).
+[[borrowed]]
+name = "Noto Sans Symbols"
+release = "notofonts/symbols NotoSansSymbols-v2.003"
+folder = "bases/noto-sans-symbols-2.003"
+license = "bases/noto-sans-symbols-2.003/OFL.txt"
+files = { "NotoSansSymbols-Regular.ttf" = "6eea9cb4cd39269ea9f95ba5c2735f80ae74049dfc9e1a7c932a5cfc8f0c3030" }
+styles = { Regular = "NotoSansSymbols-Regular.ttf", Bold = "NotoSansSymbols-Regular.ttf" }
+slanted = { Italic = "Regular", BoldItalic = "Bold" }
+factors = { Regular = 0.927, Bold = 0.927, Italic = 0.927, BoldItalic = 0.927 }
+characters = ["U+2186-U+218B"]
+
+# The Arabic signs that join no letter and that Mirza maps to empty glyphs or lacks, such as the
+# percent sign U+066A and the full stop U+06D4. They come after the Arabic step (`after_arabic`),
+# which gives every Arabic character of Times New Roman a glyph of its own and would empty an
+# outline given before it. The factor is the median over every character that Times New Roman and
+# the font both map (`--shared`); the Bold face is the Medium weight, whose stroke on the Arabic
+# digits and these signs at its factor is nearest Times New Roman Bold's
+# (`tools/stroke_weight.py`). The joining letters and the marks that Mirza lacks stay unmapped,
+# since their forms and places are the Arabic step's.
+[[borrowed]]
+name = "Noto Sans Arabic"
+release = "notofonts/arabic NotoSansArabic-v2.013"
+folder = "bases/noto-sans-arabic-2.013"
+license = "bases/noto-sans-arabic-2.013/OFL.txt"
+files = { "NotoSansArabic-ExtraCondensed.ttf" = "86e609bd4ff437ba0d46f5999c098677e9cb6b700d7d9d86ef813e55012285bc", "NotoSansArabic-ExtraCondensedMedium.ttf" = "9207793a698f24b241cc7d0e871c18f4b6b8cef4848e88372c686c471c072b3d" }
+styles = { Regular = "NotoSansArabic-ExtraCondensed.ttf", Bold = "NotoSansArabic-ExtraCondensedMedium.ttf" }
+factors = { Regular = 0.873, Bold = 0.912, Italic = "none", BoldItalic = "none" }
+characters = ["U+0609-U+060A", "U+060D", "U+061D-U+061E", "U+066A", "U+06D4", "U+06E5", "U+FBC0", "U+FDF4", "U+FDFA-U+FDFB", "U+FE73"]
+after_arabic = true
 
 # The Office face of each style, a file of the target's font folder.
 [office_faces]
